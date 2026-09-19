@@ -22,7 +22,9 @@ function isNightMode(){ return document.body.classList.contains('night-mode'); }
 
 function setTheme(night, persist){
   document.body.classList.toggle('night-mode', night);
-  if(persist){ try{ localStorage.setItem('p1quiz_theme', night?'night':'day'); }catch(e){} }
+  /* 🎉 ช่วงเทศกาลที่บังคับกลางคืนในเมือง (ข้อ 58) ห้ามบันทึกธีมลงเครื่อง — ค่านี้ใช้ร่วมทั้งแอป+หน้าครู
+     ออกจากเมืองแล้วต้องกลับเป็นธีมที่ผู้ใช้เลือกไว้เดิม (ธงตั้งจาก js/house.js เท่านั้น) */
+  if(persist && !window.OWL_THEME_NOSAVE){ try{ localStorage.setItem('p1quiz_theme', night?'night':'day'); }catch(e){} }
   refreshThemeBtn();
   bgDecorEl.querySelectorAll('.bg-floater, .bg-cloud').forEach(e=>e.remove());
 }

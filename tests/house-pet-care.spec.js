@@ -71,16 +71,20 @@ test('ตารางอาหารครบทุกชนิดสัตว�
       meals: C.MEALS_PER_BAG, gain: C.FEED_GAIN, drop: C.DAY_DROP, cure: C.CURE_COST,
       missing: pets.filter(p => !C.foodForPet(p)),
       petCount: pets.length,
+      /* 🎉 สัตว์เทศกาล (ค้างคาว · ข้อ 58) แยกนับ — ตัวถาวรยังต้องเป็น 12 เหมือนเดิม */
+      permCount: window.HouseShop.petTypes().filter(p => !p.ev).length,
     };
   });
   /* สัตว์ทุกชนิดต้องมีอาหารของตัวเอง ไม่งั้นซื้อมาเลี้ยงแล้วป้อนไม่ได้เลย = dead end */
   expect(out.missing).toEqual([]);
-  expect(out.petCount).toBe(12);
+  expect(out.permCount).toBe(12);
+  expect(out.petCount, '+ ค้างคาว (สัตว์เทศกาลฮาโลวีน)').toBe(13);
   expect(out.meals).toBe(5);
   expect(out.cure).toBe(120);
   const price = {};
   out.food.forEach(f => { price[f.id] = f.price; });
-  expect(price).toEqual({ meat: 60, fish: 60, veg: 50, seed: 45, hay: 50, bug: 55, bamboo: 90, magic: 150 });
+  expect(price).toEqual({ meat: 60, fish: 60, veg: 50, seed: 45, hay: 50, bug: 55, bamboo: 90, magic: 150,
+    fruit: 70 });   /* 🦇 อาหารค้างคาว (ข้อ 58) — ขายตลอดปี */
   /* 1 ถุง (5 มื้อ) ต้องอยู่ได้หลายวัน ไม่ใช่ซื้อทุกวันจนเด็กหมดตัว */
   expect(out.meals * out.gain).toBeGreaterThanOrEqual(out.drop * 5);
   expect(errors).toEqual([]);
@@ -306,13 +310,15 @@ test('ร้านสัตว์เลี้ยงมีแท็บอาห�
       .find(b => /อาหาร/.test(b.textContent));
     t.click();
   });
-  await expect(page.locator('#house-shop-items .hs-card')).toHaveCount(8);
+  /* 8 ชนิดเดิม + 🍌 ผลไม้ของค้างคาว (ข้อ 58) — **ขายตลอดปี** ไม่ขึ้นกับเทศกาล */
+  await expect(page.locator('#house-shop-items .hs-card')).toHaveCount(9);
   const subs = await page.evaluate(() =>
     Array.from(document.querySelectorAll('#house-shop-items .hs-card')).map(c => {
       const s = c.querySelector('.hs-sub');
       return s ? s.textContent : '';
     }));
-  expect(subs.length).toBe(8);
+  expect(subs.length).toBe(9);
+  expect(subs.join('|'), '🍌 ผลไม้ต้องบอกว่าเป็นของค้างคาว').toContain('ค้างคาวน้อย');
   subs.forEach(s => expect(s).toContain('สำหรับ'));
   expect(subs.join('|')).toContain('หมาน้อย');
   expect(subs.filter(s => /แมวเหมียว/.test(s) && /เพนกวิน/.test(s)).length).toBe(1);  /* อาหารปลากินได้ 2 ตัว */

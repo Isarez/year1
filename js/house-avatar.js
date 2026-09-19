@@ -481,7 +481,8 @@ function addShirtPattern(rig, arms, style, shirtC, shirtB, botC, girl){
      มงกุฎคือของที่ "วางบนหัว" เจ้าหญิงยังต้องเห็นผมสวยๆ ของตัวเองอยู่ พอล็อกผมแล้วทุกทรงหัวเหมือนกันหมด
      ⇒ ใช้ทรงผมปกติ แล้ววางวงมงกุฎนั่งบนยอดผมจริงแทน (ดู case 5)
      ⇒ **ไม่เหลือหมวกทรงวงแหวนในเซ็ตนี้อีกแล้ว** เซ็ต HAT_RING_HAIR จึงถูกลบทิ้งไปพร้อมกัน */
-const HAT_COVER_HAIR = new Set([1,2,3,11,12,14,15,17]);
+/* 🎃 18 (หมวกแม่มด) · 21 (หมวกผีน้อย) = ครอบหัว ⇒ ล็อกผม (ผู้ใช้แจ้ง 2026-09-19: หมวกแม่มดผมทะลุ) */
+const HAT_COVER_HAIR = new Set([1,2,3,11,12,14,15,17,18,21]);
 const HAT_HAIR_R = .43;                    /* รัศมีนอกสุดของผมใต้หมวก — ใช้เป็นเกณฑ์ขั้นต่ำของขอบหมวก */
 function addHatHair(head, style, c, girl){
   /* หมวกอ้างอิงค่านี้แทนเปลือกผม → สวมพอดีหัวจริง ไม่ลอยสูงเหมือนตอนมีผมหนาอยู่ข้างใต้ */
@@ -497,7 +498,8 @@ function addHatHair(head, style, c, girl){
      ⚠ **ต้องเล็กพอที่จะซ่อนอยู่ในหมวกทุกใบของเซ็ตนี้** — รัศมีนอกสุด ~.33
        (หมวกฟางเป็นใบที่คับที่สุด: มงกุฎหมวกรัศมี ~.36 ที่ระดับความสูงนี้) */
   const topCap = box(.62,.30,.62, c, .26); topCap.position.set(0,.16,-.03); head.add(topCap);
-  if(style === 2){                                 /* ไหมพรม: โผล่หน้าผากนิดเดียว */
+  if(style === 21){                                /* 👻 หมวกผีน้อย: ขอบหมวกคลุมหน้าผากแล้ว ไม่มีหน้าม้า */
+  }else if(style === 2){                           /* ไหมพรม: โผล่หน้าผากนิดเดียว */
     const bg = box(.5,.08,.14, c, .04); bg.position.set(0,.2,.28); head.add(bg);
   }else{                                             /* แก๊ป/ฟาง: หน้าม้าสั้นใต้ปีกหมวก */
     const bg = box(.56,.1,.16, c, .05); bg.position.set(0,.19,.27); head.add(bg);
@@ -732,6 +734,76 @@ function addHeadwear(head, style, col){
       const pom = sphere(.12, petShade(col,1.15), 12);
       pom.position.set(R*.92, HT+.11, -.17); head.add(pom);
       break; }
+    /* ---------- 🎃 ฮาโลวีน (ข้อ 58) — ต่อท้ายเท่านั้น · ขายเฉพาะช่วงเทศกาล (FIT_EV ใน house-shop.js) ---------- */
+    case 18: {                                     /* หมวกแม่มด — ปีกกว้าง + ทรงกรวยปลายม้วน + แถบเหลือง + ดาว */
+      /* ⚠ ต่ำลง .05 จากเดิม (ผู้ใช้แจ้ง 2026-09-19: ยังเห็นรอยผมขาดใต้หมวก) · ปลายหมวกเป็น "ข้อต่อ 3 ท่อน" ที่งอสะสม
+         (เดิมกรวยเล็กแปะเอียงข้างยอด ดูเป็นชิ้นหักแยกจากตัวหมวก — ผู้ใช้บอกว่าปลายยังไม่สวย) */
+      const B = HT - .25;
+      const brim = cyl(R+.2, R+.2, .045, col, 24); brim.position.y = B; head.add(brim);
+      const band = cyl(R-.02, R-.01, .09, 0xffd54f, 18); band.position.y = B+.07; head.add(band);
+      const g0 = new THREE.Group(); g0.position.y = B+.02; head.add(g0);
+      const a = cyl(.15, R-.03, .36, col, 18); a.position.y = .18; g0.add(a);
+      const g1 = new THREE.Group(); g1.position.y = .35; g1.rotation.z = -.42; g0.add(g1);
+      const b = cyl(.09, .15, .17, col, 14); b.position.y = .08; g1.add(b);
+      const g2 = new THREE.Group(); g2.position.y = .16; g2.rotation.z = -.62; g1.add(g2);
+      const c = cone(.09, .2, col, 12); c.position.y = .09; g2.add(c);
+      const pm = sphere(.04, 0xffd54f, 8); pm.position.y = .2; g2.add(pm);
+      const st = chStar(.06, .02, 0xffd54f); st.position.set(0, B+.07, R-.01); head.add(st);
+      break; }
+    case 19: {                                     /* หมวกฟักทอง — ครอบหัวเป็นลูกฟักทองผ่าครึ่ง + ขั้ว + ใบ */
+      /* ⚠ ยกทั้งใบขึ้น .07 (ผู้ใช้แจ้ง 2026-09-19 ว่าจมหัว — กลีบล่างกินหน้าผากจนตาเกือบหาย) */
+      const PC = 0xf08a24, Y = HT - .03;
+      for(let i=0;i<6;i++){ const a = i/6*Math.PI*2;
+        const lb = sphere(R*.52, i%2 ? PC : petShade(PC,.92), 12); lb.scale.set(1,.72,1);
+        lb.position.set(Math.cos(a)*R*.46, Y, Math.sin(a)*R*.46); head.add(lb); }
+      const top = sphere(R*.66, PC, 14); top.scale.y = .7; top.position.y = Y+.04; head.add(top);
+      const stem = cyl(.04,.055,.14, 0x5b8a3a, 8); stem.position.y = Y+.3; stem.rotation.z = .2; head.add(stem);
+      const leaf = sphere(.07, 0x7cc47f, 8); leaf.scale.set(1.6,.35,1); leaf.position.set(.1, Y+.26, .02); head.add(leaf);
+      break; }
+    case 20: {                                     /* ที่คาดผมค้างคาว — ค้างคาวตัวจิ๋วกางปีกเกาะกลางหัว (ไม่มีวงคาด) */
+      /* 🐞 เดิม: วงคาดครึ่งวงกลมลอยเหนือผม + หูกรวยชี้ออก มองเป็น "ล้อมีซี่" (ผู้ใช้แจ้ง 2026-09-19) */
+      const BK = 0x3b3348;
+      /* 🔒 ไม่มีวงคาดแล้ว (ผู้ใช้สั่ง 2026-09-19: เอาครึ่งวงกลมออก เหลือแต่ค้างคาว) */
+      /* ค้างคาว: ตัวกลม + หูแหลม + ปีกหยัก 2 ข้าง (Shape แบน) + ตาเหลือง */
+      const bat = new THREE.Group(); bat.position.set(0, HT + .08, .06); bat.scale.setScalar(1.25); head.add(bat);
+      const bd = sphere(.09, BK, 12); bd.scale.set(1, .95, .8); bat.add(bd);
+      [-1,1].forEach(s=>{
+        const ear = cone(.035, .08, BK, 6); ear.position.set(.045*s, .09, 0); ear.rotation.z = -.25*s; bat.add(ear);
+        const e = sphere(.02, 0xffd54f, 6); e.position.set(.035*s, .015, .07); bat.add(e);
+        const sh = new THREE.Shape();
+        sh.moveTo(0, .03); sh.lineTo(.12, .09); sh.lineTo(.25, .06);
+        sh.quadraticCurveTo(.2, .0, .22, -.05); sh.quadraticCurveTo(.16, -.01, .12, -.06);
+        sh.quadraticCurveTo(.08, -.01, .03, -.04); sh.lineTo(0, -.02);
+        const wg = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, {depth:.018, bevelEnabled:false}), toonMat(col));
+        wg.castShadow = hSh(); wg.scale.x = s; wg.position.set(.06*s, 0, -.01); bat.add(wg);
+      });
+      const fang = cone(.012, .025, 0xffffff, 4); fang.rotation.x = Math.PI; fang.position.set(0, -.04, .07); bat.add(fang);
+      break; }
+    case 21: {                                     /* 🍬 หมวกผีน้อย (แลกด้วยท็อฟฟี่) — บีนนี่ทรงผีน้อย ขอบหยัก หน้ายิ้มบนหมวก */
+      /* 🐞 เดิมเป็นลูกกลมขาวครอบทั้งหัวจนหน้าเด็กหาย (ผู้ใช้แจ้ง "ไม่สวย") ⇒ ครอบแค่ครึ่งบนเหมือนหมวกไหมพรม
+         + ปลายหมวกม้วนเป็นหางผี + หน้าผียิ้มตาโตอยู่ด้านหน้าหมวก · อยู่ในเซ็ตล็อกผม (HAT_COVER_HAIR) */
+      /* ต่ำลงจนขอบหยักคลุมหน้าผาก (ผู้ใช้สั่ง 2026-09-19: ไม่ให้เห็นผมหน้าเลย ไม่งั้นเห็นผมแหว่ง)
+         + addHatHair ไม่วาดหน้าม้าให้ใบนี้ */
+      const GW = 0xf7f3ff, rr = R + .03, sy = .9, cy = HT - .3;
+      const dome = new THREE.Mesh(new THREE.SphereGeometry(rr, 20, 12, 0, Math.PI*2, 0, Math.PI/2), toonMat(GW));
+      dome.castShadow = hSh(); dome.scale.y = sy; dome.position.set(0, cy, -.02); head.add(dome);
+      for(let i=0;i<12;i++){ const a = i/12*Math.PI*2;          /* ขอบหยักรอบหมวก (ชายผ้าผี) */
+        const sc = sphere(.06, GW, 8); sc.scale.y = .8; sc.position.set(Math.sin(a)*rr*.97, cy - .01 - (i%2)*.03, Math.cos(a)*rr*.97 - .02); head.add(sc); }
+      /* ปลายหมวก = หางผีม้วน (ข้อต่อ 3 ท่อนงอสะสม ต่อเนียนจากยอดโดม) */
+      const t0 = new THREE.Group(); t0.position.set(0, cy + rr*sy - .06, -.03); head.add(t0);
+      const ta = cyl(.07, .15, .16, GW, 14); ta.position.y = .08; t0.add(ta);
+      const t1 = new THREE.Group(); t1.position.y = .15; t1.rotation.z = -.75; t0.add(t1);
+      const tb = cyl(.045, .07, .12, GW, 12); tb.position.y = .06; t1.add(tb);
+      const t2 = new THREE.Group(); t2.position.y = .11; t2.rotation.z = -1.0; t1.add(t2);
+      const tc = sphere(.05, GW, 10); tc.position.y = .02; t2.add(tc);
+      const fz = h => Math.sqrt(Math.max(0, 1 - Math.pow(h/(rr*sy), 2))) * rr - .02 + .01;
+      [-1,1].forEach(s=>{
+        const e = sphere(.045, 0x3b3348, 8); e.scale.set(.85, 1.15, .4); e.position.set(.11*s, cy+.16, fz(.16)); head.add(e);
+        const gl = sphere(.014, 0xffffff, 6); gl.position.set(.11*s+.015, cy+.18, fz(.18)+.02); head.add(gl);
+        const ch = sphere(.03, 0xffb3c7, 6); ch.scale.z = .35; ch.position.set(.19*s, cy+.09, fz(.09)); head.add(ch);
+      });
+      const mo = sphere(.03, 0x3b3348, 8); mo.scale.set(1.2, .8, .4); mo.position.set(0, cy+.08, fz(.08)); head.add(mo);
+      break; }
   }
 }
 /* ---------- แว่นตา (index 0 = ไม่ใส่) ----------
@@ -822,6 +894,19 @@ function addGlasses(head, style, col){
         wing.position.set(EX*s + .155*s, EY + .085, Z); head.add(wing);
       });
       const br = box(.085,.026,.03, col,.01); br.position.set(0, EY+.01, Z); head.add(br);
+      temples(col); break; }
+    case 12: {                                       /* 🎃 หน้ากากค้างคาว — หน้ากากปิดตาแผ่นเดียว ขอบบนเป็นปีกค้างคาวกางออก 2 ข้าง + รูตา */
+      /* 🐞 เดิมเป็นวงแว่น 2 วง + แท่งเล็กข้างละ 2 ⇒ บนจอเหมือน "แว่นกลม" ทุกประการ (ผู้ใช้ให้เช็ค 2026-09-19)
+         ⇒ แผ่นหน้ากากจริง: ขอบนอกหยักเป็นปีก · รูตาโปร่ง (ตาเด็กยังเห็นเต็มดวง ตามกติกาแถวแว่น) */
+      const sh = new THREE.Shape();
+      const R_ = [[0,.07],[.08,.11],[.2,.11],[.3,.15],[.44,.25],[.4,.12],[.46,.06],[.36,.03],[.39,-.05],[.28,-.04],[.22,-.1],[.1,-.09],[0,-.03]];
+      sh.moveTo(0, .07);
+      R_.slice(1).forEach(([x,y])=>sh.lineTo(x, y));
+      for(let i = R_.length - 2; i >= 1; i--) sh.lineTo(-R_[i][0], R_[i][1]);
+      sh.lineTo(0, .07);
+      [-1,1].forEach(s=>{ const h = new THREE.Path(); h.absellipse(EX*s, .005, .092, .075, 0, Math.PI*2, false); sh.holes.push(h); });
+      const mk = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, {depth:.03, bevelEnabled:false, curveSegments:14}), toonMat(col));
+      mk.castShadow = hSh(); mk.position.set(0, EY, Z - .01); head.add(mk);
       temples(col); break; }
   }
 }
@@ -971,6 +1056,22 @@ function addBackpack(rig, style, col){
       for(let i=0;i<5;i++){ const a = i/5*Math.PI*2;
         const p = sphere(.045, 0xfff3d0, 8); p.position.set(Math.cos(a)*.07, .72+Math.sin(a)*.07, -.37); rig.add(p); }
       const ctr = sphere(.035, 0xffd54f, 8); ctr.position.set(0,.72,-.38); rig.add(ctr);
+      break; }
+    /* ---------- 🎃 ฮาโลวีน (ข้อ 58) — ต่อท้ายเท่านั้น ---------- */
+    case 14: {                                       /* ผ้าคลุมแวมไพร์ — ผืนยาวข้างหลังถึงน่อง + ปกตั้ง + ซับในแดง */
+      const cape = box(.6,.86,.05, col,.03); cape.position.set(0,.55,-.22); cape.rotation.x = .08; rig.add(cape);
+      const lin = box(.54,.8,.02, 0xd84a5a,.01); lin.position.set(0,.56,-.19); lin.rotation.x = .08; rig.add(lin);
+      [-1,1].forEach(s=>{ const cl = box(.24,.22,.04, col,.03); cl.position.set(.18*s,1.08,-.14);
+        cl.rotation.set(-.35, .45*s, .2*s); rig.add(cl); });
+      const clasp = sphere(.045, 0xffd54f, 8); clasp.position.set(0,.98,.18); rig.add(clasp);
+      break; }
+    case 15: {                                       /* เป้ผีน้อย — ผีตัวกลมสีขาวเกาะหลัง หน้ายิ้มหันออก */
+      const bd = sphere(.23, 0xf7f3ff, 14); bd.scale.set(1,1.1,.8); bd.position.set(0,.8,-.3); rig.add(bd);
+      const hem = cyl(.23,.25,.2, 0xf7f3ff, 14); hem.scale.z = .8; hem.position.set(0,.6,-.3); rig.add(hem);
+      [-1,1].forEach(s=>{ const e = sphere(.035, 0x3b3348, 8); e.scale.z = .5; e.position.set(.08*s,.86,-.47); rig.add(e);
+        const ch = sphere(.03, 0xffb3c7, 8); ch.scale.z = .4; ch.position.set(.14*s,.78,-.46); rig.add(ch);
+        const arm = sphere(.06, 0xf7f3ff, 8); arm.position.set(.24*s,.74,-.28); rig.add(arm); });
+      const bow = box(.1,.06,.03, col,.02); bow.position.set(0,1.0,-.3); rig.add(bow);
       break; }
   }
 }
@@ -1142,6 +1243,45 @@ function addHoldItem(piv, style, col){
       const pole = cyl(.012,.012,.66, 0xd7a86e, 8); pole.position.y = .32; g.add(pole);
       const fl = box(.24,.16,.02, col,.02); fl.position.set(.13,.56,0); g.add(fl);
       const st = sphere(.03, 0xffd54f, 8); st.position.y = .67; g.add(st);
+      break; }
+    /* ---------- 🎃 ฮาโลวีน (ข้อ 58) — ต่อท้ายเท่านั้น ---------- */
+    case 18: {                                       /* ถังขนมฟักทอง — ห้อยใต้มือด้วยหูหิ้ว + หน้ายิ้ม + ขนมล้นปาก */
+      g.rotation.x -= .35;
+      const PC = 0xf08a24;
+      const pk = sphere(.14, PC, 14); pk.scale.set(1.1,.9,1); pk.position.y = -.2; g.add(pk);
+      const rim = cyl(.1,.1,.03, petShade(PC,.8), 12); rim.position.y = -.08; g.add(rim);
+      const hd = torus(.1,.012, 0x4a3b32, 12); hd.position.y = -.04; g.add(hd);
+      [-1,1].forEach(s=>{ const e = cone(.025,.035, 0x3b2a1d, 3); e.rotation.x = Math.PI/2; e.position.set(.05*s,-.17,.15); g.add(e); });
+      const m = box(.1,.02,.02, 0x3b2a1d,.005); m.position.set(0,-.24,.15); g.add(m);
+      [0xff6b9a,0x7ec4f5,col].forEach((c,i)=>{ const cd = sphere(.03, c, 6); cd.position.set(-.04+i*.04,-.06,0); g.add(cd); });
+      break; }
+    case 19: {                                       /* ไม้กวาดแม่มด — ด้ามไม้ + ฟักทองจิ๋วที่ปลายด้าม + พู่ฟางบานเป็นเส้นๆ + เชือกมัด 2 เส้น */
+      /* ⚠ ห้ามเอียงออกข้าง (แกน z) — ด้ามพาดเข้าไปในลำตัวจนมองไม่เห็น (เห็นจากภาพจริง)
+         🎨 ทรงรอบ 2 (ผู้ใช้แจ้ง "ดูไม่ค่อยเป็นไม้กวาด"): เดิมเป็นกรวยทึบก้อนเดียว = ดูเป็นไอศกรีม
+            ⇒ พู่บานกว้างปลาย + เส้นฟางแตกออกรอบนอก + เชือกมัดคอ 2 เส้น · ปลายด้ามมีฟักทอง (ผู้ใช้สั่ง) */
+      /* 🧹 รอบ 4: พู่ไม้กวาดอยู่ "ข้างหลัง" ตัว ด้ามเฉียงขึ้นมาข้างหน้า (รอบ 3 เคยเป็นท่ากวาดพื้นพู่อยู่หน้าเท้า)
+         เอียง ~69° ⇒ ปลายขนสูงจากพื้น ~.15 แม้แขนแกว่งตอนเดิน · ลองเทียบ 4 ท่าจากภาพจริงแล้ว ท่านี้อ่านออกว่าเป็นไม้กวาดที่สุด */
+      g.rotation.set(1.2, 0, -CH_ARM_T - .12);   /* x บวก = พู่ไปข้างหลังตัว (ผู้ใช้สั่ง 2026-09-19) */
+      const ST = 0xe8c874, ST2 = 0xd8ae52;
+      const st = cyl(.024,.028,.82, 0x8d6e4a, 8); st.position.y = .1; g.add(st);
+      const pk = sphere(.07, 0xf08a24, 10); pk.scale.set(1.15,.9,1.15); pk.position.y = .55; g.add(pk);
+      const pst = cyl(.012,.016,.05, 0x5b8a3a, 6); pst.position.y = .62; g.add(pst);
+      const neck = cyl(.05,.07,.1, ST, 10); neck.position.y = -.33; g.add(neck);
+      const bush = cyl(.07,.17,.26, ST, 12); bush.position.y = -.5; g.add(bush);
+      /* เส้นฟาง = ขีดสั้นๆ ที่ปลายพู่เท่านั้น (รอบ 3: เดิมแท่งยาว .28 × 10 เส้นกางออก ⇒ เห็นเป็นก้านยื่นเต็มไปหมด — ผู้ใช้แจ้ง) */
+      /* ⚠ ทิศกาง: ปลายล่างต้องออกนอกตามพู่ที่บานลง ⇒ rotation.z = +cos·θ · rotation.x = −sin·θ
+         (รอบก่อนใส่เครื่องหมายกลับ ⇒ ปลายเส้นหุบเข้าหาแกน สวนทางกับพู่ + จมอยู่ในพู่ — ผู้ใช้แจ้ง)
+         วางที่ขอบล่างของพู่ (r .15 · ใต้ก้นพู่) ให้โผล่พ้นออกมาเป็นปลายฟางชัดๆ */
+      for(let k=0;k<9;k++){ const a = k/9*Math.PI*2;
+        const f = box(.022,.15,.022, k%2 ? ST : ST2, .006);
+        f.position.set(Math.cos(a)*.15, -.68, Math.sin(a)*.15); f.rotation.set(-Math.sin(a)*.28, 0, Math.cos(a)*.28); g.add(f); }
+      [-.3, -.37].forEach(y=>{ const t = cyl(.075,.075,.035, col, 12); t.position.y = y; g.add(t); });
+      break; }
+    case 20: {                                       /* 🍬 ไม้กายสิทธิ์ฟักทอง (แลกด้วยท็อฟฟี่) */
+      const st = cyl(.016,.016,.5, 0x6b4a8a, 8); st.position.y = .18; g.add(st);
+      const pk = sphere(.07, 0xf08a24, 10); pk.scale.set(1.15,.95,1); pk.position.y = .47; g.add(pk);
+      const stem = cyl(.01,.012,.05, 0x5b8a3a, 6); stem.position.y = .55; g.add(stem);
+      [[.08,.4],[-.07,.5],[.06,.58]].forEach(([x,y])=>{ const sp = sphere(.018, 0xffe07a, 6); sp.position.set(x,y,.02); g.add(sp); });
       break; }
   }
 }

@@ -64,6 +64,25 @@ function isSceneryPropTile(x, z){
       || (x>=STAGE.x0 && x<=STAGE.x1 && z>=STAGE.z0 && z<=STAGE.z1)
       || isLampTile(x, z) || isHedgeTile(x, z)   /* เสาไฟ/แนวพุ่มไม้จองช่องไว้ ของฉากสุ่มห้ามงอกทับ */
       || hit(CAMP_PROPS) || hit(POT_SPOTS) || (x===CAMP_FIRE.x && z===CAMP_FIRE.z);
+  /* ⚠ **จงใจไม่เช็คของประดับเทศกาลที่นี่** — ถ้าช่องที่กันไว้ไปตรงกับจุดที่ตัวสุ่มต้นไม้เคยเลือก
+       ลำดับสุ่มจะเลื่อน = ป่าทั้งเมืองเปลี่ยนตำแหน่งตามเทศกาล (ของเด็กบางชิ้นอิงตำแหน่งต้นไม้)
+     ⇒ ของประดับต้องวางบน "ช่องเดินได้ของเมืองปกติ" เท่านั้น — เทส FS คุมไว้ */
+}
+/* 🎉 ชุดชาวบ้านช่วงเทศกาล — ไฟล์เทศกาลคืน `{…ทับค่าหน้าตา, fest:<ชื่อชุด>}` หรือ null (= ชุดเดิม)
+   ⚠ ห้ามแก้ `d.look` ตรงๆ (NPC_DEFS แชร์ทั้งเกม) — คืน object ใหม่เสมอ */
+function festLook(d){
+  const base = d.look || {};
+  const ov = festCall('npc', null, d.id, base, d);
+  return (ov && typeof ov === 'object') ? Object.assign({}, base, ov) : base;
+}
+/* 🎉 ของประดับเทศกาล: `props:[{k, x, z, r?, y?, b?}]` ในไฟล์เทศกาล (อ่านครั้งเดียว · ไม่มีเทศกาล = []) */
+let _festProps = null;
+function festProps(){
+  if(_festProps) return _festProps;
+  const raw = festGet('props', []);
+  _festProps = (Array.isArray(raw) ? raw : []).filter(p => p && typeof p.x === 'number' && typeof p.z === 'number'
+    && p.x >= 0 && p.z >= 0 && p.x < OUT_W && p.z < OUT_D);
+  return _festProps;
 }
 
 /* ---------- ที่นั่งของฉากตายตัว (ม้านั่ง + เก้าอี้ผ้าใบชายหาด) ----------
@@ -306,6 +325,31 @@ let hShadows = false;
 const FURN = (typeof window.HOUSE_FURNITURE === 'function')
   ? window.HOUSE_FURNITURE({THREE, box, ball:sphere, cyl, cone, torus, mat:toonMat, shade:petShade})
   : {items:[], byId:{}, cats:{in:[], out:[]}};
+
+/* 🎉 ระบบเทศกาล (ข้อ 58) — ส่งชุดเครื่องมือ 3D ให้ไฟล์เทศกาลใช้วาดของประดับ/หมวกชาวบ้าน
+   ⚠ ไม่มี HouseEvent (โหลดไม่ได้) = ทุกจุดที่ถาม `fest*()` ได้ค่าเหมือนไม่มีเทศกาล */
+const HEV = window.HouseEvent || null;
+if(HEV) HEV.setKit({THREE, box, sphere, ball:sphere, cyl, cone, torus, mat:toonMat, shade:(c,f)=>petShade(c,f),
+                    merge:g=>mergeDecorGroup(g)});
+function festGet(key, fb){ return HEV ? HEV.get(key, fb) : fb; }
+/* 🎉 NPC เทศกาล (`npcs:[{id, name, x, z, look, lines, exchange?}]`) — ต่อท้ายรายชื่อชาวบ้านตั้งแต่ตอนโหลด
+   ยืนประจำที่ + บล็อกช่องตัวเองผ่าน FEST_NPC_TILES (เฉพาะกริดเดินจริง) · **ไม่แตะ NPC_STAND/NPC_TILES** (ป่าจะขยับ)
+   ไม่ติดธง quest ⇒ ไม่ถูกแจกเควสต์ · หายไปเองเมื่อเทศกาลปิด (ไม่มีอะไรถูกบันทึก) */
+var FEST_NPC_TILES = [];
+(function festNpcs(){
+  const list = HEV ? HEV.get('npcs', []) : [];
+  if(!Array.isArray(list)) return;
+  list.forEach(d0=>{
+    if(!d0 || !d0.id || typeof d0.x !== 'number' || typeof d0.z !== 'number') return;
+    if(NPC_DEFS.some(n => n.id === d0.id)) return;
+    const d = Object.assign({lines:['สวัสดีจ้ะ!']}, d0, {quest:false, look: npcFaceVariety(d0.id, d0.look || {})});
+    NPC_DEFS.push(d);
+    if(NPCS !== NPC_DEFS) NPCS.push(d);
+    if(!d.roam && !d.route) FEST_NPC_TILES.push([d.x, d.z]);     /* ⚠ ไม่ใช่ NPC_TILES — ดูเหตุผลที่ buildOutGrid · คนเดินเล่นไม่บล็อกช่อง */
+  });
+})();
+function festCall(key, fb){ return HEV ? HEV.call.apply(HEV, arguments) : fb; }
+function festShows(ev, kind, key){ return HEV ? HEV.shows(ev, kind, key) : !ev; }
 
 /* ของเล่นสัตว์เลี้ยงเฟส 12.1 (js/house-pet-toys.js โหลดก่อนไฟล์นี้) — โมเดล + ท่าเล่นประจำชิ้น
    ⚠ **ไม่มีไฟล์นี้ก็ต้องไม่พัง** — ของเล่นที่หา spec ไม่เจอจะถอยไปใช้ท่าลูกบอลเดิมให้เอง
@@ -715,6 +759,8 @@ function buildOwlMascot(){
 
   u.piv = piv;
   g.userData.owl = u;
+  /* 🎉 เทศกาลแต่งตัวมาสคอตได้ (`owlMascot(kit, piv, u)` — ใส่ของลง piv ให้เด้งตามตัว) · ไม่มีเทศกาล = ตัวเดิม */
+  festCall('owlMascot', null, piv, u);
   return g;
 }
 
@@ -2547,7 +2593,10 @@ function pickFlowerNear(cx, cz, rad, self){
 function initButterflies(){
   butterflies = [];
   for(let i=0; i<BUTTERFLY_MAX; i++){
-    const g = buildButterfly(BUTTERFLY_PALETTE[i % BUTTERFLY_PALETTE.length]);
+    /* 🎉 เทศกาลเปลี่ยนผีเสื้อเป็นตัวอื่นได้ (ฮาโลวีน = หิ่งห้อย) — ต้องคืน group ที่มี userData.wings (ปีก 2 ข้าง) */
+    const fb = festCall('butterfly', null, i);
+    const g = (fb && fb.isObject3D && fb.userData && Array.isArray(fb.userData.wings)) ? fb
+            : buildButterfly(BUTTERFLY_PALETTE[i % BUTTERFLY_PALETTE.length]);
     g.visible = false;
     worldGroup.add(g);
     butterflies.push({g, home:null, next:null, blend:1, ph:Math.random()*6.28, rest:0,
@@ -4479,6 +4528,10 @@ function buildVillager(lk, animated){
     [0,1].forEach(i=>{ const st = box(.1,.1,.025,0xffd54f,.01); st.rotation.z = i ? .78 : 0;
       st.position.set(.25,.96,.12); hold.add(st); });
   }
+  /* 🎉 ชุดเทศกาล (ข้อ 58 · H4) — ไฟล์เทศกาลเติมหมวก/ผ้าคลุม/ของถือลงชิ้นส่วนที่ให้ไป
+     ⚠ ของที่เติม **ห้ามตั้ง userData** ไม่งั้น mergeDecorGroup ยกเลิกการรวม (คนละ ~30 draw call)
+     ⚠ ใส่ `lk.fest` เฉพาะคนที่ไฟล์เทศกาลแต่งให้ (ดู festLook) — คนอื่นไม่ถูกแตะเลย */
+  if(lk.fest) festCall('dressNpc', null, lk.fest, {head, core, hold, lk, shirt, pants, girl, skin});
   /* ⚠ ต้องล้าง "ค่าชั่วคราวตอนสร้าง" ทิ้งก่อน merge เสมอ —
      hairShell/addHatHair จด `_hairTop`/`_hairW` ไว้บน head.userData ให้หน้าม้ากับหมวกอ้างอิงตอนประกอบร่าง
      แต่ `mergeDecorGroup()` **ยกเลิกการรวมทันทีที่เจอ userData บนลูกตัวใดตัวหนึ่ง** (กันไปโดนบานพับ/หลอดไฟ)
@@ -4509,7 +4562,7 @@ function buildVillager(lk, animated){
    ต่างกันแค่ไม่ใส่ PointLight ทีละต้น เพราะเสาไฟฉากมีหลายสิบต้น จะหนักเครื่องเด็ก
    → ใช้วงแสงนวลบนพื้นแทนแสงจริงที่ตกกระทบ
    วัสดุ 2 ชิ้นนี้ใช้ร่วมกันทุกต้นและกันไม่ให้ถูก merge รวม (userData.noMerge) → ปรับทีเดียวติด/ดับทั้งเมือง */
-const STREET_BULB = 0xfff59d;              /* สีโคมชุดเดียวกับเสาไฟตกแต่งบ้าน */
+const STREET_BULB = ((festGet('lamp', null) || {}).bulb) || 0xfff59d;   /* สีโคมชุดเดียวกับเสาไฟตกแต่งบ้าน (🎉 เทศกาลเปลี่ยนสีได้) */
 const STREET_LIGHT_N = 12;                 /* ดวงไฟจริงมีแค่ 12 ดวง สร้างตอนเข้าฉากครั้งเดียว แล้ววนย้ายไปเสาที่ใกล้เด็กที่สุด
                                               (เสาไฟมี 37 ต้น ถ้าใส่ PointLight ต้นละดวงจะหนักเครื่องเกินไป — ทุกดวงคิดค่าทุกเฟรม
                                               ไม่ว่าจะหรี่ไฟอยู่หรือไม่) เลข 12 มาจากการนับเสาที่อยู่ในรัศมีแสง (18 ช่อง)
@@ -4539,7 +4592,7 @@ function initStreetLights(parent){
   streetLampLights.forEach(li => { if(li.parent) li.parent.remove(li); });
   streetLampLights = [];
   for(let i=0; i<STREET_LIGHT_N; i++){
-    const li = new THREE.PointLight(0xfff2b0, 0, 5.5, 1.6);   /* ค่าเดียวกับเสาไฟ decor เป๊ะ (color/dist/decay ตาม lamp-post ใน house-furniture.js) */
+    const li = new THREE.PointLight(((festGet('lamp', null) || {}).light) || 0xfff2b0, 0, 5.5, 1.6);   /* ค่าเดียวกับเสาไฟ decor เป๊ะ (color/dist/decay ตาม lamp-post ใน house-furniture.js) */
     li.castShadow = false;                 /* เงาจากไฟเสาหนักเกินไป ใช้แค่แสงนวลพอ */
     li.position.set(0, -50, 0);            /* ยังไม่มีเสาที่ใกล้ → ซุกไว้ใต้พื้นแล้วหรี่เป็น 0 */
     li.userData.k = 0; li.userData.post = null; li.userData.want = null;   /* ตัวหรี่ของดวงนี้ / เสาที่อยู่ตอนนี้ / เสาที่จะย้ายไป */
@@ -4770,16 +4823,31 @@ function buildStaticScenery(){
   seatMap.clear();
   wildLayout().forEach(rec=>{
     const item = FURN.byId[rec.id]; if(!item) return;
-    const g = new THREE.Group();
+    /* 🎉 ต้นไม้/พุ่ม/เห็ดของฉาก (ไม่ใช่ของที่เด็กซื้อ) เปลี่ยนทรงตามเทศกาลได้ — ตำแหน่งเดิมทุกต้น */
+    const sw = festCall('swap', null, 'wild', {id:rec.id, x:rec.x, z:rec.z, col:rec.col|0, tall: WILD_TALL.includes(rec.id)});
+    const g = (sw && sw.isObject3D) ? sw : new THREE.Group();
     const pal = item.colors || [0x8fd06c];
-    try { item.build(g, pal[(rec.col||0) % pal.length], decorKit(), rec); }
-    catch(err){ console.error('wild build', rec.id, err); }
+    if(!(sw && sw.isObject3D)){
+      try { item.build(g, pal[(rec.col||0) % pal.length], decorKit(), rec); }
+      catch(err){ console.error('wild build', rec.id, err); }
+    }
     g.position.copy(decorWorldPos('out', item, {x:rec.x, z:rec.z}, rec.rot||0));
     g.rotation.y = (rec.rot||0) * Math.PI/2;
     mergeCollectFx(g, parts, chunkKeyOf(rec.x, rec.z));
+    /* 🎉 ของแต่งข้างต้นไม้ (ผีน้อยแอบ/ฟักทองโคนต้น) — ไม่บล็อกช่องเพิ่ม ไม่ขยับต้นไม้ */
+    const td = festCall('tree', null, {x:rec.x, z:rec.z, id:rec.id, tall: WILD_TALL.includes(rec.id)});
+    if(td && td.isObject3D){ td.position.set(g.position.x, 0, g.position.z); mergeCollectFx(td, parts, chunkKeyOf(rec.x, rec.z)); }
   });
+  festSigns = [];
   VILLAGE_LOTS.forEach(lot=>{
-    mergeCollectFx(buildLotBuilding(lot), parts, chunkKeyOf(lot.x0, lot.z0));
+    const bg = buildLotBuilding(lot);
+    /* 🎉 ป้าย "มีของเทศกาลขาย" ลอยเหนือร้าน — คำนวณจากของที่ขายจริง (HouseShop.festShops) ไม่ฮาร์ดโค้ดร้าน */
+    if(festShopIds().indexOf(lot.id) >= 0){
+      const top = new THREE.Box3().setFromObject(bg).max.y;
+      const sp = festShopSign();
+      if(sp){ sp.position.set(outWX((lot.x0+lot.x1)/2), top + .95, outWZ((lot.z0+lot.z1)/2)); festSigns.push(sp); }
+    }
+    mergeCollectFx(bg, parts, chunkKeyOf(lot.x0, lot.z0));
   });
   mergeCollectFx(buildFountain(), parts, chunkKeyOf(FOUNTAIN.x0, FOUNTAIN.z0));
   /* แปลงผักฟาร์ม: ร่องละ 2 ต้น เยื้องกันเล็กน้อยให้ดูเป็นแถวปลูกจริง */
@@ -4942,9 +5010,19 @@ function buildStaticScenery(){
     mergeCollectFx(pr, parts, chunkKeyOf(x, z));
   });
   POT_SPOTS.forEach(([x,z])=>{                       /* กระถางต้นไม้ตั้งพื้นตามซอกข้างร้าน */
-    const pt = buildPotPlant(x, z);
+    const psw = festCall('swap', null, 'pot', {x, z});             /* 🎉 กระถางริมทางตามเทศกาล */
+    const pt = (psw && psw.isObject3D) ? psw : buildPotPlant(x, z);
     pt.position.set(outWX(x), 0, outWZ(z));
     mergeCollectFx(pt, parts, chunkKeyOf(x, z));
+  });
+  /* 🎉 ของประดับเทศกาล (ข้อ 58 · H3) — ไฟล์เทศกาลวาด เรา merge รวมกับฉากเป็นก้อนตาม chunk
+     ⚠ ตัวที่วาดไม่ได้/พังถูกข้ามทีละชิ้น ไม่ล้มทั้งเมือง · ไม่มีเทศกาล = ไม่มีอะไรเลย */
+  festProps().forEach(rec=>{
+    const pr = festCall('prop', null, rec.k, rec);
+    if(!pr || !pr.isObject3D) return;
+    pr.position.set(outWX(rec.x), (rec.y || 0), outWZ(rec.z));
+    pr.rotation.y = (rec.r || 0) * Math.PI/2;
+    mergeCollectFx(pr, parts, chunkKeyOf(rec.x, rec.z));
   });
   /* ท่าน้ำทั้งหมด (ในบ่อ + ในทะเล) — **ปูทีละช่องจากผังเดียวกับกริดเดินได้**
      ⚠ ห้ามกลับไปสร้างเป็นแถบยาวแล้วหมุน (หมุนแล้ว +x → −z ทำให้ท่าทะเลเหลื่อมไป 3 ช่อง)
@@ -4972,7 +5050,8 @@ function buildStaticScenery(){
   });
   /* แนวพุ่มไม้ตีขอบเมือง (ริมแม่น้ำ/ขอบโซน) */
   HEDGE_TILES.forEach(([x,z])=>{
-    const hb = buildHedgeBush(x, z);
+    const hsw = festCall('swap', null, 'hedge', {x, z});          /* 🎉 แนวพุ่มไม้ตามเทศกาล */
+    const hb = (hsw && hsw.isObject3D) ? hsw : buildHedgeBush(x, z);
     hb.position.set(outWX(x), 0, outWZ(z));
     mergeCollectFx(hb, parts, chunkKeyOf(x, z));
   });
@@ -4984,6 +5063,8 @@ function buildStaticScenery(){
     lp.position.set(outWX(x), 0, outWZ(z));
     streetLampPos.push({x: lp.position.x, z: lp.position.z});   /* จำตำแหน่งไว้ให้ดวงไฟจริงย้ายไปหา */
     mergeCollectFx(lp, parts, chunkKeyOf(x, z));
+    const ld = festCall('lamp', null, {x, z});          /* 🎉 ของแต่งเสาไฟ (ใยแมงมุม/แมงมุม/ธง) */
+    if(ld && ld.isObject3D){ ld.position.copy(lp.position); mergeCollectFx(ld, parts, chunkKeyOf(x, z)); }
   });
   BENCH_SPOTS.forEach(([x,z,rot])=>{
     const bn = buildBench();
@@ -5012,7 +5093,9 @@ function buildStaticScenery(){
     });
   }
   FLOWER_BEDS.forEach((b,i)=>{                       /* แปลงดอกไม้หน้าลานกิจกรรม */
-    mergeCollectFx(buildFlowerBed(b, i), parts, chunkKeyOf(b.x0, b.z0));
+    const sw = festCall('swap', null, 'bed', {x0:b.x0, x1:b.x1, z0:b.z0, z1:b.z1, i});   /* 🎉 กระบะเดิม ของข้างในเปลี่ยน */
+    if(sw && sw.isObject3D) sw.position.set(outWX((b.x0+b.x1)/2), 0, outWZ((b.z0+b.z1)/2));
+    mergeCollectFx((sw && sw.isObject3D) ? sw : buildFlowerBed(b, i), parts, chunkKeyOf(b.x0, b.z0));
   });
   /* ---------- สระว่ายน้ำของโรงแรม ---------- */
   const pdW = POOL_DECK.x1 - POOL_DECK.x0 + 1, pdD = POOL_DECK.z1 - POOL_DECK.z0 + 1;
@@ -5053,7 +5136,11 @@ function buildStaticScenery(){
      ผังทั้งหมดคิดที่ fieldFlowerPlan() ที่เดียว (ใช้ร่วมกับตอนสร้างกริดทางเดิน)
      'field' = ทุ่ง/สวนดอกไม้ (เดินเหยียบไม่ได้) · 'path' = ทางเดินกลางทุ่ง · 'sprig' = ดอกไม้ริมทาง (เดินได้) */
   (fieldPlanCache || fieldFlowerPlan(outGrid)).forEach(f=>{
-    const g2 = f.kind==='path' ? buildFieldPath(f.x, f.z)
+    /* 🎉 เทศกาลสลับของในทุ่งได้ทีละช่อง (`swap(kit, kind, rec)` · kind = sun/field/sprig/path)
+       ⚠ ช่องเดิม ชนิดเดิม (ยังบล็อก/เดินได้เหมือนเดิม) ⇒ ทางเดินกับป่าไม่เปลี่ยนตามเทศกาล */
+    const sw = festCall('swap', null, f.kind, f);
+    const g2 = (sw && sw.isObject3D) ? sw
+             : f.kind==='path' ? buildFieldPath(f.x, f.z)
              : f.kind==='sun'  ? buildSunflowers(f.x, f.z)
              : buildFieldFlowers(f.x, f.z, f.opt);
     g2.position.set(outWX(f.x), 0, outWZ(f.z));
@@ -5070,15 +5157,19 @@ function buildStaticScenery(){
   fsg.position.set(outWX(FLOWER_FIELD.x0 + 1) + .15, 0, outWZ(FLOWER_FIELD_PATH - 1) + .2);
   mergeCollectFx(fsg, parts, chunkKeyOf(FLOWER_FIELD.x0, FLOWER_FIELD.z0));
   flowerTiles().forEach(([x,z],i)=>{
-    const fl = new THREE.Group();
-    const stem = new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.18,6), toonMat(0x4caf50));
-    stem.position.y = .09; fl.add(stem);
-    const bl = sphere(.07, [0xff8fb3,0xffd54f,0xb388ff,0xff8a65][i%4], 8); bl.position.y = .2; fl.add(bl);
+    const fsw = festCall('swap', null, 'flower', {x, z, i});       /* 🎉 ดอกไม้เดี่ยวริมทางตามเทศกาล */
+    const fl = (fsw && fsw.isObject3D) ? fsw : new THREE.Group();
+    if(!(fsw && fsw.isObject3D)){
+      const stem = new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.18,6), toonMat(0x4caf50));
+      stem.position.y = .09; fl.add(stem);
+      const bl = sphere(.07, [0xff8fb3,0xffd54f,0xb388ff,0xff8a65][i%4], 8); bl.position.y = .2; fl.add(bl);
+    }
     fl.position.set(outWX(x)+.22, 0, outWZ(z)-.18);
     mergeCollectFx(fl, parts, chunkKeyOf(x, z));
     flowerSet.add(x + ',' + z);
   });
   flushMergedParts(parts, worldGroup);
+  festSigns.forEach(sp => worldGroup.add(sp));         /* 🎉 ป้ายเทศกาล (sprite ไม่ผ่าน merge) */
   initStreetLights(worldGroup);                        /* จองดวงไฟจริงตอนเข้าฉากครั้งเดียว */
   refreshStreetLamps(true);      /* เข้าฉากครั้งแรก: ตั้งไฟเสาให้ตรงธีมทันที ไม่ต้อง fade */
 }
@@ -5133,6 +5224,14 @@ function buildOutGrid(noWild){
     if(grid[z][x]===0 && (isPenFenceTile(x, z) || isSchoolFenceTile(x, z) || inBox(STAGE, x, z) || inFlowerBed(x, z)
        || inPool(x, z))) grid[z][x] = 3;
   if(grid[SCHOOL_FLAG.z] && grid[SCHOOL_FLAG.z][SCHOOL_FLAG.x]===0) grid[SCHOOL_FLAG.z][SCHOOL_FLAG.x] = 3;   /* เสาธงหน้าโรงเรียน */
+  /* 🎉 ของประดับเทศกาลที่ติด `b:1` + NPC เทศกาล บล็อกช่องตัวเอง — **เฉพาะกริดเดินจริง (`!noWild`)**
+     ⚠ ห้ามอยู่ในกริดฐานที่ใช้คำนวณป่า (`buildOutGrid(true)` ใน relieveWildPinch) — ช่องที่บล็อกเพิ่ม
+       ทำให้เกิดคอขวดใหม่ ตัวแก้คอขวดจะถอน/ปลูกต้นไม้ต่างจากเดิมเป็นทอดๆ ทั่วแผนที่
+       (เจอจากเทส FS14 2026-09-19: ของฉาก 13 ช่องย้ายที่ช่วงเทศกาล) */
+  if(!noWild){
+    festProps().forEach(rec=>{ if(rec.b && grid[rec.z] && grid[rec.z][rec.x]===0) grid[rec.z][rec.x] = 3; });
+    FEST_NPC_TILES.forEach(([x,z])=>{ if(grid[z] && grid[z][x]===0) grid[z][x] = 3; });
+  }
   FARM_PROPS.concat(BANNER_POLES, BENCH_SPOTS, CART_SPOTS, CARPENTER_PROPS, POOL_PROPS, PET_PEN_PROPS, POT_SPOTS)
     .forEach(([x,z])=>{ if(grid[z] && grid[z][x]===0) grid[z][x] = 3; });
   /* ป้ายเมนูสามเหลี่ยมหน้าร้านอาหาร: ตัวป้ายตั้งพื้นเต็มช่อง ต้องบล็อกด้วย ไม่งั้นเดินทะลุป้ายได้ */
@@ -5221,11 +5320,19 @@ function buildWorld(){
     m4.makeTranslation(outWX(x), -.12, outWZ(z));
     inst[key].setMatrixAt(idx[key]++, m4);
   }
+  /* 🎉 สีพื้นเทศกาล (`ground:{g1,g2,s1,s2,s3,water}`) — ⚠ clone ก่อนเสมอ วัสดุ toonMat แคชรวมทั้งเมือง
+     (เขียวหญ้า 0x8fd06c ถูกใช้กับของอื่นอีกหลายจุด เปลี่ยนตรงๆ แล้วของเด็กจะเปลี่ยนสีตาม) */
+  const festGround = festGet('ground', null);
+  if(festGround) Object.keys(inst).forEach(k=>{
+    if(typeof festGround[k] !== 'number') return;
+    inst[k].material = inst[k].material.clone();
+    inst[k].material.color.setHex(festGround[k]);
+  });
   Object.values(inst).forEach(im=>{ if(!im.count) return;
     im.instanceMatrix.needsUpdate = true; im.receiveShadow = hShadows; worldGroup.add(im); });
   /* น้ำเป็นผืนเดียวยาวตลอดคลอง (เดิมเป็นบล็อกต่อช่อง เห็นรอยต่อเป็นตารางไม่เหมือนน้ำ) */
   /* ทึบแสง — เดิมโปร่ง .9 พอผืนน้ำ 2 ผืนซ้อนกันตรงรอยต่อ (คลองส่งน้ำ×แม่น้ำ×บ่อ) สีจะเข้มกว่าที่อื่นเป็นแถบ */
-  const waterMat = new THREE.MeshToonMaterial({color:0x6cc6e8, gradientMap});
+  const waterMat = new THREE.MeshToonMaterial({color:(festGround && typeof festGround.water === 'number') ? festGround.water : 0x6cc6e8, gradientMap});
   const waterMesh = new THREE.Mesh(new THREE.BoxGeometry(RIVER_X.length, .14, OUT_D), waterMat);
   waterMesh.position.set(outWX((RIVER_X[0]+RIVER_X[RIVER_X.length-1])/2), -.25, 0);
   worldGroup.add(waterMesh);
@@ -5679,9 +5786,14 @@ let lightLerp = null;
 function lightTargets(night){
   /* ck/cf = ไฟส่องแท่นหน้าแต่งตัว/เลือกสัตว์เลี้ยง — กลางวันปิดสนิท (ฉากสว่างพออยู่แล้ว)
      กลางคืนเปิดเป็นไฟสปอตอุ่นๆ ไม่งั้นเด็กมองสีเสื้อ/สีขนไม่ออกเลย */
-  return night
-    ? {hi:.55, di:.5,  ck:.85, cf:.45, hc:new THREE.Color(0x8fa3d9), hg:new THREE.Color(0x39406b), dc:new THREE.Color(0xbcd0ff)}
-    : {hi:.62, di:.68, ck:0,    cf:0,  hc:new THREE.Color(0xfff6e0), hg:new THREE.Color(0xcde8b0), dc:new THREE.Color(0xffffff)};
+  const t = night
+    ? {hi:.55, di:.5,  ck:.85, cf:.45, hc:0x8fa3d9, hg:0x39406b, dc:0xbcd0ff}
+    : {hi:.62, di:.68, ck:0,    cf:0,  hc:0xfff6e0, hg:0xcde8b0, dc:0xffffff};
+  /* 🎉 เทศกาลทับได้ทีละค่า (`light:{night:{hc,…}, day:{…}}`) — ไม่ใส่ = ค่าเดิม */
+  const ov = (festGet('light', null) || {})[night ? 'night' : 'day'];
+  if(ov) Object.keys(t).forEach(k => { if(typeof ov[k] === 'number') t[k] = ov[k]; });
+  return {hi:t.hi, di:t.di, ck:t.ck, cf:t.cf,
+          hc:new THREE.Color(t.hc), hg:new THREE.Color(t.hg), dc:new THREE.Color(t.dc)};
 }
 function applyCreatorLights(ck, cf){
   if(creatorKeyLight)  creatorKeyLight.intensity  = ck;
@@ -6011,6 +6123,18 @@ function questGuideTile(){
   }
   if(walkQuest.target === 'catch'){
     if(catchDone()) return npc();
+    /* 🎉 festvisit — ชี้ไปหาคนในรายชื่อที่ยังไม่ได้ไปคุย **คนที่ใกล้ที่สุด** */
+    const talkLeft = walkQuest.need.filter(r => r.k === 'talk' && catchGot(r) < r.n);
+    if(talkLeft.length){
+      const me = hChar.tile || {x:0, z:0};
+      let best = null, bd = 1e9;
+      talkLeft.forEach(r=>{
+        const n = NPCS.find(v => v.id === r.id); if(!n) return;
+        const dd = Math.abs(n.x - me.x) + Math.abs(n.z - me.z);
+        if(dd < bd){ bd = dd; best = {x:n.x, z:n.z}; }
+      });
+      if(best) return best;
+    }
     /* ยังทำไม่ครบ → ชี้ไปจุดตกปลาของแหล่งน้ำที่สั่งไว้ (งานเก็บของมีตัวเลือกของตัวเองด้านล่าง) */
     if(walkQuest.need.some(r => r.k === 'fish')){
       const sea = walkQuest.where === 'sea';
@@ -6504,6 +6628,8 @@ function buildCreatorRows(cfg){
     chips.className = 'house-chip-wrap';
     const n = row.type==='color' ? row.colors.length : (row.type==='num' ? row.n : row.options.length);
     for(let i=0;i<n;i++){
+      /* 🎉 ชุดเทศกาลที่ยังไม่มี + นอกเทศกาล = ไม่โชว์ (ซื้อไม่ได้อยู่แล้ว โชว์เป็นชิปล็อกเด็กจะงง) */
+      if(SHOP && SHOP.fitVisible && !SHOP.fitVisible(row.key, i) && cfg[row.key] !== i) continue;
       const b = document.createElement('button');
       b.className = 'house-chip' + (row.type==='color' ? ' house-chip-color' : '');
       b.type = 'button';
@@ -6801,6 +6927,8 @@ function dropLeaves(p, tall, base){
 }
 /* สีใบของชิ้นนั้น (ตามสีที่เด็กเลือกไว้) — ไม่มีก็ใช้เขียวมาตรฐาน */
 function leafColorOf(item, colIdx){
+  const fl = festGet('leafColors', null);                /* 🎉 ใบที่ร่วงตอนเขย่าต้นไม้ต้องสีเดียวกับทรงเทศกาล */
+  if(Array.isArray(fl) && fl.length) return fl[(colIdx||0) % fl.length];
   const pal = (item && item.colors) || [0x66c878];
   return pal[(colIdx||0) % pal.length];
 }
@@ -6896,11 +7024,14 @@ function talkToNpc(n){
     memLine = NEIGH.greeting(d.id) || '';
     if(memLine) NEIGH.bumpTalk(d.id);
   }
+  /* 🎉 คำทักเทศกาล (H8) — ต่อหน้าบทเดิม ไม่แทนที่ · ไม่ทับบทนกฮูกมาสคอต · ไฟล์เทศกาลเลือกเองว่าจะทักรอบไหน */
+  const festLine = d.mascot ? '' : String(festCall('greet', '', d.id, n.li) || '');
+  const pre = [festLine, memLine].filter(Boolean).join(' ');
   showTalkBubble($('house-npc-bubble'), d.id, d.icon || '🙂', d.name,
-                 memLine ? (memLine + ' ' + say[n.li]) : say[n.li]);
+                 pre ? (pre + ' ' + say[n.li]) : say[n.li]);
   /* ประโยคยาวให้ฟองคำพูดค้างนานขึ้น จะได้อ่านทัน */
   npcTalk = {n, until: performance.now()
-             + Math.max(3600, ((memLine ? memLine + ' ' : '') + (say[n.li] || '')).length * 130)};
+             + Math.max(3600, ((pre ? pre + ' ' : '') + (say[n.li] || '')).length * 130)};
   /* ตอนแตะเรียกคุย ตั้ง hold ไว้ 14 วิ (ยืนรอให้เด็กเดินมาถึง) — พอคุยจบแล้วต้องปล่อยให้เดินต่อทันที
      ไม่ใช่ยืนแข็งรอจนครบ 14 วิ (นกฮูกมาสคอตเห็นชัดสุดเพราะเดินได้ทั้งแผนที่) */
   n.hold = Math.max(0, (npcTalk.until - performance.now())/1000) + .4;
@@ -6923,6 +7054,14 @@ function talkToNpc(n){
   if(walkQuest && walkQuest.target === 'npc' && walkQuest.toNpc === d.id){
     setTimeout(()=>{ if(houseOpen && hMode==='world' && !editMode) walkQuestArrive('npc'); }, 320);
     return;
+  }
+  /* 🎉 เยี่ยมเพื่อนบ้านช่วงเทศกาล (festvisit · ข้อ 58) — แตะคุยกับคนในรายชื่อ = ได้ของ 1 ชิ้น
+     ⚠ นับเฉพาะคนในรายชื่อ (questCaught กรองให้) · คนที่สั่งงานไม่อยู่ในรายชื่อ (ไปตกสาขาส่งงานข้างล่าง) */
+  if(walkQuest && walkQuest.target === 'catch' && walkQuest.toNpc !== d.id && questCaught('talk', d.id)){
+    const row = walkQuest.need.filter(r => r.k === 'talk' && r.id === d.id)[0];
+    const V = festGet('visit', null);
+    if(typeof showToast === 'function')
+      showToast(row ? row.e : '🎉', (V && V.got) ? V.got(d.name) : ('ได้ของจาก' + d.name + 'แล้ว!'));
   }
   /* 🎣 งาน "ตกปลาไปส่ง" (2026-08-16): มาถึงตัวคนที่สั่งงานแล้ว — ครบแล้วจบงาน ยังไม่ครบก็บอกยอด
      ⚠ ต้อง `return` ทั้ง 2 ทาง ไม่งั้นการ์ดรับงานใหม่ของคนคนเดียวกันจะเด้งทับงานที่ทำค้างอยู่ */
@@ -6961,6 +7100,9 @@ function talkToNpc(n){
   /* พนักงานที่ดูแลร้าน (ธง `shop` ใน NPC_DEFS) — ทักทายเสร็จแล้วเปิดหน้าร้านให้เลย
      หน่วงไว้ให้อ่านฟองคำพูดทันก่อน แล้วค่อยเลื่อนกล่องร้านขึ้นมา */
   if(d.shop && SHOP) setTimeout(()=>{ if(houseOpen && hMode==='world' && !editMode) SHOP.open(d.shop); }, 900);
+  /* 🍬 NPC แลกของเทศกาล (ไฟล์เทศกาลเพิ่มมาเอง ธง `exchange`) — ทักทายแล้วเปิดแผงแลกของ */
+  if(d.exchange && window.HouseFestUI)
+    setTimeout(()=>{ if(houseOpen && hMode==='world' && !editMode) window.HouseFestUI.openExchange(); }, 700);
 }
 function updateNpcLabels(){
   const el = $('house-npc-bubble'); if(!el) return;
@@ -7674,6 +7816,9 @@ function buildNpcShadow(npcId){
   const def = npcDefById(npcId) || {};
   const lk = def.look || {};
   const p = [];
+  /* 🎉 ช่วงเทศกาลชาวบ้านแต่งชุด ⇒ เงาในโจทย์ต้องใส่ชุดเดียวกัน ไม่งั้นเด็กเทียบกับตัวจริงไม่ได้ */
+  const fl = festLook(def);
+  const festShadow = fl.fest ? String(festCall('npcShadow', '', fl.fest) || '') : '';
   /* ---- ทรงผม (ตัวแยกเงาที่ชัดที่สุด) ---- */
   const hair = lk.hair | 0;
   if(lk.girl || hair === 1)      p.push('<path d="M50 26c-16 0-24 11-24 24 0 12 3 22 6 30h8c-4-10-5-20-5-28 0-9 6-16 15-16s15 7 15 16c0 8-1 18-5 28h8c3-8 6-18 6-30 0-13-8-24-24-24z"/>');
@@ -7694,6 +7839,7 @@ function buildNpcShadow(npcId){
   else if(lk.prop === 'broom')  p.push('<rect x="80" y="60" width="4" height="52" rx="2"/><path d="M74 112h16l4 14H70z"/>');
   else if(lk.prop === 'book')   p.push('<path d="M74 92h22v20H74z"/>');
   else if(lk.prop)              p.push('<circle cx="84" cy="100" r="10"/>');
+  if(festShadow && /^<(path|circle|ellipse|rect|g)[\s>]/.test(festShadow)) p.push(festShadow);
   const svg = '<svg viewBox="0 0 110 150" class="hqz-shadow" aria-hidden="true">' + p.join('') + '</svg>';
   wrap.innerHTML = svg + '<div class="hqz-shadow-q">?</div>';
   return wrap;
@@ -7725,8 +7871,11 @@ function walkHint(){
       const where = walkQuest.where
         ? ('ไปตกปลาที่' + (walkQuest.where === 'sea' ? 'ริมทะเล' : 'บ่อน้ำใหญ่') + ' — ')
         : ((it && it.hint) ? it.hint + ' — ' : '');
-      msg = where + walkQuest.need.map(r =>
-        r.e + ' ' + r.name + ' ' + Math.min(r.n, catchGot(r)) + '/' + r.n).join(' · ');
+      /* 🎉 แถวแบบ "ไปคุยกับคนนี้" (festvisit) ต้องบอก **ชื่อคน + สถานที่** เหมือนงานส่งของ */
+      msg = where + walkQuest.need.map(r => {
+        const nm = r.k === 'talk' ? (()=>{ const inf = questItemInfo({src:'npc', id:r.id});
+                                           return inf.name + ' (' + inf.place + ')'; })() : r.name;
+        return r.e + ' ' + nm + ' ' + Math.min(r.n, catchGot(r)) + '/' + r.n; }).join(' · ');
     }else{
       msg = 'ทำครบแล้ว! เอาไปส่งที่';
       const info = questItemInfo({src:'npc', id: walkQuest.toNpc});
@@ -8966,6 +9115,7 @@ function finishQuest(){
   /* 💸 คืนเงินที่จ่ายไปเพื่อทำเควสต์นี้ (ถ้ามี) — ทบกับค่าตอบแทนปกติ ไม่ใช่แทนที่ */
   const back = run.spent | 0;
   awardCoins(res.coins + back);
+  const festGot = festAwardQuest(res, run);      /* 🍬 เงินเทศกาล (ท็อฟฟี่) — มีเฉพาะช่วงเทศกาลที่ตั้ง `currency` */
   if(back > 0 && typeof showToast === 'function')
     showToast('💰', 'ได้ค่าตอบแทน ' + res.coins + ' บาท + คืนค่าของที่ซื้อ ' + back + ' บาท');
   /* ติดค้าง "ทำงานแทนค่ารักษา" อยู่ → งานนี้ถือว่าใช้หนี้ครบ น้องหายป่วยทันที (ข้อ 18.4) */
@@ -8985,6 +9135,14 @@ function finishQuest(){
   gain.className = 'hqz-gain';
   gain.textContent = '+ ' + res.coins + ' บาท';
   st.appendChild(stars); st.appendChild(gain);
+  if(festGot > 0){                               /* 🍬 บอกให้เห็นว่าได้ท็อฟฟี่เพิ่มด้วย (ไอคอน SVG จากไฟล์เทศกาล) */
+    const cur = festGet('currency', null) || {};
+    const fg = document.createElement('div');
+    fg.className = 'hqz-gain hqz-gain-fest';
+    if(cur.icon && /^<svg[\s>]/.test(cur.icon)){ const ic = document.createElement('span'); ic.className = 'hqz-fest-ic'; ic.innerHTML = cur.icon; fg.appendChild(ic); }
+    fg.appendChild(document.createTextNode('+ ' + festGot + ' ' + (cur.name || '')));
+    st.appendChild(fg);
+  }
   /* 🔁 รอบเล่นซ้ำ — บอกให้ชัดว่าทำไมได้เงินเท่านี้ ไม่งั้นเด็กนึกว่าระบบลืมจ่าย
      🔒 โทนต้องไม่ดุ: ทำได้ไม่ดีกว่าเดิมก็ยังชม และดาวเดิมไม่หายไปไหน */
   if(res.redo){
@@ -9093,7 +9251,15 @@ function randomGrassTile(){
 
 function buildCritter(type){
   const g = new THREE.Group(); const u = {};
-  if(type==='rabbit'){
+  /* 🎉 เทศกาลเปลี่ยนหน้าตาสัตว์ในเมืองได้ (ฮาโลวีน: นก → ค้างคาว) · คืน {group, wings?, head?, tail?}
+     ⚠ ชนิดสัตว์ (type) ยังเดิม ⇒ ท่าเดิน/บิน/จิกพื้น + สมุดสะสมใช้ของเดิมทั้งหมด */
+  const fc = festCall('critter', null, type);
+  if(fc && fc.group && fc.group.isObject3D){
+    g.add(fc.group);
+    if(Array.isArray(fc.wings)) u.wings = fc.wings;
+    if(fc.head) u.head = fc.head;
+    if(fc.tail) u.tail = fc.tail;
+  }else if(type==='rabbit'){
     const c = 0xf7f3ee;
     const body = box(.26,.2,.32,c); body.position.y = .16; g.add(body);
     const head = box(.2,.18,.18,c); head.position.set(0,.32,.16); g.add(head);
@@ -9522,7 +9688,9 @@ function spawnNpcs(){
        คนที่ยืนประจำที่รวมทุกชิ้นเป็น mesh เดียว = 1 draw call เหมือนเดิม */
     const animated = !!(d.roam || d.route);
     /* มาสคอตนกฮูกใช้โมเดลของตัวเอง (ไม่ใช่คน) แต่ระบบเดิน/คุยใช้ของชาวบ้านทั้งหมด */
-    const g = d.mascot ? buildOwlMascot() : d.fisher ? buildFisherNpc() : buildVillager(d.look || {}, animated);
+    /* 🎉 NPC เทศกาลที่ไม่ใช่คน (`model:true` เช่นแฟรงกี้) — ไฟล์เทศกาลวาดเอง · คืน null = ตัวชาวบ้านปกติ */
+    const fm = d.model ? festCall('npcModel', null, d.id) : null;
+    const g = d.mascot ? buildOwlMascot() : d.fisher ? buildFisherNpc() : (fm || buildVillager(festLook(d), animated));
     if(!animated) mergeDecorGroup(g);
     g.position.set(outWX(d.x), d.y || 0, outWZ(d.z));      /* y = คนที่ยืนอยู่บนของ เช่น ลุงตกปลาบนท่าไม้ */
     g.rotation.y = d.faceRad != null ? d.faceRad : (d.rot || 0) * Math.PI/2;
@@ -9989,11 +10157,14 @@ const PET_TYPES = [
   {id:'penguin', emoji:'🐧', label:'เพนกวิน',   def:'พิงกุ'},
   {id:'unicorn', emoji:'🦄', label:'ยูนิคอร์น',  def:'สายรุ้ง'},
   {id:'panda',   emoji:'🐼', label:'แพนด้า',    def:'ไผ่หวาน'},
+  /* 🦇 สัตว์เทศกาลฮาโลวีน (ข้อ 58) — ขายเฉพาะช่วงเทศกาล (`ev`) · ซื้อแล้วเลี้ยงได้ตลอดไป
+     ⚠ อาหาร (ผลไม้) ต้องขายตลอดปี ไม่งั้นหลังเทศกาลน้องหิวจนป่วย = ทางตัน */
+  {id:'bat',     emoji:'🦇', label:'ค้างคาวน้อย', def:'ฟักทอง', ev:'halloween'},
 ].map(p => Object.assign(p, {
   colors: ((window.OWL_PET_COLORS || {})[p.id]) || [{c:0xd7a86e, n:'สีปกติ'}],
 }));
 const PET_SPEED = {dog:3.6, cat:3.4, rabbit:3.5, chick:3.1, hamster:3.3, turtle:2.6,
-                   pig:3.2, sheep:3.0, frog:3.3, penguin:2.9, unicorn:3.7, panda:2.8};
+                   pig:3.2, sheep:3.0, frog:3.3, penguin:2.9, unicorn:3.7, panda:2.8, bat:3.6};
 const PET_SCALE = 1.45;   /* สัตว์เลี้ยงตัวใหญ่กว่าสัตว์ป่าในฉากชัดเจน (โมเดล base ขนาดใกล้กัน) */
 const PET_IDLE_EMOJI = ['❤️','⭐','🎵','😊','🦋','💤'];
 const hPet = {cfg:null, group:null, tile:null, path:[], seg:0, segT:0, segFrom:null,
@@ -10059,6 +10230,8 @@ const PET_COLLAR_FIT = {
   /* 🐼 หัวเป็นทรงกลม r=.13 อยู่ที่ (0,.38,.10) ⇒ ฐานหัว y=.25 · ที่ y=.27 หน้าตัดหัวกว้างแค่ ~.069
      ของเดิม r=.13 = **เท่ารัศมีหัวเต็มๆ** ⇒ ห่วงกลายเป็นสายสะพายพาดอกแทนที่จะรัดคอ */
   panda:  {y:.27,  z:.10,  r:.09,  tilt:.18},
+  /* 🦇 ตัวลอยอยู่สูง (HY .42) ⇒ ปลอกคอรัดใต้หัวกลม */
+  bat:    {y:.45,  z:.03,  r:.085, tilt:.15},
 };
 /* จี้/ของห้อยหน้าปลอกคอของแต่ละแบบ — วาดไว้ที่ตำแหน่ง (0,0,0) แล้วให้ addPetCollar ย้ายไปห้อยเอง
    ⚠ **ทุกแบบต้องต่างกันที่ "เงารวม" ไม่ใช่รายละเอียดเล็ก** — เห็นบนจอจริงแค่ ~20px
@@ -10071,10 +10244,18 @@ function collarCharm(style, col){
     [-1,1].forEach(s=>{ [-1,1].forEach(t=>{
       const k = sphere(.014, 0xfff6e0, 6); k.position.set(.028*s, .011*t, 0); gg.add(k); }); });
   }else if(style === 'bow'){
+    /* 🎀 โบว์ทรงจริง: ห่วง 2 ข้างพองกลม (ปลายนอกใหญ่ โคนเรียว) + รูในห่วงสีเข้ม + ปม + ชายโบว์ 2 เส้นห้อยลง
+       🐞 เดิมกล่อง 2 ชิ้นเอียง ⇒ ดูเป็นแท่งไขว้ ไม่ใช่โบว์ (ผู้ใช้แจ้ง 2026-09-19) */
+    const dk = petShade(col, .72);
     [-1,1].forEach(s=>{
-      const w = box(.038,.032,.014, col); w.position.set(.026*s, 0, 0); w.rotation.z = .35*s; gg.add(w);
+      const lp = sphere(.024, col, 10); lp.scale.set(1.25, .95, .55); lp.position.set(.03*s, .006, 0); lp.rotation.z = -.35*s; gg.add(lp);
+      const hole = sphere(.009, dk, 6); hole.scale.set(1.3, .8, .4); hole.position.set(.034*s, .007, .012); gg.add(hole);
+      const tail = box(.014, .036, .008, col, .004); tail.position.set(.012*s, -.026, .002); tail.rotation.z = .35*s; gg.add(tail);
     });
-    const knot = sphere(.014, petShade(col,.85), 6); gg.add(knot);
+    const knot = sphere(.013, petShade(col,.85), 8); knot.scale.set(1, 1.1, .8); knot.position.z = .006; gg.add(knot);
+    gg.scale.setScalar(1.25);
+    /* โบว์ต้อง "ทับ" วงปลอกคอ (ติดอยู่บนวงด้านหน้า ไม่ห้อยใต้วง) — ผู้ใช้สั่ง 2026-09-19 ⇒ ยกขึ้น + ยื่นหน้า */
+    gg.userData.onBand = true;
   }else if(style === 'heart'){
     /* หัวใจ = พูกลม 2 พู + ปลายแหลมล่าง · **แบนตามแนว Z** ให้เห็นเป็นหัวใจจากด้านหน้า
        (ของเดิมพูกลมไม่ได้แบน + ก้อนติดกันจนดูเป็นเม็ดกลม 2 เม็ดกับกรวย) */
@@ -10085,25 +10266,54 @@ function collarCharm(style, col){
     tip.castShadow = hShadows; tip.rotation.x = Math.PI; tip.scale.set(1,1,.5);
     tip.position.y = -HR*.42; gg.add(tip);
   }else if(style === 'star'){
-    const st = new THREE.Mesh(new THREE.ConeGeometry(.028,.02,5), toonMat(gold));
-    st.castShadow = hShadows; st.rotation.x = -Math.PI/2; gg.add(st);
-    const st2 = new THREE.Mesh(new THREE.ConeGeometry(.028,.02,5), toonMat(gold));
-    st2.castShadow = hShadows; st2.rotation.x = Math.PI/2; gg.add(st2);
+    /* ⭐ ดาว 5 แฉกจริง (Shape แฉกนอก/ใน สลับกัน) · 🐞 เดิมกรวย 5 เหลี่ยมประกบกัน = ห้าเหลี่ยม ไม่มีแฉก (ผู้ใช้แจ้ง 2026-09-19) */
+    const sh = new THREE.Shape();
+    for(let i=0;i<10;i++){ const a = Math.PI/2 + i*Math.PI/5, r = i%2 ? .016 : .038;
+      if(i) sh.lineTo(Math.cos(a)*r, Math.sin(a)*r); else sh.moveTo(Math.cos(a)*r, Math.sin(a)*r); }
+    const st = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, {depth:.012, bevelEnabled:true, bevelThickness:.005, bevelSize:.004, bevelSegments:1}), toonMat(gold));
+    st.castShadow = hShadows; st.position.set(0, -.012, 0); gg.add(st);
   }else if(style === 'bell'){
     const b = sphere(.026, gold, 8); b.scale.set(1,.9,1); gg.add(b);
     const lip = new THREE.Mesh(new THREE.TorusGeometry(.02,.006,6,12), toonMat(petShade(gold,.8)));
     lip.castShadow = hShadows; lip.rotation.x = Math.PI/2; lip.position.y = -.016; gg.add(lip);
     const dot = sphere(.008, 0x8d6e00, 6); dot.position.y = -.026; gg.add(dot);
   }else if(style === 'flower'){
-    const mid = sphere(.014, 0xffe082, 7); gg.add(mid);
+    /* 🌸 ดอกใหญ่หน้าอก — กลีบเรียงใน "ระนาบ XY" (หันหน้าเข้ากล้อง) · ดอกจิ๋วรอบคอวางใน addPetCollar
+       🐞 เดิมกลีบเรียงในระนาบ XZ (นอนราบ) ⇒ จากมุมกล้องเห็นเป็นแผ่นบางๆ ไม่ใช่ดอกไม้ (ผู้ใช้แจ้ง 2026-09-19) */
+    gg.scale.setScalar(1.4);
+    const mid = sphere(.013, 0xffe082, 7); mid.position.z = .006; gg.add(mid);
     for(let i=0;i<5;i++){
-      const p = sphere(.015, col, 7); p.scale.set(1,.6,1);
-      p.position.set(Math.cos(i/5*Math.PI*2)*.026, 0, Math.sin(i/5*Math.PI*2)*.026);
+      const a = i/5*Math.PI*2 + Math.PI/2;
+      const p = sphere(.016, col, 7); p.scale.set(1,1,.5);
+      p.position.set(Math.cos(a)*.022, Math.sin(a)*.022, 0);
       gg.add(p);
     }
+    gg.children.forEach(c=>{ c.position.y -= .018; c.position.z += .01; });   /* ดอกใหญ่ห้อยต่ำ+ยื่นหน้า ไม่จมในวง (ผู้ใช้แจ้ง) */
   }else if(style === 'bandana'){
     const t = new THREE.Mesh(new THREE.ConeGeometry(.05,.075,3), toonMat(col));
     t.castShadow = hShadows; t.rotation.x = Math.PI; t.position.y = -.03; gg.add(t);
+  }else if(style === 'pumpkin'){            /* 🎃 จี้ฟักทอง (ฮาโลวีน) — กลีบนูน 3 พู + ร่องสีเข้ม + ขั้วเขียวโค้ง + ใบ */
+    /* 🐞 เดิมลูกส้มกลมลูกเดียว + ขั้วจิ๋ว ⇒ ดูเป็นส้ม/ลูกบอล (ผู้ใช้แจ้ง 2026-09-19)
+       ⇒ ทรงเตี้ยป้านมีพู 3 ลูกเรียงข้าง (เงารวมหยักเป็นฟักทองชัดแม้ ~20px) + ขั้วหนา + ใบเขียว */
+    const PC = 0xf08a24, PD = 0xc4661a;
+    [-1, 0, 1].forEach(k=>{ const l = sphere(k ? .02 : .024, k ? PC : 0xf59a35, 8); l.scale.set(.9, 1, .8);
+      l.position.set(k*.019, 0, k ? -.002 : .002); gg.add(l); });
+    [-1, 1].forEach(k=>{ const gv = box(.004, .034, .012, PD, .002); gv.position.set(k*.01, 0, .018); gg.add(gv); });
+    const st = cyl(.006,.009,.02, 0x4d7a33, 5); st.position.set(.002, .026, 0); st.rotation.z = -.3; gg.add(st);
+    const lf = sphere(.011, 0x7cc47f, 6); lf.scale.set(1.6, .45, 1); lf.position.set(.016, .026, .004); lf.rotation.z = .4; gg.add(lf);
+    /* ห้อยจากวง: ขั้วแตะอยู่บนวงปลอกคอ "ด้านหน้า" (ยื่นมาหน้า z ไม่จมเข้าไปในวง) — ผู้ใช้สั่ง 2026-09-19 */
+    gg.children.forEach(c=>{ c.position.y -= .012; c.position.z += .022; });
+    gg.scale.setScalar(1.45);                /* ขนาดเดิมเล็กจนเห็นเป็นเม็ดส้มจิ๋วใต้คาง */
+  }else if(style === 'candy'){              /* 🍬 ปลอกคอลูกอม (แลกด้วยท็อฟฟี่) — ลูกอมห่อกระดาษ บิดปลาย 2 ข้าง */
+    const c = sphere(.022, 0xff6b9a, 8); c.scale.set(1.3,.9,.8); gg.add(c);
+    [-1,1].forEach(s=>{ const w = new THREE.Mesh(new THREE.ConeGeometry(.016,.03,5), toonMat(0xffd54f));
+      w.rotation.z = (Math.PI/2) * s; w.position.x = .035*s; gg.add(w); });
+  }else if(style === 'batwing'){            /* 🦇 โบว์ปีกค้างคาว (ฮาโลวีน) — ปีกแหลม 2 ข้าง + ปมกลาง */
+    [-1,1].forEach(s=>{
+      const w = new THREE.Mesh(new THREE.ConeGeometry(.024,.06,3), toonMat(0x3b3348));
+      w.castShadow = hShadows; w.rotation.z = (Math.PI/2) * s; w.position.x = .03*s; w.scale.z = .4; gg.add(w);
+    });
+    const knot = sphere(.013, col, 6); gg.add(knot);
   }else{                                    /* classic — เหรียญกลมทองแบบเดิมของ commit 4b17532 */
     const tag = sphere(.021, gold, 8); gg.add(tag);
   }
@@ -10133,9 +10343,28 @@ function addPetCollar(g, type, cl){
   band.position.set(0, o.y, o.z || 0);
   band.castShadow = hShadows;
   g.add(band);
+  /* 🌸 พวงมาลัย = ดอกจิ๋วร้อยรอบวงปลอกคอ (ลูกของ band ⇒ เอียง/หมุนตามแกนคอเอง) สลับ 2 เฉด */
+  if(style === 'flower'){
+    /* ⚠ ดอกต้องใหญ่กว่าความหนาวง + สลับสีขาว ไม่งั้นกลืนกันเป็นท่อเรียบ (เห็นจากภาพจริงรอบแรก) */
+    /* 🌸 รอบ 3 (ผู้ใช้แจ้ง "ดอกไม้โดนทับ"): เดิมเป็นลูกกลมเรียงชิดกัน ลูกขาวทับลูกสี + ดอกหน้าถูกคางบัง ⇒ เห็นเป็นก้อนกลม
+       ⇒ ดอกจริง (กลีบ 5 + เกสรเหลือง) ทีละดอก เว้นระยะ · **หันหน้าดอกออกนอก+ขึ้นบน** (local −z ของวง = ขึ้นฟ้าหลังหมุนวง)
+         กล้องมองลงจากบนจึงเห็นหน้าดอกเต็มดวง · ⚠ วางบนขอบนอกของวง (r + .02) ไม่ใช่กลางเส้นวง (กลางวงคือเนื้อคอ) */
+    const n = 8, up = new THREE.Vector3(0, 0, 1);
+    for(let i=0;i<n;i++){ const a = i/n*Math.PI*2 + Math.PI/8;
+      const fc = i%2 ? 0xfff3f8 : col;
+      const fl = new THREE.Group();
+      for(let k=0;k<5;k++){ const b = k/5*Math.PI*2;
+        const pt = sphere(.013, fc, 6); pt.scale.set(1, 1, .45); pt.position.set(Math.cos(b)*.015, Math.sin(b)*.015, 0); fl.add(pt); }
+      const cn = sphere(.008, 0xffd54f, 6); cn.position.z = .004; fl.add(cn);
+      const nrm = new THREE.Vector3(Math.cos(a)*.55, Math.sin(a)*.55, -.84).normalize();
+      fl.quaternion.setFromUnitVectors(up, nrm);
+      fl.position.set(Math.cos(a)*(o.r + .02), Math.sin(a)*(o.r + .02), -.006);
+      band.add(fl); }
+  }
   const charm = collarCharm(style, col);
   if(zAxis) charm.position.set(0, o.y - o.r - .018, (o.z || 0) + .025);
   else      charm.position.set(0, o.y - Math.sin(o.tilt || 0) * o.r - .03, (o.z || 0) + o.r * .92);
+  if(charm.userData.onBand){ charm.position.y += .03; charm.position.z += .03; delete charm.userData.onBand; }
   g.add(charm);
   return {band, charm, style};
 }
@@ -10213,7 +10442,8 @@ function buildPet(type, colIdx, opt){
     const tail = box(.05,.3,.05,c); tail.rotation.x = -.6; tail.position.set(0,.26,-.3); g.add(tail); u.tail = tail;
     const muzzle = box(.08,.05,.03,0xfff3e0); muzzle.position.set(0,.28,.285); g.add(muzzle);
     const nose = sphere(.016,0xe57373,6); nose.position.set(0,.31,.29); g.add(nose);
-    [-1,1].forEach(s=>{ const eye = sphere(.018,0x2e7d32,6); eye.position.set(.06*s,.34,.285); g.add(eye); });
+    const eyeC = ((petTypeInfo(type).colors[colIdx|0] || {}).eye) || 0x2e7d32;   /* 🎃 แมวดำตาส้ม */
+    [-1,1].forEach(s=>{ const eye = sphere(.018,eyeC,6); eye.position.set(.06*s,.34,.285); g.add(eye); });
   }else if(type==='rabbit'){
     const body = box(.26,.2,.32,c); body.position.y = .16; g.add(body);
     const head = box(.2,.18,.18,c); head.position.set(0,.32,.16); g.add(head);
@@ -10307,6 +10537,56 @@ function buildPet(type, colIdx, opt){
       const eye = sphere(.02,0x33261d,6); eye.position.set(.055*s,.44,.3); g.add(eye);
     });
     const tail = box(.06,.2,.06,0xf48fb1); tail.rotation.x = -.7; tail.position.set(0,.28,-.2); g.add(tail); u.tail = tail;
+  }else if(type==='bat'){
+    /* 🦇 ค้างคาวน้อย (ฮาโลวีน · วาดใหม่ 2026-09-18 ตามที่ผู้ใช้บอกว่ายังไม่สวย)
+       สัดส่วนลูกสัตว์: **หัวโต (ใหญ่กว่าตัว) · ตัวกลมเล็ก · ตาโตมีประกาย · หูใหญ่ด้านในชมพู**
+       ปีกเป็นแผ่นหยักจริง (Shape + extrude บาง) มีกระดูกปีก 3 ก้าน · บินลอยกระพือตลอด
+       ⚠ ห้ามตกไปสาขาสุดท้าย (แพนด้า) — ชนิดที่ไม่มีสาขาของตัวเองจะกลายเป็นแพนด้าเงียบๆ */
+    const HY = .44, dark = petShade(c,.72), light = petShade(c,1.35);
+    const body = sphere(.105,c,12); body.scale.set(1,1.05,.95); body.position.y = HY-.06; g.add(body);
+    const fluff = sphere(.075,light,10); fluff.scale.set(1.1,.9,.55); fluff.position.set(0,HY-.04,.07); g.add(fluff);
+    [-1,0,1].forEach(s=>{ const tf = sphere(.03,light,6); tf.position.set(.035*s,HY+.02,.085); g.add(tf); });
+    const head = sphere(.125,c,14); head.scale.set(1.08,.98,.98); head.position.set(0,HY+.1,.02); g.add(head); u.head = head;
+    [-1,1].forEach(s=>{
+      const ear = new THREE.Mesh(new THREE.ConeGeometry(.055,.15,8), toonMat(c));
+      ear.castShadow = hShadows; ear.position.set(.075*s,HY+.24,.0); ear.rotation.z = -.32*s; g.add(ear);
+      const inr = new THREE.Mesh(new THREE.ConeGeometry(.032,.1,8), toonMat(0xffb3c7));
+      inr.position.set(.078*s,HY+.225,.022); inr.rotation.z = -.32*s; g.add(inr);
+      const eye = sphere(.04,0xffffff,10); eye.scale.z = .6; eye.position.set(.046*s,HY+.12,.1); g.add(eye);
+      const pupil = sphere(.027,0x2a2030,8); pupil.scale.z = .5; pupil.position.set(.048*s,HY+.115,.118); g.add(pupil);
+      const hl = sphere(.01,0xffffff,6); hl.position.set(.055*s,HY+.128,.132); g.add(hl);
+      const ch = sphere(.022,0xffa7c4,6); ch.scale.z = .4; ch.position.set(.088*s,HY+.07,.11); g.add(ch);
+      const fang = new THREE.Mesh(new THREE.ConeGeometry(.01,.026,4), toonMat(0xffffff));
+      fang.rotation.x = Math.PI; fang.position.set(.016*s,HY+.045,.13); g.add(fang);
+      const foot = sphere(.02,dark,6); foot.scale.y = .7; foot.position.set(.04*s,HY-.16,.01); g.add(foot);
+    });
+    const nose = sphere(.014,0xff8fb3,6); nose.position.set(0,HY+.08,.14); g.add(nose);
+    /* ปีก: ขอบบนเป็นแขนตรง ขอบล่างเป็นลอนหยัก 3 ลอน (ทรงปีกค้างคาวที่เด็กรู้จัก) */
+    const wingShape = new THREE.Shape();
+    wingShape.moveTo(0, .02);
+    wingShape.lineTo(.3, .1);
+    wingShape.quadraticCurveTo(.27, .0, .31, -.08);
+    wingShape.quadraticCurveTo(.23, -.03, .2, -.1);
+    wingShape.quadraticCurveTo(.13, -.04, .09, -.11);
+    wingShape.quadraticCurveTo(.05, -.04, 0, -.06);
+    wingShape.lineTo(0, .02);
+    const wingGeo = new THREE.ExtrudeGeometry(wingShape, {depth:.012, bevelEnabled:false});
+    wingGeo.translate(0, 0, -.006);
+    u.wings = [-1,1].map(s=>{
+      const piv = new THREE.Group(); piv.position.set(.08*s,HY,-.02); piv.userData.side = s;
+      const m = new THREE.Mesh(wingGeo, toonMat(dark)); m.castShadow = hShadows;
+      m.scale.x = s; piv.add(m);
+      /* กระดูกปีก: จากไหล่ (0,.02) ไปปลายแขน + ปลายลอนแต่ละลอน */
+      [[.3,.1],[.31,-.08],[.2,-.1],[.09,-.11]].forEach(([ex,ey])=>{
+        const dx = ex, dy = ey - .02, len = Math.hypot(dx, dy);
+        const bone = cyl(.007,.007,len,petShade(c,.55),4);
+        bone.position.set(s*dx/2, .02 + dy/2, .008);
+        bone.rotation.z = Math.atan2(dy, s*dx) - Math.PI/2;
+        piv.add(bone);
+      });
+      g.add(piv); return piv;
+    });
+    u.bat = true;
   }else{ /* panda */
     const body = sphere(.17,c,10); body.scale.set(1,.95,1.1); body.position.y = .17; g.add(body);
     const head = sphere(.13,c,10); head.position.set(0,.38,.1); g.add(head); u.head = head;
@@ -10721,6 +11001,8 @@ function updatePet(dt){
   if(type==='turtle'){
     if(u.head) u.head.scale.setScalar(1 - hPet.sitK*.75);
     hPet.group.rotation.x = 0;
+  }else if(u.bat){
+    hPet.group.rotation.x = 0;          /* 🦇 บินลอย ไม่มีท่านั่งเอนตัว */
   }else{
     hPet.group.rotation.x = -.42 * hPet.sitK;
   }
@@ -10729,7 +11011,7 @@ function updatePet(dt){
   let y = 0;
   if(moving){
     y = ({dog:.09, cat:.05, rabbit:.14, chick:.07, hamster:.06, turtle:.02,
-          pig:.06, sheep:.07, frog:.16, penguin:.04, unicorn:.12, panda:.05})[type] * Math.abs(Math.sin(hPet.t*10));
+          pig:.06, sheep:.07, frog:.16, penguin:.04, unicorn:.12, panda:.05, bat:.03})[type] * Math.abs(Math.sin(hPet.t*10));
   }
   /* เพนกวินเดินส่ายตัวซ้ายขวา (waddle) น่ารักสมจริง */
   hPet.group.rotation.z = (type==='penguin' && moving) ? Math.sin(hPet.t*11)*.12 : 0;
@@ -10740,9 +11022,10 @@ function updatePet(dt){
     if(hPet.spin) hPet.group.rotation.y += dt*9;
     if(hPet.happy <= 0){ hPet.happy = 0; hPet.spin = false; }
   }
-  hPet.group.position.y = y + hPet.sitK*.05;
+  hPet.group.position.y = y + hPet.sitK*.05 + (u.bat ? Math.sin(hPet.t*3)*.05 : 0);   /* 🦇 ลอยขึ้นลงเบาๆ */
   if(u.tail) u.tail.rotation.z = Math.sin(hPet.t*(moving?12:5))*.3;
-  if(u.wings) u.wings.forEach((w,i)=>{ w.rotation.z = (moving || hPet.happy>0) ? Math.sin(hPet.t*18)*.6*(i?1:-1) : 0; });
+  if(u.bat) u.wings.forEach(w=>{ w.rotation.z = Math.sin(hPet.t*(moving ? 16 : 9))*.55*w.userData.side; });   /* กระพือตลอด */
+  else if(u.wings) u.wings.forEach((w,i)=>{ w.rotation.z = (moving || hPet.happy>0) ? Math.sin(hPet.t*18)*.6*(i?1:-1) : 0; });
   if(type==='chick' && u.head && !moving) u.head.rotation.x = Math.max(0, Math.sin(hPet.t*4))*.4; /* จิกพื้นเล่น */
 }
 
@@ -12158,6 +12441,7 @@ function buildPetColorChips(){
   const info = petTypeInfo(petPickerType);
   info.colors.forEach((col,i)=>{
     const own = petColorOwned(petPickerType, i);
+    if(col.ev && !own && !festShows(col.ev, 'petColor', petPickerType + ':' + i)) return;   /* 🎉 สีเทศกาล */
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'house-chip house-chip-color' + (i===petPickerColor ? ' active' : '') + (own ? '' : ' locked');
@@ -12204,6 +12488,8 @@ function buildPetCollarChips(){
   const list = (SHOP && SHOP.PET_COLLARS) || [];
   list.forEach(it=>{
     const own = !SHOP || SHOP.ownsCollar(it.id);
+    if(it.ev && !own && !festShows(it.ev, 'collar', it.id)) return;   /* 🎉 ปลอกคอเทศกาล */
+    if(it.toffee && !own) return;                                     /* 🍬 ยังไม่ได้แลกด้วยท็อฟฟี่ = ไม่โชว์ */
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'house-chip house-pet-chip' + (worn.s === it.id ? ' active' : '') + (own ? '' : ' locked');
@@ -12240,6 +12526,7 @@ function buildPetChips(){
   wrap.innerHTML = '';
   PET_TYPES.forEach(p=>{
     const own = petOwned(p.id);
+    if(p.ev && !own && !festShows(p.ev, 'pet', p.id)) return;   /* 🎉 สัตว์เทศกาลนอกเทศกาล + ยังไม่มี = ไม่โชว์ */
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'house-chip house-pet-chip' + (p.id===petPickerType ? ' active' : '') + (own ? '' : ' locked');
@@ -13011,6 +13298,9 @@ function renderEditItems(){
   const wrap = $('house-edit-items'); if(!wrap) return;
   wrap.innerHTML = '';
   FURN.items.filter(it=>it.scope===hScene && it.cat===editCat).forEach(it=>{
+    /* 🎉 ของเทศกาลที่ยังไม่มี + นอกเทศกาล = ไม่โชว์ (ซื้อไม่ได้อยู่แล้ว) · มีแล้ว = โชว์เสมอ */
+    if(it.ev && !festShows(it.ev, 'furn', it.id) && !(SHOP && SHOP.furnCount(it.id) > 0)) return;
+    if(it.toffee && !(SHOP && SHOP.furnCount(it.id) > 0)) return;    /* 🍬 ของแลกด้วยท็อฟฟี่ ยังไม่ได้แลก = ไม่โชว์ */
     const b = document.createElement('button');
     /* เฟส 1: ของที่ยังไม่ได้ซื้อ **ยังโชว์อยู่** (สีจาง + ป้ายราคา) ไม่ซ่อน — ให้เด็กเห็นเป้าหมาย
        แตะแล้วบอกว่าไปซื้อได้ที่ไหน ไม่ใช่เงียบเฉยจนนึกว่าแอปเสีย
@@ -13040,6 +13330,16 @@ function renderEditItems(){
           ? ()=>{ if(typeof playClick==='function') playClick();
                   if(typeof showToast==='function') showToast('🛒', 'วาง'+it.name+'ครบทุกชิ้นที่มีแล้ว ถ้าอยากวางอีกต้องไปซื้อเพิ่มนะ'); }
           : ()=>addDecorItem(it.id));
+    /* 🎉 ป้ายเทศกาลมุมขวาบน — ชุดเดียวกับการ์ดในร้าน (`.hs-fest` · ไอคอน `badge` จากไฟล์เทศกาล)
+       ติดเฉพาะของที่เป็นของเทศกาลที่เปิดอยู่ตอนนี้ · นอกเทศกาล/ไฟล์ไม่มี = ไม่ติด (ของยังใช้ได้ตามเดิม) */
+    if(it.ev && HEV && HEV.id() === it.ev){
+      const bd = String(festGet('badge', '') || '');
+      if(/^<svg[\s>]/.test(bd)){
+        const t = document.createElement('span');
+        t.className = 'hs-fest'; t.innerHTML = bd; t.title = HEV.name ? HEV.name() : '';
+        b.appendChild(t); b.classList.add('he-item-fest');
+      }
+    }
     wrap.appendChild(b);
   });
   const rb = $('house-reset-home');
@@ -14163,6 +14463,7 @@ function enterHouseGame(){
        ⚠ ต้องอยู่ **หลัง** ตั้งค่าเริ่มต้น เพื่อให้มีค่าตั้งต้นรออยู่แล้วถ้ากู้ไม่สำเร็จ */
     restoreCharSpot();
   }
+  festEnter();                            /* 🎉 เทศกาล: บังคับกลางคืน + ท้องฟ้า (ก่อน updateLights) */
   updateLights(true);
   renderer.setSize(window.innerWidth, window.innerHeight);
 
@@ -14213,6 +14514,7 @@ function enterHouseGame(){
   /* เฟส 11 — มินิเกมกลุ่ม A ที่เล่นในโลก 3D (js/house-play.js) · ไฟล์นั้นอาจยังไม่โหลดก็ไม่พัง */
   if(window.HousePlay) window.HousePlay.start();
   if(window.HouseTutor) window.HouseTutor.start();     /* 🎓 บทเรียนเริ่มเองถ้ายังเรียนไม่จบ */
+  if(window.HouseFestUI) window.HouseFestUI.start();   /* 🎉 popup ต้อนรับเทศกาล + ตัวนับท็อฟฟี่ (ไม่มีเทศกาล = ไม่ทำอะไร) */
   houseStarted = true;          /* ✅ เข้าบ้านเสร็จสมบูรณ์แล้ว (ชุดเทสรอสัญญาณนี้ ดู __houseDbg.ready) */
   rafId = requestAnimationFrame(frame);
 }
@@ -14222,6 +14524,126 @@ function enterHouseGame(){
    ทีหลังจะ closeQuestPanel() ปิดทิ้งให้เงียบๆ (เทสแดงแบบสุ่มๆ หาสาเหตุยากมาก — เจอ 2026-08-10)
    ⇒ ให้รอ `__houseDbg.ready()` แทนเสมอ */
 let houseStarted = false;
+
+/* ================= 🎉 เทศกาล: กลางคืน + ท้องฟ้า (ข้อ 58 · Q5) =================
+   `night:true` ⇒ เข้าเมืองแล้วเป็นกลางคืนเสมอ · เด็กสลับเป็นกลางวันได้ แต่ **ไม่บันทึกลงเครื่อง**
+   (ค่าธีมใช้ร่วมกับหน้าหลัก/หน้าครู) ⇒ ออกจากเมือง = กลับเป็นธีมที่เลือกไว้เดิม
+   `sky` = CSS background ของ #house-view (ทับท้องฟ้าหน้าหลักเฉพาะในเมือง · ควรโปร่งให้เห็นดวงจันทร์) */
+let festThemeLocked = false;
+function festEnter(){
+  const sky = festGet('sky', '');
+  if(houseView) houseView.style.background = sky || '';
+  festFogApply(true);
+  if(!festGet('night', false) || festThemeLocked) return;
+  /* แอปคุมกลางคืนของเทศกาลอยู่แล้ว (js/app-festival.js) ⇒ แค่ให้เข้าเมืองเป็นกลางคืน ไม่ต้องล็อก/คืนธีมเอง */
+  if(window.OwlAppFest && window.OwlAppFest.nightLocked()){
+    if(typeof setTheme === 'function' && !(typeof isNightMode === 'function' && isNightMode())) setTheme(true, false);
+    return;
+  }
+  festThemeLocked = true;
+  window.OWL_THEME_NOSAVE = true;
+  if(typeof setTheme === 'function' && !(typeof isNightMode === 'function' && isNightMode())) setTheme(true, false);
+}
+function festExit(){
+  if(houseView) houseView.style.background = '';
+  festFogApply(false);
+  if(!festThemeLocked) return;
+  festThemeLocked = false;
+  window.OWL_THEME_NOSAVE = false;
+  let night = false;
+  try{ night = localStorage.getItem('p1quiz_theme') === 'night'; }catch(e){}
+  if(typeof setTheme === 'function') setTheme(night, false);
+}
+
+/* ================= 🍬 เงินเทศกาล (ท็อฟฟี่ · ข้อ 58.12) =================
+   `currency:{id, name, icon, perStar:[0,a,b,c], bonus:{<mech>:n}}` ในไฟล์เทศกาล · ไม่มี = ไม่มีเงินเทศกาล
+   เก็บใน house save คีย์ `festCur:{<id เทศกาล>: n}` — **แยกตามเทศกาล** ปีหน้าเทศกาลเดิมกลับมาใช้ต่อได้
+   ⚠ ไม่ผ่าน awardCoins / ไม่นับ DAY_CAP (เป็นของสะสมแลกของ ไม่ใช่เหรียญ) · ⚠ อยู่ใน house save ⇒ ย้ายเครื่องได้ */
+function festWallet(){
+  const id = HEV ? HEV.id() : null;
+  if(!id || !festGet('currency', null)) return null;
+  const d = loadHouseData() || {};
+  return {id, n: ((d.festCur || {})[id]) | 0};
+}
+function festAddCur(n){
+  const w = festWallet(); if(!w || !n) return 0;
+  const d = loadHouseData() || {};
+  const fc = Object.assign({}, d.festCur || {});
+  fc[w.id] = Math.max(0, (fc[w.id] | 0) + n);
+  saveHouseData({festCur: fc});
+  if(window.HouseFestUI && window.HouseFestUI.refresh) window.HouseFestUI.refresh();
+  return n;
+}
+function festAwardQuest(res, run){
+  const cur = festGet('currency', null);
+  if(!cur || !festWallet() || !res) return 0;
+  const ps = Array.isArray(cur.perStar) ? cur.perStar : [0, 1, 2, 3];
+  let n = ps[res.stars | 0] | 0;
+  /* 🔁 เล่นซ้ำ = ได้เฉพาะส่วนต่างเหมือนเหรียญ (ไม่งั้นเล่นชุดเดิมรัวๆ ปั๊มท็อฟฟี่ได้ไม่จำกัด) */
+  if(res.redo) n = res.better ? Math.max(0, n - (ps[res.prevStars | 0] | 0)) : 0;
+  const mech = run && run.spec ? run.spec.mech : '';
+  if(!res.redo && cur.bonus && cur.bonus[mech]) n += cur.bonus[mech] | 0;
+  return festAddCur(n);
+}
+
+/* 🎉 ประตูข้อมูลให้ js/house-festival-ui.js (popup ต้อนรับ · carousel · แผงแลกของ · ตัวนับท็อฟฟี่)
+   ⚠ เปิดเฉพาะของที่หน้าจอต้องใช้ ไม่เปิด scene/worldGroup ดิบ (กติกาเดียวกับ HouseWorld) */
+window.HouseFestKit = {
+  furnItems: () => FURN.items,
+  outfitIcon: (row, i) => (typeof outfitIcon === 'function') ? outfitIcon(row, i, false) : '',
+  petTypes: () => PET_TYPES,
+  wallet: () => festWallet(),
+  addCur: n => festAddCur(n),
+  load: () => loadHouseData() || {},
+  save: patch => saveHouseData(patch),
+  ready: () => houseOpen && hMode === 'world',
+  tutorBusy: () => !!(window.HouseTutor && window.HouseTutor.active && window.HouseTutor.active()),
+};
+
+/* 🎉 ป้าย "มีของเทศกาลขาย" เหนือร้าน — ป้ายหันเข้ากล้องเสมอ (sprite) วาดจาก canvas
+   `shopSign:{text, bg, fg}` ในไฟล์เทศกาล + ไอคอนจาก `badge` (SVG) · ไม่มี = ไม่มีป้าย */
+let festSigns = [];
+function festShopIds(){ return (SHOP && SHOP.festShops) ? SHOP.festShops() : []; }
+let _festSignMat = null;
+function festShopSign(){
+  const cfg = festGet('shopSign', null);
+  if(!cfg) return null;
+  if(!_festSignMat){
+    const cv = document.createElement('canvas'); cv.width = 320; cv.height = 128;
+    const c2 = cv.getContext('2d');
+    const draw = img => {
+      c2.clearRect(0, 0, 320, 128);
+      c2.fillStyle = cfg.bg || '#6b4a8a'; c2.strokeStyle = cfg.edge || '#ffb45a'; c2.lineWidth = 8;
+      const r = 30; c2.beginPath(); c2.moveTo(r+4, 4); c2.arcTo(316, 4, 316, 124, r); c2.arcTo(316, 124, 4, 124, r);
+      c2.arcTo(4, 124, 4, 4, r); c2.arcTo(4, 4, 316, 4, r); c2.closePath(); c2.fill(); c2.stroke();
+      if(img) c2.drawImage(img, 14, 18, 92, 92);
+      c2.fillStyle = cfg.fg || '#fff'; c2.textAlign = 'center'; c2.textBaseline = 'middle';
+      c2.font = '700 38px "Mitr", "Sarabun", sans-serif';
+      c2.fillText(cfg.text || '', img ? 208 : 160, 66);
+    };
+    draw(null);
+    const tex = new THREE.CanvasTexture(cv);
+    _festSignMat = new THREE.SpriteMaterial({map: tex, transparent: true, depthWrite: false});
+    const badge = festGet('badge', '');
+    if(badge && /^<svg[\s>]/.test(badge)){
+      const img = new Image();
+      img.onload = ()=>{ draw(img); tex.needsUpdate = true; };
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+        badge.indexOf('xmlns') >= 0 ? badge : badge.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"'));
+    }
+  }
+  const sp = new THREE.Sprite(_festSignMat);
+  sp.scale.set(1.9, .76, 1);
+  return sp;
+}
+/* 🎉 ม่านสีทั้งฉาก (`fog:{color, amount}`) — ใช้หมอกของ three ซึ่งคิดใน shader อยู่แล้ว (เบาเครื่อง)
+   กล้องห่างจุดมอง 22 หน่วยคงที่ ⇒ far = 22/amount ให้กลางจอติดสีราว amount (บนจอม่วงกว่าเล็กน้อย) */
+function festFogApply(on){
+  if(!scene) return;
+  const fg = on ? festGet('fog', null) : null;
+  scene.fog = (fg && typeof fg.color === 'number' && fg.amount > 0)
+    ? new THREE.Fog(fg.color, 0, 22 / Math.min(.6, fg.amount)) : null;
+}
 
 /* ================= 📍 จำที่ที่เด็กยืนล่าสุด (2026-08-16 · ผู้ใช้สั่ง) =================
    ออกจากเมืองแล้วกลับเข้ามาใหม่ ต้องอยู่จุดเดิม ไม่ใช่เด้งกลับหน้าบ้านทุกครั้ง
@@ -14276,6 +14698,7 @@ function stopHouseGame(){
   walkQuest = null;      /* งานเดินที่ค้างอยู่ไม่ถือว่าทำเสร็จ — กลับมาคุยกับพ่อแม่รับใหม่ได้ */
   guideCol = false;      /* 🍃 โหมดนำทางไปของประจำวันไม่ค้างข้ามรอบ */
   if(window.HouseMusic) HouseMusic.release();   /* 🎵 คืน playlist ให้หน้าหลัก */
+  festExit();                    /* 🎉 คืนธีมที่ผู้ใช้เลือกไว้ + ล้างท้องฟ้าเทศกาล */
   if(editMode) exitEditMode();
   if(sitState) endSit();
   endFeedAnim();                 /* ออกจากบ้านกลางอนิเมชันป้อนอาหาร → เก็บชามทิ้ง ไม่ให้ค้างในฉาก */
@@ -14283,6 +14706,7 @@ function stopHouseGame(){
   houseOpen = false;
   if(window.HousePlay) window.HousePlay.stop();
   if(window.HouseTutor) window.HouseTutor.stop();
+  if(window.HouseFestUI) window.HouseFestUI.stop();
   clearPlayObjs();               /* ของของมินิเกมกลุ่ม A ต้องไม่ค้างในฉากข้ามรอบการเล่น */
   qzOnClose = null;              /* ออกจากบ้านแล้ว ห้ามให้หน้าคลังคำถามเด้งกลับมาทับหน้าหลัก */
   closeQuestBoard();
@@ -14529,9 +14953,12 @@ let CV_AIM  = 1.50;   /* จุดเล็งกล้อง — ยกสู�
    ⚠ สร้างครั้งเดียวตอน init สลับเด็กเปลี่ยนเฉพาะตัวละคร/สัตว์เลี้ยง */
 function cvDiorama(){
   const g = new THREE.Group();
+  /* 🎉 เทศกาลเปลี่ยนสีฉากได้ (`dioLook`) + วางของประดับเพิ่ม (`diorama(kit, P)`) · ไม่มีเทศกาล = ฉากเดิมเป๊ะ */
+  const L = festGet('dioLook', null) || {};
+  const pick = (arr, i, fb) => (Array.isArray(arr) && arr[i] != null) ? arr[i] : fb;
   const tileGeo = new THREE.BoxGeometry(1, .2, 1);
   for(let x=-6; x<=6; x++) for(let z=-6; z<=6; z++){
-    const t = new THREE.Mesh(tileGeo, toonMat((x+z)%2 ? 0x7cc25a : 0x8fd06c));
+    const t = new THREE.Mesh(tileGeo, toonMat((x+z)%2 ? pick(L.grass,0,0x7cc25a) : pick(L.grass,1,0x8fd06c)));
     t.position.set(x, -.1, z);
     g.add(t);
   }
@@ -14541,11 +14968,11 @@ function cvDiorama(){
   /* รั้วไม้ขาวพาดหลังตัวละคร */
   const FZ = -2.4;
   for(let x=-5; x<=5; x++){
-    const post = box(.13, .66, .13, 0xfdfaf2, .04);
+    const post = box(.13, .66, .13, L.fence || 0xfdfaf2, .04);
     post.position.set(x, .33, FZ); P.add(post);
   }
   [.14, .46].forEach(y=>{
-    const rail = box(10.3, .11, .1, 0xfdfaf2, .03);
+    const rail = box(10.3, .11, .1, L.fence || 0xfdfaf2, .03);
     rail.position.set(0, y, FZ); P.add(rail);
   });
   /* ต้นไม้ทรงเดียวกับในเมือง (ลำต้น + พุ่ม 2 ก้อน) */
@@ -14557,16 +14984,17 @@ function cvDiorama(){
     t.position.set(x, 0, z); t.scale.setScalar(sc);
     P.add(t);
   };
-  tree(-2.1, -3.3, 1.0, 0x66bb6a, 0x81c784);
-  tree( 2.0, -3.7,  .9, 0x81c784, 0x66bb6a);
+  tree(-2.1, -3.3, 1.0, pick(L.leaf,0,0x66bb6a), pick(L.leaf,1,0x81c784));
+  tree( 2.0, -3.7,  .9, pick(L.leaf,2,0x81c784), pick(L.leaf,3,0x66bb6a));
   /* พุ่มเตี้ย + ดอกไม้แซมริมรั้ว ให้ฉากไม่โล่ง */
-  [[-1.0,-2.8,.34],[.9,-2.9,.3],[3.0,-2.7,.26],[-3.3,-2.8,.28]].forEach(([x,z,r])=>{
-    const bu = sphere(r, 0x7cc25a, 9); bu.position.set(x, r*.6, z); bu.scale.y = .8; P.add(bu);
+  [[-1.0,-2.8,.34],[.9,-2.9,.3],[3.0,-2.7,.26],[-3.3,-2.8,.28]].forEach(([x,z,r],i)=>{
+    const bu = sphere(r, pick(L.bush,i,0x7cc25a), 9); bu.position.set(x, r*.6, z); bu.scale.y = .8; P.add(bu);
   });
-  [[-1.6,-2.0,0xff8fb3],[1.5,-2.1,0xffd54f],[2.4,-1.9,0xb388ff],[-2.7,-2.05,0xff8a65]].forEach(([x,z,c])=>{
+  if(!L.noFlowers) [[-1.6,-2.0,0xff8fb3],[1.5,-2.1,0xffd54f],[2.4,-1.9,0xb388ff],[-2.7,-2.05,0xff8a65]].forEach(([x,z,c],i)=>{
     const st = cyl(.03,.03,.22,0x7cc25a,6); st.position.set(x,.11,z); P.add(st);
-    const fl = sphere(.11, c, 8); fl.position.set(x,.25,z); fl.scale.y = .7; P.add(fl);
+    const fl = sphere(.11, pick(L.flowers,i,c), 8); fl.position.set(x,.25,z); fl.scale.y = .7; P.add(fl);
   });
+  festCall('diorama', null, P);
   return g;
 }
 function cvInit(canvas){
@@ -14587,8 +15015,9 @@ function cvInit(canvas){
     cvCam = new THREE.OrthographicCamera(-CV_HALF, CV_HALF, CV_HALF, -CV_HALF, .1, 40);
     cvCam.position.copy(CAM_DIR).multiplyScalar(14);
     cvCam.lookAt(0, CV_AIM, 0);
-    cvS.add(new THREE.HemisphereLight(0xfff6e0, 0xcde8b0, .72));
-    const dl = new THREE.DirectionalLight(0xffffff, .68);
+    const LL = festGet('dioLook', null) || {};
+    cvS.add(new THREE.HemisphereLight(LL.hemiSky || 0xfff6e0, LL.hemiGround || 0xcde8b0, LL.hemi || .72));
+    const dl = new THREE.DirectionalLight(LL.sun || 0xffffff, LL.sunI || .68);
     dl.position.copy(LIGHT_DIR).multiplyScalar(10);
     cvS.add(dl);
     cvS.add(cvDiorama());
@@ -14964,6 +15393,7 @@ window.HouseWorld = {
   wx: gx => outWX(gx), wz: gz => outWZ(gz),
   /* --- ตัวเด็ก --- */
   tile: () => ({x: hChar.tile.x, z: hChar.tile.z}),
+  spawnTile: () => ({x: SPAWN_TILE.x, z: SPAWN_TILE.z}),   /* จุดเกิดของเด็ก — ของที่ต้องไปหาห้ามวางทับ/ใกล้เกิน */
   walkTo: (x, z, act) => walkTo(x, z, act ? {action: act} : {}),
   scene:  () => hScene,
   mode:   () => hMode,
@@ -15301,6 +15731,8 @@ if(DEV_API_ENABLED){
     return w ? +w.position.y.toFixed(4) : null;
   },
   buildPetAt: (type, col, opt)=> buildPet(type, col, opt),
+  /* 🦉 มาสคอตนกฮูกตัวเดี่ยว (รีวิวหมวกเทศกาลด้วยภาพ — tests/_shotChar.spec.js) */
+  buildOwlModel: ()=> buildOwlMascot(),
   /* ---- จุดต่อชุดเทสเฟส 12.1 (ของเล่นสัตว์เลี้ยง) ----
      เดินไปซื้อ+เปิดเมนู+กดเล่นทีละชิ้นในฉาก 3D ทำในเทสไม่ไหว ⇒ เรียกผ่านทางเดินโค้ดจริงแทน */
   petToySpecs: ()=> Object.keys(PET_TOYS3D.SPECS || {}),
@@ -15544,6 +15976,8 @@ if(DEV_API_ENABLED){
   /* จำนวนชิ้นในฉากตัวละครหน้าเลือกเด็ก — ชุดเทสใช้ยืนยันว่าฉากจำลองเมืองถูกสร้างจริง */
   cvSceneSize:()=> cvS ? cvS.children.length : 0,
   /* จูนกรอบกล้องของตัวละครหน้าเลือกเด็ก (เครื่องมือ: เรียกแล้วถ่ายภาพเทียบ) */
+  /* 🍬 ชุดเทสระบบเทศกาล: ยิงการให้ท็อฟฟี่ตรงๆ (เล่นเควสต์จริงจนจบในเทสไม่ไหว) */
+  festAward: (stars, mech, redo, better, prev) => festAwardQuest({stars, redo:!!redo, better:!!better, prevStars:prev|0}, {spec:{mech:mech||''}}),
   cvZoom:(h,a)=>{ CV_HALF = h; if(a!=null) CV_AIM = a;
     if(cvCam){ cvCam.top=h; cvCam.bottom=-h; cvCam.lookAt(0, CV_AIM, 0); }
     if(window.HouseCharView) HouseCharView.resize(); }};

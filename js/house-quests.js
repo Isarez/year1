@@ -356,6 +356,7 @@ const FAM_BASE   = { A:6, B:8, C:7, board:8, family:10 };
       if(spec.action && (worldStock()[spec.action] | 0) < 1) return false;
       if(spec.music && !hasInstrument()) return false;
       if(spec.engine && !engineReady(m)) return false;
+      if(spec.fest && !festVisitCfg()) return false;     /* 🎉 เฉพาะตอนเทศกาลที่ให้ข้อความมาเปิดอยู่ */
       return true;
     }
     /* ================= พูลกลไกของ NPC/กระดาน =================
@@ -372,7 +373,7 @@ const FAM_BASE   = { A:6, B:8, C:7, board:8, family:10 };
       if(lab) return lab.filter(m => mechOk(m));
       const out = [];
       const add = m => { if(MECHS[m] && out.indexOf(m) < 0 && mechOk(m)) out.push(m); };
-      ['quiz', 'count', 'deliver'].forEach(add);   /* พื้นฐานที่ทุกคนแจกได้ */
+      ['quiz', 'count', 'deliver', 'festvisit'].forEach(add);   /* พื้นฐานที่ทุกคนแจกได้ (festvisit เฉพาะช่วงเทศกาล) */
       bonusMechsFor(npcId).forEach(add);           /* งานที่เข้ากับร้าน/อาชีพของคนนี้ (เฟส 7) */
       ENGINE_MECHS.forEach(add);                   /* เกมที่ยืม engine หน้าหลัก (เฟส 5) */
       return out;
@@ -840,7 +841,8 @@ const FAM_BASE   = { A:6, B:8, C:7, board:8, family:10 };
       }
       /* ปลาที่ "สั่งได้" — เฉพาะแหล่งน้ำนั้น · ไม่เอาของขยะ · **ไม่เอาปลาหายาก (rare 3)** */
       function orderable(where, tierMax){
-        return fishAll().filter(f => f.where === where && !f.junk && (f.rare | 0) <= tierMax);
+        /* ⚠ ปลาเทศกาล (`ev`) ห้ามถูกสั่ง — เทศกาลจบกลางเควสต์แล้วปลาชนิดนั้นหายจากน้ำ = ทางตัน */
+        return fishAll().filter(f => f.where === where && !f.junk && !f.ev && (f.rare | 0) <= tierMax);
       }
       const PLACE = {pond:'บ่อน้ำใหญ่', sea:'ริมทะเล'};
       return {
@@ -1435,6 +1437,39 @@ const FAM_BASE   = { A:6, B:8, C:7, board:8, family:10 };
         verify(){ return {ok:true}; },     /* หน้าจอเป็นคนตัดสินว่าเดินไปถึงตัวคนนั้นจริงแล้ว */
       };
     }
+    /* ================= 🎉 เยี่ยมเพื่อนบ้านช่วงเทศกาล (ข้อ 58) =================
+       กลไกกลางของ "ทุกเทศกาล" — เดินไปแตะคุยกับชาวบ้านตามรายชื่อ แล้วกลับไปส่งคนที่สั่ง
+       (ฮาโลวีน = ขอขนม · สงกรานต์ = รดน้ำดำหัว · ปีใหม่ = ไปอวยพร ฯลฯ)
+       ⚠ ข้อความ/ของที่ได้ **มาจากไฟล์เทศกาล** (`visit:{…}`) ไม่มี = ไม่แจก (mechOk กรองด้วย `fest`)
+       ⚠ ไม่นับเพดาน Action จริง ~20 ตัว (ผู้ใช้สั่ง Q9) — มีอยู่แค่ช่วงเทศกาล
+       ⚠ เทศกาลจบแล้วแต่งานถูกล็อกไว้ ⇒ `mechFallback` สุ่มใหม่ให้เอง (ไม่มีทางตัน)
+       ⚠ ห้ามใส่ใน FAM_MECHS — พ่อแม่รับงานคืนไม่ได้ (ทางส่งอยู่ที่ talkToNpc) */
+    function festVisitCfg(){
+      const EV = window.HouseEvent;
+      const v = EV ? EV.get('visit', null) : null;
+      return (v && typeof v === 'object' && typeof v.ask === 'function') ? v : null;
+    }
+    function festVisitMech(){
+      return {
+        id:'festvisit', name:'เยี่ยมเพื่อนบ้านช่วงเทศกาล', fam:'A', walk:true, fest:true,
+        gen(rng, diff, def){
+          const V = festVisitCfg();
+          const ids = questableIds().filter(id => id !== (def && def.id));
+          /* เด็กเล็ก 3 คน · ป.2-4 = 4 · ป.5-6 = 5 (ไม่เกินจำนวนคนในเมือง) */
+          const n = Math.min(ids.length, diff.tier <= 2 ? 3 : (diff.tier <= 4 ? 4 : 5));
+          if(!V || n < 1) return MECHS.count.gen(rng, diff, def || {id:'', job:'villager'});
+          const who = pickMany(rng, ids, n);
+          const to = (def && def.id) ? def.id : (questableIds()[0] || '');
+          const e = V.emoji || '🎉';
+          return [{kind:'walk', target:'catch', toNpc: to,
+                   need: who.map(id => ({k:'talk', id, e, name:(defById[id] && defById[id].name) || id, n:1})),
+                   q: V.ask(n), go: V.go || 'ไปกันเลย!', hint: V.hint || 'เดินไปแตะคุยกับทุกคนในรายชื่อ',
+                   list: who.map(id => ({e, label:(defById[id] && defById[id].name) || id})),
+                   emoji:e, choices:[], correct:0, explain: V.done || 'ครบทุกคนแล้ว เก่งมาก!'}];
+        },
+        verify(){ return {ok:true}; },
+      };
+    }
     /* ================= เฟส 9 — เควสต์ดนตรี (ข้อ 31) =================
        ⚠ **ทั้ง 2 แบบต้องมีเครื่องดนตรีในบ้านเด็กก่อนถึงจะแจก** (`hasInstrument()` ส่งมาทาง kit)
          ไม่งั้นเด็กรับงานแล้วเล่นไม่ได้ = dead end แบบเดียวกับเควสต์ `dinner` ที่ต้องมีโต๊ะก่อน
@@ -1872,6 +1907,7 @@ const FAM_BASE   = { A:6, B:8, C:7, board:8, family:10 };
       changeback: martChangeMech(),  /* 💵 2026-08-16: คิดเงินทอนที่ร้านจริง */
       stockshelf: martShelfMech(),   /* 🏪 2026-08-16: จัดชั้นที่ร้านจริง */
       fishcatch:  fishCatchMech(),
+      festvisit:  festVisitMech(),    /* 🎉 ข้อ 58 — เปิดเฉพาะช่วงเทศกาลที่มี `visit` */
       petcare:    petCareMech(),    /* 🐾 2026-08-16: แทนการ์ด petfeed */
       pettrick:   petTrickMech(),   /* 🐕 2026-08-16: ใหม่ */
       /* ---- 🌍 งาน Action จริงชุดที่ 2 (2026-08-16) ---- */
@@ -1930,7 +1966,9 @@ const FAM_BASE   = { A:6, B:8, C:7, board:8, family:10 };
                               /* ---- ชุด A (2026-08-16) ---- */
                               'routine', 'petcare', 'pettrick', 'playalong',
                               /* ---- ชุด B (2026-08-16) — งาน 2 ขาที่ร้านสะดวกซื้อ ---- */
-                              'shopping', 'changeback', 'stockshelf'];
+                              'shopping', 'changeback', 'stockshelf',
+                              /* ---- 🎉 เทศกาล (ข้อ 58) ---- */
+                              'festvisit'];
     Object.keys(MECHS).forEach(k=>{
       const m = MECHS[k];
       if(m.shape) return;                                        /* factory ติดป้ายมาแล้ว */
@@ -1957,7 +1995,7 @@ const FAM_BASE   = { A:6, B:8, C:7, board:8, family:10 };
       traffic:      '🚦', deliver:      '📦', spotdiff:     '🔍', flashcount:   '⚡',
       dressorder:   '👗', findhidden:   '🗺️', playalong:    '🎵', findsound:    '🎺',
       shapebuild:   '🧩', circuit:      '💡', robot:        '🤖', codeloop:     '🔁',
-      codecond:     '🔀',
+      codecond:     '🔀', festvisit:    '🎉',
     };
     function mechIcon(id){ return MECH_IC[id] || ''; }
     Object.keys(MECHS).forEach(k => { if(MECH_IC[k]) MECHS[k].ic = MECH_IC[k]; });

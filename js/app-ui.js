@@ -495,7 +495,13 @@ const STAR_COLORS = ['#FFF7D6','#FFE9A8','#CDE7FF','#FFFFFF','#B9D6FF'];
 function spawnFloater(){
   const el = document.createElement('span');
   el.className = 'bg-floater';
-  if(isNightMode()){
+  /* 🎉 เทศกาลเปลี่ยนของลอยได้ (ฮาโลวีน: ดาว → ค้างคาว) — js/app-festival.js · ไม่มีเทศกาล = ของเดิม */
+  const ff = window.OwlAppFest ? window.OwlAppFest.floater(isNightMode()) : null;
+  if(ff && ff.html){
+    el.innerHTML = ff.html;
+    if(ff.cls) el.classList.add(ff.cls);
+    if(ff.vars) Object.keys(ff.vars).forEach(k => el.style.setProperty(k, ff.vars[k]));
+  } else if(isNightMode()){
     const color = STAR_COLORS[Math.floor(Math.random()*STAR_COLORS.length)];
     el.innerHTML = `<svg viewBox="0 0 24 24" width="1em" height="1em">
       <polygon points="12,1 14.7,8.8 23,9.1 16.4,14.2 18.7,22.3 12,17.6 5.3,22.3 7.6,14.2 1,9.1 9.3,8.8" fill="${color}" stroke="rgba(255,255,255,.5)" stroke-width=".4"/>
@@ -518,6 +524,7 @@ function spawnFloater(){
   const rot  = (Math.random()-0.5)*50;
   const sc   = 0.85 + Math.random()*0.3;
   el.style.cssText = `font-size:${size}px;left:${left}vw;bottom:-60px;animation-duration:${dur}s;--rot:${rot}deg;--sc:${sc};`;
+  if(ff && ff.vars) Object.keys(ff.vars).forEach(k => el.style.setProperty(k, ff.vars[k]));
   bgDecorEl.appendChild(el);
   setTimeout(()=>el.remove(), dur*1000+500);
 }

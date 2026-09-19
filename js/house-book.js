@@ -108,9 +108,11 @@
     if(tab === 'trick')   return trickGot();
     return [];
   }
+  /* 🎉 ของเทศกาล (`ev`) **ไม่นับรวมในสมุดหลัก** (ข้อ 58) — ไม่งั้นเด็กที่ไม่ได้เล่นช่วงเทศกาล
+     เก็บครบไม่ได้ตลอดไป และรางวัล 12/26/45 ช่องจะเลื่อนตามจำนวนเทศกาล ⇒ โชว์แยกเป็นหมวดท้ายแท็บแทน */
   function allList(tab){
-    if(tab === 'fish')    return fishAll().map(f => ({id:f.id, e:f.e, n:f.n}));
-    if(tab === 'crop')    return cropAll().map(s => ({id:s.id, e:s.e, n:s.n}));
+    if(tab === 'fish')    return fishAll().filter(f => !f.ev).map(f => ({id:f.id, e:f.e, n:f.n}));
+    if(tab === 'crop')    return cropAll().filter(s => !s.ev).map(s => ({id:s.id, e:s.e, n:s.n}));
     if(tab === 'critter') return CRITTERS.map(c => ({id:c.id, e:c.e, n:c.n}));
     if(tab === 'trick')   return trickAll().map(t => ({id:t.id, e:t.emoji, n:t.name}));
     return [];
@@ -265,6 +267,33 @@
       g.appendChild(d);
     });
     body.appendChild(g);
+    /* 🎉 หมวดของเทศกาล — โชว์เฉพาะของที่เด็กเคยได้ หรือเทศกาลนั้นกำลังเปิดอยู่ (ไม่นับรวมช่องสมุด) */
+    const src = tab === 'fish' ? fishAll() : (tab === 'crop' ? cropAll() : []);
+    const EV = window.HouseEvent;
+    const fest = src.filter(x => x.ev && (got.indexOf(x.id) >= 0 || (EV && EV.shows(x.ev, tab, x.id))));
+    if(fest.length){
+      const h = document.createElement('div');
+      h.className = 'hbk-fest-h';
+      h.textContent = 'ของพิเศษช่วงเทศกาล (ไม่นับรวมช่องสมุด)';
+      body.appendChild(h);
+      const g2 = document.createElement('div');
+      g2.className = 'hbk-grid hbk-grid-fest';
+      fest.forEach(it=>{
+        const has = got.indexOf(it.id) >= 0;
+        const d = document.createElement('div');
+        d.className = 'hbk-cell' + (has ? ' has' : '');
+        d.setAttribute('data-id', it.id);
+        const e = document.createElement('span');
+        e.className = 'hbk-e';
+        e.innerHTML = ICO((ICO_PREFIX[tab] || '') + it.id, it.e, 30);
+        const n = document.createElement('span');
+        n.className = 'hbk-n';
+        n.textContent = has ? it.n : 'ยังไม่เจอ';
+        d.appendChild(e); d.appendChild(n);
+        g2.appendChild(d);
+      });
+      body.appendChild(g2);
+    }
     const tip = document.createElement('div');
     tip.className = 'hbk-tip';
     tip.textContent = {

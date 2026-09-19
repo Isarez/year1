@@ -33,6 +33,10 @@
   }
   const eye = (x, y, r) => '<circle cx="' + x + '" cy="' + y + '" r="' + (r || 2.6) + '" fill="#33261d"/>'
                          + '<circle cx="' + (x + .9) + '" cy="' + (y - .9) + '" r="' + ((r || 2.6) * .38) + '" fill="#fff"/>';
+  /* ตาแบบมีสีม่านตา (แมวดำตาส้มของเทศกาล) — ไม่ส่งสี = ตาดำเดิม */
+  const eyeT = (x, y, r, ec) => !ec ? eye(x, y, r)
+    : '<circle cx="' + x + '" cy="' + y + '" r="' + (r * 1.2) + '" fill="' + ec + '"/><circle cx="' + x + '" cy="' + y + '" r="' + (r * .55) + '" fill="#33261d"/>'
+    + '<circle cx="' + (x + .9) + '" cy="' + (y - .9) + '" r="' + (r * .38) + '" fill="#fff"/>';
   const G = (inner, c) => '<g stroke="' + c + '" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">' + inner + '</g>';
 
   /* ✋ มือเด็กแบบแบมือ — ใช้ทั้งปุ่ม "ลูบหัว" และท่าไฮไฟว์ (ผู้ใช้สั่งให้มือสวยขึ้น 2026-08-19)
@@ -336,6 +340,11 @@
     jelly:    ['jelly',   '#b58fe0'],
     seahorse: ['seahorse','#ffb15e'],
     seaturtle:['turtle',  '#5aa6a0', {shell:'#4b7a63'}],
+    /* 🎃 ปลาเทศกาลฮาโลวีน (ข้อ 58) — ใช้ทรงร่วมเดิม (หัวขวา-หางซ้ายตามเทส IC9) เปลี่ยนสี */
+    ghostfish:  ['fancy',  '#e6e0ff'],
+    pumpkinfish:['puffer', '#f08a24'],
+    purplesquid:['squid',  '#8a5bc4'],
+    batfish:    ['flat',   '#4a4458'],
   };
 
   const REG = {};        /* id → ฟังก์ชันคืน inner svg */
@@ -407,11 +416,11 @@
            + '<path d="M51 25l7 2-7 3z" fill="#f5a623" stroke="' + dk('#f5a623') + '" stroke-width="2" stroke-linejoin="round"/>'
            + '<path d="M26 53l-3 6M36 53l3 6" stroke="#f5a623" stroke-width="3" stroke-linecap="round"/>'
            + eye(44, 22, 2.4); },
-    cat(){ const c = '#ffb74d', d = dk(c);
+    cat(col, ec){ const c = col || '#ffb74d', d = dk(c);
       return G('<ellipse cx="30" cy="42" rx="15" ry="11" fill="' + c + '"/><circle cx="32" cy="24" r="12" fill="' + c + '"/>'
              + '<path d="M22 14l-2-9 9 4zM42 14l2-9-9 4z" fill="' + c + '"/>'
              + '<path d="M45 44c8-2 12-8 12-14-5 2-7 6-8 9-2 3-4 4-6 5z" fill="' + lt(c, .15) + '"/>', d)
-           + eye(27, 24, 2.6) + eye(37, 24, 2.6)
+           + eyeT(27, 24, 2.6, ec) + eyeT(37, 24, 2.6, ec)
            + '<path d="M32 29l-2 2h4z" fill="#e57373"/>'
            + '<path d="M20 27h-7M20 31h-7M44 27h7M44 31h7" stroke="' + d + '" stroke-width="1.8" stroke-linecap="round"/>'; },
     duck(){ const c = '#fff8e7', d = '#c9bda0';
@@ -450,15 +459,15 @@
         และทรงสัตว์น้ำ (กบ/เต่า) ⇒ วาดใหม่จริงแค่ 5 ตัว (หมา/แฮมสเตอร์/เพนกวิน/ยูนิคอร์น/แพนด้า)
      ⚠ id ต้องตรงกับ `PET_TYPES` ใน js/house.js เป๊ะ */
   const PET = {
-    dog(){ const c = '#c9a06a', d = dk(c);
+    dog(col, ec){ const c = col || '#c9a06a', d = dk(c);
       return G('<ellipse cx="30" cy="42" rx="15" ry="12" fill="' + c + '"/><circle cx="32" cy="24" r="12" fill="' + c + '"/>'
              + '<ellipse cx="20" cy="22" rx="5" ry="9" fill="' + dk(c, .82) + '"/><ellipse cx="44" cy="22" rx="5" ry="9" fill="' + dk(c, .82) + '"/>'
              + '<path d="M45 46c9-2 13-8 12-14-4 3-7 6-9 9-2 3-2 4-3 5z" fill="' + lt(c, .16) + '"/>', d)
            + '<ellipse cx="32" cy="30" rx="7" ry="5.4" fill="' + lt(c, .5) + '"/>'
            + '<ellipse cx="32" cy="28" rx="2.8" ry="2.2" fill="#5b4a42"/>'
            + '<path d="M32 30v3M32 33c-2 2-5 1-6-1M32 33c2 2 5 1 6-1" stroke="' + dk(c, .55) + '" stroke-width="1.8" fill="none" stroke-linecap="round"/>'
-           + eye(27, 22, 2.4) + eye(37, 22, 2.4); },
-    cat(){ return CRIT.cat(); },
+           + eyeT(27, 22, 2.4, ec) + eyeT(37, 22, 2.4, ec); },
+    cat(col, ec){ return CRIT.cat(col, ec); },
     rabbit(){ return CRIT.rabbit(); },
     chick(){ return CRIT.chick(); },
     sheep(){ return CRIT.sheep(); },
@@ -506,6 +515,15 @@
            + '<path d="M32 30v2.5M32 32.5c-2 2-4 1.4-5 0M32 32.5c2 2 4 1.4 5 0" stroke="' + k + '" stroke-width="1.8" fill="none" stroke-linecap="round"/>'; },
   };
   Object.keys(PET).forEach(id=>{ REG['pet-' + id] = PET[id]; });
+  /* 🎨 ไอคอนสัตว์เลี้ยงตามสีขนจริง (popup เทศกาล: "หมาสีขาวผีน้อย" ต้องเป็นหมาขาวจริง ไม่ใช่หมาสีเดิม + แถบสี)
+     รองรับเฉพาะชนิดที่วาดรับสีได้ (หมา/แมว) · ชนิดอื่น = '' ให้ผู้เรียกถอยไปใช้ไอคอนปกติ */
+  const hx = n => typeof n === 'number' ? '#' + n.toString(16).padStart(6, '0') : n;
+  const petTint = (id, col, eyeCol, size) => {
+    const f = PET[id]; if(!f || f.length < 1) return '';
+    const sz = size || 44;
+    return '<svg class="hicon" viewBox="0 0 64 64" width="' + sz + '" height="' + sz + '" aria-hidden="true" focusable="false">'
+         + f(hx(col), eyeCol != null ? hx(eyeCol) : null) + '</svg>';
+  };
 
   /* 🏷️ ไอคอนแท็บกลุ่มราคาในร้านสัตว์เลี้ยง (เดิมเป็น emoji 🌱⭐💎👑) */
   const PETTAB = {
@@ -1354,7 +1372,9 @@
     bob:   c => G('<path d="M18 24c0-9 6-15 14-15s14 6 14 15v8c-2-3-3-8-3-12-3 3-8 4-11 4s-8-1-11-4c0 4-1 9-3 12z" fill="' + c + '"/>', dk(c)),
     bun:   c => G('<circle cx="32" cy="8" r="6" fill="' + c + '"/>'
                 + '<path d="M19 23c0-8 6-13 13-13s13 5 13 13c0-5-5-8-13-8s-13 3-13 8z" fill="' + c + '"/>', dk(c)),
-    long:  c => G('<path d="M17 26c0-11 7-17 15-17s15 6 15 17v14c-3-2-4-8-4-14-3 3-7 4-11 4s-8-1-11-4c0 6-1 12-4 14z" fill="' + c + '"/>', dk(c)),
+    /* 🐞 ขอบล่างหน้าม้าเดิมลงไปถึง y 30 (ต่ำกว่าตา y 25) ⇒ เห็นเป็นแถบผมพาดกลางหน้า (ไอคอนคุณแม่ · ผู้ใช้แจ้ง 2026-09-19)
+       ⇒ หน้าม้าจบที่หน้าผาก (y ≤ 21) ผมยาวลงข้างแก้มเหมือนเดิม */
+    long:  c => G('<path d="M17 26c0-11 7-17 15-17s15 6 15 17v14c-3-2-4-8-4-22c-3 2-7 3-11 3s-8-1-11-3c0 8-1 16-4 22z" fill="' + c + '"/>', dk(c)),
     spiky: c => G('<path d="M19 21l3-7 4 5 4-8 4 8 4-5 3 7c0-6-5-11-11-11s-11 5-11 11z" fill="' + c + '"/>', dk(c)),
     old:   c => G('<path d="M18 24c0-9 6-15 14-15s14 6 14 15c-2-4-6-6-14-6s-12 2-14 6z" fill="#e6e0d6"/>', '#b9b0a2'),
     pony:  c => G('<path d="M19 22c0-8 6-13 13-13s13 5 13 13c0-5-5-7-13-7s-13 2-13 7z" fill="' + c + '"/>'
@@ -1706,6 +1726,106 @@
   };
   Object.keys(COLLAR).forEach(id=>{ REG['collar-' + id] = COLLAR[id]; });
 
+  /* ============================================================
+     🎃 ของเทศกาลฮาโลวีน (ข้อ 58) — **อยู่แพ็กหลักถาวร** เพราะเด็กเป็นเจ้าของของพวกนี้ได้
+       (ของที่ซื้อแล้วต้องมีไอคอนในร้าน/กระเป๋า/โหมดตกแต่งตลอดไป แม้เทศกาลจบ)
+     ⚠ ธีมเด็ก 5 ขวบ: ฟักทองยิ้ม ผีตากลม ค้างคาวตาโต · ต่างกันที่เงารวม (อ่านออกที่ 26px)
+     ============================================================ */
+  const HW_OR = '#f08a24', HW_PU = '#8a6bbd', HW_GH = '#f4f0ff', HW_NI = '#3b3348', HW_YE = '#ffe07a';
+  function hwPumpkin(cx, cy, rx, ry, col, face){
+    const c = col || HW_OR, d = dk(c);
+    let g = G('<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + rx + '" ry="' + ry + '" fill="' + c + '"/>', d)
+      + '<g stroke="' + dk(c, .8) + '" stroke-width="2.2" fill="none" stroke-linecap="round">'
+      + '<path d="M' + (cx - rx * .4) + ' ' + (cy - ry * .85) + 'c-3 ' + (ry * .5) + '-3 ' + (ry * 1.2) + ' 0 ' + (ry * 1.7) + '"/>'
+      + '<path d="M' + (cx + rx * .4) + ' ' + (cy - ry * .85) + 'c3 ' + (ry * .5) + ' 3 ' + (ry * 1.2) + ' 0 ' + (ry * 1.7) + '"/></g>'
+      + '<path d="M' + cx + ' ' + (cy - ry) + 'v-6" stroke="#4d7a33" stroke-width="4" stroke-linecap="round"/>';
+    if(face) g += '<path d="M' + (cx - rx * .5) + ' ' + (cy - ry * .15) + 'l' + (rx * .18) + ' -' + (ry * .32) + ' ' + (rx * .18) + ' ' + (ry * .32) + 'z'
+      + 'M' + (cx + rx * .14) + ' ' + (cy - ry * .15) + 'l' + (rx * .18) + ' -' + (ry * .32) + ' ' + (rx * .18) + ' ' + (ry * .32) + 'z" fill="' + HW_YE + '"/>'
+      + '<path d="M' + (cx - rx * .5) + ' ' + (cy + ry * .28) + 'q' + (rx * .5) + ' ' + (ry * .5) + ' ' + rx + ' 0" stroke="' + HW_YE + '" stroke-width="3.4" fill="none" stroke-linecap="round"/>';
+    return g;
+  }
+  function hwGhost(cx, cy, s, col){
+    const c = col || HW_GH, d = '#9b8fc2';
+    return G('<path d="M' + (cx - 12 * s) + ' ' + (cy + 12 * s) + 'V' + cy + 'a' + (12 * s) + ' ' + (12 * s) + ' 0 0 1 ' + (24 * s) + ' 0V' + (cy + 12 * s)
+             + 'l-' + (4 * s) + ' -' + (3 * s) + '-' + (4 * s) + ' ' + (3 * s) + '-' + (4 * s) + ' -' + (3 * s) + '-' + (4 * s) + ' ' + (3 * s) + '-' + (4 * s) + ' -' + (3 * s) + 'z" fill="' + c + '"/>', d)
+         + '<circle cx="' + (cx - 4 * s) + '" cy="' + (cy - 1 * s) + '" r="' + (2.2 * s) + '" fill="' + HW_NI + '"/><circle cx="' + (cx + 4 * s) + '" cy="' + (cy - 1 * s) + '" r="' + (2.2 * s) + '" fill="' + HW_NI + '"/>'
+         + '<circle cx="' + (cx - 7 * s) + '" cy="' + (cy + 4 * s) + '" r="' + (1.6 * s) + '" fill="#ffb3c7"/><circle cx="' + (cx + 7 * s) + '" cy="' + (cy + 4 * s) + '" r="' + (1.6 * s) + '" fill="#ffb3c7"/>';
+  }
+  function hwBat(cx, cy, s, col){
+    /* ย่อ/ขยายทั้งตัว (ปีกเป็น path พิกัดสัมพัทธ์ — ถ้าคูณแค่ตา/หู ปีกจะไม่ตามขนาด) */
+    return '<g transform="translate(' + cx + ' ' + cy + ') scale(' + s + ') translate(' + (-cx) + ' ' + (-cy) + ')">'
+         + hwBat1(cx, cy, col) + '</g>';
+  }
+  function hwBat1(cx, cy, col){
+    const s = 1;
+    const c = col || HW_PU, d = dk(c, .6);
+    return G('<path d="M' + cx + ' ' + (cy + 4 * s) + 'c-6-2-10-2-16 2 1-5-1-9-6-11 7-1 12 1 16 5 1-2 3-4 6-4s5 2 6 4c4-4 9-6 16-5-5 2-7 6-6 11-6-4-10-4-16-2z" fill="' + c + '"/>', d)
+         + '<path d="M' + (cx - 4 * s) + ' ' + (cy - 6 * s) + 'l1-6 3 4zM' + (cx + 4 * s) + ' ' + (cy - 6 * s) + 'l-1-6-3 4z" fill="' + c + '" stroke="' + d + '" stroke-width="2" stroke-linejoin="round"/>'
+         + '<circle cx="' + (cx - 2.4 * s) + '" cy="' + (cy - 2 * s) + '" r="' + (1.9 * s) + '" fill="#fff"/><circle cx="' + (cx + 2.4 * s) + '" cy="' + (cy - 2 * s) + '" r="' + (1.9 * s) + '" fill="#fff"/>'
+         + '<circle cx="' + (cx - 2.4 * s) + '" cy="' + (cy - 1.7 * s) + '" r="' + (.9 * s) + '" fill="' + HW_NI + '"/><circle cx="' + (cx + 2.4 * s) + '" cy="' + (cy - 1.7 * s) + '" r="' + (.9 * s) + '" fill="' + HW_NI + '"/>';
+  }
+  const HW = {
+    /* 🦇 สัตว์เลี้ยง · 🍌 อาหาร · 🌱 เมล็ด · 🎀 ปลอกคอ */
+    'pet-bat':    ()=> hwBat(32, 34, 1.6, HW_PU),
+    'food-fruit': ()=> G('<path d="M12 44c14 10 32 8 40-8-12 6-26 8-40 8z" fill="#f5d04a"/>', '#b8962a')
+                     + G('<circle cx="24" cy="26" r="9" fill="#e4574f"/><circle cx="40" cy="24" r="7" fill="#9c6ad6"/>', '#7a3f3a')
+                     + '<path d="M24 17c1-4 4-6 6-6" stroke="#4d7a33" stroke-width="3" fill="none" stroke-linecap="round"/>',
+    'seed-lantern-pumpkin': ()=> hwPumpkin(32, 38, 22, 16, '#9c6ad6', true),
+    'collar-pumpkin': ()=> collarBase('#6b4a8a') + hwPumpkin(32, 47, 10, 8, HW_OR, false),
+    'collar-batwing': ()=> collarBase('#f08a24') + hwBat(32, 48, .75, HW_NI),
+    /* 🪑 ของตกแต่ง 10 ชิ้น (`furn-hw-*`) */
+    'furn-hw-jack-lantern':  ()=> hwPumpkin(32, 38, 22, 17, HW_OR, true),
+    'furn-hw-pumpkin-pile':  ()=> hwPumpkin(20, 44, 12, 10, HW_OR) + hwPumpkin(44, 44, 12, 10, '#e8a23a') + hwPumpkin(32, 26, 11, 9, '#f2b44c'),
+    'furn-hw-cauldron':      ()=> G('<path d="M12 28h40c0 16-8 26-20 26S12 44 12 28z" fill="#4a4458"/><rect x="9" y="24" width="46" height="7" rx="3.5" fill="#6d6680"/>', '#2d2838')
+                               + '<ellipse cx="32" cy="26" rx="19" ry="3" fill="#9be26b"/>'
+                               + '<circle cx="26" cy="18" r="4" fill="#c6f59a" stroke="#6fae4a" stroke-width="2"/><circle cx="38" cy="13" r="3" fill="#c6f59a" stroke="#6fae4a" stroke-width="2"/>',
+    'furn-hw-scarecrow':     ()=> '<path d="M32 30v28M14 36h36" stroke="#8d6e4a" stroke-width="4" stroke-linecap="round"/>'
+                               + hwPumpkin(32, 24, 10, 8, HW_OR, true)
+                               + G('<path d="M16 14h32M24 14l8-12 8 12z" fill="#7a4fb0"/>', '#4a2f70'),
+    'furn-hw-ghost-plush':   ()=> hwGhost(32, 30, 1.7),
+    'furn-hw-haunt-sign':    ()=> '<path d="M32 36v22" stroke="#6b4f35" stroke-width="5" stroke-linecap="round"/>'
+                               + G('<rect x="8" y="12" width="48" height="26" rx="5" fill="#8d6e4a"/>', '#5a4230')
+                               + hwGhost(22, 24, .7) + hwPumpkin(42, 28, 8, 6, HW_OR),
+    'furn-hw-candy-table':   ()=> G('<rect x="8" y="30" width="48" height="8" rx="3" fill="#9c6ad6"/>', '#5e3d8f')
+                               + '<path d="M14 38v16M50 38v16" stroke="#5e3d8f" stroke-width="4" stroke-linecap="round"/>'
+                               + hwPumpkin(22, 22, 8, 7, HW_OR)
+                               + '<circle cx="38" cy="24" r="4" fill="#ff6b9a"/><circle cx="45" cy="25" r="4" fill="#7ec4f5"/><circle cx="41" cy="19" r="4" fill="#ffd54f"/>',
+    'furn-hw-bat-garland':   ()=> '<path d="M10 58V10M54 58V10" stroke="#8d6e4a" stroke-width="4" stroke-linecap="round"/>'
+                               + '<path d="M10 14q22 12 44 0" stroke="#5d4037" stroke-width="2" fill="none"/>'
+                               + hwBat(21, 26, .55) + hwBat(43, 26, .55) + hwBat(32, 34, .6, '#f08a24'),
+    'furn-hw-paper-lantern': ()=> '<path d="M32 4v8" stroke="#4a4458" stroke-width="3"/>'
+                               + G('<ellipse cx="32" cy="34" rx="18" ry="20" fill="#f08a24"/>', '#b85d14')
+                               + '<rect x="22" y="11" width="20" height="5" rx="2" fill="#4a4458"/><rect x="22" y="52" width="20" height="5" rx="2" fill="#4a4458"/>'
+                               + '<circle cx="26" cy="32" r="3" fill="' + HW_YE + '"/><circle cx="38" cy="32" r="3" fill="' + HW_YE + '"/><path d="M26 40q6 5 12 0" stroke="' + HW_YE + '" stroke-width="3" fill="none" stroke-linecap="round"/>',
+    'furn-hw-pumpkin-bench': ()=> G('<rect x="8" y="26" width="48" height="8" rx="3" fill="#a5794f"/>', '#6b4f35')
+                               + hwPumpkin(15, 46, 9, 9, HW_OR) + hwPumpkin(49, 46, 9, 9, HW_OR)
+                               + hwPumpkin(32, 16, 8, 7, HW_OR, true),
+    /* 🍬 ของแลกด้วยท็อฟฟี่ (ข้อ 58.12) */
+    'furn-hw-candy-house':   ()=> G('<rect x="14" y="30" width="36" height="26" rx="4" fill="#f6c28b"/>', '#c4864a')
+                               + G('<path d="M8 32 32 10l24 22z" fill="#fff3f7"/>', '#e07aa0')
+                               + '<path d="M13 30q4 4 8 0t8 0 8 0 8 0 8 0" stroke="#ff8fb3" stroke-width="3" fill="none" stroke-linecap="round"/>'
+                               + '<rect x="27" y="40" width="10" height="16" rx="3" fill="#8d5a3a"/>'
+                               + '<circle cx="20" cy="38" r="3" fill="#7ec4f5"/><circle cx="44" cy="38" r="3" fill="#9ee29a"/><circle cx="32" cy="22" r="3.4" fill="#ffd54f"/>',
+    'furn-hw-ghost-lamp':    ()=> hwGhost(32, 28, 1.3, '#fffce0')
+                               + '<rect x="18" y="50" width="28" height="6" rx="3" fill="#6b4a8a"/>'
+                               + '<path d="M10 20l4 2M54 20l-4 2M32 4v4" stroke="#ffe07a" stroke-width="3" stroke-linecap="round"/>',
+    'furn-hw-pumpkin-coach': ()=> hwPumpkin(32, 30, 22, 17, HW_OR, false)
+                               + '<circle cx="32" cy="30" r="7" fill="#fff1a8" stroke="#c4661a" stroke-width="2"/>'
+                               + G('<circle cx="14" cy="50" r="7" fill="#fff"/><circle cx="50" cy="50" r="7" fill="#fff"/>', '#6b4a8a')
+                               + '<circle cx="14" cy="50" r="2.4" fill="#ffd54f"/><circle cx="50" cy="50" r="2.4" fill="#ffd54f"/>',
+    'furn-hw-cat-plush':     ()=> G('<ellipse cx="32" cy="46" rx="14" ry="12" fill="#3b3348"/><circle cx="32" cy="28" r="12" fill="#3b3348"/>'
+                                    + '<path d="M22 22l1-10 7 6zM42 22l-1-10-7 6z" fill="#3b3348"/>', '#1d1824')
+                               + '<circle cx="27" cy="29" r="2.6" fill="#ffd54f"/><circle cx="37" cy="29" r="2.6" fill="#ffd54f"/>'
+                               + G('<path d="M14 16h36M24 16l8-14 8 14z" fill="#6b4a8a"/>', '#4a2f70'),
+    'furn-hw-moon-swing':    ()=> '<path d="M8 58V8M56 58V8M6 8h52" stroke="#6b4a8a" stroke-width="4" stroke-linecap="round"/>'
+                               + '<path d="M20 8v30M44 8v30" stroke="#fff3dc" stroke-width="2"/>'
+                               + G('<path d="M14 36a18 18 0 0 0 36 0 14 14 0 0 1-36 0z" fill="#ffe07a"/>', '#c9a03a')
+                               + '<circle cx="14" cy="20" r="2.2" fill="#fff1a8"/><circle cx="50" cy="16" r="2.2" fill="#fff1a8"/>',
+    'collar-candy': ()=> collarBase('#8fb8e0')
+                               + G('<ellipse cx="32" cy="48" rx="8" ry="6" fill="#ff6b9a"/><path d="M24 48l-7-5v10zM40 48l7-5v10z" fill="#ffd54f"/>', '#c04a70'),
+  };
+  Object.keys(HW).forEach(id=>{ REG[id] = HW[id]; });
+
   /* ---------- ประกอบเป็น <svg> ---------- */
   function html(id, size, cls){
     const f = REG[id];
@@ -1743,4 +1863,5 @@
       _reg: REG, _dk: dk, _lt: lt, _eye: eye, _G: G,
     };
   }
+  window.HouseIcons.petTint = petTint;
 })();

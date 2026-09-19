@@ -38,14 +38,20 @@ const H_HAIR_N = 12, H_EYE_N = 12;
    เฟส 8 (2026-08-12) ขยายทุกแถวตามตารางข้อ 29: 56 → 114 แบบ */
 const H_PATTERN_N = 20;  /* ลายเสื้อ: เรียบ/ทางขวาง/จุด/ดาว/หัวใจ/เอี๊ยม/ซิกแซก/กระเป๋าหน้าอก/ปกกะลาสี/ทางตั้ง
                             + เฟส 8: ตารางสก็อต/ดาวกระจาย/หัวใจคู่/จุดใหญ่/แถบเฉียง/รอยเท้าสัตว์/เลข 1/ดวงดาวเรียง/สายรุ้ง/หน้ายิ้ม */
-const H_HAT_N = 18;      /* เครื่องหัว: ไม่ใส่/แก๊ป/ไหมพรม/ฟาง/โบว์/มงกุฎ/หูสัตว์/หมวกปาร์ตี้/ที่คาดผมดอกไม้
-                            + เฟส 8: หูแมว/หูกระต่าย/หมวกกันน็อก/หมวกกันแดดปีกกว้าง/โบว์ใหญ่/ผ้าโพก/หมวกกัปตัน/มงกุฎดอกไม้/หมวกไหมพรมมีปอม */
-const H_GLASS_N = 12;    /* แว่น: ไม่ใส่/กลม/เหลี่ยม/กันแดด/หัวใจ/ดาว/แว่นว่ายน้ำ
-                            + เฟส 8: กันแดดหัวใจ/แว่นดำน้ำ/นักบิน/วิทยาศาสตร์/แว่นการ์ตูนกลมโต */
-const H_BAG_N = 14;      /* ของสะพายหลัง: ไม่สะพาย/เป้นักเรียน/เป้หมี/กระดองเต่า/ปีกผีเสื้อ/ปีกนางฟ้า/กระเป๋าสะพายเฉียง
-                            + เฟส 8: เป้ลายสัตว์/กระเป๋าคาดอก/ถังน้ำ/เป้จรวด/ปีกค้างคาว/เป้ไดโนเสาร์/กระเป๋าดอกไม้ */
-const H_HOLD_N = 18;     /* ของถือ: ไม่ถือ/ลูกโป่ง/ตุ๊กตาหมี/ไอศกรีม/หนังสือ/ไม้กายสิทธิ์/ลูกบอล/ช่อดอกไม้/ร่ม
-                            + เฟส 8: ตาข่ายจับแมลง/กล้องถ่ายรูป/ว่าว/ไม้เทนนิส/กระเป๋าเดินทาง/ลูกโป่งสัตว์/ไอศกรีมโคน/กีตาร์จิ๋ว/ธง */
+const H_HAT_N = 22;      /* เครื่องหัว: ไม่ใส่/แก๊ป/ไหมพรม/ฟาง/โบว์/มงกุฎ/หูสัตว์/หมวกปาร์ตี้/ที่คาดผมดอกไม้
+                            + เฟส 8: หูแมว/หูกระต่าย/หมวกกันน็อก/หมวกกันแดดปีกกว้าง/โบว์ใหญ่/ผ้าโพก/หมวกกัปตัน/มงกุฎดอกไม้/หมวกไหมพรมมีปอม
+                            + 🎃 ฮาโลวีน (ข้อ 58): หมวกแม่มด/หมวกฟักทอง/ที่คาดหูค้างคาว
+                            + 🍬 แลกด้วยท็อฟฟี่: หมวกผีน้อย */
+const H_GLASS_N = 13;    /* แว่น: ไม่ใส่/กลม/เหลี่ยม/กันแดด/หัวใจ/ดาว/แว่นว่ายน้ำ
+                            + เฟส 8: กันแดดหัวใจ/แว่นดำน้ำ/นักบิน/วิทยาศาสตร์/แว่นการ์ตูนกลมโต
+                            + 🎃 ฮาโลวีน: หน้ากากค้างคาว */
+const H_BAG_N = 16;      /* ของสะพายหลัง: ไม่สะพาย/เป้นักเรียน/เป้หมี/กระดองเต่า/ปีกผีเสื้อ/ปีกนางฟ้า/กระเป๋าสะพายเฉียง
+                            + เฟส 8: เป้ลายสัตว์/กระเป๋าคาดอก/ถังน้ำ/เป้จรวด/ปีกค้างคาว/เป้ไดโนเสาร์/กระเป๋าดอกไม้
+                            + 🎃 ฮาโลวีน: ผ้าคลุมแวมไพร์/เป้ผีน้อย */
+const H_HOLD_N = 21;     /* ของถือ: ไม่ถือ/ลูกโป่ง/ตุ๊กตาหมี/ไอศกรีม/หนังสือ/ไม้กายสิทธิ์/ลูกบอล/ช่อดอกไม้/ร่ม
+                            + เฟส 8: ตาข่ายจับแมลง/กล้องถ่ายรูป/ว่าว/ไม้เทนนิส/กระเป๋าเดินทาง/ลูกโป่งสัตว์/ไอศกรีมโคน/กีตาร์จิ๋ว/ธง
+                            + 🎃 ฮาโลวีน: ถังขนมฟักทอง/ไม้กวาดแม่มด
+                            + 🍬 แลกด้วยท็อฟฟี่: ไม้กายสิทธิ์ฟักทอง */
 const H_SHOE_STYLE_N = 8;/* รองเท้าแบบ (แถวใหม่เฟส 8): ผ้าใบ/บูท/แตะ/รองเท้าเต้น/บูทกันฝน/สเก็ต/รองเท้าวิ่ง/รองเท้าหิมะ
                             ⚠ แถวนี้เป็น "รูปทรง" ต่างหากจากแถว `shoes` เดิมที่เป็น **สี** — คนละแถวกัน */
 
@@ -291,6 +297,13 @@ const OI_HAT = [
   '<path d="M6.6 10.4 A5.4 5.4 0 0 1 17.4 10.4 Z" fill="#fff" stroke="' + OI_AD + '" stroke-width="1.3"/><rect x="6" y="10.2" width="12" height="1.8" rx=".9" fill="' + OI_A + '"/><path d="M12 10.2 H20 A1.4 1.4 0 0 1 20 12 H12 Z" fill="#fff" stroke="' + OI_AD + '" stroke-width="1.2"/>',
   '<circle cx="7.4" cy="9.4" r="1.5" fill="' + OI_B + '"/><circle cx="10.4" cy="7.4" r="1.5" fill="' + OI_C + '"/><circle cx="13.6" cy="7.4" r="1.5" fill="' + OI_B + '"/><circle cx="16.6" cy="9.4" r="1.5" fill="' + OI_C + '"/>',
   '<path d="M6.4 10.6 A5.6 5.6 0 0 1 17.6 10.6 Z" fill="' + OI_A + '" stroke="' + OI_AD + '" stroke-width="1.3"/><rect x="5.8" y="10.2" width="12.4" height="2.2" rx="1.1" fill="#fff" stroke="' + OI_AD + '" stroke-width="1.1"/><circle cx="12" cy="4.2" r="1.8" fill="#fff" stroke="' + OI_AD + '" stroke-width="1.1"/>',
+  /* 🎃 ฮาโลวีน (ข้อ 58) — 18 หมวกแม่มด · 19 หมวกฟักทอง · 20 ที่คาดหูค้างคาว */
+  '<ellipse cx="12" cy="10.8" rx="9.4" ry="2" fill="' + OI_A + '" stroke="' + OI_AD + '" stroke-width="1.2"/><path d="M8 10.4 L11.6 1.8 Q13.6 1.2 15.6 3.4 L13 4 L16 10.4 Z" fill="' + OI_A + '" stroke="' + OI_AD + '" stroke-width="1.2" stroke-linejoin="round"/><rect x="8.4" y="8.2" width="7.4" height="1.8" fill="#ffd54f"/>',
+  '<path d="M5.8 11 Q5.4 5.4 9 4.8 Q12 3.8 15 4.8 Q18.6 5.4 18.2 11 Z" fill="#f08a24" stroke="#c4661a" stroke-width="1.2"/><path d="M9.6 5.2 Q9 8 9.6 11 M14.4 5.2 Q15 8 14.4 11 M12 4.4 V11" fill="none" stroke="#c4661a" stroke-width="1"/><rect x="11.2" y="1.6" width="1.8" height="3.2" rx=".8" fill="#5b8a3a"/><ellipse cx="14.4" cy="2.8" rx="2" ry="1" fill="#7cc47f"/>',
+  /* 20 ที่คาดผมค้างคาว — ที่คาดโค้ง + ค้างคาวจิ๋วกางปีกเกาะกลาง (ตรงกับโมเดล 3D ที่วาดใหม่ 2026-09-19) */
+  '<path d="M5.2 13 A6.8 6.8 0 0 1 18.8 13" fill="none" stroke="' + OI_A + '" stroke-width="2" stroke-linecap="round"/><path d="M12 6.4 L7 3.6 L2.6 5 Q4.4 6.4 3.8 8.2 Q6 7.2 7.4 8.8 Q9.2 7.6 11 8.4 Z M12 6.4 L17 3.6 L21.4 5 Q19.6 6.4 20.2 8.2 Q18 7.2 16.6 8.8 Q14.8 7.6 13 8.4 Z" fill="' + OI_A + '" stroke="' + OI_AD + '" stroke-width=".9" stroke-linejoin="round"/><circle cx="12" cy="7" r="2.6" fill="#3b3348"/><path d="M10.4 5 L10.8 3.2 L11.8 4.6 Z M13.6 5 L13.2 3.2 L12.2 4.6 Z" fill="#3b3348"/><circle cx="11.1" cy="6.8" r=".55" fill="#ffd54f"/><circle cx="12.9" cy="6.8" r=".55" fill="#ffd54f"/>',
+  /* 🍬 21 หมวกผีน้อย (แลกด้วยท็อฟฟี่) — บีนนี่ผีน้อย ขอบหยัก ปลายม้วน หน้ายิ้ม (ตรงกับโมเดล 3D ใหม่) */
+  '<path d="M5 12.4 Q5 3.6 12 3.4 Q14.6 3.4 16.4 4.6 Q18.4 2.6 20 2.4 Q19 4.4 18.2 6.2 Q19 8.8 19 12.4 L17.6 11.4 L16 12.8 L14.4 11.4 L12.8 12.8 L11.2 11.4 L9.6 12.8 L8 11.4 L6.4 12.8 Z" fill="#f7f3ff" stroke="#9b8fc2" stroke-width="1.1" stroke-linejoin="round"/><ellipse cx="10" cy="7.8" rx="1.1" ry="1.4" fill="#3b3348"/><ellipse cx="14" cy="7.8" rx="1.1" ry="1.4" fill="#3b3348"/><ellipse cx="12" cy="10" rx=".9" ry=".6" fill="#3b3348"/><circle cx="8.2" cy="9.6" r=".9" fill="#ffb3c7"/><circle cx="15.8" cy="9.6" r=".9" fill="#ffb3c7"/>',
 ];
 /* ---- แว่นตา 12 แบบ ---- */
 const OI_GLASS = [
@@ -306,6 +319,8 @@ const OI_GLASS = [
   '<path d="M5.4 11 h5.8 l-.8 4 h-3.4 z" fill="#8fd6f0" stroke="' + OI_AD + '" stroke-width="1.2"/><path d="M18.6 11 h-5.8 l.8 4 h3.4 z" fill="#8fd6f0" stroke="' + OI_AD + '" stroke-width="1.2"/><path d="M11.2 11.6 H12.8" stroke="' + OI_AD + '" stroke-width="1.2"/>',
   '<circle cx="8.6" cy="13" r="3.2" fill="#d8f3ff" stroke="' + OI_GD + '" stroke-width="1.5"/><circle cx="15.4" cy="13" r="3.2" fill="#d8f3ff" stroke="' + OI_GD + '" stroke-width="1.5"/><path d="M11.8 12.6 H12.2" stroke="' + OI_GD + '" stroke-width="2"/><path d="M4.4 11.6 H5.6 M18.4 11.6 H19.6" stroke="' + OI_GD + '" stroke-width="1.5" stroke-linecap="round"/>',
   '<circle cx="8.4" cy="13" r="3.6" fill="#fff" stroke="#4a3a2a" stroke-width="1.5"/><circle cx="15.6" cy="13" r="3.6" fill="#fff" stroke="#4a3a2a" stroke-width="1.5"/><path d="M12 12.6 H12.1" stroke="#4a3a2a" stroke-width="1.5"/><path d="M6.6 11 L7.8 10.2" stroke="#4a3a2a" stroke-width="1" stroke-linecap="round"/>',
+  /* 🎃 12 หน้ากากค้างคาว — กรอบรอบตา + ปีกกางออกข้าง */
+  '<path d="M3.2 10.4 L6 12.2 L5.4 14.6 L7.6 15.4 Q12 13.6 16.4 15.4 L18.6 14.6 L18 12.2 L20.8 10.4 Q17 9.6 12 11.4 Q7 9.6 3.2 10.4 Z" fill="' + OI_A + '" stroke="' + OI_AD + '" stroke-width="1.1" stroke-linejoin="round"/><circle cx="9" cy="12.8" r="1.7" fill="#fff"/><circle cx="15" cy="12.8" r="1.7" fill="#fff"/>',
 ];
 /* ---- ของสะพาย 14 แบบ ---- */
 const OI_BAG = [
@@ -323,6 +338,9 @@ const OI_BAG = [
   '<path d="M11.4 12 Q6 8.6 4.6 13.4 Q7.4 12.6 11.4 15 Z" fill="#7e57c2" stroke="#5e35b1" stroke-width="1.2"/><path d="M12.6 12 Q18 8.6 19.4 13.4 Q16.6 12.6 12.6 15 Z" fill="#7e57c2" stroke="#5e35b1" stroke-width="1.2"/>',
   '<ellipse cx="12" cy="13.4" rx="5.2" ry="5" fill="' + OI_G + '" stroke="' + OI_GD + '" stroke-width="1.3"/><path d="M12 8 l1.4 2 -2.8 0 z" fill="' + OI_GD + '"/><path d="M12 10.6 l1.4 2 -2.8 0 z" fill="' + OI_GD + '"/>',
   '<rect x="7.6" y="10.6" width="8.8" height="7.4" rx="2" fill="' + OI_B + '" stroke="' + OI_BD + '" stroke-width="1.3"/><circle cx="12" cy="13.6" r="1.2" fill="' + OI_C + '"/><circle cx="10.2" cy="12.4" r=".9" fill="#fff"/><circle cx="13.8" cy="12.4" r=".9" fill="#fff"/><circle cx="10.2" cy="14.8" r=".9" fill="#fff"/><circle cx="13.8" cy="14.8" r=".9" fill="#fff"/>',
+  /* 🎃 ฮาโลวีน — 14 ผ้าคลุมแวมไพร์ · 15 เป้ผีน้อย */
+  '<path d="M7.4 5.4 L16.6 5.4 L19 19.4 Q12 17.6 5 19.4 Z" fill="' + OI_A + '" stroke="' + OI_AD + '" stroke-width="1.3" stroke-linejoin="round"/><path d="M9 6.6 L15 6.6 L16.8 17.4 Q12 16.4 7.2 17.4 Z" fill="#d84a5a"/><path d="M7.4 5.4 L5 2.4 L10 4.6 Z M16.6 5.4 L19 2.4 L14 4.6 Z" fill="' + OI_A + '" stroke="' + OI_AD + '" stroke-width="1"/><circle cx="12" cy="5.6" r="1.1" fill="#ffd54f"/>',
+  '<path d="M6.4 18.6 V11 A5.6 5.6 0 0 1 17.6 11 V18.6 L15.8 17 L14 18.6 L12 17 L10 18.6 L8.2 17 Z" fill="#f7f3ff" stroke="#9b8fc2" stroke-width="1.3" stroke-linejoin="round"/><circle cx="10" cy="11.4" r="1" fill="#3b3348"/><circle cx="14" cy="11.4" r="1" fill="#3b3348"/><ellipse cx="12" cy="14" rx="1" ry=".7" fill="#3b3348"/><circle cx="8.6" cy="13.2" r=".8" fill="#ffb3c7"/><circle cx="15.4" cy="13.2" r=".8" fill="#ffb3c7"/>',
 ];
 /* ---- ของถือ 18 แบบ ---- */
 const OI_HOLD = [
@@ -344,6 +362,11 @@ const OI_HOLD = [
   '<path d="M9.6 12 h4.8 l-1.4 7.4 h-2 z" fill="#e6b877" stroke="#c99552" stroke-width="1.2"/><circle cx="12" cy="10" r="2.6" fill="' + OI_B + '"/><circle cx="12" cy="6.8" r="2.2" fill="#fff3c4"/><circle cx="12" cy="4.4" r="1" fill="#ef5350"/>',
   '<rect x="10.8" y="4.6" width="2.4" height="8" rx="1" fill="#d7a86e"/><ellipse cx="12" cy="15" rx="4.6" ry="4" fill="' + OI_C + '" stroke="' + OI_CD + '" stroke-width="1.3"/><circle cx="12" cy="15" r="1.4" fill="#4a3a2a"/>',
   '<path d="M8 4.6 V19.4" stroke="#d7a86e" stroke-width="1.8" stroke-linecap="round"/><path d="M8.8 5.4 h8.4 l-2 3 2 3 h-8.4 z" fill="' + OI_B + '" stroke="' + OI_BD + '" stroke-width="1.2" stroke-linejoin="round"/>',
+  /* 🎃 ฮาโลวีน — 18 ถังขนมฟักทอง · 19 ไม้กวาดแม่มด */
+  '<path d="M7 9 A5 5 0 0 1 17 9" fill="none" stroke="#4a3b32" stroke-width="1.3"/><circle cx="9.4" cy="8.6" r="1.3" fill="#ff6b9a"/><circle cx="12" cy="8" r="1.3" fill="#7ec4f5"/><circle cx="14.6" cy="8.6" r="1.3" fill="' + OI_B + '"/><ellipse cx="12" cy="14" rx="6.4" ry="5.4" fill="#f08a24" stroke="#c4661a" stroke-width="1.3"/><path d="M9 12.8 L10.2 11.4 L11.2 12.8 Z M12.8 12.8 L13.8 11.4 L15 12.8 Z" fill="#3b2a1d"/><path d="M9.4 15.6 Q12 17.6 14.6 15.6" fill="none" stroke="#3b2a1d" stroke-width="1.1" stroke-linecap="round"/>',
+  '<path d="M16.4 3.4 L9.6 14.4" stroke="#8d6e4a" stroke-width="1.8" stroke-linecap="round"/><path d="M9.4 13.6 L5.4 19.6 Q8 20.8 10.6 20 L12.2 15.2 Z" fill="#e8c874" stroke="#b8963e" stroke-width="1.1" stroke-linejoin="round"/><path d="M8.8 14 L11.8 15.6" stroke="' + OI_A + '" stroke-width="1.6"/>',
+  /* 🍬 20 ไม้กายสิทธิ์ฟักทอง (แลกด้วยท็อฟฟี่) */
+  '<path d="M7 20 L14.6 9.4" stroke="#6b4a8a" stroke-width="2" stroke-linecap="round"/><ellipse cx="16.4" cy="6.8" rx="4.4" ry="3.8" fill="#f08a24" stroke="#c4661a" stroke-width="1.2"/><path d="M14.8 6.6 l.8-1.2.8 1.2zM17.4 6.6 l.8-1.2.8 1.2z" fill="#ffe07a"/><path d="M16.4 3 v-1.6" stroke="#5b8a3a" stroke-width="1.6" stroke-linecap="round"/><circle cx="9" cy="16.6" r="1" fill="#ffe07a"/><circle cx="6.6" cy="13.8" r=".8" fill="#ffe07a"/>',
 ];
 /* ---- แบบรองเท้า 8 แบบ ---- */
 const OI_SHOE = [

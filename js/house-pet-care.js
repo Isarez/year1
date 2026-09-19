@@ -29,6 +29,9 @@
     {id:'bug',    emoji:'🦗', name:'แมลง',       price:55,  color:0x8a9a5b, pets:['frog']},
     {id:'bamboo', emoji:'🎋', name:'ไผ่',        price:90,  color:0x7cb342, pets:['panda']},
     {id:'magic',  emoji:'🌈', name:'อาหารวิเศษ',  price:150, color:0xf2a0c8, pets:['unicorn']},
+    /* 🦇 ค้างคาวน้อย (สัตว์เทศกาลฮาโลวีน) — ค้างคาวผลไม้ · 🔒 **ขายตลอดปี ห้ามติด ev**
+       ตัวสัตว์ขายเฉพาะเทศกาล แต่เด็กที่มีแล้วต้องซื้ออาหารได้เสมอ ไม่งั้นหิว → ป่วย = ทางตัน */
+    {id:'fruit',  emoji:'🍌', name:'ผลไม้รวม',   price:70,  color:0xf5c542, pets:['bat']},
   ];
 
   const MEALS_PER_BAG = 5;    /* 1 ถุง = 5 มื้อ (เก็บใน data.petFood เป็น "จำนวนมื้อ" ไม่ใช่จำนวนถุง) */
