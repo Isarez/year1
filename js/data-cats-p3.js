@@ -193,4 +193,8 @@ const CATS_P3 = [
      ⚠ ใช้ไอคอนร่วมกับรุ่น ป.5-6 โดยตั้งใจ — เป็นเกมเดียวกัน คนละระดับความยาก */
   { id:'p3-circuit', name:'ต่อวงจรไฟฟ้า ป.3', emoji:'🔌', icon:'assets/icons/p6-circuit.svg', color:'#2E86C1', light:'#D6EAF8', type:'skill', mode:'circuit', circuitMax:4, levels:10, grade:'p3', isNew:true },
   { id:'p3-tangram', name:'ต่อรูปทรง ป.3', emoji:'🔷', icon:'assets/icons/p6-tangram.svg', color:'#8E5CD6', light:'#EBE1FA', type:'skill', mode:'tangram', tangramMax:4, levels:10, grade:'p3', isNew:true },
+  /* ---------- กลไกเกมใหม่ (2026-09-21) — ใช้ engine quiz เดิม จึงเล่นได้ทั้งหน้าทำโจทย์และโหมดบ้าน ---------- */
+  { id:'p3-spell', name:'หาคำสะกดผิด ป.3', emoji:'🧐', icon:'assets/icons/p3-spell.svg', color:'#D97706', light:'#FFF0D6', grade:'p3', poolPick:10, isNew:true, questions:[] },
+  { id:'p3-sign', name:'เติมเครื่องหมาย ป.3', emoji:'✴️', icon:'assets/icons/p3-sign.svg', color:'#2563EB', light:'#DDEAFE', grade:'p3', poolPick:10, isNew:true, questions:[] },
+  { id:'p3-est', name:'ประมาณค่า ป.3', emoji:'🔘', icon:'assets/icons/p3-est.svg', color:'#1D4ED8', light:'#DDEAFE', grade:'p3', poolPick:10, isNew:true, questions:[] },
 ];

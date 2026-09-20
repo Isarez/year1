@@ -1,0 +1,14 @@
+<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="หาคำสะกดผิด">
+  <defs>
+    <linearGradient id="p2spellG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd59e"/>
+      <stop offset="1" stop-color="#E08F00"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="32" cy="56" rx="17" ry="3.5" fill="#000" opacity="0.10"/>
+  <rect x="12" y="10" width="34" height="42" rx="5" fill="#fffdf6" stroke="#E08F00" stroke-width="3"/>
+  <path d="M19 21h20M19 29h20M19 37h12" stroke="url(#p2spellG)" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M33 33l10 10M43 33l-10 10" stroke="#e5484d" stroke-width="3.4" stroke-linecap="round"/>
+  <circle cx="43" cy="40" r="12" fill="#fff" fill-opacity="0.25" stroke="#E08F00" stroke-width="3.4"/>
+  <path d="M52 49l6 6" stroke="#E08F00" stroke-width="4.4" stroke-linecap="round"/>
+</svg>

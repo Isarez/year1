@@ -168,4 +168,8 @@ const CATS_P2 = [
      ⚠ ใช้ไอคอนร่วมกับรุ่น ป.5-6 โดยตั้งใจ — เป็นเกมเดียวกัน คนละระดับความยาก */
   { id:'p2-circuit', name:'ต่อวงจรไฟฟ้า ป.2', emoji:'🔌', icon:'assets/icons/p6-circuit.svg', color:'#2E86C1', light:'#D6EAF8', type:'skill', mode:'circuit', circuitMax:3, levels:10, grade:'p2', isNew:true },
   { id:'p2-tangram', name:'ต่อรูปทรง ป.2', emoji:'🔷', icon:'assets/icons/p6-tangram.svg', color:'#8E5CD6', light:'#EBE1FA', type:'skill', mode:'tangram', tangramMax:3, levels:10, grade:'p2', isNew:true },
+  /* ---------- กลไกเกมใหม่ (2026-09-21) — ใช้ engine quiz เดิม จึงเล่นได้ทั้งหน้าทำโจทย์และโหมดบ้าน ---------- */
+  { id:'p2-spell', name:'หาคำสะกดผิด ป.2', emoji:'🕵️', icon:'assets/icons/p2-spell.svg', color:'#E08F00', light:'#FFF0D6', grade:'p2', poolPick:10, isNew:true, questions:[] },
+  { id:'p2-sign', name:'เติมเครื่องหมาย ป.2', emoji:'➰', icon:'assets/icons/p2-sign.svg', color:'#7C5CFC', light:'#E9E3FF', grade:'p2', poolPick:10, isNew:true, questions:[] },
+  { id:'p2-odd', name:'หาตัวที่ไม่เข้าพวก ป.2', emoji:'🟡', icon:'assets/icons/p2-odd.svg', color:'#2FB673', light:'#D6F3E4', grade:'p2', poolPick:10, isNew:true, questions:[] },
 ];

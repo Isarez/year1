@@ -462,5 +462,9 @@ const CATS_PREP = [
   {
     id:'write-dots2', name:'ลากเส้นต่อจุด 2', emoji:'🖍️', icon:'assets/icons/dots-2.svg', color:'#9C64C8', light:'#F0E4FA',
     type:'write', mode:'dots', dotsPool:'hard', levels:10, isNew:true
-  }
+  },
+  /* ---------- กลไกเกมใหม่ (2026-09-21) — ใช้ engine quiz เดิม จึงเล่นได้ทั้งหน้าทำโจทย์และโหมดบ้าน ---------- */
+  { id:'prep-odd', name:'หาตัวที่ไม่เข้าพวก', emoji:'🟣', icon:'assets/icons/prep-odd.svg', color:'#2FB673', light:'#D6F3E4', poolPick:10, isNew:true, questions:[] },
+  { id:'prep-est', name:'เดาคร่าวๆ ประมาณค่า', emoji:'⚪', icon:'assets/icons/prep-est.svg', color:'#3B82F6', light:'#DDEAFE', poolPick:10, isNew:true, questions:[] },
+  { id:'prep-cause', name:'จับคู่เหตุ-ผล', emoji:'🗯️', icon:'assets/icons/prep-cause.svg', color:'#F26B3A', light:'#FDE4DA', poolPick:10, isNew:true, questions:[] },
 ];

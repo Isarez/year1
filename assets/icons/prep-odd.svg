@@ -1,0 +1,14 @@
+<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="หาตัวที่ไม่เข้าพวก">
+  <defs>
+    <linearGradient id="prepoddG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7ee2b8"/>
+      <stop offset="1" stop-color="#2FB673"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="32" cy="56" rx="17" ry="3.5" fill="#000" opacity="0.10"/>
+  <circle cx="19" cy="21" r="8" fill="url(#prepoddG)" stroke="#2FB673" stroke-width="3"/>
+  <circle cx="45" cy="21" r="8" fill="url(#prepoddG)" stroke="#2FB673" stroke-width="3"/>
+  <circle cx="19" cy="45" r="8" fill="url(#prepoddG)" stroke="#2FB673" stroke-width="3"/>
+  <path d="M45 36l9 16H36z" fill="#ffd54f" stroke="#e08f00" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="45" cy="45" r="13" fill="none" stroke="#e5484d" stroke-width="3" stroke-dasharray="5 4"/>
+</svg>

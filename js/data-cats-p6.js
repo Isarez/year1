@@ -208,5 +208,9 @@ const CATS_P6 = [
   {
     id:'cloze-th2', name:'ฟังประโยคเติมคำ 2', emoji:'💬', icon:'assets/icons/cloze-th2.svg', color:'#E0603F', light:'#FBDBD2',
     type:'listen', mode:'cloze', lang:'en', clozeSet:'en1', clozeBlanks:[1,1,2], clozeDecoys:[3,3,4], levels:10, isNew:true
-  }
+  },
+  /* ---------- กลไกเกมใหม่ (2026-09-21) — ใช้ engine quiz เดิม จึงเล่นได้ทั้งหน้าทำโจทย์และโหมดบ้าน ---------- */
+  { id:'p6-sign', name:'เติมเครื่องหมาย ป.6', emoji:'➿', icon:'assets/icons/p6-sign.svg', color:'#5B21B6', light:'#E9E3FF', grade:'p6', poolPick:10, isNew:true, questions:[] },
+  { id:'p6-est', name:'ประมาณค่า ป.6', emoji:'⬜', icon:'assets/icons/p6-est.svg', color:'#0369A1', light:'#DDEAFE', grade:'p6', poolPick:10, isNew:true, questions:[] },
+  { id:'p6-spell', name:'หาคำสะกดผิด ป.6', emoji:'✔️', icon:'assets/icons/p6-spell.svg', color:'#BE185D', light:'#FCE1EC', grade:'p6', poolPick:10, isNew:true, questions:[] },
 ];

@@ -167,5 +167,9 @@ const CATS_P5 = [
   { id:'p5-wordsort', name:'แยกบุพบท สันธาน อุทาน', emoji:'📋', icon:'assets/icons/p5-wordsort.svg', color:'#E14E9A', light:'#FCE0EF', type:'skill', mode:'sort', sortSet:'wordtype5', levels:10, handPlay:true, grade:'p5', isNew:true },
   { id:'p5-chart', name:'อ่านแผนภูมิและกราฟ ป.5', emoji:'📈', icon:'assets/icons/p5-chart.svg', color:'#2F8FD6', light:'#D7ECFA', type:'skill', mode:'chart', hard:'p5', levels:10, handPlay:true, grade:'p5', isNew:true },
   { id:'p5-area', name:'พื้นที่และปริมาตร ป.5', emoji:'🟧', icon:'assets/icons/p5-area.svg', color:'#E0904C', light:'#FBE7D4', type:'skill', mode:'area', hard:'p5', levels:10, handPlay:true, grade:'p5', isNew:true },
-  { id:'p5-angle', name:'มุมและเส้นขนาน ป.5', emoji:'🔺', icon:'assets/icons/p5-angle.svg', color:'#8E5CD6', light:'#EBE1FA', type:'skill', mode:'angle', hard:'p5', levels:10, grade:'p5', isNew:true }
+  { id:'p5-angle', name:'มุมและเส้นขนาน ป.5', emoji:'🔺', icon:'assets/icons/p5-angle.svg', color:'#8E5CD6', light:'#EBE1FA', type:'skill', mode:'angle', hard:'p5', levels:10, grade:'p5', isNew:true },
+  /* ---------- กลไกเกมใหม่ (2026-09-21) — ใช้ engine quiz เดิม จึงเล่นได้ทั้งหน้าทำโจทย์และโหมดบ้าน ---------- */
+  { id:'p5-sign', name:'เติมเครื่องหมาย ป.5', emoji:'❇️', icon:'assets/icons/p5-sign.svg', color:'#6D28D9', light:'#E9E3FF', grade:'p5', poolPick:10, isNew:true, questions:[] },
+  { id:'p5-est', name:'ประมาณค่า ป.5', emoji:'🔳', icon:'assets/icons/p5-est.svg', color:'#0F766E', light:'#D3F2EC', grade:'p5', poolPick:10, isNew:true, questions:[] },
+  { id:'p5-cause', name:'จับคู่เหตุ-ผล ป.5', emoji:'🎗️', icon:'assets/icons/p5-cause.svg', color:'#C2410C', light:'#FDE4DA', grade:'p5', poolPick:10, isNew:true, questions:[] },
 ];
