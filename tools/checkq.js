@@ -9,7 +9,9 @@ fs.readdirSync('js/qbank').filter(f=>f.endsWith('.js')).forEach(f=>{
       const seen = new Set();
       arr.forEach((q, i)=>{
         n++;
-        const where = f.replace('.js','') + '/' + id + ' ข้อ ' + (i+1) + ': ' + String(q.q).slice(0, 40);
+        const where = f.replace('.js','') + '/' + id + ' ข้อ ' + (i+1) + ': ' + String(q && q.q).slice(0, 40);
+        /* ⚠ รูโหว่ในอาเรย์ (เช่น [,{…}] จากจุลภาคเกิน) — JSON/loop ข้ามไปเงียบๆ ต้องจับให้เจอ */
+        if(!q){ console.log('❌ ช่องว่างในอาเรย์ (จุลภาคเกิน) ' + where); bad++; return; }
         if(!q.q) { console.log('❌ ไม่มีคำถาม ' + where); bad++; }
         if(!Array.isArray(q.choices) || q.choices.length !== 4){ console.log('❌ ตัวเลือกไม่ใช่ 4 ตัว (' + (q.choices||[]).length + ') ' + where); bad++; }
         else if(new Set(q.choices).size !== 4){ console.log('❌ ตัวเลือกซ้ำ ' + where); bad++; }
