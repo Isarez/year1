@@ -15,6 +15,8 @@ fs.readdirSync('js/qbank').filter(f=>f.endsWith('.js')).forEach(f=>{
         else if(new Set(q.choices).size !== 4){ console.log('❌ ตัวเลือกซ้ำ ' + where); bad++; }
         if(q.correct == null || q.correct < 0 || q.correct >= (q.choices||[]).length){ console.log('❌ index คำตอบผิด ' + where); bad++; }
         if(!q.explain){ console.log('❌ ไม่มีคำอธิบาย ' + where); bad++; }
+        /* กันตัวเลือกที่เผลอเขียนคำอธิบาย/คำสั่งปนเข้าไป (เช่น "… ไม่ใช่", "เลือก …") — ต้องเป็นคำตอบล้วนๆ */
+        if((q.choices||[]).some(c => /ไม่ใช่คำนี้|ไม่ถูกต้อง|ไม่ใช่ ·|เลือก "/.test(String(c)))){ console.log('❌ ตัวเลือกมีข้อความอธิบายปน ' + where); bad++; }
         /* ⚠ คลังเดิมตั้งใจใช้ข้อความโจทย์ซ้ำได้ (เช่น "สิ่งใดไม่เข้าพวก?" คนละชุดตัวเลือก · "What time is it?" คนละรูป)
            ⇒ "ซ้ำ" = โจทย์ + ตัวเลือก + รูป เหมือนกันทั้งชุดเท่านั้น */
         const sig = String(q.q) + '|' + (q.choices||[]).join('|') + '|' + (q.img || '');
