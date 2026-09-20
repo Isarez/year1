@@ -221,13 +221,31 @@
     return beats * 60 / t.bpm;
   }
 
+  let festList;
+  function playlist(){
+    if(festList === undefined){
+      festList = null;
+      const ev = window.HouseEvent;
+      const got = ev ? ev.call('music', null, seq) : null;
+      if(Array.isArray(got)){
+        const ok = got.filter(t => t && t.bpm > 0 && t.layers && Array.isArray(t.layers.lead) && t.layers.lead.length);
+        if(ok.length) festList = ok;
+      }
+    }
+    return festList || TRACKS;
+  }
+
   window.HouseMusic = {
     TRACKS,
     names: ()=> TRACKS.map(t => t.name),
+    playlist,                      /* ชุดที่เล่นจริงตอนอยู่ในเมือง (เทศกาล หรือเพลงฟาร์ม) */
+    seq,
     seconds: ()=> TRACKS.map(trackSeconds),
     /* เข้าเมือง = สลับมาใช้ชุดฟาร์ม · ออกจากเมือง = คืนชุดเดิมของหน้าหลัก
        ⚠ ทั้งคู่ต้อง idempotent — `enterHouseGame()` ถูกเรียกซ้ำได้ (ตัวจริงกันไว้ที่ setMusicPlaylist) */
-    use:   ()=>{ if(typeof setMusicPlaylist === 'function') setMusicPlaylist(TRACKS); },
+    /* 🎉 เทศกาล (ข้อ 58 · H7): ไฟล์เทศกาลคืนเพลงของตัวเองจาก `music(kit, seq)` — ไม่มี/ว่าง = เพลงฟาร์มเดิม
+       ⚠ แคชไว้ครั้งเดียว — setMusicPlaylist idempotent ด้วยการเทียบ "ชุดเดิม" ถ้าสร้างใหม่ทุกครั้งเพลงจะเริ่มใหม่ทุกรอบที่เข้าเมือง */
+    use:   ()=>{ if(typeof setMusicPlaylist === 'function') setMusicPlaylist(playlist()); },
     release: ()=>{ if(typeof setMusicPlaylist === 'function') setMusicPlaylist(null); },
     /* หน้าทดสอบเพลงในเมนูตั้งค่า — **ปิดเพลงพื้นหลังให้เงียบก่อน แล้วค่อยเปิดเพลงที่เลือก** */
     preview: i =>{ if(typeof playMusicTrack === 'function') playMusicTrack(TRACKS, i); },

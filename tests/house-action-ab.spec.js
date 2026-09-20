@@ -235,7 +235,8 @@ test('📊 สัดส่วน Action ต้องเพิ่มขึ้น�
   const r = await page.evaluate(() => {
     const Q = window.HouseQuests;
     const ids = Object.keys(Q.MECHS);
-    const walk = ids.filter(m => Q.mechShape(m) === 'walk');
+    /* 🎉 กลไกเทศกาล (`fest:true`) **ไม่นับเพดาน** — มีอยู่แค่ช่วงเทศกาล (ผู้ใช้ตัดสิน 2026-09-18 · Q9 ข้อ 58) */
+    const walk = ids.filter(m => Q.mechShape(m) === 'walk' && !Q.MECHS[m].fest);
     return { total: ids.length, walk: walk.length, list: walk };
   });
   console.log('Action จริง ' + r.walk + '/' + r.total + ': ' + r.list.join(', '));

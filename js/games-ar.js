@@ -1025,6 +1025,12 @@ function loadHouseMode(curtain){
     .then(()=>loadScriptOnce('js/house-usable.js'+v))
     /* 👋 ความจำของเพื่อนบ้าน (เฟส 18) — ต้องมาก่อน house.js (เรียก HOUSE_NEIGHBOUR ตอนโหลด) */
     .then(()=>loadScriptOnce('js/house-neighbour.js'+v))
+    /* 🎉 ระบบเทศกาล (ข้อ 58) — ปฏิทิน → ตัวกลาง → ไฟล์ของเทศกาลที่เปิดวันนี้ (ถ้ามี)
+       ⚠ ต้องมาก่อน house.js (แสง/ของประดับ/ชุดชาวบ้านถูกใช้ตอนสร้างเมือง)
+       ⚠ **ทั้ง 3 ขั้นห้ามทำให้สายนี้หยุด** — ไม่มีไฟล์/โหลดไม่ได้ = เมืองปกติ (HouseEvent.load resolve เสมอ) */
+    .then(()=>window.OwlFestival ? null : loadScriptOnce('js/shared/festivals.js'+v).catch(()=>null))
+    .then(()=>loadScriptOnce('js/house-event.js'+v).catch(()=>null))
+    .then(()=>window.HouseEvent ? window.HouseEvent.load(v) : null)
     .then(()=>{ step(.16, 'ขนเฟอร์นิเจอร์เข้าบ้าน…');   return loadScriptOnce('js/house.js'+v); })
     /* สะพานไปหา engine เกมของหน้าหลัก (เฟส 5) — ต้องมาหลัง house.js เพราะใช้ window.HouseQuestUI */
     .then(()=>loadScriptOnce('js/house-games.js'+v))
@@ -1032,6 +1038,9 @@ function loadHouseMode(curtain){
     .then(()=>loadScriptOnce('js/house-play.js'+v))
     /* 📔 สมุดสะสม (เฟส 16) — ต้องมาหลัง house-play.js เพราะอ่านคลังปลา/เมล็ดจาก HousePlay */
     .then(()=>loadScriptOnce('js/house-book.js'+v))
+    /* 🎉 หน้าจอเทศกาล (popup ต้อนรับ · รายละเอียด · แลกของด้วยท็อฟฟี่) — หลัง house-play (อ่านคลังปลา/เมล็ด)
+       ⚠ ไม่มีเทศกาลวันนี้ = ไฟล์นี้ไม่ทำอะไรเลย · โหลดไม่ได้ก็ห้ามทำให้สายหยุด */
+    .then(()=>loadScriptOnce('js/house-festival-ui.js'+v).catch(()=>null))
     /* 🎵 เพลงธีมฟาร์ม (เฟส 14) — ต้องมาหลัง house.js เพราะ enterHouseGame() เรียก window.HouseMusic
        ⚠ ไฟล์นี้เก็บแต่โน้ต ไม่พึ่งอะไรจาก house.js ตอนโหลด ⇒ วางตรงไหนก็ได้หลัง shared/audio.js */
     .then(()=>loadScriptOnce('js/house-music.js'+v))

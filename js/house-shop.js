@@ -132,6 +132,11 @@
     'ins-ching':5, 'ins-tambourine':5, 'ins-krap':5, 'ins-windchime':5,
     'ins-musicbox':6, 'ins-ranat':6, 'ins-flute':6,
     'ins-keyboard':7, 'ins-guitar':7, 'ins-ukulele':7, 'piano':7,
+
+    /* ---- 🎃 เทศกาลฮาโลวีน (ข้อ 58 · Q7: ใช้ตารางราคาเดิมตามขนาดของ) ---- */
+    'hw-ghost-plush':1, 'hw-paper-lantern':1,
+    'hw-jack-lantern':2, 'hw-pumpkin-pile':2, 'hw-haunt-sign':2, 'hw-bat-garland':2,
+    'hw-cauldron':3, 'hw-scarecrow':3, 'hw-candy-table':3, 'hw-pumpkin-bench':3,
   };
 
   /* ---------- เพดานจำนวนชิ้นที่ "มีได้" ต่อ 1 ไอดี (ผู้ใช้สั่ง 2026-08-14) ----------
@@ -177,17 +182,41 @@
     /* ⚠ index 10 เปลี่ยนจาก "หูกระต่าย" → "หูหมี" เมื่อ 2026-08-17 (ผู้ใช้สั่ง — เบอร์ 6 เป็นหูกระต่ายอยู่แล้ว) */
     hat:     ['ไม่ใส่','หมวกแก๊ป','หมวกไหมพรม','หมวกฟาง','โบว์','มงกุฎ','หูกระต่าย','หมวกปาร์ตี้','ที่คาดผมดอกไม้',
               'หูแมว','หูหมี','หมวกบัณฑิต','หมวกปีกกว้าง','โบว์ใหญ่','ผ้าโพกหัว','หมวกกัปตัน','มงกุฎดอกไม้',
-              'หมวกไหมพรมมีปอม'],
+              'หมวกไหมพรมมีปอม',
+              /* 🎃 ฮาโลวีน (ข้อ 58) — ต่อท้ายเท่านั้น */
+              'หมวกแม่มด','หมวกฟักทอง','ที่คาดหูค้างคาว',
+              /* 🍬 แลกด้วยท็อฟฟี่ */
+              'หมวกผีน้อย'],
     glass:   ['ไม่ใส่','แว่นกลม','แว่นเหลี่ยม','แว่นกันแดด','แว่นหัวใจ','แว่นดาว','แว่นว่ายน้ำ',
-              'กันแดดหัวใจ','แว่นดำน้ำ','แว่นนักบิน','แว่นวิทยาศาสตร์','แว่นกลมโต'],
+              'กันแดดหัวใจ','แว่นดำน้ำ','แว่นนักบิน','แว่นวิทยาศาสตร์','แว่นกลมโต',
+              'หน้ากากค้างคาว'],
     bag:     ['ไม่สะพาย','เป้นักเรียน','เป้หมี','กระดองเต่า','ปีกผีเสื้อ','ปีกนางฟ้า','กระเป๋าสะพายเฉียง',
-              'เป้ลายสัตว์','กระเป๋าคาดอก','ถังน้ำ','เป้จรวด','ปีกค้างคาว','เป้ไดโนเสาร์','กระเป๋าดอกไม้'],
+              'เป้ลายสัตว์','กระเป๋าคาดอก','ถังน้ำ','เป้จรวด','ปีกค้างคาว','เป้ไดโนเสาร์','กระเป๋าดอกไม้',
+              'ผ้าคลุมแวมไพร์','เป้ผีน้อย'],
     hold:    ['ไม่ถือ','ลูกโป่ง','ตุ๊กตาหมี','ไอศกรีม','หนังสือ','ไม้กายสิทธิ์','ลูกบอล','ช่อดอกไม้','ร่ม',
               'ตาข่ายจับแมลง','กล้องถ่ายรูป','ว่าว','ไม้เทนนิส','กระเป๋าเดินทาง','ลูกโป่งสัตว์','ไอศกรีมโคน',
-              'กีตาร์จิ๋ว','ธง'],
+              'กีตาร์จิ๋ว','ธง',
+              'ถังขนมฟักทอง','ไม้กวาดแม่มด',
+              /* 🍬 แลกด้วยท็อฟฟี่ */
+              'ไม้กายสิทธิ์ฟักทอง'],
     shoeStyle:['รองเท้าผ้าใบ','บูทหุ้มข้อ','รองเท้าแตะ','รองเท้าเต้น','บูทกันฝน','รองเท้าสเก็ต',
               'รองเท้าวิ่ง','รองเท้าหิมะ'],
   };
+
+  /* ---------- 🎉 ชุดแต่งตัวเฉพาะเทศกาล (ข้อ 58) ----------
+     `'<แถว>:<index>': '<id เทศกาล>'` — ขายเฉพาะตอนเทศกาลนั้นเปิด · ซื้อแล้วใส่ได้ตลอดไป
+     ⚠ ของที่ไม่ได้ซื้อ + นอกเทศกาล = **ซ่อน** ทั้งในร้านและหน้าแต่งตัว (ไม่โชว์เป็นชิปล็อก — ซื้อไม่ได้อยู่แล้ว)
+     ⚠ index ต้องตรงกับ FIT_NAMES / H_*_N / ตัววาดใน house-avatar.js / ไอคอนใน house-map.js */
+  const FIT_EV = {
+    'hat:18':'halloween', 'hat:19':'halloween', 'hat:20':'halloween',
+    'glass:12':'halloween',
+    'bag:14':'halloween', 'bag:15':'halloween',
+    'hold:18':'halloween', 'hold:19':'halloween',
+    'hat:21':'halloween', 'hold:20':'halloween',
+  };
+  /* 🍬 ชุดที่ **แลกด้วยท็อฟฟี่เท่านั้น** (ไม่มีขายด้วยเหรียญ) — ราคาเป็นท็อฟฟี่ · ยังไม่มี = ไม่โชว์ที่ไหนเลยนอกจากแผงแลกของ */
+  const FIT_TOFFEE = {'hat:21':80, 'hold:20':60};
+  const evShows = (ev, kind, key) => window.HouseEvent ? window.HouseEvent.shows(ev, kind, key) : !ev;
 
   /* ---------- ของที่ให้ฟรีตั้งแต่วันแรก (ข้อ 26 ของแผนแม่บท) ----------
      เฟอร์นิเจอร์ในบ้าน 8 ชิ้น = "ชุดมาตรฐาน" ที่วางไว้ให้เลย (ดู STARTER_HOME)
@@ -257,13 +286,14 @@
     hamster:450, turtle:450, frog:450, pig:450,       /* กลาง */
     sheep:800, penguin:800,                           /* พิเศษ */
     panda:1500, unicorn:1500,                         /* หายาก */
+    bat:800,                                          /* 🦇 ฮาโลวีน (ข้อ 58) — กลุ่มพิเศษ ขายเฉพาะช่วงเทศกาล */
   };
   const PET_COLOR_PRICE = 100;   /* สีขนเพิ่มเติม — สีแรกแถมมากับตัวสัตว์ตอนซื้อ */
   /* จัดกลุ่มเป็นแท็บในร้าน (ราคาเดียวกันอยู่ด้วยกัน เด็กเทียบง่าย + แท็บไม่ยาวเกินจอ) */
   const PET_GROUPS = [
     {id:'start', label:'เริ่มต้น', emoji:'🌱', ids:['dog','cat','rabbit','chick']},
     {id:'mid',   label:'กลาง',    emoji:'⭐', ids:['hamster','turtle','frog','pig']},
-    {id:'rare',  label:'พิเศษ',   emoji:'💎', ids:['sheep','penguin']},
+    {id:'rare',  label:'พิเศษ',   emoji:'💎', ids:['sheep','penguin','bat']},
     {id:'epic',  label:'หายาก',   emoji:'👑', ids:['panda','unicorn']},
   ];
 
@@ -284,6 +314,12 @@
     {id:'bell',     emoji:'🔔', name:'กระดิ่ง',      price:120, jingle:true},
     {id:'flower',   emoji:'🌸', name:'พวงมาลัยดอกไม้', price:130},
     {id:'bandana',  emoji:'🧣', name:'ผ้าพันคอ',     price:150},
+    /* 🎃 ฮาโลวีน (ข้อ 58) — ขายเฉพาะช่วงเทศกาล · ซื้อแล้วใส่ได้ตลอดไป · ต่อท้ายเท่านั้น */
+    {id:'pumpkin',  emoji:'🎃', name:'จี้ฟักทอง',     price:100, ev:'halloween'},
+    {id:'batwing',  emoji:'🦇', name:'โบว์ปีกค้างคาว', price:120, ev:'halloween'},
+    /* 🍬 แลกด้วยท็อฟฟี่เท่านั้น (`toffee` = ราคาท็อฟฟี่ · ไม่มีขายด้วยเหรียญ) */
+    /* ⚠ `price:null` ไม่ใช่ 0 — ราคา 0 = "ของแถมฟรีมากับน้อง" (เทส 12H + ป้ายบนการ์ด) */
+    {id:'candy',    emoji:'🍬', name:'ปลอกคอลูกอม',   price:null, ev:'halloween', toffee:40},
   ];
   const COLLAR_COLORS = [
     {n:'แดง',   c:0xe5533d}, {n:'ส้ม',    c:0xf0913f}, {n:'เหลือง', c:0xf4c542},
@@ -526,6 +562,7 @@
     function buyPet(type){
       const info = petInfo(type);
       if(!info || ownsPet(type)) return false;
+      if(info.ev && !evShows(info.ev, 'pet', type)) return false;      /* 🎉 ปิดขายแล้ว */
       const ok = buy(petKey(type), pricePet(type), info.label);
       if(ok){
         grant([petColKey(type, 0)]);
@@ -545,6 +582,7 @@
         return false;
       }
       const col = info.colors[i];
+      if(col && col.ev && !evShows(col.ev, 'petColor', type + ':' + i)) return false;   /* 🎉 ปิดขายแล้ว */
       return buy(petColKey(type, i), PET_COLOR_PRICE, 'สี' + ((col && col.n) || (i + 1)) + 'ของ' + info.label);
     }
 
@@ -568,6 +606,8 @@
     function buyCollar(id){
       const it = collarInfo(id);
       if(!it || ownsCollar(id)) return false;
+      if(it.ev && !evShows(it.ev, 'collar', id)) return false;       /* 🎉 ปิดขายแล้ว */
+      if(it.toffee) return false;                                     /* 🍬 แลกด้วยท็อฟฟี่เท่านั้น */
       return buy(collarKey(id), it.price, it.name);
     }
     function buyToy(id){
@@ -599,6 +639,7 @@
     function buyFurn(id){
       const it = FURN.byId[id];
       if(!it) return false;
+      if(!evShows(it.ev, 'furn', id)) return false;     /* 🎉 ของเทศกาลที่ปิดขายแล้ว */
       /* ⚠ เช็คเพดาน **ก่อนตัดเงินเสมอ** ไม่งั้นเด็กจ่ายเงินแล้วไม่ได้ของ */
       const cap = furnMax(id);
       if(furnCount(id) >= cap){
@@ -636,6 +677,8 @@
     }
     function buyFit(row, i, label){
       if(ownsFit(row, i)) return false;
+      if(FIT_EV[row + ':' + i] && !evShows(FIT_EV[row + ':' + i], 'fit', row + ':' + i)) return false;
+      if(FIT_TOFFEE[row + ':' + i]) return false;                     /* 🍬 แลกด้วยท็อฟฟี่เท่านั้น */
       return buy(fitKey(row, i), priceFit(row, i), label);
     }
 
@@ -662,17 +705,21 @@
     function devAllKeys(kind){
       const keys = [];
       if(kind === 'furn' || kind === 'all')
-        FURN.items.forEach(it=>{ if(priceFurn(it.id) > 0) keys.push(it.id); });
+        FURN.items.forEach(it=>{ if(priceFurn(it.id) > 0 || it.toffee) keys.push(it.id); });   /* 🍬 ของแลกท็อฟฟี่ไม่มีราคาเหรียญ ต้องนับด้วย */
       if(kind === 'fit' || kind === 'all')
         H_ROWS.forEach(r=>{
           const n = r.type === 'color' ? r.colors.length : (r.type === 'num' ? r.n : 0);
-          for(let i = 0; i < n; i++) if(priceFit(r.key, i) > 0) keys.push(fitKey(r.key, i));
+          for(let i = 0; i < n; i++) if(priceFit(r.key, i) > 0 || FIT_TOFFEE[r.key + ':' + i]) keys.push(fitKey(r.key, i));
         });
-      if(kind === 'pet' || kind === 'all')
+      if(kind === 'pet' || kind === 'all'){
         petTypes().forEach(p=>{
           keys.push(petKey(p.id));
           (p.colors || []).forEach((c, i)=> keys.push(petColKey(p.id, i)));
         });
+        /* ปลอกคอ + ของเล่นสัตว์เลี้ยง (เดิมตกหล่น — ผู้ใช้แจ้งว่าปลดปลอกคอจากหน้าปรับค่าไม่ได้) · ของแถมฟรีไม่ต้องใส่ */
+        PET_COLLARS.forEach(c=>{ if(!c.free) keys.push(collarKey(c.id)); });
+        PET_TOYS.forEach(t=>{ if(!t.free) keys.push(toyKey(t.id)); });
+      }
       return keys;
     }
     function devUnlockAll(kind){
@@ -927,6 +974,18 @@
                   + (opts.key === selKey && !selAuto ? ' hs-sel' : '')   /* เลือกเอง = ติดกรอบ · โผล่มาเอง = ยังไม่ใช่ของที่เลือก */
                   + (opts.sub ? ' hs-has-sub' : '');   /* ใบที่มีบรรทัดรองสูงกว่าปกติ — ทั้งแท็บใส่เหมือนกันหมด ขนาดจึงยังเท่ากัน */
       b.appendChild(itemPic(opts));
+      /* 🎉 ป้ายของเทศกาล (Q6) — ไอคอนมาจากไฟล์เทศกาล (`badge` เป็น SVG) ไม่มี = ไม่ติดป้าย */
+      if(opts.fest){
+        const bd = window.HouseEvent ? window.HouseEvent.get('badge', '') : '';
+        if(bd && /^<svg[\s>]/.test(bd)){
+          const t = document.createElement('span');
+          t.className = 'hs-fest';
+          t.innerHTML = bd;
+          t.title = window.HouseEvent.name();
+          b.appendChild(t);
+          b.classList.add('hs-card-fest');
+        }
+      }
       const nm = document.createElement('span');
       nm.className = 'hs-name';
       nm.textContent = opts.name;
@@ -1103,11 +1162,19 @@
     /* วางการ์ดของ "แถวชุดแต่งตัว" 1 แถวลงในตาราง (ข้ามตัวเลือกที่ฟรี เช่น "ไม่ใส่") */
     function addFitCards(wrap, row){
       const n = row.type === 'color' ? row.colors.length : (row.type === 'num' ? row.n : 0);
-      for(let i = 0; i < n; i++){
+      /* 🎉 ของเทศกาลขึ้นก่อน (ป้ายเทศกาล) · นอกเทศกาลและยังไม่มี = ไม่โชว์ */
+      const order = [];
+      for(let i = 0; i < n; i++) if(FIT_EV[row.key + ':' + i]) order.push(i);
+      for(let i = 0; i < n; i++) if(!FIT_EV[row.key + ':' + i]) order.push(i);
+      for(const i of order){
         const price = priceFit(row.key, i);
         if(price === 0) continue;
+        const ev = FIT_EV[row.key + ':' + i];
+        if(ev && !evShows(ev, 'fit', row.key + ':' + i)) continue;
+        if(FIT_TOFFEE[row.key + ':' + i]) continue;          /* 🍬 แลกด้วยท็อฟฟี่เท่านั้น ไม่ขายด้วยเหรียญ */
         const nm = (FIT_NAMES[row.key] && FIT_NAMES[row.key][i]) || (row.label + ' ' + (i + 1));
         wrap.appendChild(makeCard({
+          fest: !!ev,
           key: 'fit:' + row.key + ':' + i,
           name: nm, price, owned: ownsFit(row.key, i),
           color: row.type === 'color' ? row.colors[i] : null,
@@ -1208,10 +1275,13 @@
           };
           PET_COLLARS.forEach(it=>{
             const own = ownsCollar(it.id), on = own && worn.s === it.id;
+            if(it.ev && !own && !evShows(it.ev, 'collar', it.id)) return;   /* 🎉 ของเทศกาล */
+            if(it.toffee && !own) return;                   /* 🍬 แลกด้วยท็อฟฟี่เท่านั้น — ที่นี่โชว์เฉพาะตอนมีแล้ว (ใส่ได้) */
             wrap.appendChild(makeCard({
+              fest: !!it.ev,
               key: collarKey(it.id),
               name: it.name + (on ? ' (ใส่อยู่)' : ''),
-              sub: it.price === 0 ? 'แถมฟรีมากับน้อง' : 'ซื้อครั้งเดียว ใช้ได้กับน้องทุกตัว',
+              sub: it.toffee ? 'ได้จากการแลกท็อฟฟี่' : (it.price === 0 ? 'แถมฟรีมากับน้อง' : 'ซื้อครั้งเดียว ใช้ได้กับน้องทุกตัว'),
               price: it.price, owned: own, emoji: it.emoji, ico: 'collar-' + it.id,
               preview: {kind:'pet', type: shownType, color: shownCol,
                         collar: {s: it.id, c: worn.c | 0}},
@@ -1258,7 +1328,9 @@
         g.ids.forEach(type=>{
           const info = petInfo(type);
           if(!info) return;
+          if(info.ev && !ownsPet(type) && !evShows(info.ev, 'pet', type)) return;   /* 🎉 สัตว์เทศกาล */
           wrap.appendChild(makeCard({
+            fest: !!info.ev,
             key: petKey(type),
             name: info.label, price: pricePet(type), owned: ownsPet(type), emoji: info.emoji,
             ico: 'pet-' + type,
@@ -1284,7 +1356,9 @@
                         + (ownsPet(selType) ? '' : ' — รับมาเลี้ยงก่อนถึงจะเลือกสีได้') + '</span>';
             wrap.appendChild(h);
             cols.forEach((col, i)=>{
+              if(col.ev && !ownsPetColor(selType, i) && !evShows(col.ev, 'petColor', selType + ':' + i)) return;   /* 🎉 สีเทศกาล */
               wrap.appendChild(makeCard({
+                fest: !!col.ev,
                 key: petColKey(selType, i),
                 name: col.n, price: PET_COLOR_PRICE, owned: ownsPetColor(selType, i),
                 color: col.c,
@@ -1299,8 +1373,13 @@
       const parts = shopTab.split(':'), scope = parts[0], cat = parts[1];
       /* ⚠ `noShop` = ของที่ **ติดมากับบ้านและไม่มีขาย** (ตะกร้าขายของ) — ต้องกรองที่นี่ที่เดียว
          ห้ามลบออกจากคลัง `FURN` เพราะโหมดตกแต่งยังต้องหยิบมาวางได้ */
-      FURN.items.filter(it => it.scope === scope && it.cat === cat && !it.noShop).forEach(it=>{
+      /* 🎉 ของเทศกาล: ขายเฉพาะตอนเทศกาลเปิด · ขึ้นก่อนของปกติ + ป้ายเทศกาล (Q6) */
+      const furnList = FURN.items.filter(it => it.scope === scope && it.cat === cat && !it.noShop
+                                              && evShows(it.ev, 'furn', it.id));
+      furnList.sort((a, b) => (b.ev ? 1 : 0) - (a.ev ? 1 : 0));
+      furnList.forEach(it=>{
         wrap.appendChild(makeCard({
+          fest: !!it.ev,
           key: it.id,
           /* ⚠ เฟส 11: เฟอร์นิเจอร์ซื้อซ้ำได้ ⇒ ต้องส่ง **`repeat:true`** ด้วย
              ไม่งั้น `renderBuyBar()` จะตั้ง `sel.owned = true` หลังซื้อสำเร็จ แล้วแถบเปลี่ยนเป็น
@@ -1326,6 +1405,40 @@
       ECON_VER, SHOPS, TIER_PRICE, FIT_PRICE, FIT_NAMES,   /* FIT_NAMES: ชุดเทสเฟส 8 ใช้ตรวจว่าชื่อไทยครบทุกแบบ */
       migrate, invalidate,
       priceFurn, priceFit, ownsFurn, ownsFit,
+      /* 🎉 ร้านที่ "ตอนนี้มีของเทศกาลขาย" — ใช้ติดป้ายเหนือร้าน · คำนวณจากตารางสินค้าจริงทุกครั้ง
+         (เทศกาลหน้าขายของที่ร้านอื่น ป้ายย้ายตามเอง ไม่ต้องแก้ที่นี่) */
+      festShops: ()=>{
+        const out = [];
+        Object.keys(SHOPS).forEach(k=>{
+          const cfg = SHOPS[k];
+          let has = false;
+          if(cfg.kind === 'furn'){
+            has = FURN.items.some(it => it.ev && !it.noShop && evShows(it.ev, 'furn', it.id)
+              && (cfg.groups || []).some(gp => gp[0] === it.scope && (!gp[2] || gp[2].indexOf(it.cat) >= 0)));
+          }else if(cfg.kind === 'fashion'){
+            has = Object.keys(FIT_EV).some(key => evShows(FIT_EV[key], 'fit', key));
+          }else if(cfg.kind === 'pet'){
+            has = petTypes().some(p => (p.ev && evShows(p.ev, 'pet', p.id))
+                    || (p.colors || []).some((c, i) => c.ev && evShows(c.ev, 'petColor', p.id + ':' + i)))
+               || PET_COLLARS.some(c => c.ev && evShows(c.ev, 'collar', c.id));
+          }
+          if(!has && (cfg.trade || []).indexOf('seed') >= 0){
+            const PL = window.HousePlay;
+            has = !!(PL && PL.SEEDS && PL.SEEDS.some(sd => sd.ev && evShows(sd.ev, 'seed', sd.id)));
+          }
+          if(has) out.push(k);
+        });
+        return out;
+      },
+      /* 🎉 ชุดเทศกาล: โชว์ในหน้าแต่งตัวได้ไหม (มีแล้ว หรือเทศกาลนั้นเปิดอยู่) */
+      fitVisible: (row, i)=>{ const ev = FIT_EV[row + ':' + i]; if(ownsFit(row, i)) return true;
+        if(FIT_TOFFEE[row + ':' + i]) return false;            /* 🍬 ยังไม่ได้แลก = ไม่โชว์ในหน้าแต่งตัว */
+        return !ev || evShows(ev, 'fit', row + ':' + i); },
+      FIT_TOFFEE,
+      /* 🍬 แลกของด้วยท็อฟฟี่ — ให้สิทธิ์เหมือนของฟรี (ไม่ตัดเหรียญ) · ผู้เรียกหักท็อฟฟี่เอง */
+      grantFit: (row, i)=>{ if(ownsFit(row, i)) return false; grant([fitKey(row, i)]); onChange(); return true; },
+      grantCollar: id=>{ if(ownsCollar(id)) return false; grant([collarKey(id)]); onChange(); return true; },
+      FIT_EV,
       furnCount, addFurnCount,          /* เฟส 11: เฟอร์นิเจอร์นับเป็นจำนวนชิ้น */
       shopForFurn,                      /* ของชิ้นนี้ขายร้านไหน (ใช้บอกทางในโหมดตกแต่ง) */
       FURN_MAX, furnMax,                /* เพดานจำนวนต่อไอดี (js/house-play.js กับหน้าเทสอ่านค่านี้) */

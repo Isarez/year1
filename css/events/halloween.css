@@ -1,0 +1,140 @@
+/* ================= 🎃 ธีมฮาโลวีนของทั้งแอป (ข้อ 58.13) =================
+   โหลดโดย js/app-festival.js เฉพาะช่วงเทศกาล · **ทุกกฎต้องครอบด้วย body.fest-halloween**
+   ⚠ ของประดับทุกชิ้น pointer-events:none — ห้ามบังปุ่ม/การ์ด/โจทย์
+   ⚠ ห้ามเปลี่ยนขนาดการ์ดหมวด (.cat-card) — กติกาการ์ดเท่ากันทุกใบ ⇒ ของประดับเป็น absolute ล้วน */
+
+/* ---------- ท้องฟ้า: กลางคืนม่วงเข้ม ขอบฟ้าส้มฟักทอง · กลางวันอมส้มอ่อน ---------- */
+body.fest-halloween .bg-sky-night{
+  background:
+    radial-gradient(520px circle at 86% 8%, rgba(255,214,140,.16), rgba(255,214,140,0) 62%),
+    radial-gradient(900px 260px at 50% 104%, rgba(240,128,40,.34), rgba(240,128,40,0) 70%),
+    linear-gradient(180deg, #1c1238 0%, #2e1d52 45%, #4a2c6a 80%, #6a3a5e 100%);
+}
+/* กลางวัน: ฟ้าม่วงลาเวนเดอร์ไล่ลงพีชที่ขอบฟ้า — ⚠ ห้ามเป็นส้ม/เหลืองทั้งผืน พระอาทิตย์สีเหลืองจะกลืนหายไป (ผู้ใช้แจ้ง 2026-09-19) */
+body.fest-halloween .bg-sky-day{
+  background:
+    radial-gradient(900px 240px at 50% 104%, rgba(255,176,110,.45), rgba(255,176,110,0) 70%),
+    linear-gradient(180deg, #a996e6 0%, #c1b0ef 38%, #dccaf2 68%, #f6d8e4 100%);
+}
+body.fest-halloween.night-mode .app-header{
+  background:linear-gradient(120deg, rgba(40,20,70,.62), rgba(60,30,80,.42));
+}
+body.fest-halloween .bg-moon{filter:drop-shadow(0 0 26px rgba(255,200,110,.55)) sepia(.35) saturate(1.3);}
+
+/* ---------- 🦇 ค้างคาวลอยขึ้นจากขอบล่าง (แทนดาวลอย · ทางเดียวกับของลอยเดิม) ---------- */
+body.fest-halloween .bg-floater.fest-bat{
+  animation-name:festBatRise !important; animation-timing-function:ease-in-out;
+  filter:drop-shadow(0 0 6px rgba(255,190,110,.4));
+}
+body.fest-halloween .bg-floater.fest-bat svg{width:1.9em; height:1.1em; display:block;}
+body.fest-halloween .fest-bat .fb-w{transform-origin:32px 20px; animation:festBatFlap .32s ease-in-out infinite alternate;}
+body.fest-halloween .fest-bat .fb-r{animation-direction:alternate-reverse;}
+@keyframes festBatRise{
+  0%  {transform:translate(0,0);                        opacity:0;}
+  8%  {opacity:.7;}
+  25% {transform:translate(var(--bx,4vw),-28vh);}
+  50% {transform:translate(calc(var(--bx,4vw) * -.6),-58vh);}
+  75% {transform:translate(var(--bx,4vw),-88vh);}
+  90% {opacity:.7;}
+  100%{transform:translate(0,-118vh);                   opacity:0;}
+}
+/* 🎈 ลูกโป่งฟักทองกลางวัน — ทางลอยเดิม (riseUp) แต่ชัดกว่าลูกโป่งปกตินิดหน่อย ให้เห็นว่าเป็นฟักทอง */
+body.fest-halloween .bg-floater.fest-pk{animation-name:festPkRise !important;}
+@keyframes festPkRise{
+  0%  {transform:translateY(0) rotate(0deg) scale(1);   opacity:0;}
+  8%  {opacity:.6;}
+  88% {opacity:.6;}
+  100%{transform:translateY(-115vh) rotate(var(--rot,12deg)) scale(var(--sc,1)); opacity:0;}
+}
+@keyframes festBatFlap{from{transform:scaleY(1);} to{transform:scaleY(.45);}}
+
+/* ---------- ฉากหลังคงที่ (#fest-app-decor) — อยู่หลังเนื้อหาเสมอ ---------- */
+body.fest-halloween .fest-app-decor{position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden;}
+/* 🔒 โหมดบ้านมีบรรยากาศเทศกาลใน 3D ของตัวเอง ⇒ ฟักทอง/ผี/โครงกระดูกของหน้าหลักห้ามติดเข้าไป (ผู้ใช้แจ้ง 2026-09-19) */
+body.fest-halloween.house-open .fest-app-decor{display:none;}
+body.fest-halloween .fest-app-decor > span{position:absolute; display:block; pointer-events:none;}
+body.fest-halloween .fest-app-decor svg{width:100%; height:100%; display:block;}
+body.fest-halloween .fdl-witch{width:190px; height:105px; top:11vh; left:-220px; opacity:0;
+  animation:festWitch 24s linear 2s infinite;}
+/* ตัวใน: โยกขึ้นลงเบาๆ แยกจากการบินข้ามจอ (element เดียวมี transform 2 ระบบไม่ได้) */
+body.fest-halloween .fdl-witch-in{display:block; width:100%; height:100%; animation:festWitchBob 1.8s ease-in-out infinite alternate;}
+body.fest-halloween .fdl-witch .fw-trail{animation:festTwinkle 1s ease-in-out infinite alternate;}
+body.fest-halloween.night-mode .fdl-witch{filter:drop-shadow(0 0 12px rgba(255,214,150,.45));}
+/* แม่มดบินเฉพาะหน้าเลือกเด็ก (ฟ้าโล่ง) — หน้าหมวด/หน้าทำโจทย์มีตัวหนังสือด้านบน บินผ่านหลังแล้วรก (เห็นจากภาพจริง) */
+body.fest-halloween:not(:has(#child-select-view:not([hidden]))) .fdl-witch{display:none;}
+@keyframes festWitch{
+  0%  {transform:translate(0,0) rotate(-3deg); opacity:0;}
+  3%  {opacity:1;}
+  25% {transform:translate(35vw,-3vh) rotate(2deg);}
+  50% {transform:translate(70vw,1vh) rotate(-2deg); opacity:1;}
+  60% {transform:translate(calc(84vw + 220px),-4vh) rotate(3deg); opacity:1;}
+  61% {opacity:0;}
+  100%{transform:translate(calc(84vw + 220px),-4vh); opacity:0;}
+}
+@keyframes festWitchBob{from{transform:translateY(0) rotate(-2deg);} to{transform:translateY(-10px) rotate(2deg);}}
+@keyframes festTwinkle{from{opacity:.35;} to{opacity:1;}}
+body.fest-halloween .fdl-pk{width:96px; height:96px; bottom:6px;}
+body.fest-halloween .fdl-pk-l{left:10px;}
+body.fest-halloween .fdl-pk-l2{left:86px; width:64px; height:64px;}
+body.fest-halloween .fdl-pk-r{right:12px;}
+/* 🔒 ปุ่ม "ติดตั้งบนแท็บเล็ต" (มุมซ้ายล่าง สูง ~44px) บังฟักทองซ้าย ⇒ ยกฟักทองซ้ายขึ้นเหนือปุ่ม (ผู้ใช้แจ้ง 2026-09-19) */
+body.fest-halloween .fdl-pk-l, body.fest-halloween .fdl-pk-l2{bottom:58px;}
+/* หน้าทำโจทย์: มุมขวาล่างมีนกฮูกมาสคอต + ปุ่มสมุดสติกเกอร์ ⇒ ฟักทองขวาย่อลงมานั่งบนปุ่มสมุดข้างนกฮูก
+   (ย้ายไปซ้ายของปุ่มแล้วไปอยู่หลังการ์ดเลือกชั้น รก — เห็นจากภาพจริง) · โครงกระดูกไม่มีที่ว่าง ซ่อนเฉพาะหน้านี้ */
+body.fest-halloween:has(#home-view:not([hidden])) .fdl-pk-r{right:112px; bottom:68px; width:56px; height:56px;}
+body.fest-halloween:has(#home-view:not([hidden])) .fdl-skel{display:none;}
+body.fest-halloween .fdl-ghost{width:72px; height:72px; top:38vh; right:3vw; opacity:.85;
+  animation:festBob 3.4s ease-in-out infinite alternate;}
+/* ผีน้อยตัวที่ 2 ลอยทางซ้าย (ผู้ใช้สั่ง) — เล็กกว่า หันกลับด้าน โยกคนละจังหวะกับตัวขวา */
+body.fest-halloween .fdl-ghost2{width:58px; height:58px; top:30vh; left:3vw; opacity:.85;
+  animation:festBob 3s ease-in-out .8s infinite alternate;}
+body.fest-halloween .fdl-ghost2 svg{transform:scaleX(-1);}
+body.fest-halloween .fdl-skel{width:70px; height:88px; bottom:4px; right:118px;
+  transform-origin:50% 100%; animation:festSway 2.8s ease-in-out infinite alternate;}
+@keyframes festBob{from{transform:translateY(0);} to{transform:translateY(-16px);}}
+@keyframes festSway{from{transform:rotate(-4deg);} to{transform:rotate(4deg);}}
+/* จอแคบ: ของมุมล่างเล็กลง ไม่ให้ทับปุ่ม "ติดตั้งบนแท็บเล็ต" มุมซ้ายล่าง */
+@media (max-width:600px){
+  body.fest-halloween .fdl-pk{width:60px; height:60px;}
+  body.fest-halloween .fdl-pk-l{left:auto; right:80px; bottom:6px;}
+  body.fest-halloween .fdl-pk-l2{display:none;}
+  body.fest-halloween .fdl-skel{display:none;}
+  body.fest-halloween .fdl-ghost{width:52px; height:52px;}
+  body.fest-halloween .fdl-ghost2{width:42px; height:42px;}
+  body.fest-halloween:has(#home-view:not([hidden])) .fdl-pk-r,
+  body.fest-halloween:has(#home-view:not([hidden])) .fdl-pk-l{display:none;}
+}
+
+/* ---------- ของประดับตามจุดต่างๆ (span.fd — ใส่จาก js/events/halloween-app.js) ---------- */
+body.fest-halloween .fd{position:absolute; pointer-events:none; display:block; z-index:2;}
+body.fest-halloween .fd svg{width:100%; height:100%; display:block;}
+/* หมวกแม่มดบนโลโก้นกฮูก (แถบบน) และนกฮูกหน้าเลือกเด็ก */
+body.fest-halloween .brand{position:relative;}
+/* 🔒 หมวกนกฮูกกลางจอ (หน้าแรก + หน้าทำโจทย์) ใช้ค่าที่ผู้ใช้กำหนดเป๊ะ (2026-09-19) · โลโก้แถบบนย่อตามสัดส่วนรูป 38/72
+   ⚠ โลโก้แถบบน: ตัวนกฮูกเด้งด้วย idleBounceBar ⇒ หมวกต้องเด้งจังหวะเดียวกัน (สั่งเริ่มพร้อมกันใน halloween-app.js) */
+body.fest-halloween .brand > .fd-hat{width:42px; height:31px; left:-2px; top:-19px; transform:rotate(0deg);
+  animation:idleBounceBar 2.6s ease-in-out infinite;}
+/* หมวกยื่นเหนือหัวนกฮูก ~22px (สัดส่วนเดียวกับนกฮูกกลางจอ) ⇒ เผื่อที่บนแถบ ไม่งั้นปลายหมวกหลุดขอบจอ */
+body.fest-halloween .app-header{padding-top:22px;}
+body.fest-halloween .cs-mascot,
+body.fest-halloween .hero-mascot{position:relative;}
+body.fest-halloween .cs-mascot > .fd-hat { width: 80px; height: 58px; left: -3px; top: -40px; transform: rotate(0deg); }
+/* หน้าทำโจทย์: นกฮูกใหญ่กว่า (80×85 เทียบ 72×76) ⇒ ใช้ค่าชุดเดียวกันตรงๆ หมวกจะเล็ก/เยื้องซ้าย ดูเอียง (ผู้ใช้แจ้ง)
+   ⇒ ขยาย ×1.11 ตามขนาดตัว + จัดกลางตัวนกฮูก + ปีกหมวกทับหัวสัดส่วนเดียวกับหน้าแรก (~22% ของความสูงตัว) */
+body.fest-halloween .hero-mascot > .fd-hat { width: 89px; height: 64px; left: -4px; top: -46px; transform: rotate(0deg); }
+/* การ์ดหน้าเลือกเด็ก: ขอบส้ม + ผีน้อยแอบมุมขวาบน + โครงกระดูกน่ารักโบกมือมุมซ้ายล่าง */
+body.fest-halloween .cs-inner{position:relative; border:3px solid #f4c28a;}
+body.fest-halloween .cs-inner > .fd-peek{width:64px; height:64px; right:-22px; top:-24px; transform:rotate(12deg);
+  animation:festBob 2.6s ease-in-out infinite alternate;}
+body.fest-halloween .cs-inner > .fd-skel{width:54px; height:68px; left:-30px; bottom:-10px;
+  transform-origin:50% 100%; animation:festSway 2.4s ease-in-out infinite alternate;}
+/* หน้าหมวด: ฟักทองจิ๋วหน้าหัวข้อแต่ละกลุ่ม */
+body.fest-halloween .cat-section-title{position:relative;}
+body.fest-halloween .cat-section-title > .fd-pk{position:relative; display:inline-block; width:26px; height:26px;
+  vertical-align:middle; margin-left:6px;}
+/* การ์ดคำถาม: ฟักทองนั่งมุมขวาล่าง + ค้างคาวห้อยมุมซ้ายบน */
+body.fest-halloween .question-card > .fd-qpk{width:54px; height:54px; right:-14px; bottom:-16px;}
+body.fest-halloween .question-card > .fd-qbat{width:58px; height:32px; left:-12px; top:-14px; transform:rotate(-14deg);}
+/* footer: ฟักทองเล็กข้างเครดิต */
+body.fest-halloween footer{position:relative;}
+body.fest-halloween footer > .fd-fpk{position:relative; display:inline-block; width:22px; height:22px; vertical-align:middle;}

@@ -12,6 +12,10 @@ window.APP_ASSET_VER = '?v=3.2.5';   /* cache-buster ของไฟล์ที
                                            ไฟล์ชุดนั้นโหลดแบบ lazy พร้อม ?v= นี้ ถ้าไม่ปั๊ม เบราว์เซอร์จะเสิร์ฟไฟล์เก่าจาก cache
                                            แล้วเห็นเป็นว่า "แก้แล้วไม่มีอะไรเปลี่ยน" (เจอมาแล้ว 2026-08-08 ตอนเปิดขายสีของเครื่องแต่ง)
                                            ตอน release ค่อยเปลี่ยนเป็นเลขเวอร์ชันจริงตาม checklist */
+/* 🧪 เครื่องพัฒนา (localhost / วง LAN ที่เปิดจาก iPad) — ไฟล์ lazy ได้เลขใหม่ทุกครั้งที่เปิดหน้า
+   Safari บน iPad เก็บไฟล์ที่โหลดทีหลัง (ธีมเทศกาล/ชุดบ้าน) ไว้ใน cache แน่นมาก แก้แล้วยังได้ของเก่า
+   ⚠ production (owlkids.net / github.io) ไม่เข้าเงื่อนไขนี้ — ยังใช้เลขเวอร์ชันคงที่ตามเดิม */
+if(/^(localhost|127\.|192\.168\.|10\.)/.test(location.hostname)) window.APP_ASSET_VER += '&dev=' + Date.now();
 /* ============================= STATE ============================= */
 let progress = {};
 let soundOn = true;
@@ -109,6 +113,32 @@ function resolveGradeForChild(child){
 
 function loadChildren(){
   try{ children = JSON.parse(localStorage.getItem('p1quiz_children') || '[]'); }catch(e){ children = []; }
+  if(!Array.isArray(children)) children = [];
+  repairChildIds();
+}
+/* 🩹 ซ่อมข้อมูลเด็กที่ไม่มี `id` (เจอจริง 2026-09-19 — ข้อมูลที่ไม่ได้สร้างผ่านปุ่มเพิ่มเด็ก)
+   ไม่มี id ⇒ ทุกอย่างถูกบันทึกใต้คีย์ `…_undefined` และหน้าแรกวาดตัวละครของเด็กคนนั้นไม่ได้
+   ⇒ แจก id ใหม่ให้ · ถ้ามีเด็กขาด id **แค่คนเดียว** ย้ายข้อมูลที่อยู่ใต้ `_undefined` ไปเป็นของคนนั้น (ข้อมูลเดิมห้ามหาย)
+   ⚠ ขาด id หลายคน = แยกไม่ได้ว่าข้อมูลก้อนนั้นของใคร ⇒ ไม่ย้าย ปล่อยไว้ที่เดิม */
+function repairChildIds(){
+  const missing = children.filter(c => c && !c.id);
+  if(!missing.length) return;
+  const stamp = Date.now();
+  missing.forEach((c, i) => { c.id = 'child_' + (stamp + i); });
+  try{
+    if(missing.length === 1){
+      const nid = missing[0].id;
+      Object.keys(localStorage).forEach(k => {
+        if(!/^p1quiz_.+_undefined$/.test(k)) return;
+        const nk = k.replace(/_undefined$/, '_' + nid);
+        if(localStorage.getItem(nk) == null) localStorage.setItem(nk, localStorage.getItem(k));
+        localStorage.removeItem(k);
+      });
+      const act = localStorage.getItem('p1quiz_active_child');
+      if(!act || act === 'undefined' || !children.some(c => c.id === act)) localStorage.setItem('p1quiz_active_child', nid);
+    }
+  }catch(e){}
+  saveChildren();
 }
 function saveChildren(){
   try{ localStorage.setItem('p1quiz_children', JSON.stringify(children)); }catch(e){}

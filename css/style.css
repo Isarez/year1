@@ -3076,6 +3076,7 @@ body.night-mode .hpm-close{background:#5d6ba6; color:#fff;}
     transition:transform .1s ease, border-color .12s ease;
   }
   .he-item:active{transform:scale(.9);}
+  .he-item-fest{position:relative;}   /* 🎉 ป้ายเทศกาล (.hs-fest) ลอยมุมขวาบนของปุ่ม */
   .he-item:hover{border-color:#FFCF7A;}
   .he-item-emoji{font-size:28px; line-height:1; display:flex; align-items:center; justify-content:center; height:28px;}
   .he-item-emoji svg{display:block;}
@@ -3208,6 +3209,15 @@ body.night-mode .hpm-close{background:#5d6ba6; color:#fff;}
     transition:transform .1s ease, border-color .12s ease, box-shadow .12s ease;
   }
   .hs-card:active{transform:scale(.92);}
+  /* 🎉 ของเทศกาล (ข้อ 58 · Q6) — ป้ายไอคอนเทศกาลมุมขวาบน + ขอบสีส้มม่วงอ่อน · ขนาดการ์ดเท่าเดิมเป๊ะ */
+  .hs-card{position:relative;}
+  .hs-card.hs-card-fest{border-color:#F4C28A; background:linear-gradient(#FFF9EE 60%, #FBEFFF);}
+  /* 🏷️ ป้ายเทศกาลแบบ "สติกเกอร์แปะ" (ผู้ใช้สั่ง 2026-09-19 — ของเดิมดูแข็ง): ขอบขาวหนารอบรูปทรงจริง (drop-shadow 4 ทิศ)
+     + เงานุ่ม + เอียงนิดๆ เหมือนเด็กแปะเอง · ⚠ รายการสินค้าเป็นกล่องเลื่อน (overflow) ⇒ ห้ามยื่นพ้นขอบการ์ดเกิน padding ของกล่อง */
+  .hs-fest{position:absolute; top:-4px; right:-1px; width:28px; height:28px; pointer-events:none; transform:rotate(14deg);
+    filter:drop-shadow(1.6px 0 0 #fff) drop-shadow(-1.6px 0 0 #fff) drop-shadow(0 1.6px 0 #fff) drop-shadow(0 -1.6px 0 #fff)
+           drop-shadow(0 2px 2.5px rgba(80,40,20,.28));}
+  .hs-fest svg{display:block; width:28px; height:28px;}
   .hs-card:hover{border-color:#FFCF7A;}
   /* ใบที่กำลังเลือกดูตัวอย่างอยู่ */
   .hs-card.hs-sel{border-color:#33B7EE; box-shadow:0 0 0 3px rgba(51,183,238,.25);}
@@ -4590,6 +4600,11 @@ body.night-mode .hpm-close{background:#5d6ba6; color:#fff;}
     line-height:1.4; white-space:pre-line;
   }
   .hbk-cell.has .hbk-n{color:var(--ink);}
+  /* 🎉 หมวดของเทศกาลในสมุดสะสม — ไม่นับรวมช่องสมุด (ข้อ 58) */
+  .hbk-fest-h{
+    margin:12px 0 6px; padding:6px 12px; border-radius:12px; text-align:center;
+    background:#F3E8FF; color:#5E3D8F; font-size:12.5px; font-weight:800;
+  }
   .hbk-tip{
     margin-top:2px; padding:8px 12px; border-radius:13px; text-align:center;
     background:#E8F4E4; color:#3B6B34; font-size:12.5px; font-weight:700; line-height:1.55;
@@ -5419,3 +5434,108 @@ body.night-mode .hpm-close{background:#5d6ba6; color:#fff;}
   .order-num{ font-size:12px; font-weight:700; color:#9AA6B8; }
   body.night-mode .order-card{ background:#2c3c58; }
   body.night-mode .order-card .oc-l{ color:#EAF2FF; }
+
+/* ================= 🎉 หน้าจอเทศกาลของโหมดบ้าน (js/house-festival-ui.js · ข้อ 58.12) =================
+   ใช้ได้ทุกเทศกาล — สีหลักเป็นม่วง/ครีมอ่อนๆ ไม่ผูกกับฮาโลวีน */
+.hfe-modal{position:absolute; inset:0; z-index:95; display:flex; align-items:center; justify-content:center;
+  background:rgba(30,18,52,.42); padding:16px;}
+.hfe-modal[hidden]{display:none;}
+/* 🔒 ความสูงคงที่ทุกหน้า (ผู้ใช้สั่ง 2026-09-19) — เดิมสูงตามเนื้อหา กดเปลี่ยนหน้าแล้วกล่อง/ปุ่มเด้งขึ้นลง
+   เนื้อหายาวกว่ากล่อง = เลื่อนในกล่อง · แถบเปลี่ยนหน้าดันลงล่างสุดเสมอ (margin-top:auto) */
+.hfe-card{position:relative; width:min(560px,94vw); height:min(640px,88vh); overflow:auto; background:#FFF9EE;
+  border:4px solid #F4C28A; border-radius:26px; box-shadow:0 14px 40px rgba(0,0,0,.28); padding:22px 18px 16px;
+  display:flex; flex-direction:column;}
+.hfe-x{position:absolute; top:10px; right:12px; width:40px; height:40px; border-radius:50%; border:0;
+  background:#F1E6FF; color:#5E3D8F; font-size:20px; font-weight:800; cursor:pointer;}
+.hfe-body{display:flex; flex-direction:column; align-items:center; gap:10px; text-align:center; color:var(--ink); flex:1 0 auto;}
+/* 🎉 popup ต้อนรับ — ฉากหัวเต็มความกว้างการ์ด (ชนขอบบน) + รูปหลักลอยทับขอบฉาก + หัวข้อใหญ่ + ป้ายวันที่ + ปุ่มใหญ่ */
+.hfe-body.hfe-welcome{justify-content:flex-start; gap:8px;}
+.hfe-welcome .hfe-scene{align-self:stretch; margin:-22px -18px 0; height:170px; border-radius:22px 22px 0 0; overflow:hidden;
+  background:linear-gradient(#2e1d52, #a0558a); flex:0 0 auto;}
+.hfe-welcome .hfe-scene svg{width:100%; height:100%; display:block;}
+.hfe-welcome .hfe-art{margin-top:-58px; position:relative; filter:drop-shadow(0 6px 10px rgba(60,20,80,.35));
+  animation:hfeBob 2.4s ease-in-out infinite alternate;}
+.hfe-welcome .hfe-art svg{width:112px; height:112px;}
+.hfe-welcome .hfe-title{font-size:28px; color:#5E3D8F; text-shadow:0 2px 0 #FFE1B8; margin-top:0;}
+.hfe-welcome .hfe-text{font-size:16.5px;}
+.hfe-welcome .hfe-btns{margin-top:auto; padding-bottom:4px; flex-direction:column; align-items:center; gap:6px;}
+.hfe-welcome .hfe-go{font-size:19px; padding:13px 34px; background:linear-gradient(#FFB45A, #F08A24); color:#fff;
+  box-shadow:0 5px 0 #C4661A, 0 8px 16px rgba(196,102,26,.3); border:0;}
+.hfe-welcome .hfe-go:active{transform:translateY(3px); box-shadow:0 2px 0 #C4661A;}
+.hfe-teasers{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; width:100%; margin-top:6px;}
+/* 🔒 การ์ดตัวอย่าง 3 ใบขนาดเท่ากันเสมอ (ผู้ใช้สั่ง) — สูงคงที่ ชื่อยาวตัดขึ้นบรรทัดในกรอบเดิม */
+.hfe-teaser{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; background:#fff;
+  border:2px solid #F3E6FF; border-radius:18px; padding:8px 6px; box-shadow:0 3px 0 #EFE2FA; height:108px; box-sizing:border-box;}
+.hfe-teaser-ic svg{width:48px; height:48px; display:block;}
+.hfe-teaser-n{font-size:13.5px; font-weight:800; color:#5E3D8F; line-height:1.3;}
+@keyframes hfeBob{from{transform:translateY(0) rotate(-3deg);} to{transform:translateY(-6px) rotate(3deg);}}
+.hfe-x{z-index:2;}
+.hfe-dates{margin:0; font-size:15px; font-weight:800; color:#B0702A; background:#FFF1DC; border-radius:999px; padding:5px 14px;}
+.hfe-art svg{width:120px; height:120px; display:block;}
+.hfe-title{margin:2px 0 0; font-size:24px; color:#5E3D8F;}
+.hfe-text{margin:0; font-size:16px; line-height:1.6; color:var(--ink-soft); max-width:440px;}
+.hfe-sub{margin:0; font-size:14px; color:var(--ink-soft); line-height:1.5;}
+.hfe-kicker{font-size:13px; font-weight:800; color:#B0702A; letter-spacing:.02em;}
+.hfe-btns{display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:6px;}
+.hfe-go{font-size:17px; padding:10px 22px;}
+.hfe-later{border:0; background:transparent; color:var(--ink-soft); font-size:15px; font-weight:700; text-decoration:underline; cursor:pointer;}
+.hfe-rows{display:flex; flex-direction:column; gap:10px; width:100%;}
+.hfe-row{display:flex; align-items:center; gap:12px; background:#fff; border-radius:18px; padding:10px 12px; text-align:left;
+  border:2px solid #F3E6FF;}
+.hfe-row-ic svg{width:56px; height:56px; display:block;}
+.hfe-row-tx{display:flex; flex-direction:column; gap:2px;}
+.hfe-row-tx b{font-size:17px; color:#5E3D8F;}
+.hfe-row-tx span{font-size:14px; color:var(--ink-soft); line-height:1.45;}
+.hfe-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(104px,1fr)); gap:10px; width:100%;}
+.hfe-cell{display:flex; flex-direction:column; align-items:center; gap:4px; background:#fff; border:2px solid #F3E6FF;
+  border-radius:18px; padding:10px 6px 8px; font-family:inherit; color:var(--ink); min-width:0;}
+.hfe-cell.hfe-star{border-color:#F4C28A; background:linear-gradient(#fff 55%, #FFF1DC);}
+.hfe-cell-ic{display:flex; align-items:center; justify-content:center; width:64px; height:64px; border-radius:14px;}
+.hfe-cell-ic svg{width:56px; height:56px; display:block;}
+.hfe-cell-ic.hfe-small svg{width:48px; height:48px;}
+.hfe-cell-n{font-size:13px; font-weight:700; line-height:1.3;}
+.hfe-cell-cost{display:inline-flex; align-items:center; gap:3px; font-size:14px; font-weight:800; color:#B0702A;}
+.hfe-mini svg{width:18px; height:18px; display:block;}
+.hfe-ex{cursor:pointer;}
+.hfe-ex:active{transform:scale(.94);}
+.hfe-ex.hfe-poor{opacity:.55;}
+.hfe-ex.hfe-owned{border-color:#BDE8C0; background:#F1FFF1;}
+.hfe-bal{display:inline-flex; align-items:center; gap:4px; font-size:17px; font-weight:800; color:#5E3D8F;
+  background:#F1E6FF; padding:6px 14px; border-radius:999px;}
+.hfe-confirm{position:sticky; bottom:0; width:100%; display:flex; flex-direction:column; align-items:center; gap:6px;
+  background:#FFF1DC; border:3px solid #F4C28A; border-radius:20px; padding:12px; margin-top:6px;}
+.hfe-confirm b{font-size:18px; color:#5E3D8F;}
+.hfe-cf-ic svg{width:64px; height:64px; display:block;}
+.hfe-cf-tx{font-size:14px; color:var(--ink-soft);}
+.hfe-nav{display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; margin-top:auto; padding-top:6px;}
+.hfe-arrow{min-width:52px; height:48px; border-radius:16px; border:0; background:#F1E6FF; color:#5E3D8F;
+  font-size:26px; font-weight:800; cursor:pointer; padding:0 14px; font-family:inherit;}
+.hfe-arrow.hfe-next{background:#FFB45A; color:#fff;}
+.hfe-arrow:disabled{opacity:.35; cursor:default;}
+.hfe-next:not(:disabled){font-size:18px;}
+.hfe-dots{display:flex; gap:7px; flex-wrap:wrap; justify-content:center;}
+.hfe-dot{width:13px; height:13px; border-radius:50%; border:0; padding:0; background:#E4D6F5; cursor:pointer;}
+.hfe-dot.on{background:#8A6BBD; width:28px; border-radius:7px;}
+.hfe-dot{transition:width .2s ease;}
+/* 📄 หน้ารายละเอียด — แถบหัวเป็นฉากเทศกาล (ชนขอบบนการ์ด) + หัวข้อขาวทับ · การ์ด/แถวนุ่มขึ้นมีเงาฐาน */
+.hfe-details .hfe-dhead{align-self:stretch; margin:-22px -18px 6px; height:112px; position:relative; flex:0 0 auto;
+  border-radius:22px 22px 0 0; overflow:hidden; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
+  background:linear-gradient(#2e1d52, #a0558a);}
+.hfe-dhead-bg{position:absolute; inset:0;}
+.hfe-dhead-bg svg{width:100%; height:100%; display:block;}
+.hfe-dhead::after{content:''; position:absolute; inset:0; background:linear-gradient(rgba(30,18,52,.45), rgba(30,18,52,.05));}
+.hfe-dhead .hfe-kicker{position:relative; z-index:1; background:rgba(255,255,255,.2); color:#FFE1B8; padding:3px 12px; border-radius:999px;}
+.hfe-dhead .hfe-title{position:relative; z-index:1; color:#fff; font-size:26px; margin:0; text-shadow:0 2px 0 rgba(40,20,60,.55);}
+.hfe-details .hfe-sub{font-weight:700; color:#8A6BBD;}
+.hfe-details .hfe-cell{border-color:#EEE3FB; box-shadow:0 3px 0 #EFE2FA;}
+.hfe-details .hfe-cell-ic{background:radial-gradient(circle, #FFF1DE 62%, transparent 63%);}
+.hfe-details .hfe-row{background:linear-gradient(90deg, #FFF3E2, #fff 70%); border-color:#F6DDBF; box-shadow:0 3px 0 #F4E4D0;}
+.hfe-details .hfe-row-ic{background:#F4ECFF; border-radius:16px; padding:6px; flex:0 0 auto;}
+.hfe-cur .hfe-cur-ic svg{width:26px; height:26px; display:block;}
+.hfe-btn svg{width:28px; height:28px;}
+.hqz-gain-fest{display:inline-flex; align-items:center; gap:6px; justify-content:center;}
+.hqz-fest-ic svg{width:26px; height:26px; display:block;}
+@media (max-width:480px){
+  .hfe-title{font-size:21px;}
+  .hfe-grid{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));}
+}

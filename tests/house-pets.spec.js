@@ -89,6 +89,7 @@ test('ราคาสัตว์ + สีขน ตรงตารางข้�
     hamster: 450, turtle: 450, frog: 450, pig: 450,
     sheep: 800, penguin: 800,
     panda: 1500, unicorn: 1500,
+    bat: 800,                 /* 🦇 สัตว์เทศกาลฮาโลวีน (ข้อ 58) */
   });
   /* สัตว์ทุกชนิดในเกมต้องมีราคา ไม่งั้นจะมีตัวที่ซื้อไม่ได้เลย = dead end */
   p.types.forEach(t => expect(p.price[t], 'ราคาของ ' + t).toBeGreaterThan(0));
@@ -106,7 +107,9 @@ test('เด็กใหม่: ยังไม่มีสัตว์ ⇒ ไ�
 
   await page.locator('#house-pet-btn').dispatchEvent('click');
   await page.waitForTimeout(1000);
-  const n = await page.evaluate(() => window.HouseShop.petTypes().length);
+  /* 🎉 สัตว์เทศกาลที่ยังไม่มีจะโชว์เฉพาะตอนเทศกาลนั้นเปิด (ข้อ 58) */
+  const n = await page.evaluate(() => window.HouseShop.petTypes()
+    .filter(p => !p.ev || window.HouseEvent.shows(p.ev, 'pet', p.id)).length);
   await expect(page.locator('#house-pet-chips .house-pet-chip')).toHaveCount(n);
   /* ห้ามซ่อนตัวที่ยังซื้อไม่ได้ — ต้องเห็นครบพร้อมป้ายราคา (กติกาเหล็กข้อ 1: ไม่มี dead end) */
   await expect(page.locator('#house-pet-chips .house-pet-chip.locked')).toHaveCount(n);

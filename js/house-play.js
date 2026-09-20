@@ -123,32 +123,56 @@
     opt = opt || {};
     const OW = w.OUT_W(), OD = w.OUT_D();
     const out = [], seen = {};
+    /* ช่องนี้ใช้ได้ไหม (ไม่รวมเรื่องระยะห่าง — แยกไว้ให้ผ่อนได้ตอนหาไม่ครบ) */
+    const okTile = (x, z)=>{
+      if(!w.walkable(x, z)) return false;
+      /* 🌉 **ห้ามวางของบนสะพาน** (ผู้ใช้แจ้ง 2026-08-16) — ของถูกวางที่ y=0 แต่ผิวสะพานอยู่สูงกว่า
+         ⇒ ของจมอยู่ใต้แผ่นสะพาน เด็กมองไม่เห็นและเดินทับไปเฉยๆ = หาไม่เจอทั้งวัน
+         (ช่องสะพานคือค่า 2 ในกริดผังเมือง — ตัวเดียวกับที่ questZonesAt ใช้) */
+      if(w.isBridge && w.isBridge(x, z)) return false;
+      /* 🏠 **ห้ามวางของในเขตตึก/ร้าน** (ผู้ใช้แจ้ง 2026-08-16: กลีบดอกไม้โดนร่มร้านอาหารบัง)
+         ล็อตร้านมีหลังคา ร่ม ป้าย ฯลฯ บังของที่วางที่พื้นจนมองไม่เห็น
+         ⇒ โปรยเฉพาะที่โล่ง — เผื่อขอบล็อต 1 ช่องด้วย กันของไปแอบใต้ชายคา */
+      if(w.lotAt && w.lotAt(x, z, 1)) return false;
+      if(opt.noHome && w.inHomeZone(x, z)) return false;
+      if(opt.homeOnly && !w.inHomeZone(x, z)) return false;
+      /* ช่องที่มีของอยู่แล้วจากรอบก่อนๆ (เช่นต้นผักที่ปลูกไว้) — ห้ามทับ */
+      if(opt.avoid && opt.avoid.some(t => t.x === x && t.z === z)) return false;
+      /* ⚠ ของที่ "เด็กต้องมองหาให้เจอ" ต้องไม่โดนตึกบังจากมุมกล้อง (ผู้ใช้แจ้ง 2026-08-13)
+         ใช้กับทั้งคนซ่อนและของสะสม — ของสะสมชิ้นเล็กยิ่งโดนบังง่ายกว่าตัวคนอีก */
+      if(opt.seen && !w.visibleSpot(x, z)) return false;
+      /* 🐞 ห้ามวางใกล้จุดเกิด/จุดที่เด็กยืนอยู่ (เจอ 2026-09-19: ของประจำวันตกตรงช่องเกิด 21,37 พอดี
+         เด็กเก็บได้เองทันทีที่เข้าเมือง ⇒ ของบนจอเหลือ 7 และตัวนับเริ่มวันที่ 1 — เทส 11E/11J แดง) */
+      if(opt.away && opt.away.some(t => Math.abs(t.x - x) + Math.abs(t.z - z) < (opt.awayR || 3))) return false;
+      return true;
+    };
+    /* กระจายให้ห่างกันพอ เด็กจะได้ไม่เจอกองเดียวจบ (เช็คด้วยระยะเส้นตรง — พอสำหรับ "กระจาย"
+       ส่วนระยะที่เอาไปคิดเวลาต้องใช้ pathLen เท่านั้น) */
+    const farEnough = (x, z, apart)=> !apart || !out.some(t => Math.abs(t.x - x) + Math.abs(t.z - z) < apart);
     let guard = 0;
     while(out.length < n && guard++ < n * 400){
       const x = (rng() * OW) | 0, z = (rng() * OD) | 0;
       const k = x + ',' + z;
       if(seen[k]) continue;
-      if(!w.walkable(x, z)) continue;
-      /* 🌉 **ห้ามวางของบนสะพาน** (ผู้ใช้แจ้ง 2026-08-16) — ของถูกวางที่ y=0 แต่ผิวสะพานอยู่สูงกว่า
-         ⇒ ของจมอยู่ใต้แผ่นสะพาน เด็กมองไม่เห็นและเดินทับไปเฉยๆ = หาไม่เจอทั้งวัน
-         (ช่องสะพานคือค่า 2 ในกริดผังเมือง — ตัวเดียวกับที่ questZonesAt ใช้) */
-      if(w.isBridge && w.isBridge(x, z)) continue;
-      /* 🏠 **ห้ามวางของในเขตตึก/ร้าน** (ผู้ใช้แจ้ง 2026-08-16: กลีบดอกไม้โดนร่มร้านอาหารบัง)
-         ล็อตร้านมีหลังคา ร่ม ป้าย ฯลฯ บังของที่วางที่พื้นจนมองไม่เห็น
-         ⇒ โปรยเฉพาะที่โล่ง — เผื่อขอบล็อต 1 ช่องด้วย กันของไปแอบใต้ชายคา */
-      if(w.lotAt && w.lotAt(x, z, 1)) continue;
-      if(opt.noHome && w.inHomeZone(x, z)) continue;
-      if(opt.homeOnly && !w.inHomeZone(x, z)) continue;
-      /* กระจายให้ห่างกันพอ เด็กจะได้ไม่เจอกองเดียวจบ (เช็คด้วยระยะเส้นตรง — พอสำหรับ "กระจาย"
-         ส่วนระยะที่เอาไปคิดเวลาต้องใช้ pathLen เท่านั้น) */
-      if(opt.apart && out.some(t => Math.abs(t.x - x) + Math.abs(t.z - z) < opt.apart)) continue;
-      /* ช่องที่มีของอยู่แล้วจากรอบก่อนๆ (เช่นต้นผักที่ปลูกไว้) — ห้ามทับ */
-      if(opt.avoid && opt.avoid.some(t => t.x === x && t.z === z)) continue;
-      /* ⚠ ของที่ "เด็กต้องมองหาให้เจอ" ต้องไม่โดนตึกบังจากมุมกล้อง (ผู้ใช้แจ้ง 2026-08-13)
-         ใช้กับทั้งคนซ่อนและของสะสม — ของสะสมชิ้นเล็กยิ่งโดนบังง่ายกว่าตัวคนอีก */
-      if(opt.seen && !w.visibleSpot(x, z)) continue;
+      if(!okTile(x, z) || !farEnough(x, z, opt.apart)) continue;
       seen[k] = 1;
       out.push({x, z});
+    }
+    /* 🐞 **สุ่มล้วนหาไม่ครบบางวัน** (เจอ 2026-09-19: ของประจำวันได้ 7 จาก 8 ชิ้น — เทส 11E แดงบน main ด้วย)
+       ตัวกรองตัดช่องทิ้งเยอะ (ตึก/สะพาน/กล้องมองไม่เห็น/ห่างกัน) การสุ่ม 3,200 ครั้งจึงพลาดได้
+       ⇒ ทางสำรองแบบแน่นอน: ไล่ทุกช่องตามลำดับที่สับด้วย rng ตัวเดิม (วันเดิม = ผลเดิมเสมอ)
+         ยังไม่ครบค่อยผ่อนระยะห่างลงทีละช่อง — ของยังกระจายเท่าที่ทำได้ และไม่มีวันที่ได้ไม่ครบ */
+    if(out.length < n){
+      const all = [];
+      for(let z = 0; z < OD; z++) for(let x = 0; x < OW; x++) if(!seen[x + ',' + z] && okTile(x, z)) all.push({x, z});
+      for(let i = all.length - 1; i > 0; i--){ const j = (rng() * (i + 1)) | 0; const t = all[i]; all[i] = all[j]; all[j] = t; }
+      for(let ap = opt.apart | 0; ap >= 0 && out.length < n; ap--){
+        for(let i = 0; i < all.length && out.length < n; i++){
+          const t = all[i], k = t.x + ',' + t.z;
+          if(seen[k] || !farEnough(t.x, t.z, ap)) continue;
+          seen[k] = 1; out.push(t);
+        }
+      }
     }
     return out;
   }
@@ -353,6 +377,12 @@
   /* เพื่อนบ้านตัวจิ๋วที่กำลังแอบ — โผล่แค่หัวกับมือ (ยังไม่ต้องวาดตัวเต็ม เด็กเห็นแล้วรู้ทันทีว่าคือคน) */
   function seekKid(i){
     const k = W().kit();
+    /* 🎉 เทศกาล (ข้อ 58 · H9): ไฟล์เทศกาลเปลี่ยนหน้าตาคนแอบได้ (ฮาโลวีน = ผีน้อย)
+       ⚠ ต้องเปลี่ยนคู่กับ `seekFace` (หน้าในแผง/แถบ HUD) เสมอ — คนละแบบกันเด็กจะหลง
+       ⚠ ไฟล์เทศกาลคืนไม่ได้/พัง = คนแอบแบบเดิม */
+    const EV = window.HouseEvent;
+    const fg = EV ? EV.call('seekKid', null, i) : null;
+    if(fg && fg.isObject3D){ k.merge(fg); fg.userData.seekPh = i * 1.7; return fg; }
     const g = new THREE.Group();
     const skin = [0xf7d3ae, 0xe8bb90, 0xd6a678][i % 3];
     const hair = [0x4a3327, 0x6b4a2f, 0x2f2320][i % 3];
@@ -500,7 +530,9 @@
     if(!P) return;
     if(P.col.items && P.col.items.length) return;
     const rng = seedRng('col');
-    P.col.items = walkableTiles(rng, COL_N, {apart:4, seen:true}).map(t => ({x:t.x, z:t.z}));
+    const w0 = W();
+    const away = w0 ? [w0.tile()].concat(w0.spawnTile ? [w0.spawnTile()] : []) : [];
+    P.col.items = walkableTiles(rng, COL_N, {apart:4, seen:true, away}).map(t => ({x:t.x, z:t.z}));
     P.col.got = [];
     persist();
   }
@@ -633,6 +665,12 @@
     {id:'jelly',   n:'แมงกะพรุนเรืองแสง', e:'🪼', rare:3, where:'sea', pay:20},
     {id:'seahorse',n:'ม้าน้ำ',         e:'🐴', rare:3, where:'sea',  pay:22},
     {id:'seaturtle',n:'เต่าทะเลน้อย',  e:'🐢', rare:3, where:'sea',  pay:24},
+    /* 🎃 ปลาเทศกาลฮาโลวีน (ข้อ 58) — ขึ้นเฉพาะช่วงเทศกาล (โอกาส 20% ใน rollFish) · ไม่นับในสมุดหลัก
+       · ห้ามถูกสั่งในเควสต์ · ขายได้ราคาเท่าปลา rare 2 (ไม่ทำเงินเฟ้อ) · id ห้ามเปลี่ยน */
+    {id:'ghostfish',  n:'ปลาผีน้อย',      e:'👻', rare:2, where:'pond', pay:10, ev:'halloween'},
+    {id:'pumpkinfish',n:'ปลาฟักทอง',      e:'🎃', rare:2, where:'pond', pay:10, ev:'halloween'},
+    {id:'purplesquid',n:'หมึกม่วงแม่มด',   e:'🦑', rare:2, where:'sea',  pay:10, ev:'halloween'},
+    {id:'batfish',    n:'ปลาค้างคาว',     e:'🦇', rare:2, where:'sea',  pay:10, ev:'halloween'},
   ];
 
   const fishById = id => FISH.find(f => f.id === id) || null;
@@ -862,7 +900,12 @@
     return Math.min(1, (n - FISH_FREE) / (FISH_TIRED - FISH_FREE));
   }
   function rollFish(rng, where){
-    const here = FISH.filter(f => f.where === where);
+    /* 🎉 ปลาเทศกาล (`ev`) ขึ้นเฉพาะตอนเทศกาลนั้นเปิด · เปิดอยู่ = โอกาส 20% ที่จะได้ปลาเทศกาลของแหล่งน้ำนี้
+       ⚠ ไม่แตะกติกาเบื่อเบ็ด/ความหายากของปลาปกติเลย และห้ามถูกสั่งในเควสต์ (กรองที่ fishcatch) */
+    const EV = window.HouseEvent;
+    const festHere = FISH.filter(f => f.ev && f.where === where && EV && EV.shows(f.ev, 'fish', f.id));
+    if(festHere.length && fishTired() < 1 && rng() < .2) return festHere[(rng() * festHere.length) | 0];
+    const here = FISH.filter(f => f.where === where && !f.ev);
     const k = fishTired();
     /* ① ขยะที่ "แถมเข้ามา" ตอนเบื่อเบ็ด (ขยะในกองปลาหาง่ายยังมีเหมือนเดิม ไม่ได้เอาออก) */
     if(k > 0 && rng() < FISH_JUNK_MAX * k){
@@ -1157,6 +1200,8 @@
     {id:'corn',    n:'ข้าวโพด',   e:'🌽', col:0xf3c53f, grade:2, cost:12, pay:21, days:4},
     {id:'pumpkin', n:'ฟักทอง',    e:'🎃', col:0xef8b2c, grade:3, cost:20, pay:35, days:5},
     {id:'melon',   n:'แตงโม',     e:'🍉', col:0x5aa84f, grade:3, cost:20, pay:35, days:5},
+    /* 🎃 ฮาโลวีน (ข้อ 58) — ขายเฉพาะช่วงเทศกาล · ปลูก/เก็บ/ขายได้ตลอดไป · ราคาเท่าเกรด 3 เดิม (ไม่ทำเงินเฟ้อ) */
+    {id:'lantern-pumpkin', n:'ฟักทองโคมไฟ', e:'🎃', col:0x9c6ad6, grade:3, cost:20, pay:35, days:5, ev:'halloween', lantern:true},
   ];
   const GRADE_NAME = {1:'ธรรมดา', 2:'ดี', 3:'พิเศษ'};
   const seedById = id => SEEDS.find(x => x.id === id) || SEEDS[0];
@@ -1377,6 +1422,25 @@
   /* ---------- ทรงต้นผักแยกตามพันธุ์ (ผู้ใช้สั่ง 2026-08-14) ----------
      ⚠ **ต้องดูออกจากเงารวมว่าแปลงไหนปลูกอะไร** ไม่ใช่ต่างกันแค่สีลูก
        (บทเรียนเดียวกับไอคอนเฟส 8 และกลีบดอกไม้) */
+  /* 🎃 หน้าโคมฟักทอง (ตาสามเหลี่ยม + ปากยิ้มหยัก) เรืองแสงด้วยวัสดุไม่รับแสง — ห้าม PointLight (iPad)
+     ⚠ หันหน้าไปทางกล้อง (CAM_DIR = +x,+z ⇒ หมุน y π/4) ไม่งั้นหน้าไปอยู่ด้านที่มองไม่เห็น
+     ใช้กับเมล็ดที่ติดธง `lantern` (ฟักทองโคมไฟของเทศกาล) ตอนโตพร้อมเก็บเท่านั้น — ผู้ใช้สั่ง 2026-09-19 */
+  let lanternMat = null;
+  function lanternFace(){
+    if(!lanternMat) lanternMat = new THREE.MeshBasicMaterial({color:0xffd54f});
+    const f = new THREE.Group(); f.rotation.y = Math.PI / 4; f.position.y = .34;
+    /* ผิวฟักทองโค้ง ⇒ แผ่นหน้าต้องหนาพอให้โผล่พ้นผิวทั้งชิ้น (ตาอยู่สูง ผิวเว้าเข้า · ปากอยู่ต่ำ ผิวเว้าเข้ามากกว่า) */
+    const ext = (sh, d) => new THREE.Mesh(new THREE.ExtrudeGeometry(sh, {depth:d, bevelEnabled:false}), lanternMat);
+    [-1, 1].forEach(s=>{
+      const t = new THREE.Shape(); t.moveTo(-.035, 0); t.lineTo(.035, 0); t.lineTo(0, .055); t.lineTo(-.035, 0);
+      const m = ext(t, .04); m.position.set(.075 * s, .02, .168); f.add(m);
+    });
+    const mo = new THREE.Shape();
+    mo.moveTo(-.1, -.02); mo.lineTo(-.06, -.04); mo.lineTo(-.03, -.02); mo.lineTo(0, -.045); mo.lineTo(.03, -.02); mo.lineTo(.06, -.04); mo.lineTo(.1, -.02);
+    mo.quadraticCurveTo(0, -.13, -.1, -.02);
+    const m = ext(mo, .06); m.position.set(0, -.01, .148); f.add(m);
+    return f;
+  }
   function buildCrop(g, k, sl){
     const sd = seedById(sl.seed);
     const st = sl.stage, full = growMax(sl.seed);
@@ -1432,6 +1496,7 @@
     if(st >= full){
       const fr = k.sphere(.2, sd.col, 12); fr.scale.set(1, .82, 1); fr.position.y = .34; g.add(fr);
       const st2 = k.cyl(.03, .03, .1, 0x5aa84f, 6); st2.position.y = .5; g.add(st2);
+      if(sd.lantern) g.add(lanternFace());
     }
   }
   /* ⚠ **ห้ามล้างอนุภาคตรงนี้** — `gardenBuild()` เรียก `gardenClear()` ทุกครั้งที่ปลูก/รดน้ำ/เก็บ
@@ -1536,8 +1601,16 @@
   function seekFacesHtml(sample){
     const n = sample ? 3 : (P.seek.spots || []).length;
     let out = '';
+    const EV = window.HouseEvent;
     for(let i = 0; i < n; i++){
       const found = !sample && P.seek.found.indexOf(i) >= 0;
+      /* 🎉 หน้าตาคนแอบช่วงเทศกาล — ต้องตรงกับ seekKid ของเทศกาลเดียวกัน (SVG ในไฟล์เทศกาล) */
+      const fsvg = EV ? EV.call('seekFace', '', i) : '';
+      if(fsvg && /^<svg[\s>]/.test(fsvg)){
+        out += '<span class="hpl-face' + (found ? ' found' : '') + '">' + fsvg
+          + (found ? '<i class="hpl-face-ok">✓</i>' : '') + '</span>';
+        continue;
+      }
       out += '<span class="hpl-face' + (found ? ' found' : '') + '">'
         + '<svg viewBox="0 0 36 36" aria-hidden="true">'
         + '<path d="M10 34v-9a8 8 0 0 1 16 0v9z" fill="' + SEEK_SHIRT[i % 5] + '"/>'
@@ -1705,6 +1778,8 @@
       note.textContent = 'ซื้อกี่เม็ดก็ปลูกได้เท่านั้นนะ · เมล็ดที่แพงกว่าใช้เวลาปลูกนานกว่า แต่ขายได้ราคาดีกว่า';
       wrap.appendChild(note);
       SEEDS.forEach(sd=>{
+        /* 🎉 เมล็ดเทศกาล: ขายเฉพาะตอนเปิด · ที่ซื้อไว้แล้วยังปลูกได้ตลอด (อยู่ในกระเป๋าเมล็ด ไม่ผ่านตรงนี้) */
+        if(sd.ev && !(window.HouseEvent && window.HouseEvent.shows(sd.ev, 'seed', sd.id))) return;
         wrap.appendChild(tradeCard({
           emoji: sd.e, ico: 'seed-' + sd.id, name: sd.n + ' (' + GRADE_NAME[sd.grade] + ')',
           sub: 'รดน้ำ ' + sd.days + ' วันก็เก็บได้ · ขายได้ ' + sd.pay + ' บาท · มีอยู่ ' + seedCount(sd.id) + ' เม็ด',

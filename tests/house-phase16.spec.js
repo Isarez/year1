@@ -60,7 +60,8 @@ test('16B: ช่องที่ยังไม่เจอต้องเป็
       total: cells.length,
       hidden: miss.filter(c => c.offsetParent === null || getComputedStyle(c).display === 'none').length,
       filter: cs ? cs.filter : '',
-      fishTotal: window.HousePlay.FISH.length,
+      /* 🎉 ปลาเทศกาล (`ev`) ไม่อยู่ในสมุดหลัก (ข้อ 58) — ขึ้นเป็นหมวดแยกเฉพาะตอนเทศกาลเปิด/เคยได้ */
+      fishTotal: window.HousePlay.FISH.filter(f => !f.ev).length,
     };
   });
   expect(r.total, 'ต้องกางทุกช่องของคลังปลา').toBe(r.fishTotal);
