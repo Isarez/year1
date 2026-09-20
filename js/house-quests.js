@@ -186,6 +186,11 @@ const FAM_BASE   = { A:6, B:8, C:7, board:8, family:10 };
      จึงจับด้วยคำในชื่อ id แทนการไล่รายชื่อทีละหมวด (เพิ่มหมวดใหม่แล้วไม่ต้องมาแก้ที่นี่) */
   function catSubject(c){
     const id = c.id || '';
+    /* กลไกเกมใหม่ 2026-09-21 — ต้องแม็ปวิชาก่อนกฎทั่วไป ไม่งั้นตกไปเป็น 'misc'
+       แล้ว NPC ที่มีธีมวิชาเฉพาะจะไม่มีวันหยิบหมวดพวกนี้ไปออกเป็นเควสต์เลย */
+    if(/-spell$/.test(id))                               return 'thai';
+    if(/-sign$|-est$/.test(id))                          return 'math';
+    if(/-odd$|-cause$/.test(id))                         return 'iq';
     if(/math|money|fraction|number/.test(id))            return 'math';
     if(/thai/.test(id))                                  return 'thai';
     if(/eng/.test(id))                                   return 'eng';
