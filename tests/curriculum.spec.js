@@ -4,6 +4,8 @@ const { openApp } = require('./helpers');
 /* กติกาข้อมูลที่ต้องจริงเสมอ — เทสนี้แทนสคริปต์ตรวจที่เคยรันมือ */
 test('ข้อมูลหมวดถูกต้องตามกติกาโปรเจค', async ({ page }) => {
   await openApp(page);
+  /* 📚 คลังโจทย์โหลดตามระดับชั้น (OwlQBank) — เทสนี้ตรวจทุกชั้น จึงต้องดึงมาให้ครบก่อน */
+  await page.evaluate(() => window.OwlQBank.loadAll());
   const r = await page.evaluate(() => {
     const problems = [];
     const ids = CATS.map(c => c.id);

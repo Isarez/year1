@@ -1003,7 +1003,12 @@ function loadHouseMode(curtain){
   const v = (window.APP_ASSET_VER || '');
   const step = (pct, msg) => { if(curtain) houseCurtain(pct, msg); };
   step(.05, 'กำลังเตรียมบ้านของหนู…');
-  housePromise = loadScriptOnce('js/vendor/three.min.js'+v)
+  /* 📚 คลังโจทย์ของระดับชั้นเด็ก — เควสต์ `quiz` ในเมืองดึงจากคลังนี้ (ไม่มี = ไม่มีโจทย์ให้แจก)
+     ⚠ ต้องมาก่อน house-quests.js · โหลดไม่ได้ก็ต้องเข้าเมืองได้ตามปกติ */
+  const qbGrade = (window.activeChild && window.activeChild.grade)
+    || (typeof activeChild !== 'undefined' && activeChild && activeChild.grade) || 'prep-p1';
+  housePromise = (window.OwlQBank ? window.OwlQBank.load(qbGrade).catch(()=>null) : Promise.resolve())
+    .then(()=>loadScriptOnce('js/vendor/three.min.js'+v))
     .then(()=>{ step(.12, 'โหลดเครื่องมือสร้างเมือง…'); return loadScriptOnce('js/house-map.js'+v); })
     .then(()=>loadScriptOnce('js/house-furniture.js'+v))
     .then(()=>loadScriptOnce('js/house-shop.js'+v))

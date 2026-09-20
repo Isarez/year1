@@ -544,6 +544,12 @@
   /* ---------- เปิด/ปิด ---------- */
   function open(){
     if(!QB_ENABLED) return;
+    /* 📚 หน้านี้กางคลังของ **ทุกระดับชั้น** ⇒ ต้องดึงคลังที่ยังไม่ได้โหลดมาให้ครบก่อน (ปกติโหลดแค่ชั้นของเด็ก) */
+    if(window.OwlQBank && !window.OwlQBank.grades().every(g => window.OwlQBank.ready(g))){
+      window.OwlQBank.loadAll().then(open);
+      if(typeof showToast === 'function') showToast('📚', 'กำลังโหลดคลังคำถามของทุกชั้น…');
+      return;
+    }
     const q = Q();
     if(!q){
       if(typeof showToast === 'function') showToast('📚', 'คลังคำถามยังไม่พร้อม ลองเข้าบ้านใหม่อีกครั้งนะ');

@@ -416,6 +416,7 @@ test('ค่าตอบแทนเท่ากันทุกระดับ�
 
 test('โจทย์เข้ากับระดับชั้นและธีมร้าน: ดึงคำถามจริงจาก CATS ของชั้นเด็ก', async ({ page }) => {
   await openHouse(page);
+  await page.evaluate(() => window.OwlQBank.loadAll());   /* เทสอ้างชั้น p2 ตรงๆ — เมืองโหลดแค่คลังชั้นของเด็ก */
   const out = await page.evaluate(() => {
     const q = window.HouseQuests;
     const cats = q.quizCats('p2');

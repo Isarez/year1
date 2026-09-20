@@ -5,6 +5,41 @@
 
 const CATS = [].concat(CATS_PREP, CATS_P1, CATS_P2, CATS_P3, CATS_P4, CATS_P5, CATS_P6);
 
+/* ============================= 📚 คลังโจทย์แบบโหลดตามระดับชั้น (OwlQBank) =============================
+   ไฟล์ `js/data-cats-*.js` เก็บแค่ **metadata ของหมวด** (ชื่อ/ไอคอน/สี/กติกาล็อก) ส่วนตัวโจทย์จริง
+   ของ ป.1-ป.6 อยู่ที่ `js/qbank/<ชั้น>.js` แล้วโหลดเฉพาะชั้นที่เด็กใช้
+   เหตุผล: คลังโจทย์ทั้งหมดใหญ่กว่า 2 MB และเดิมโหลดทุกชั้นทุกครั้งที่เปิดแอป ทั้งที่เด็กเรียนชั้นเดียว
+   🔒 ระดับเตรียมสอบ ป.1 (`prep-p1`) **โหลดมากับ metadata เสมอ** — เป็นชั้นเริ่มต้นของเด็กใหม่ทุกคน
+      และเป็นชั้นเดียวที่หมวดไม่มี `poolPick` (หน้าสรุปความคืบหน้าอ่าน `questions.length` ตรงๆ)
+   ⚠ ทุกจุดที่จะ "เล่นโจทย์" ต้องรอ `OwlQBank.load(gradeId)` ก่อนเสมอ (หน้าเลือกหมวด · เริ่มควิซ · เข้าโหมดบ้าน)
+   ⚠ `attach()` เขียนทับ `questions` ของหมวดใน CATS ตัวเดิม (ไม่สร้างอาเรย์ CATS ใหม่)
+      ⇒ โค้ดที่ถืออ้างอิง cat object ไว้ก่อนหน้ายังใช้ได้ตามปกติ */
+window.OwlQBank = (function(){
+  const FILE = {p1:'p1', p2:'p2', p3:'p3', p4:'p4', p5:'p5', p6:'p6'};   /* prep-p1 ไม่มีไฟล์แยก = มากับ metadata */
+  const done = {}, pend = {};
+  const byId = {};
+  CATS.forEach(c=>{ byId[c.id] = c; });
+  function attach(gid, map){
+    Object.keys(map).forEach(id=>{ if(byId[id]) byId[id].questions = map[id]; });
+    done[gid] = true;
+  }
+  function ready(gid){ return !FILE[gid] || !!done[gid]; }
+  function load(gid){
+    if(ready(gid)) return Promise.resolve(true);
+    if(pend[gid]) return pend[gid];
+    pend[gid] = new Promise(res=>{
+      const s = document.createElement('script');
+      s.src = 'js/qbank/' + FILE[gid] + '.js' + (window.APP_ASSET_VER || '');
+      s.onload = ()=> res(true);
+      s.onerror = ()=>{ pend[gid] = null; res(false); };   /* โหลดไม่ได้ = หมวดชั้นนั้นไม่มีโจทย์ แอปต้องไม่พัง */
+      document.head.appendChild(s);
+    });
+    return pend[gid];
+  }
+  function loadAll(){ return Promise.all(Object.keys(FILE).map(load)); }
+  return {attach, ready, load, loadAll, grades: ()=>Object.keys(FILE)};
+})();
+
 /* ============================= ระดับชั้น (GRADES) ============================= */
 /* ระดับชั้นเป็นมิติจัดกลุ่มหมวด — หมวดที่ไม่มี cat.grade ถือเป็น 'prep-p1' (ของเดิมทั้งหมด)
    available:false = ยังไม่มีเนื้อหา (โชว์ในแถบเลือกชั้นแบบ "เร็วๆ นี้")

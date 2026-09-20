@@ -765,6 +765,8 @@ function renderHome(){
   gridListen.innerHTML = '';
   gridWrite.innerHTML = '';
   if(!gradeById(selectedGrade).available) selectedGrade = 'prep-p1';
+  /* 📚 โหลดคลังโจทย์ของชั้นนี้ไว้ล่วงหน้า (เด็กยังเลือกการ์ดไม่เสร็จก็โหลดจบแล้ว) · โหลดซ้ำไม่เสียอะไร */
+  if(window.OwlQBank && !window.OwlQBank.ready(selectedGrade)) window.OwlQBank.load(selectedGrade);
   renderGradeBar();
   catsForGrade(selectedGrade).forEach(cat=>{
     const p = progress[cat.id];

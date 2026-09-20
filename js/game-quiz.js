@@ -40,6 +40,14 @@ function pickQuizQuestions(cat){
 }
 
 function startQuiz(catId){
+  /* 📚 คลังโจทย์ของชั้นนี้ยังไม่ถึงเครื่อง (เด็กกดเร็วกว่าที่โหลดเสร็จ) ⇒ รอให้เสร็จก่อนค่อยเริ่ม
+     ปกติ renderCats() สั่งโหลดไว้ตั้งแต่เปิดหน้าเลือกหมวดแล้ว ทางนี้จึงแทบไม่ถูกใช้ */
+  const c0 = catById(catId), g0 = (c0 && c0.grade) || 'prep-p1';
+  if(window.OwlQBank && !window.OwlQBank.ready(g0)){
+    if(typeof showToast === 'function') showToast('📚', 'กำลังเตรียมคำถาม รอแป๊บนะ…');
+    window.OwlQBank.load(g0).then(()=>startQuiz(catId));
+    return;
+  }
   stopARGame();
   lastGameType = 'quiz'; lastCatId = catId;
   const cat = catById(catId);

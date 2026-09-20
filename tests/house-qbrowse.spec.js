@@ -88,6 +88,7 @@ test('เปิดจากเมนูเฟือง: มีแท็บคร
 
 test('ตารางกลไก "ตอบคำถาม" มีจำนวนข้อตรงกับคลัง CATS จริงของแต่ละชั้น', async ({ page }) => {
   const errors = await openBrowser(page);
+  await page.evaluate(() => window.OwlQBank.loadAll());   /* คลังโจทย์โหลดตามชั้น — เทสนี้เทียบทุกชั้น */
   const gids = await page.evaluate(() => GRADES.map(g => g.id));
   for (const gid of gids) {
     const want = await page.evaluate(g => CATS.filter(c => (c.grade || 'prep-p1') === g
