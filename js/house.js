@@ -7111,15 +7111,31 @@ function talkToNpc(n){
      ⚠ มีอย่างเดียว = ทำให้เลยเหมือนเดิมทุกประการ ไม่มีปุ่มมาคั่นให้เด็กต้องกดเพิ่ม */
   const acts = [];
   const spec = QUESTS ? QUESTS.specForNpc(d.id) : null;
-  if(spec && (!spec.done || canRedoQuest(spec)))
-    acts.push({k:'quest', wait:280, label: canRedoQuest(spec) ? 'เล่นอีกรอบ 🔁' : 'รับงาน 💪',
+  if(spec && (!spec.done || canRedoQuest(spec))){
+    const M = QUESTS.MECHS[spec.mech] || {};
+    /* งานของเทศกาลใช้ชื่อที่ไฟล์เทศกาลตั้งไว้ (เช่น "ไปขอขนมตามบ้าน") แทนชื่อกลไกในระบบ
+       ⚠ ดูจาก **ธง `fest` ของกลไก** ไม่ใช่ชื่อกลไก ⇒ เทศกาลอื่นได้พฤติกรรมเดียวกันฟรี */
+    const V  = M.fest ? (festGet('visit', null) || {}) : {};
+    const mn = V.title || M.name || '';
+    acts.push({k:'quest', wait:280, ico:'ui-board', emoji:'📋',
+               label: canRedoQuest(spec) ? 'เล่นอีกรอบ' : 'รับงานวันนี้',
+               desc:  mn || 'ช่วยทำงานให้หน่อย',
                run:()=>offerQuest(spec)});
+  }
   /* พนักงานที่ดูแลร้าน (ธง `shop` ใน NPC_DEFS) — หน่วงให้อ่านฟองคำพูดทันก่อนกล่องร้านเลื่อนขึ้น */
-  if(d.shop && SHOP)
-    acts.push({k:'shop', wait:900, label:'เข้าร้าน 🛒', run:()=>SHOP.open(d.shop)});
+  if(d.shop && SHOP){
+    const cfg = (SHOP.SHOPS || {})[d.shop] || {};
+    acts.push({k:'shop', wait:900, ico:'mart', emoji: cfg.icon || '🛒',
+               label:'เข้าร้าน', desc: cfg.title || 'ดูของในร้าน',
+               run:()=>SHOP.open(d.shop)});
+  }
   /* 🍬 NPC แลกของเทศกาล (ไฟล์เทศกาลเพิ่มมาเอง ธง `exchange`) */
-  if(d.exchange && window.HouseFestUI)
-    acts.push({k:'exchange', wait:700, label:'แลกของ 🍬', run:()=>window.HouseFestUI.openExchange()});
+  if(d.exchange && window.HouseFestUI){
+    const cur = festGet('currency', null) || {};
+    acts.push({k:'exchange', wait:700, svg: cur.icon || '', emoji:'🎁',
+               label:'แลกของ', desc:'ใช้' + (cur.name || 'ของเทศกาล') + 'แลกของฟรี',
+               run:()=>window.HouseFestUI.openExchange()});
+  }
   if(!acts.length) return;
   const one = acts.length === 1;
   setTimeout(()=>{
@@ -7128,7 +7144,12 @@ function talkToNpc(n){
     else offerNpcActions(d, acts);
   }, one ? acts[0].wait : 420);
 }
-/* เมนู "อยากทำอะไรดี?" — ใช้การ์ดใบเดียวกับการ์ดเควสต์ (`hqz`) ไม่ทำกล่องใหม่ซ้อนระบบเดิม */
+/* เมนู "อยากทำอะไรดี?" — ใช้การ์ดใบเดียวกับการ์ดเควสต์ (`hqz`) ไม่ทำกล่องใหม่ซ้อนระบบเดิม
+   🔒 กติกาหน้านี้ (ผู้ใช้สั่ง 2026-09-22):
+     · **ทุกตัวเลือกหน้าตาเท่ากัน** — ค่าเท่ากันจริงๆ ห้ามทำอันหนึ่งเป็นปุ่มเขียวเด่นกว่าอีกอัน
+       (ของเดิม "รับงาน" เขียว "แลกของ" ครีม เด็กอ่านว่าแลกของเป็นตัวเลือกรอง)
+     · **ไม่มีปุ่ม "ไว้ก่อน"** — ซ้ำกับปุ่ม "ปิด" ของการ์ดที่มีอยู่แล้วเป๊ะ (ทางออกต้องมีทางเดียว)
+     · แตะได้ทั้งใบ + มีคำอธิบายว่าแต่ละอย่างพาไปไหน (เด็ก 5 ขวบยังอ่านไม่คล่อง) */
 function offerNpcActions(d, acts){
   if(hMode !== 'world' || editMode || questPlayOpen()) return;
   if(window.HouseQB && window.HouseQB.isOpen()) return;
@@ -7137,21 +7158,30 @@ function offerNpcActions(d, acts){
   const who = $('hqz-who'); if(who) setIconName(who, d.id, d.icon || '🙂', d.name);
   const s = $('hqz-sub'); if(s) s.textContent = 'อยากทำอะไรดี?';
   const st = qzStage(); if(!st) return;
-  const line = document.createElement('div');
-  line.className = 'hqz-line';
-  line.textContent = 'เลือกได้เลยนะ ทำอย่างอื่นทีหลังก็ได้';
-  const row = document.createElement('div'); row.className = 'hqz-row';
-  acts.forEach((a, i)=>row.appendChild(qzBtn(a.label, i ? 'hqz-no' : 'hqz-yes', ()=>{
-    if(typeof playClick==='function') playClick();
-    closeQuestPanel();
-    setTimeout(()=>{ if(houseOpen && hMode==='world' && !editMode) a.run(); }, 180);
-  })));
-  const row2 = document.createElement('div'); row2.className = 'hqz-row';
-  row2.appendChild(qzBtn('ไว้ก่อน', 'hqz-no', ()=>{
-    if(typeof playClick==='function') playClick();
-    closeQuestPanel();
-  }));
-  st.appendChild(line); st.appendChild(row); st.appendChild(row2);
+  const list = document.createElement('div');
+  list.className = 'hqz-acts';
+  acts.forEach(a=>{
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'hqz-act';
+    const ic = document.createElement('span');
+    ic.className = 'hqz-act-ic';
+    /* ไอคอนเป็น SVG เสมอ (กติกาโปรเจค) — ไฟล์เทศกาลส่ง svg มาเองได้ ที่เหลือดึงจากคลังไอคอน */
+    ic.innerHTML = a.svg ? a.svg : hIcon(a.ico, a.emoji, 40);
+    const tx = document.createElement('span');
+    tx.className = 'hqz-act-tx';
+    const bb = document.createElement('b'); bb.textContent = a.label;
+    const sm = document.createElement('span'); sm.textContent = a.desc || '';
+    tx.appendChild(bb); tx.appendChild(sm);
+    b.appendChild(ic); b.appendChild(tx);
+    b.addEventListener('click', ()=>{
+      if(typeof playClick==='function') playClick();
+      closeQuestPanel();
+      setTimeout(()=>{ if(houseOpen && hMode==='world' && !editMode) a.run(); }, 180);
+    });
+    list.appendChild(b);
+  });
+  st.appendChild(list);
 }
 /* 🍬 การ์ด "ได้ของจากเพื่อนบ้านแล้ว" ของงานเดินไปขอของ (festvisit) */
 function showTreatPopup(d, row){

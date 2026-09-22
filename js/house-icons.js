@@ -1396,7 +1396,13 @@
                  + G('<path d="M30 6h4v4h4v4h-4v4h-4v-4h-4v-4h4z" fill="#ef5a5a"/>', dk('#ef5a5a')),
     crown:  ()=> G('<path d="M16 18 14 5l9 6 9-9 9 9 9-6-2 13z" fill="#ffd54f"/>', dk('#ffd54f')),
     top:    ()=> G('<rect x="21" y="2" width="22" height="14" rx="2" fill="#3a3a3a"/>'
-                 + '<rect x="14" y="15" width="36" height="5" rx="2" fill="#3a3a3a"/>', '#1e1e1e')
+                 + '<rect x="14" y="15" width="36" height="5" rx="2" fill="#3a3a3a"/>', '#1e1e1e'),
+    /* 🧙 หมวกแม่มด — ยอดแหลมเอียงเล็กน้อย + ปีกกว้าง + ริบบิ้นคาด (ที่ 26px ต้องอ่านออกจาก "เงารวม")
+       ⚠ ยอดต้องเอียงและปีกต้องกว้างกว่าหมวก top ชัดเจน ไม่งั้นย่อแล้วแยกจากหมวกสูงไม่ออก */
+    witch:  c => G('<path d="M38 3 27 17h14z" fill="' + (c || '#5e3d8f') + '"/>'
+                 + '<path d="M22 17h22v4H22z" fill="' + (c || '#5e3d8f') + '"/>'
+                 + '<ellipse cx="32" cy="21" rx="25" ry="5" fill="' + (c || '#5e3d8f') + '"/>', dk(c || '#5e3d8f'))
+                 + G('<rect x="24" y="15" width="18" height="4" rx="1.6" fill="#ffb45a"/>', dk('#ffb45a'))
                  + '<rect x="21" y="11" width="22" height="4" fill="#ef5a5a"/>',
     goggle: ()=> G('<rect x="16" y="16" width="32" height="9" rx="4" fill="#bfe3f2" opacity=".95"/>', dk('#9fd8ee')),
     sun:    ()=> G('<ellipse cx="32" cy="16" rx="23" ry="6" fill="#ffca4a"/>'
@@ -1491,6 +1497,11 @@
     'traveler':{h:'short', c:'#8fc98a', hat:'cap', hatC:'#e8c86a', it:'ui-seek', its:.4},
   };
   Object.keys(NPC_CFG).forEach(id=>{ REG['npc-' + id] = ()=> npcIcon(NPC_CFG[id]); });
+  /* 🎃 คนของเทศกาล — ใช้ทรงร่วม npcIcon() ตัวเดียวกับชาวบ้าน (ไม่ได้วาดใหม่ทั้งตัว)
+     ⚠ คีย์ต้องตรงกับ `id` ของ NPC เป๊ะ เพราะ setIconName() ส่ง d.id มาเป็นชื่อไอคอน
+     ⚠ ไม่มีเทศกาล = ไม่มีใครเรียกไอคอนนี้ ไม่กระทบเมืองปกติ */
+  REG['fest-witch'] = ()=> npcIcon({h:'long', hc:'#3b3348', c:'#5e3d8f', hat:'witch'});
+  REG['fest-kid']   = ()=> npcIcon({h:'bun', hc:'#4a3a32', c:'#f08a24', it:'ui-basket', its:.4});
   /* 👪 พ่อแม่ + กระดานเควสต์ — โผล่ในหน้าสรุปเควสต์แถวเดียวกับชาวบ้าน จึงต้องเป็นชุดเดียวกัน */
   REG['fam-mom'] = ()=> npcIcon({h:'long', hc:'#6b4a3a', c:'#f2a7c3'});
   REG['fam-dad'] = ()=> npcIcon({h:'short', hc:'#4a3a32', c:'#5b8ec9'});

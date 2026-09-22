@@ -687,16 +687,18 @@ test('FS25: แม่มดมี 2 อย่าง (รับงาน · แ�
   await expect(page.locator('#house-qz')).toBeVisible({ timeout: 10000 });
   const r = await page.evaluate(() => ({
     sub: (document.getElementById('hqz-sub') || {}).textContent || '',
-    btns: Array.from(document.querySelectorAll('#hqz-stage .hqz-btn')).map(b => b.textContent),
+    btns: Array.from(document.querySelectorAll('#hqz-stage .hqz-act')).map(b => b.textContent),
   }));
   expect(r.sub, 'ต้องเป็นการ์ดถามว่าจะทำอะไร').toContain('อยากทำอะไรดี');
   expect(r.btns.some(t => /รับงาน|เล่นอีกรอบ/.test(t)), 'ต้องมีปุ่มรับงาน').toBe(true);
   expect(r.btns.some(t => /แลกของ/.test(t)), 'ต้องมีปุ่มแลกของ — ไม่ต้องรอทำเควสต์ให้จบก่อน').toBe(true);
-  expect(r.btns.some(t => /ไว้ก่อน/.test(t)), 'ต้องมีทางถอย').toBe(true);
+  /* ทางออกคือปุ่ม "ปิด" ของการ์ดเอง — ห้ามมีปุ่มซ้ำความหมายในเวที (ดู FS31) */
+  expect(await page.evaluate(() => !!document.getElementById('hqz-close')),
+         'ต้องมีปุ่มปิดเป็นทางถอย').toBe(true);
 
   /* กดแลกของแล้วต้องเปิดแผงแลกได้จริง ทั้งที่ยังไม่ได้แตะเควสต์เลย */
   await page.evaluate(() => {
-    const b = Array.from(document.querySelectorAll('#hqz-stage .hqz-btn')).find(x => /แลกของ/.test(x.textContent));
+    const b = Array.from(document.querySelectorAll('#hqz-stage .hqz-act')).find(x => /แลกของ/.test(x.textContent));
     if (b) b.click();
   });
   await expect(page.locator('#hfe-modal')).toBeVisible({ timeout: 10000 });
@@ -817,7 +819,7 @@ test('FS29: คนดูแลร้านที่มีงานวันน�
   await page.evaluate(id => window.HouseQuestUI.talk(id), who);
   await expect(page.locator('#house-qz')).toBeVisible({ timeout: 10000 });
   const btns = await page.evaluate(() =>
-    Array.from(document.querySelectorAll('#hqz-stage .hqz-btn')).map(b => b.textContent));
+    Array.from(document.querySelectorAll('#hqz-stage .hqz-act')).map(b => b.textContent));
   expect(btns.some(t => /รับงาน|เล่นอีกรอบ/.test(t)), 'ต้องมีปุ่มรับงาน').toBe(true);
   expect(btns.some(t => /เข้าร้าน/.test(t)), 'ต้องเข้าร้านได้ ไม่ต้องรอทำงานให้เสร็จก่อน').toBe(true);
   expect(errs).toEqual([]);
@@ -838,4 +840,67 @@ test('FS30: ขอบป้ายเควสเทศกาล = สีขอ�
     .toBe(String(r.sign.edge).toLowerCase());
   expect(r.witch.bg.toLowerCase(), 'พื้นป้ายต้องเป็นสีเดียวกับพื้นป้ายร้าน')
     .toBe(String(r.sign.bg).toLowerCase());
+});
+
+/* 🎛️ FS31 — หน้าตาเมนูเลือก action (ผู้ใช้สั่งปรับ 2026-09-22)
+   🔒 ทุกตัวเลือกต้องหน้าตาเท่ากัน · ไม่มีปุ่มซ้ำกับปุ่ม "ปิด" ของการ์ด · มีคำอธิบายทุกใบ */
+test('FS31: เมนูเลือก action — ทุกใบเท่ากัน · ไม่มีปุ่มซ้ำทางออก · มีไอคอน SVG และคำอธิบาย', async ({ page }) => {
+  const errs = await house(page, '?fest=halloween');
+  await page.evaluate(() => window.HouseQuestUI.talk('fest-witch'));
+  await expect(page.locator('#house-qz')).toBeVisible({ timeout: 10000 });
+  const r = await page.evaluate(() => {
+    const acts = Array.from(document.querySelectorAll('#hqz-stage .hqz-act'));
+    const cs = acts.map(a => getComputedStyle(a));
+    return {
+      n: acts.length,
+      bg:  cs.map(c => c.backgroundColor + '|' + c.borderTopColor),
+      svg: acts.map(a => !!a.querySelector('.hqz-act-ic svg')),
+      desc: acts.map(a => ((a.querySelector('.hqz-act-tx span') || {}).textContent || '').trim()),
+      /* ปุ่มกลมแบบเดิมต้องไม่เหลือในเวที และต้องไม่มีคำว่า "ไว้ก่อน" ซ้ำกับปุ่มปิด */
+      oldBtns: document.querySelectorAll('#hqz-stage .hqz-btn').length,
+      later: /ไว้ก่อน/.test((document.getElementById('hqz-stage') || {}).textContent || ''),
+      close: !!document.getElementById('hqz-close'),
+      w: acts.map(a => Math.round(a.getBoundingClientRect().width)),
+      h: acts.map(a => Math.round(a.getBoundingClientRect().height)),
+    };
+  });
+  expect(r.n, 'แม่มดต้องมี 2 ตัวเลือก').toBe(2);
+  expect(new Set(r.bg).size, 'ทุกใบต้องสีเดียวกัน — ค่ามันเท่ากันจริงๆ').toBe(1);
+  expect(new Set(r.w).size, 'ทุกใบต้องกว้างเท่ากัน').toBe(1);
+  expect(r.svg.every(Boolean), 'ไอคอนต้องเป็น SVG ทุกใบ (กติกาโปรเจค)').toBe(true);
+  expect(r.desc.every(t => t.length > 3), 'ทุกใบต้องมีคำอธิบายว่าพาไปไหน').toBe(true);
+  expect(r.desc.some(t => /ขอขนม/.test(t)), 'งานเทศกาลต้องใช้ชื่อที่เด็กเข้าใจ ไม่ใช่ชื่อกลไกในระบบ').toBe(true);
+  expect(r.oldBtns, 'ต้องไม่เหลือปุ่มกลมแบบเดิมในเวที').toBe(0);
+  expect(r.later, 'ห้ามมีปุ่ม "ไว้ก่อน" — ซ้ำกับปุ่มปิดของการ์ด').toBe(false);
+  expect(r.close, 'ต้องยังมีปุ่มปิดเป็นทางออกเดียว').toBe(true);
+  expect(errs).toEqual([]);
+});
+
+/* 🍬 FS32 — หน้าแลกของต้องบอกสถานะตั้งแต่ยังไม่กด และเรียงของที่แลกได้ขึ้นก่อน */
+test('FS32: หน้าแลกของ — ป้ายบอกสถานะทุกใบ · ของที่แลกได้อยู่บนสุด · กล่องไม่เหลือที่ว่างครึ่งล่าง', async ({ page }) => {
+  const errs = await house(page, '?fest=halloween', { festCur: { halloween: 120 } });
+  await page.evaluate(() => window.HouseFestUI.openExchange());
+  await expect(page.locator('#hfe-modal')).toBeVisible({ timeout: 10000 });
+  const r = await page.evaluate(() => {
+    const cells = Array.from(document.querySelectorAll('.hfe-ex'));
+    const card = document.querySelector('.hfe-card');
+    const body = document.querySelector('.hfe-body');
+    return {
+      n: cells.length,
+      can:  cells.map(c => c.classList.contains('hfe-can')),
+      tags: cells.map(c => ((c.querySelector('.hfe-tag') || {}).textContent || '').trim()),
+      cardH: Math.round(card.getBoundingClientRect().height),
+      bodyH: Math.round(body.getBoundingClientRect().height),
+    };
+  });
+  expect(r.n, 'ต้องมีของให้แลก').toBeGreaterThan(4);
+  expect(r.tags.every(t => t.length > 0), 'ทุกใบต้องมีป้ายบอกสถานะ ไม่ต้องกดก่อนถึงจะรู้').toBe(true);
+  expect(r.tags.some(t => /แลกได้/.test(t)), 'มี 120 ท็อฟฟี่ ⇒ ต้องมีของที่แลกได้').toBe(true);
+  expect(r.tags.some(t => /ขาดอีก/.test(t)), 'ของแพงต้องบอกว่าขาดอีกเท่าไร').toBe(true);
+  /* ของที่แลกได้ต้องอยู่ต้นลิสต์ทั้งหมด — ไม่มีใบที่แลกได้โผล่หลังใบที่แลกไม่ได้ */
+  const firstFalse = r.can.indexOf(false);
+  if (firstFalse >= 0) expect(r.can.slice(firstFalse).every(v => !v),
+    'ของที่แลกได้ต้องอยู่บนสุดทั้งหมด').toBe(true);
+  expect(r.cardH - r.bodyH, 'กล่องต้องพอดีเนื้อหา ไม่เหลือที่ว่างก้อนใหญ่').toBeLessThan(80);
+  expect(errs).toEqual([]);
 });

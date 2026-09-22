@@ -148,7 +148,15 @@
     }
   }
 
-  function open(){ const m = $('hfe-modal'); if(m) m.hidden = false; document.body.classList.add('hfe-open'); }
+  function open(){
+    const m = $('hfe-modal'); if(!m) return;
+    /* 🔒 popup ต้อนรับ/รายละเอียดเป็น carousel ⇒ **สูงคงที่ทุกหน้า** (ผู้ใช้สั่ง · เทส FS20)
+       แต่หน้าแลกของไม่ใช่ carousel ⇒ สูงตามจำนวนของจริง ไม่งั้นเหลือที่ว่างครึ่งล่าง */
+    const card = m.querySelector('.hfe-card'), body = $('hfe-body');
+    if(card) card.classList.toggle('hfe-card-fit', !!body && /hfe-exchange/.test(body.className));
+    m.hidden = false;
+    document.body.classList.add('hfe-open');
+  }
   function close(){ const m = $('hfe-modal'); if(m) m.hidden = true; document.body.classList.remove('hfe-open'); }
   const isOpen = () => { const m = $('hfe-modal'); return !!m && !m.hidden; };
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if(cls) e.className = cls; if(txt != null) e.textContent = txt; return e; };
@@ -303,17 +311,32 @@
     body.appendChild(bal);
     if(cur.how) body.appendChild(el('p', 'hfe-sub', cur.how));
     const g = el('div', 'hfe-grid hfe-ex-grid');
-    exItems().forEach(it=>{
+    /* 🔢 เรียง "แลกได้ตอนนี้" ขึ้นก่อน → "ยังไม่พอ" (ถูกสุดก่อน) → "ได้แล้ว" ไปท้ายสุด
+       เด็กจะได้เห็นของที่กดได้จริงก่อน ไม่ต้องไล่อ่านทั้งตารางแล้วเจอแต่ของที่ยังแลกไม่ได้
+       ⚠ ลำดับในไฟล์เทศกาลยังเป็นตัวตัดสินภายในกลุ่มเดียวกัน (ของเด่นอยู่ต้นลิสต์) */
+    const rank = it => it.owned() ? 2 : (w.n < it.cost ? 1 : 0);
+    const items = exItems().slice().sort((a2, b2)=>{
+      const d2 = rank(a2) - rank(b2);
+      return d2 || (rank(a2) === 1 ? a2.cost - b2.cost : 0);
+    });
+    items.forEach(it=>{
       const own = it.owned(), poor = w.n < it.cost;
-      const c = el('button', 'hfe-cell hfe-ex' + (own ? ' hfe-owned' : (poor ? ' hfe-poor' : '')));
+      const c = el('button', 'hfe-cell hfe-ex' + (own ? ' hfe-owned' : (poor ? ' hfe-poor' : ' hfe-can')));
       c.type = 'button';
       const ic = el('span', 'hfe-cell-ic' + (it.small ? ' hfe-small' : '')); ic.innerHTML = it.svg || '';
       c.appendChild(ic);
       c.appendChild(el('span', 'hfe-cell-n', it.name));
       const pr = el('span', 'hfe-cell-cost');
       if(own) pr.textContent = '✓ ได้แล้ว';
-      else { const ci = el('span', 'hfe-mini'); ci.innerHTML = safeSvg(cur.icon); pr.appendChild(ci); pr.appendChild(document.createTextNode(String(it.cost))); }
+      else {
+        const ci = el('span', 'hfe-mini'); ci.innerHTML = safeSvg(cur.icon);
+        pr.appendChild(ci); pr.appendChild(document.createTextNode(String(it.cost)));
+      }
       c.appendChild(pr);
+      /* 🏷️ ป้ายสถานะ — บอกตั้งแต่บนการ์ดว่ากดได้ไหม ไม่ต้องกดก่อนแล้วค่อยรู้ว่าไม่พอ
+         (ของเดิมทุกใบหน้าตาเหมือนกัน เด็กกดแล้วเจอ "ยังไม่พอ" ทีละใบ) */
+      if(!own) c.appendChild(el('span', 'hfe-tag' + (poor ? ' hfe-tag-poor' : ''),
+                                poor ? ('ขาดอีก ' + (it.cost - w.n)) : 'แลกได้!'));
       c.onclick = ()=>{
         click();
         if(own){ toast('🎁', 'หนูมี' + it.name + 'แล้วนะ'); return; }
