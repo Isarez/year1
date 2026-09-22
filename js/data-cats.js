@@ -17,11 +17,17 @@ const CATS = [].concat(CATS_PREP, CATS_P1, CATS_P2, CATS_P3, CATS_P4, CATS_P5, C
 window.OwlQBank = (function(){
   const FILE = {'prep-p1':'prep', p1:'p1', p2:'p2', p3:'p3', p4:'p4', p5:'p5', p6:'p6'};
   const done = {}, pend = {};
+  /* ชื่อไฟล์ → id ระดับชั้น (prep → prep-p1) เผื่อไฟล์คลังส่งชื่อไฟล์มาแทน id ชั้น
+     ⚠ เคยพลาดมาแล้ว: prep.js เรียก attach('prep') ⇒ ready('prep-p1') ไม่เคยเป็นจริง
+       แล้ว startQuiz() วน load→startQuiz ไม่รู้จบ = **หน้าทำโจทย์ชั้นเตรียม ป.1 ค้างทั้งหน้า**
+       โดยไม่มี error ให้จับเลย (2026-09-22) */
+  const GID_OF = {};
+  Object.keys(FILE).forEach(g=>{ GID_OF[FILE[g]] = g; GID_OF[g] = g; });
   const byId = {};
   CATS.forEach(c=>{ byId[c.id] = c; });
   function attach(gid, map){
     Object.keys(map).forEach(id=>{ if(byId[id]) byId[id].questions = map[id]; });
-    done[gid] = true;
+    done[GID_OF[gid] || gid] = true;
   }
   function ready(gid){ return !FILE[gid] || !!done[gid]; }
   function load(gid){

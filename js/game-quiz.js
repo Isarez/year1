@@ -43,11 +43,16 @@ function startQuiz(catId){
   /* 📚 คลังโจทย์ของชั้นนี้ยังไม่ถึงเครื่อง (เด็กกดเร็วกว่าที่โหลดเสร็จ) ⇒ รอให้เสร็จก่อนค่อยเริ่ม
      ปกติ renderCats() สั่งโหลดไว้ตั้งแต่เปิดหน้าเลือกหมวดแล้ว ทางนี้จึงแทบไม่ถูกใช้ */
   const c0 = catById(catId), g0 = (c0 && c0.grade) || 'prep-p1';
-  if(window.OwlQBank && !window.OwlQBank.ready(g0)){
+  /* ⚠ `retry` กันวนไม่รู้จบ — ถ้าคลังโหลดแล้วแต่ ready() ยังไม่เป็นจริง (เช่น ไฟล์ลงทะเบียนผิดชื่อชั้น)
+     ทางนี้จะเรียกตัวเองซ้ำในไมโครทาสก์ไปเรื่อยๆ **จนหน้าเว็บค้างทั้งหน้า** ไม่มี error ให้จับ
+     ⇒ ให้ไปต่อเลยดีกว่าค้าง (คลังว่าง = เข้าเกมแล้วไม่มีโจทย์ ซึ่งเห็นได้ด้วยตา) */
+  if(window.OwlQBank && !window.OwlQBank.ready(g0) && !startQuiz.retry){
     if(typeof showToast === 'function') showToast('📚', 'กำลังเตรียมคำถาม รอแป๊บนะ…');
-    window.OwlQBank.load(g0).then(()=>startQuiz(catId));
+    startQuiz.retry = true;
+    window.OwlQBank.load(g0).then(()=>{ startQuiz.retry = false; startQuiz(catId); });
     return;
   }
+  startQuiz.retry = false;
   stopARGame();
   lastGameType = 'quiz'; lastCatId = catId;
   const cat = catById(catId);

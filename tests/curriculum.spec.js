@@ -52,3 +52,42 @@ test('icon ของทุกหมวดต้องโหลดได้จร
   }
   expect(missing, missing.join('\n')).toEqual([]);
 });
+
+/* 📚 คลังโจทย์แยกไฟล์รายชั้น (OwlQBank) — ไฟล์ js/qbank/<ชื่อไฟล์>.js ต้องลงทะเบียนด้วย **id ระดับชั้น**
+   ไม่ใช่ชื่อไฟล์ ⚠ prep.js เคยเรียก attach('prep') ทั้งที่ชั้นชื่อ 'prep-p1' ⇒ ready() ไม่เคยเป็นจริง
+   แล้ว startQuiz() วน load→startQuiz ไม่รู้จบ = **หน้าทำโจทย์ชั้นเตรียม ป.1 ค้างทั้งหน้า**
+   โดยไม่มี error ให้จับ และเทสอื่นเห็นเป็นแค่ "timeout" (เจอ 2026-09-22) */
+test('คลังโจทย์ทุกระดับชั้น: โหลดแล้ว ready() ต้องเป็นจริง และหมวดต้องได้โจทย์จริง', async ({ page }) => {
+  await openApp(page);
+  const r = await page.evaluate(async () => {
+    await window.OwlQBank.loadAll();
+    return window.OwlQBank.grades().map(g => ({
+      g, ready: window.OwlQBank.ready(g),
+      qs: CATS.filter(c => (c.grade || 'prep-p1') === g)
+              .reduce((n, c) => n + ((c.questions && c.questions.length) || 0), 0),
+    }));
+  });
+  const bad = r.filter(x => !x.ready).map(x => x.g);
+  expect(bad, 'ชั้นที่โหลดคลังแล้วแต่ ready() ยังเป็นเท็จ (ลงทะเบียนผิด id): ' + bad.join(',')).toEqual([]);
+  r.forEach(x => expect(x.qs, 'ชั้น ' + x.g + ' ต้องมีโจทย์ในคลัง').toBeGreaterThan(500));
+});
+
+/* หน้าทำโจทย์ต้องเปิดได้จริงทุกชั้น แม้คลังของชั้นนั้นยังไม่ถูกโหลด (เด็กกดเร็วกว่าที่โหลดเสร็จ)
+   ⚠ ตัวนี้คือตะแกรงจับ "หน้าค้าง" — ถ้า startQuiz วนซ้ำ หน้าจะไม่ตอบสนองแล้วเทสนี้ timeout */
+test('เปิดควิซของชั้นที่คลังยังไม่โหลด: ต้องเข้าเกมได้ ไม่ค้าง', async ({ page }) => {
+  await openApp(page);
+  const first = await page.evaluate(() => {
+    const out = {};
+    window.OwlQBank.grades().forEach(g => {
+      const c = CATS.find(x => (x.grade || 'prep-p1') === g && !x.mode && !x.type);
+      if (c) out[g] = c.id;
+    });
+    return out;
+  });
+  for (const [g, id] of Object.entries(first)) {
+    await page.evaluate(i => window.startQuiz(i), id);
+    await page.waitForFunction(() => !document.getElementById('quiz-view').hidden, null, { timeout: 15000 });
+    const n = await page.locator('#choice-grid .choice-btn').count();
+    expect(n, 'ชั้น ' + g + ' (' + id + ') ต้องมีปุ่มตัวเลือกบนจอ').toBeGreaterThan(1);
+  }
+});
