@@ -27,7 +27,9 @@ if dup2:
     print('❌ ซ้ำกันเองในไฟล์ใหม่:', dup2[:5]); sys.exit(1)
 # ข้อสุดท้ายของเดิมอาจไม่มีจุลภาคปิดท้าย ⇒ ต้องเติมก่อนต่อของใหม่ ไม่งั้นไฟล์พัง
 head = s[:j].rstrip()
-if not head.endswith(','): head += ','
+# ⚠ บล็อกเปล่า (`'cat':[`) ลงท้ายด้วย `[` — ถ้าเติมจุลภาคจะได้ `[,` = ช่องว่างในอาเรย์
+#   ที่ JSON.stringify/forEach ข้ามไปเงียบๆ (เคยพลาดมาแล้ว 21 หมวดรวดเมื่อ 2026-09-21)
+if not head.endswith(',') and not head.endswith('['): head += ','
 add = '\n' + '\n'.join('      ' + l.strip() for l in new)
 s = head + add + s[j:]
 io.open(path, 'w', encoding='utf-8').write(s)
