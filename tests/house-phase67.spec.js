@@ -341,3 +341,40 @@ test('เฟส 6-7: ค่าตอบแทนฐานไม่เปลี�
     expect(r.perTier[i]).toBeGreaterThanOrEqual(r.perTier[i - 1]);
   expect(errs).toEqual([]);
 });
+
+/* 🧺 ทุกรายการในคลังต้อง "รูปทรงถูก" ไม่ใช่แค่มีจำนวนครบ
+   ⚠ รายการที่ผิดทรงไม่ทำให้ไฟล์พัง แต่ไประเบิด/ออกโจทย์เพี้ยนตอนสุ่มถึงเท่านั้น จึงหลุดเทสเดิมได้
+     เจอจริง 3 แบบตอนขยายคลังเมื่อ 2026-09-22:
+       · MEASURE_ITEMS ใส่หน่วย 'l' ตัวเล็ก (ตารางมีแต่ 'L') ⇒ gen() โยน TypeError เฉพาะชั้น ป.3+
+       · SOUND_MOTIFS ใส่ dir:'flat' ทั้งที่โจทย์ถามแค่ "สูงขึ้น/ต่ำลง" ⇒ เฉลยกลายเป็น "ต่ำลง" มั่ว
+       · GROW_SETS มีชุดที่มีแค่ 2 ขั้น ทั้งที่กระดานเรียงลำดับขอ 3 ขั้นขึ้นไป */
+test('เฟส 6-7: ทุกรายการในคลังต้องรูปทรงถูกต้อง (หน่วย · ทิศเสียง · จำนวนขั้น · ตัวลวง)', async ({ page }) => {
+  const errs = await house(page);
+  const bad = await page.evaluate(() => {
+    const q = window.HouseQuests, out = [];
+    const chk = (name, arr, fn) => (arr || []).forEach((x, i) => {
+      const e = fn(x); if (e) out.push(name + '[' + i + '] ' + e + ' → ' + JSON.stringify(x).slice(0, 70));
+    });
+    chk('MEASURE_ITEMS', q.MEASURE_ITEMS, x => (!Array.isArray(x) || x.length !== 4) ? 'ต้องมี 4 ช่อง'
+      : !q.MEASURE_UNITS[x[2]] ? 'หน่วยไม่มีในตาราง MEASURE_UNITS'
+      : typeof x[3] !== 'number' ? 'ค่าต้องเป็นตัวเลข' : '');
+    chk('SOUND_MOTIFS', q.SOUND_MOTIFS, x => !x.n ? 'ไม่มีชื่อ'
+      : !Array.isArray(x.s) || x.s.some(v => typeof v !== 'number') ? 'โน้ตต้องเป็นตัวเลข'
+      : ['up', 'down'].indexOf(x.dir) < 0 ? 'dir ต้องเป็น up หรือ down เท่านั้น' : '');
+    chk('GROW_SETS', q.GROW_SETS, x => !x.name ? 'ไม่มีชื่อ'
+      : !Array.isArray(x.steps) || x.steps.length < 3 ? 'ต้องมีอย่างน้อย 3 ขั้น'
+      : x.steps.some(s => !Array.isArray(s) || s.length !== 2) ? 'ขั้นต้องเป็น [emoji, ข้อความ]' : '');
+    chk('CODE_TASKS', q.CODE_TASKS, x => (!Array.isArray(x) || x.length !== 2) ? 'ต้องมี 2 ช่อง'
+      : !Array.isArray(x[1]) || x[1].length < 3 ? 'ต้องมีอย่างน้อย 3 คำสั่ง'
+      : x[1].some(s => !Array.isArray(s) || s.length !== 2) ? 'คำสั่งต้องเป็น [emoji, ข้อความ]' : '');
+    chk('TRAFFIC_CARDS', q.TRAFFIC_CARDS, x => (!Array.isArray(x) || x.length !== 4) ? 'ต้องมี 4 ช่อง'
+      : !Array.isArray(x[3]) || x[3].length !== 3 ? 'ตัวลวงต้องมี 3 ตัว'
+      : x[3].indexOf(x[2]) >= 0 ? 'ตัวลวงซ้ำกับเฉลย'
+      : new Set(x[3]).size !== 3 ? 'ตัวลวงซ้ำกันเอง' : '');
+    chk('PRICED_GOODS', q.PRICED_GOODS, x => (!Array.isArray(x) || x.length !== 4) ? 'ต้องมี 4 ช่อง'
+      : typeof x[2] !== 'number' || x[2] <= 0 ? 'ราคาต้องเป็นตัวเลขมากกว่า 0' : '');
+    return out;
+  });
+  expect(bad, bad.join('\n')).toEqual([]);
+  expect(errs).toEqual([]);
+});
