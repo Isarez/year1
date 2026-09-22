@@ -31,11 +31,20 @@ function pickQuizQuestions(cat){
   if(tiers.length<=1) return shuffleArray(cat.questions.slice()).slice(0, cat.poolPick);
   const per = Math.floor(cat.poolPick / tiers.length);
   let extra = cat.poolPick - per*tiers.length;
-  const out = [];
+  const out = [], rest = [];
   tiers.forEach(t=>{
     const n = per + (extra>0 ? 1 : 0); if(extra>0) extra--;
-    out.push(...shuffleArray(cat.questions.filter(q=>(q.tier||1)===t)).slice(0, n));
+    const pool = shuffleArray(cat.questions.filter(q=>(q.tier||1)===t));
+    out.push(...pool.slice(0, n));
+    rest.push(...pool.slice(n));          /* ข้อที่เหลือของ tier นี้ — เก็บไว้เติมถ้าโควตารวมไม่ครบ */
   });
+  /* ⚠ tier ที่มีข้อน้อยกว่าโควตาทำให้ "ได้ข้อไม่ครบ poolPick" แบบเงียบๆ
+     (เจอจริง: p6-est มี tier 1 แค่ 2 ข้อ ⇒ เด็กได้ 7 ข้อแทน 10 โดยไม่มีอะไรฟ้อง)
+     ⇒ เติมจากข้อที่เหลือให้ครบเสมอ แล้วเรียง tier ใหม่ให้ยังไล่ง่าย→ยากเหมือนเดิม */
+  if(out.length < cat.poolPick){
+    out.push(...shuffleArray(rest).slice(0, cat.poolPick - out.length));
+    out.sort((a,b)=>(a.tier||1)-(b.tier||1));
+  }
   return out;
 }
 
@@ -46,13 +55,14 @@ function startQuiz(catId){
   /* ⚠ `retry` กันวนไม่รู้จบ — ถ้าคลังโหลดแล้วแต่ ready() ยังไม่เป็นจริง (เช่น ไฟล์ลงทะเบียนผิดชื่อชั้น)
      ทางนี้จะเรียกตัวเองซ้ำในไมโครทาสก์ไปเรื่อยๆ **จนหน้าเว็บค้างทั้งหน้า** ไม่มี error ให้จับ
      ⇒ ให้ไปต่อเลยดีกว่าค้าง (คลังว่าง = เข้าเกมแล้วไม่มีโจทย์ ซึ่งเห็นได้ด้วยตา) */
-  if(window.OwlQBank && !window.OwlQBank.ready(g0) && !startQuiz.retry){
+  startQuiz.tried = startQuiz.tried || {};
+  if(window.OwlQBank && !window.OwlQBank.ready(g0) && !startQuiz.tried[catId]){
     if(typeof showToast === 'function') showToast('📚', 'กำลังเตรียมคำถาม รอแป๊บนะ…');
-    startQuiz.retry = true;
-    window.OwlQBank.load(g0).then(()=>{ startQuiz.retry = false; startQuiz(catId); });
+    startQuiz.tried[catId] = 1;   /* จดเป็นราย "หมวด" ไม่ใช่ธงตัวเดียว — เด็กกดหมวดอื่นระหว่างรอได้ */
+    window.OwlQBank.load(g0).then(()=>startQuiz(catId));
     return;
   }
-  startQuiz.retry = false;
+  delete startQuiz.tried[catId];
   stopARGame();
   lastGameType = 'quiz'; lastCatId = catId;
   const cat = catById(catId);

@@ -346,7 +346,7 @@ const CATS_PREP = [
   },
   {
     id:'pattern', name:'เติมแพทเทิร์น', emoji:'🔮', icon:'assets/icons/pattern.svg', color:'#C94FB6', light:'#F7DFF3',
-    poolPick:10, isNew:true,
+    poolPick:10,
     /* คลัง 30 ข้อ สุ่ม 10 ข้อต่อรอบ (poolPick) — tier 1 ง่าย (ABAB), tier 2 กลาง (ABCABC/AABB), tier 3 ยาก (จำนวนเพิ่ม-ลด/ไล่เฉด/ไล่ลำดับ)
        q.pattern = แถวโจทย์ที่โชว์เป็นการ์ด emoji + ช่อง ? ท้ายแถว (render พิเศษใน renderQuestion) */
     questions:[],
@@ -425,19 +425,19 @@ const CATS_PREP = [
   },
   {
     id:'skill-clock1', name:'นาฬิกาวิเศษ 1', emoji:'🕐', icon:'assets/icons/clock-1.svg', color:'#4A9EDF', light:'#DCEEFB',
-    type:'skill', mode:'clock', clockMode:1, levels:10, isNew:true
+    type:'skill', mode:'clock', clockMode:1, levels:10
   },
   {
     id:'skill-clock2', name:'นาฬิกาวิเศษ 2', emoji:'🕰️', icon:'assets/icons/clock-2.svg', color:'#E0813F', light:'#FBE9D9',
-    type:'skill', mode:'clock', clockMode:2, levels:10, isNew:true
+    type:'skill', mode:'clock', clockMode:2, levels:10
   },
   {
     id:'skill-clock3', name:'นาฬิกาวิเศษ 3', emoji:'⏳', icon:'assets/icons/clock-3.svg', color:'#7E57C2', light:'#E9E1F7',
-    type:'skill', mode:'clock', clockMode:3, levels:10, isNew:true
+    type:'skill', mode:'clock', clockMode:3, levels:10
   },
   {
     id:'skill-clock4', name:'นาฬิกาวิเศษ 4', emoji:'⏰', icon:'assets/icons/clock-4.svg', color:'#D9536F', light:'#FBDDE4',
-    type:'skill', mode:'clock', clockMode:4, levels:10, isNew:true
+    type:'skill', mode:'clock', clockMode:4, levels:10
   },
   {
     id:'listen1', name:'ฟังคำศัพท์ 1', emoji:'🎧', icon:'assets/icons/listen-1.svg', color:'#6C5CE7', light:'#E6E1FB',
@@ -457,11 +457,11 @@ const CATS_PREP = [
   },
   {
     id:'write-dots1', name:'ลากเส้นต่อจุด 1', emoji:'✏️', icon:'assets/icons/dots-1.svg', color:'#F08A24', light:'#FDEBD5',
-    type:'write', mode:'dots', dotsPool:'easy', levels:10, isNew:true
+    type:'write', mode:'dots', dotsPool:'easy', levels:10
   },
   {
     id:'write-dots2', name:'ลากเส้นต่อจุด 2', emoji:'🖍️', icon:'assets/icons/dots-2.svg', color:'#9C64C8', light:'#F0E4FA',
-    type:'write', mode:'dots', dotsPool:'hard', levels:10, isNew:true
+    type:'write', mode:'dots', dotsPool:'hard', levels:10
   },
   /* ---------- กลไกเกมใหม่ (2026-09-21) — ใช้ engine quiz เดิม จึงเล่นได้ทั้งหน้าทำโจทย์และโหมดบ้าน ---------- */
   { id:'prep-odd', name:'หาตัวที่ไม่เข้าพวก', emoji:'🟣', icon:'assets/icons/prep-odd.svg', color:'#2FB673', light:'#D6F3E4', poolPick:10, isNew:true, questions:[] },
