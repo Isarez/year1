@@ -216,6 +216,9 @@ test('TG6: บทเรียนต้องครอบคลุมของท
    ============================================================ */
 
 test('TG7: ยืนจุดตกปลา → ซูมเข้าเองแบบนุ่ม · เดินออก → กลับระยะเดิมเป๊ะ', async ({ page }) => {
+  /* ⏱ วนทุกจุดตกปลา (≥4 จุด) จุดละ "รอซูมเข้า + รอซูมออก" ที่เผื่อไว้ขั้นละ 40 วิ
+     ⇒ เพดาน 60 วิมาตรฐานไม่มีทางพอ ต้องยืดให้สอดคล้องกับเวลาที่แต่ละขั้นเผื่อไว้ */
+  test.setTimeout(420000);
   const errs = await house(page);
   const spots = await page.evaluate(() => window.HouseWorld.pondFishSpots().map(s => s.stand));
   expect(spots.length, 'ต้องมีจุดตกปลาในผัง').toBeGreaterThanOrEqual(4);
@@ -246,6 +249,7 @@ test('TG7: ยืนจุดตกปลา → ซูมเข้าเอง�
 });
 
 test('TG8: เด็กปรับซูมเองระหว่างอยู่บนท่า = ระบบอัตโนมัติต้องหยุดคุมทันที', async ({ page }) => {
+  test.setTimeout(150000);   /* ⏱ รอซูมเข้าเผื่อไว้ 40 วิ + เวลาเปิดเมืองอีก ⇒ 60 วิไม่พอ */
   await house(page);
   const st = await page.evaluate(() => window.HouseWorld.pondFishSpots()[0].stand);
   await page.evaluate(s => window.__houseDbg.tp(s.x, s.z), st);
