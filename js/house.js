@@ -9839,8 +9839,12 @@ function npcMarkMat(kind){
   cv.width = cv.height = 128;
   const c = cv.getContext('2d');
   const fest = kind.charAt(0) === '@';           /* '@<emoji>' = ป้ายเทศกาล */
-  const gold = kind === 'done' ? '#8fd18f' : (fest ? '#9c6ad6' : '#ffc73a');
-  const edge = kind === 'done' ? '#4f9e5a' : (fest ? '#5e3d8f' : '#e09400');
+  /* 🎨 ป้ายเทศกาลใช้ **สีชุดเดียวกับป้ายร้านของเทศกาลนั้น** (`shopSign` ในไฟล์เทศกาล · ผู้ใช้สั่ง)
+     ⇒ เด็กเห็นสีเดียวกันทั้งป้ายเหนือหัวคนและป้ายลอยเหนือร้าน รู้ทันทีว่าเป็นเรื่องเดียวกัน
+     ⚠ ไฟล์เทศกาลไม่ได้บอกสีมา = ถอยไปใช้สีม่วง-ส้มมาตรฐานของธีมเทศกาล */
+  const sign = fest ? (festGet('shopSign', null) || {}) : {};
+  const gold = kind === 'done' ? '#8fd18f' : (fest ? (sign.bg   || '#5e3d8f') : '#ffc73a');
+  const edge = kind === 'done' ? '#4f9e5a' : (fest ? (sign.edge || '#ffb45a') : '#e09400');
   c.beginPath(); c.arc(64, 64, 52, 0, Math.PI*2);
   c.fillStyle = gold; c.fill();
   c.lineWidth = 9; c.strokeStyle = edge; c.stroke();
@@ -15822,6 +15826,18 @@ if(DEV_API_ENABLED){
   npcTiles:()=>npcs.filter(n=>(n.tiles||[]).some(t=>inHomeZone(t.x,t.z))).map(n=>n.def.id),
   /* ป้ายเหนือหัว NPC — '' ไม่โชว์ · 'open'/'done' งานปกติ · '@<emoji>' ป้ายเทศกาล */
   npcMark: id => (QUESTS ? npcMarkKind(id) : ''),
+  /* สีจริงบนป้ายเหนือหัว (อ่านพิกเซลจากพื้นผิวที่วาดไว้) — เทสสีต้องวัดของจริง ไม่ใช่เช็คค่าคงที่ */
+  npcMarkStyle: id => {
+    const k = npcMarks.filter(m => m.n.def.id === id)[0];
+    const cv = k && k.m.material && k.m.material.map && k.m.material.map.image;
+    if(!cv || !cv.getContext) return null;
+    const c = cv.getContext('2d');
+    const hex = (x, y)=>{ const d = c.getImageData(x, y, 1, 1).data;
+      return '#' + [d[0], d[1], d[2]].map(v => v.toString(16).padStart(2, '0')).join(''); };
+    return {edge: hex(64, 12), bg: hex(64, 24)};   /* ขอบวงกลมอยู่ y≈12 · พื้นด้านในที่ y=24 */
+  },
+  npcDef:  id => { const d = npcDefById(id); return d ? {id:d.id, name:d.name, shop:d.shop || '',
+                     mech:d.mech || '', exchange:!!d.exchange, quest:!!d.quest} : null; },
   npcMarks: () => npcMarks.map(k => k.n.def.id),
   /* จำลอง "แตะฉากตรงช่องนี้" ผ่านทางเดินโค้ดจริงทั้งเส้น (ใช้เทสว่าม้านั่งในเมืองนั่งได้จริงไหม) */
   tapScene:(x,z)=>tapStaticScene(new THREE.Vector3(outWX(x),0,outWZ(z))),

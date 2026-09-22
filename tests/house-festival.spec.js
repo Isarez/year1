@@ -794,3 +794,48 @@ test('FS28: ได้ขนมจากเพื่อนบ้าน — เด
   expect(r.mark, 'คนที่ให้ขนมไปแล้ว ป้ายต้องดับ').not.toBe('@🍬');
   expect(errs).toEqual([]);
 });
+
+/* 🛒 FS29 — กลไกเมนูเลือกต้องใช้กับ NPC ทั่วไปด้วย ไม่ใช่เฉพาะคนของเทศกาล (ผู้ใช้สั่ง)
+   คนดูแลร้าน 4 คนในเมืองมีทั้ง "บทงาน" และ "ร้าน" ⇒ วันที่เขามีงาน เด็กต้องยังเข้าร้านได้
+   ⚠ โค้ดเดิม return หลังยื่นงาน ⇒ วันนั้นเข้าร้านนั้นไม่ได้เลยทั้งวัน (ทางตันแบบเดียวกับแม่มด) */
+test('FS29: คนดูแลร้านที่มีงานวันนี้ — ต้องเลือกได้ทั้งรับงานและเข้าร้าน', async ({ page }) => {
+  /* ⚠ คนที่ติดป้ายงานสุ่มรายวัน ⇒ ต้อง seed รายชื่อเองให้แน่นอน ไม่งั้นเทสจะผ่าน/ข้ามตามวันที่รัน
+     (`q2.d` = คีย์วันของ engine เควสต์ · ตรงกับวันนี้แล้วระบบจะไม่สุ่มชุดใหม่ทับ) */
+  const WHO = 'npc-toy';
+  const errs = await house(page, '?fest=none', {
+    q2: { d: (() => { const d = new Date();
+                      return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); })(),
+          npcIds: [WHO], npc: {}, board: { q: [], done: [], st: {}, claimed: false },
+          fam: { who: '', m: '', st: '', stars: 0 }, sb: {}, earned: 0 },
+  });
+  const who = await page.evaluate(w => {
+    const d = window.__houseDbg.npcDef(w);
+    const ids = window.HouseQuests.state().npcIds || [];
+    return (d && d.shop && ids.indexOf(w) >= 0) ? w : '';
+  }, WHO);
+  expect(who, 'คนที่ seed ไว้ต้องเป็นคนดูแลร้านและมีงานวันนี้').toBe(WHO);
+  await page.evaluate(id => window.HouseQuestUI.talk(id), who);
+  await expect(page.locator('#house-qz')).toBeVisible({ timeout: 10000 });
+  const btns = await page.evaluate(() =>
+    Array.from(document.querySelectorAll('#hqz-stage .hqz-btn')).map(b => b.textContent));
+  expect(btns.some(t => /รับงาน|เล่นอีกรอบ/.test(t)), 'ต้องมีปุ่มรับงาน').toBe(true);
+  expect(btns.some(t => /เข้าร้าน/.test(t)), 'ต้องเข้าร้านได้ ไม่ต้องรอทำงานให้เสร็จก่อน').toBe(true);
+  expect(errs).toEqual([]);
+});
+
+/* 🎨 FS30 — ป้ายเควสเทศกาลต้องใช้สีชุดเดียวกับป้ายร้านของเทศกาลนั้น (ผู้ใช้สั่ง 2026-09-22)
+   เด็กจะได้เห็นสีเดียวกันทั้งป้ายเหนือหัวคนและป้ายลอยเหนือร้าน รู้ว่าเป็นเรื่องเดียวกัน
+   ⚠ วัดจากพิกเซลจริงบนพื้นผิวที่วาด ไม่ใช่เทียบค่าคงที่ในโค้ด */
+test('FS30: ขอบป้ายเควสเทศกาล = สีขอบป้ายร้านของเทศกาลนั้น', async ({ page }) => {
+  await house(page, '?fest=halloween');
+  const r = await page.evaluate(() => ({
+    sign:  window.HouseEvent.get('shopSign', null),
+    witch: window.__houseDbg.npcMarkStyle('fest-witch'),
+  }));
+  expect(r.sign && r.sign.edge, 'ไฟล์เทศกาลต้องบอกสีป้ายร้านมา').toBeTruthy();
+  expect(r.witch, 'แม่มดต้องมีป้ายเหนือหัว').toBeTruthy();
+  expect(r.witch.edge.toLowerCase(), 'ขอบป้ายต้องเป็นสีเดียวกับขอบป้ายร้าน')
+    .toBe(String(r.sign.edge).toLowerCase());
+  expect(r.witch.bg.toLowerCase(), 'พื้นป้ายต้องเป็นสีเดียวกับพื้นป้ายร้าน')
+    .toBe(String(r.sign.bg).toLowerCase());
+});
