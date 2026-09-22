@@ -107,7 +107,14 @@ test('🎀 หน้า "สัตว์เลี้ยงของหนู": �
   await expect(page.locator('#house-pet-collar-row')).toBeVisible();
   await expect(page.locator('#house-pet-collarcol-row')).toBeVisible();
 
-  const nStyles = await page.evaluate(()=>window.HouseShop.PET_COLLARS.length);
+  /* ⚠ ของเทศกาล (ข้อ 58) โชว์เฉพาะช่วงวันของเทศกาลนั้น และของที่แลกด้วยท็อฟฟี่โชว์เฉพาะตอนมีแล้ว
+     ⇒ จำนวนชิปที่ถูกต้องขึ้นกับวันที่รันเทส **ห้ามนับ PET_COLLARS.length ตรงๆ**
+       (เทสนี้เคยแดงทุกวันที่ไม่ใช่ 1 ต.ค.–2 พ.ย. เพราะปลอกคอฮาโลวีน 3 ชิ้นไม่โชว์) */
+  const nStyles = await page.evaluate(()=>{
+    const S = window.HouseShop, ev = (window.HouseEvent && window.HouseEvent.id()) || '';
+    return S.PET_COLLARS.filter(it => S.ownsCollar(it.id)
+                                   || (!it.toffee && (!it.ev || it.ev === ev))).length;
+  });
   const nCols   = await page.evaluate(()=>window.HouseShop.COLLAR_COLORS.length);
   /* ⚠ แบบที่ยังไม่ได้ซื้อ **ต้องโชว์อยู่** พร้อมป้ายราคา (กติกาเดียวกับชิปสัตว์/สี — ห้ามซ่อน) */
   await expect(page.locator('#house-pet-collars .house-chip')).toHaveCount(nStyles);
