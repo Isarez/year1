@@ -380,6 +380,12 @@ const FAM_BASE   = { A:6, B:8, C:7, board:8, family:10 };
     /* กลไกทั้งหมดที่ "คนคนนี้แจกได้จริงวันนี้" — กรองด้วย mechOk ทุกทางเข้าเสมอ
        ⚠ คนในตึกแล็บ/ร้านดนตรีใช้พูลแทนที่ (LAB_MECHS/SPOT_MECHS) **ไม่ผสมกับพูลทั่วไป** */
     function workPool(npcId){
+      /* 🎯 คนที่มี "งานประจำตัว" — ตั้งมาทาง `mech` ใน def ของคนนั้น (ใช้กับ NPC เทศกาล ข้อ 58)
+         พูลของเขามีงานเดียวเสมอ ⇒ เด็กรู้ว่าไปหาคนนี้แล้วได้งานอะไร
+         ⚠ **เป็น hook ทั่วไป ห้ามเช็คชื่อเทศกาลที่นี่** · งานนั้นเล่นไม่ได้ (เทศกาลปิดไปแล้ว
+           ระหว่างที่ save ยังจำชื่อคนอยู่) ต้องถอยไปพูลปกติ ไม่ใช่ปล่อยว่าง */
+      const fixed = defById[npcId] && defById[npcId].mech;
+      if(fixed && MECHS[fixed] && mechOk(fixed)) return [fixed];
       const lab = labMechsFor(npcId);
       if(lab) return lab.filter(m => mechOk(m));
       const out = [];
@@ -427,7 +433,14 @@ const FAM_BASE   = { A:6, B:8, C:7, board:8, family:10 };
     }
     function rollNpcs(day){
       const rng = rngFrom(fnv(childId() + '|' + day + '|npcs'));
-      return pickMany(rng, questableIds(), NPC_PER_DAY);
+      /* 🎉 คนที่ต้องมีงานทุกวันโดยไม่ต้องรอสุ่มติด (ตั้ง `always` มาใน def — NPC เทศกาล ข้อ 58)
+         เติม **นอกโควตา** NPC_PER_DAY ⇒ ชาวบ้านปกติยังได้ 8 คนเท่าเดิม ไม่มีใครถูกเบียด
+         ⚠ เทศกาลจบ = คนหายไปจากผัง แล้วรายชื่อใน save ถูกกรองทิ้งตอนโหลดเอง (ดู sync)
+           ⇒ ไม่มีอะไรค้างให้ต้องล้าง และเมืองนอกเทศกาลได้พฤติกรรมเดิมเป๊ะ */
+      const ids    = questableIds();
+      const always = npcDefs.filter(d => d.quest && d.always && !d.mascot).map(d => d.id);
+      const rest   = ids.filter(id => always.indexOf(id) < 0);
+      return always.concat(pickMany(rng, rest, NPC_PER_DAY));
     }
     /* เควสต์ครอบครัว 1 ชุด/วัน (ข้อ 28) — สุ่มว่าวันนี้พ่อหรือแม่เป็นคนขอ (อีกคนพูดให้กำลังใจ)
        seeded ด้วย childId+วัน ⇒ วันนี้ได้พ่อก็พ่อทั้งวัน รีเฟรชกี่ครั้งก็ไม่เปลี่ยน */
@@ -2212,7 +2225,10 @@ const FAM_BASE   = { A:6, B:8, C:7, board:8, family:10 };
        (ข้อ 45.6 · เตรียม-ป.1 เชียร์ที่งานหลัก 6 ชุด · ป.2-3 ที่ ~10 · ป.4-6 ที่ครบ 14) */
     function goalSets(){
       const t = difficulty().tier;
-      const total = BOARD_N + 1 + NPC_PER_DAY;
+      /* ⚠ นับจากจำนวนคนที่มีงานจริงวันนี้ ไม่ใช่ NPC_PER_DAY ตายตัว — ช่วงเทศกาลมีคนแจกงาน
+         เพิ่มนอกโควตา (ดู rollNpcs) · นอกเทศกาลค่านี้เท่ากับ NPC_PER_DAY เป๊ะเหมือนเดิม */
+      const nNpc  = ((state().npcIds || []).length) || NPC_PER_DAY;
+      const total = BOARD_N + 1 + nNpc;
       if(t <= 1) return BOARD_N + 1;
       if(t <= 3) return Math.min(total, BOARD_N + 1 + 4);
       return total;

@@ -596,3 +596,83 @@ test('FS20: popup ความสูงคงที่ทุกหน้า · w
   expect(r.old, 'ผีน้อย 26,12 / หุ่นไล่กา 20,12 ขวางทาง ต้องย้ายแล้ว').toBe(0);
   expect(errs).toEqual([]);
 });
+
+/* ============================================================
+   🍬 FS21-FS24 — คนแจกงานประจำช่วงเทศกาล (แม่มดใจดี + น้องแคนดี้ · 2026-09-22)
+
+   ทั้งคู่แจก "ไปขอขนมตามบ้าน" (`festvisit`) คนละชุดต่อวัน ผ่าน hook ทั่วไป 2 ตัว:
+     `mech`   ใน def ของ NPC = งานประจำตัว (workPool คืนงานนี้ตัวเดียว)
+     `always` = มีงานทุกวันโดยไม่ต้องรอสุ่มติด (rollNpcs เติมนอกโควตา NPC_PER_DAY)
+   ⚠ ทั้งสองเป็นกลไกทั่วไป **ห้ามเปลี่ยนไปเช็คชื่อเทศกาลในแกนหลัก** (กติกาเหล็กข้อ 2 ของข้อ 58)
+   ============================================================ */
+
+test('FS21: ช่วงเทศกาล — แม่มดกับน้องแคนดี้มีงานทุกวัน และเป็นงาน "ไปขอขนมตามบ้าน"', async ({ page }) => {
+  const errs = await house(page, '?fest=halloween');
+  const r = await page.evaluate(() => {
+    const q = window.HouseQuests, ids = q.state().npcIds || [];
+    return {
+      ids,
+      fest: ids.filter(id => /^fest-/.test(id))
+              .map(id => ({ id, mech: (q.specForNpc(id) || {}).mech })),
+      names: (window.__houseDbg.npcDefs ? window.__houseDbg.npcDefs() : [])
+               .filter(d => /^fest-/.test(d.id)).map(d => d.id),
+    };
+  });
+  expect(r.fest.map(x => x.id).sort(), 'ทั้งคู่ต้องมีงานทุกวัน')
+    .toEqual(['fest-kid', 'fest-witch']);
+  r.fest.forEach(x => expect(x.mech, x.id + ' ต้องแจกงานไปขอขนมตามบ้าน').toBe('festvisit'));
+  expect(errs).toEqual([]);
+});
+
+/* 🔒 กติกาเหล็ก: ของเทศกาลห้ามเบียดของเดิม — ชาวบ้านต้องยังได้โควตาเต็ม 8 คนเท่าเดิม */
+test('FS22: คนแจกงานเทศกาลเติม "นอกโควตา" — ชาวบ้านยังได้ครบ 8 คนเท่าเดิม', async ({ page }) => {
+  await house(page, '?fest=halloween');
+  const r = await page.evaluate(() => {
+    const q = window.HouseQuests, ids = q.state().npcIds || [];
+    return { total: ids.length, normal: ids.filter(id => !/^fest-/.test(id)).length,
+             per: q.NPC_PER_DAY, goal: q.goalSets() };
+  });
+  expect(r.normal, 'ชาวบ้านต้องได้โควตาเต็มเท่าเดิม').toBe(r.per);
+  expect(r.total, 'รวมแล้วต้องมีคนเทศกาลเพิ่มมาอีก 2 คน').toBe(r.per + 2);
+  expect(r.goal, 'เป้าหมายรายวันต้องนับคนที่มีงานจริง ไม่ใช่ค่าตายตัว').toBeGreaterThan(r.per);
+});
+
+/* 🔒 กติกาเหล็กข้อ 1: นอกเทศกาล = เมืองปกติทุกอย่าง — ห้ามมีคนเทศกาลค้างอยู่ในระบบเควสต์เลย */
+test('FS23: นอกเทศกาล — ไม่มีคนเทศกาลในเมืองและจำนวนงานกลับเป็นเท่าเดิมเป๊ะ', async ({ page }) => {
+  const errs = await house(page, '?fest=none');
+  const r = await page.evaluate(() => {
+    const q = window.HouseQuests, ids = q.state().npcIds || [];
+    return { ids, fest: ids.filter(id => /^fest-/.test(id)).length,
+             per: q.NPC_PER_DAY, goal: q.goalSets(),
+             sum: q.daySummary().items.length };
+  });
+  expect(r.fest, 'นอกเทศกาลต้องไม่มีคนเทศกาลในรายชื่อคนมีงาน').toBe(0);
+  expect(r.ids.length, 'จำนวนคนมีงานต้องกลับเป็นโควตาเดิมเป๊ะ').toBe(r.per);
+  expect(r.sum, 'งานทั้งวัน = กระดาน 5 + ครอบครัว 1 + NPC 8').toBe(5 + 1 + r.per);
+  expect(errs).toEqual([]);
+});
+
+/* 🚶 น้องแคนดี้ยืนที่ 21,40 ข้างแม่มด — บล็อกช่องตัวเองได้ แต่ห้ามตัดทางเดินไปไหนขาด
+   (กติกาเดียวกับของประดับเทศกาล · แถว z=41 ต้องยังโล่งให้เดินผ่านได้) */
+test('FS24: น้องแคนดี้ยืนข้างแม่มดโดยไม่ตัดทางเดิน', async ({ page }) => {
+  await house(page, '?fest=halloween');
+  const r = await page.evaluate(() => {
+    const g = window.__houseDbg.grid();
+    const walk = (x, z) => !!(g[z] && g[z][x] === 0);
+    /* flood fill จากหน้าบ้านเด็ก — ต้องเดินอ้อมผ่านแถว z=41 ไปถึงอีกฝั่งของแผงได้ */
+    const seen = {}, st = [[20, 41]];
+    while (st.length) {
+      const [x, z] = st.pop(), k = x + ',' + z;
+      if (seen[k] || !walk(x, z)) continue;
+      seen[k] = 1;
+      st.push([x + 1, z], [x - 1, z], [x, z + 1], [x, z - 1]);
+    }
+    return { kid: g[40] && g[40][21], witch: g[40] && g[40][22],
+             reachEast: !!seen['26,40'], reachWest: !!seen['19,40'], n: Object.keys(seen).length };
+  });
+  expect(r.kid, 'น้องแคนดี้ต้องบล็อกช่องที่ตัวเองยืน').toBe(3);
+  expect(r.witch, 'แม่มดยังยืนที่เดิม').toBe(3);
+  expect(r.reachEast, 'ต้องเดินอ้อมไปฝั่งตะวันออกของแผงได้').toBe(true);
+  expect(r.reachWest, 'ต้องเดินอ้อมไปฝั่งตะวันตกได้').toBe(true);
+  expect(r.n, 'พื้นที่เดินได้ต้องเชื่อมถึงกันเป็นผืนใหญ่ ไม่ใช่ถูกขังในกระเปาะ').toBeGreaterThan(200);
+});

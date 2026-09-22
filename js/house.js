@@ -342,7 +342,16 @@ var FEST_NPC_TILES = [];
   list.forEach(d0=>{
     if(!d0 || !d0.id || typeof d0.x !== 'number' || typeof d0.z !== 'number') return;
     if(NPC_DEFS.some(n => n.id === d0.id)) return;
-    const d = Object.assign({lines:['สวัสดีจ้ะ!']}, d0, {quest:false, look: npcFaceVariety(d0.id, d0.look || {})});
+    /* 🎯 NPC เทศกาลที่ตั้ง `mech` มา = **คนแจกงานประจำ** (มีงานทุกวันผ่าน `always` ฝั่ง engine เควสต์)
+       ไม่ตั้ง = ไม่แจกงานเหมือนเดิม ⇒ เมืองนอกเทศกาลไม่มีอะไรเปลี่ยน */
+    const gives = !!d0.mech;
+    /* ⚠ `quest` คือ **ข้อความชวนรับงาน** ไม่ใช่ธง boolean (ดู npcLines/questAskText)
+       ⇒ คนที่ไม่แจกงานต้องเป็น false เหมือนเดิม · คนที่แจกต้องมีประโยคจริงเสมอ */
+    const d = Object.assign({lines:['สวัสดีจ้ะ!']}, d0, {
+      quest:  gives ? (d0.quest || 'มาช่วยงานเทศกาลกันไหมจ๊ะ?') : false,
+      always: gives,
+      look:   npcFaceVariety(d0.id, d0.look || {}),
+    });
     NPC_DEFS.push(d);
     if(NPCS !== NPC_DEFS) NPCS.push(d);
     if(!d.roam && !d.route) FEST_NPC_TILES.push([d.x, d.z]);     /* ⚠ ไม่ใช่ NPC_TILES — ดูเหตุผลที่ buildOutGrid · คนเดินเล่นไม่บล็อกช่อง */
