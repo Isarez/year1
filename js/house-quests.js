@@ -239,12 +239,18 @@ const FAM_BASE   = { A:6, B:8, C:7, board:8, family:10 };
     const quizCache = {};
     function quizCats(gid){
       if(quizCache[gid]) return quizCache[gid];
+      /* 📚 คลังโจทย์โหลดตามระดับชั้น (OwlQBank) — ชั้นที่ยังไม่โหลดจะเห็นแค่หมวดที่โจทย์ฝังมากับ
+         metadata (หมวดเชาว์) ส่วนหมวดที่คลังอยู่ในไฟล์แยกจะถูกกรองทิ้งเพราะ questions ว่าง
+         ⇒ **ห้ามแคชผลตอนคลังยังไม่พร้อม** ไม่งั้นหมวดเหล่านั้นหายไปทั้งเซสชัน แล้วโจทย์ท้าทาย
+           (ชั้นถัดไป) จะถอยไปเป็นโจทย์นับของตลอดกาลโดยไม่มี error ให้จับ */
+      const ready = !window.OwlQBank || window.OwlQBank.ready(gid);
+      if(!ready) window.OwlQBank.load(gid);   /* สั่งโหลดไว้ รอบหน้าจะได้ครบ */
       let out = [];
       if(typeof CATS !== 'undefined')
         out = CATS.filter(c => (c.grade || 'prep-p1') === gid
                             && !c.mode && !c.type
                             && c.questions && c.questions.length);
-      quizCache[gid] = out;
+      if(ready) quizCache[gid] = out;
       return out;
     }
 

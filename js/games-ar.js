@@ -1061,6 +1061,15 @@ function loadHouseMode(curtain){
     .then(()=>loadScriptOnce('js/house-tutor-steps.js'+v))
     .then(()=>loadScriptOnce('js/house-tutor.js'+v))
     .then(()=>{ step(.20, 'กำลังปลุกเมืองให้ตื่น…'); })
+    /* 📚 คลังของ "ชั้นถัดไป" — โจทย์ท้าทาย (buildRun ข้อ 24) ดึงจากชั้นสูงกว่าเด็ก 1 ขั้น
+       ⚠ ต้องโหลดเบื้องหลัง **ห้ามต่อเข้าสายหลัก** ไม่งั้นเด็กรอโหลดเพิ่มอีกครึ่งเมกฯ ก่อนเข้าเมือง
+         (ไม่ทันก็ไม่พัง — quiz.gen ถอยไปโจทย์นับของให้เอง) */
+    .then(()=>{
+      const gi = (typeof GRADES !== 'undefined') ? GRADES.findIndex(g=>g.id===qbGrade) : -1;
+      const nx = (gi >= 0 && GRADES[gi+1]) ? GRADES[gi+1].id : null;
+      if(nx && window.OwlQBank && !window.OwlQBank.ready(nx))
+        setTimeout(()=>window.OwlQBank.load(nx).catch(()=>null), 1500);
+    })
     .catch(err=>{ housePromise = null; throw err; });
   return housePromise;
 }

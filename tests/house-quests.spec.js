@@ -460,6 +460,9 @@ test('โจทย์เข้ากับระดับชั้นและ�
    หมวดเติมแพทเทิร์นก็เหมือนกัน — โจทย์อยู่ในอาเรย์ q.pattern ไม่ใช่ข้อความ */
 test('โจทย์ภาพ (หมวดเชาว์) กับโจทย์แพทเทิร์น: ต้องส่งรูป/การ์ดผ่านมาถึงหน้าจอจริง', async ({ page }) => {
   await openHouse(page);
+  /* 📚 เด็กในเทสนี้เป็น ป.2 ⇒ เข้าเมืองแล้วโหลดมาแค่คลัง ป.2 (OwlQBank โหลดตามชั้น)
+     เทสนี้ถามคลังของชั้นเตรียม ป.1 จึงต้องสั่งโหลดเองก่อน เหมือนทุกจุดที่จะเล่นโจทย์ข้ามชั้น */
+  await page.evaluate(() => window.OwlQBank.load('prep-p1'));
   const out = await page.evaluate(() => {
     const q = window.HouseQuests;
     const cats = q.quizCats('prep-p1');
@@ -1111,5 +1114,28 @@ test('หน้ารายการเควสต์: แถวงานกร
   expect(names.some(n => n.name === 'กระดานเควสต์'),
     'ห้ามเหลือแถวที่ขึ้นแค่ว่า "กระดานเควสต์"').toBe(false);
   expect(names.every(n => n.svg), 'ทุกแถวต้องมีรูปคน/ไอคอนเป็น SVG').toBe(true);
+  expect(errors).toEqual([]);
+});
+
+/* 📚 โจทย์ท้าทาย (ข้อ 24) ดึงคลังของ "ชั้นถัดไป" — ตั้งแต่แยกคลังเป็นไฟล์รายชั้น (OwlQBank)
+   ชั้นนั้นไม่ได้ถูกโหลดตอนเข้าเมือง ⇒ quizCats() คืนหมวดไม่ครบแล้ว **แคชค้างทั้งเซสชัน**
+   ผลคือโจทย์ท้าทายถอยไปเป็น "นับของ" ทุกครั้งโดยไม่มี error ให้จับ (เจอ 2026-09-22)
+   เทสนี้คุม 2 ชั้น: ห้ามแคชตอนคลังยังไม่พร้อม + โหลดแล้วต้องได้หมวดครบ */
+test('โจทย์ท้าทาย: คลังของชั้นถัดไปต้องโหลดตามมาเอง และห้ามแคชผลตอนคลังยังไม่พร้อม', async ({ page }) => {
+  const errors = await openHouse(page);            // เด็กเทสเป็น ป.2 ⇒ ชั้นถัดไปคือ ป.3
+  /* ① ชั้นถัดไปต้องถูกโหลดตามมาเองเบื้องหลัง (ไม่ต้องมีใครสั่ง) ไม่งั้นโจทย์ท้าทายไม่มีคลัง */
+  await page.waitForFunction(() => window.OwlQBank.ready('p3'), null, { timeout: 20000 });
+  const chal = await page.evaluate(() => {
+    const cats = window.HouseQuests.quizCats('p3');
+    return { cats: cats.length, qs: cats.reduce((n, c) => n + c.questions.length, 0) };
+  });
+  expect(chal.cats, 'คลังชั้นถัดไปต้องมีหมวดให้ออกโจทย์ท้าทาย').toBeGreaterThan(5);
+  expect(chal.qs).toBeGreaterThan(500);
+
+  /* ② ชั้นที่ยังไม่โหลด (ป.6) ถามไปแล้วต้องไม่ถูกแคชค้าง — โหลดเสร็จต้องเห็นหมวดครบ */
+  const before = await page.evaluate(() => window.HouseQuests.quizCats('p6').length);
+  await page.evaluate(() => window.OwlQBank.load('p6'));
+  const after = await page.evaluate(() => window.HouseQuests.quizCats('p6').length);
+  expect(after, 'โหลดคลังแล้วต้องเห็นหมวดครบ ไม่ใช่ค่าที่แคชไว้ตอนยังว่าง').toBeGreaterThan(before);
   expect(errors).toEqual([]);
 });
