@@ -7068,9 +7068,13 @@ function talkToNpc(n){
      ⚠ นับเฉพาะคนในรายชื่อ (questCaught กรองให้) · คนที่สั่งงานไม่อยู่ในรายชื่อ (ไปตกสาขาส่งงานข้างล่าง) */
   if(walkQuest && walkQuest.target === 'catch' && walkQuest.toNpc !== d.id && questCaught('talk', d.id)){
     const row = walkQuest.need.filter(r => r.k === 'talk' && r.id === d.id)[0];
-    const V = festGet('visit', null);
-    if(typeof showToast === 'function')
-      showToast(row ? row.e : '🎉', (V && V.got) ? V.got(d.name) : ('ได้ของจาก' + d.name + 'แล้ว!'));
+    /* 🍬 เด็กเดินมาไกลกว่าจะถึงคนนี้ — toast มุมจอเล็กเกินไป เห็นไม่ทันว่าได้ของแล้ว
+       (ผู้ใช้สั่ง 2026-09-22) ⇒ เด้งการ์ดบอกให้ชัด พร้อมบอกว่าเหลืออีกกี่คน
+       ⚠ ป้ายเหนือหัวคนนี้ต้องดับทันทีด้วย ไม่งั้นเด็กเดินกลับมาหาซ้ำ */
+    buildNpcMarks();
+    setTimeout(()=>{ if(houseOpen && hMode==='world' && !editMode && !questPlayOpen())
+                       showTreatPopup(d, row); }, 300);
+    return;
   }
   /* 🎣 งาน "ตกปลาไปส่ง" (2026-08-16): มาถึงตัวคนที่สั่งงานแล้ว — ครบแล้วจบงาน ยังไม่ครบก็บอกยอด
      ⚠ ต้อง `return` ทั้ง 2 ทาง ไม่งั้นการ์ดรับงานใหม่ของคนคนเดียวกันจะเด้งทับงานที่ทำค้างอยู่ */
@@ -7101,17 +7105,79 @@ function talkToNpc(n){
     setTimeout(()=>{ if(houseOpen && hMode==='world' && !editMode) walkHint(); }, 320);
     return;
   }
+  /* 🎛️ คนคนหนึ่งทำได้หลายอย่าง — **ให้เด็กเลือกเอง ไม่ใช่ตัดสินใจแทนแล้วปิดทางที่เหลือ**
+     (ผู้ใช้แจ้ง 2026-09-22: แม่มดมีทั้งงานกับแลกของ แต่โค้ดเดิม `return` หลังยื่นงาน
+      ⇒ ถ้ายังไม่ทำเควสต์ให้จบ จะแลกท็อฟฟี่ไม่ได้เลยทั้งวัน = ทางตันที่มองไม่เห็น)
+     ⚠ มีอย่างเดียว = ทำให้เลยเหมือนเดิมทุกประการ ไม่มีปุ่มมาคั่นให้เด็กต้องกดเพิ่ม */
+  const acts = [];
   const spec = QUESTS ? QUESTS.specForNpc(d.id) : null;
-  if(spec && (!spec.done || canRedoQuest(spec))){
-    setTimeout(()=>{ if(houseOpen && hMode==='world' && !editMode && !questPlayOpen()) offerQuest(spec); }, 280);
-    return;
-  }
-  /* พนักงานที่ดูแลร้าน (ธง `shop` ใน NPC_DEFS) — ทักทายเสร็จแล้วเปิดหน้าร้านให้เลย
-     หน่วงไว้ให้อ่านฟองคำพูดทันก่อน แล้วค่อยเลื่อนกล่องร้านขึ้นมา */
-  if(d.shop && SHOP) setTimeout(()=>{ if(houseOpen && hMode==='world' && !editMode) SHOP.open(d.shop); }, 900);
-  /* 🍬 NPC แลกของเทศกาล (ไฟล์เทศกาลเพิ่มมาเอง ธง `exchange`) — ทักทายแล้วเปิดแผงแลกของ */
+  if(spec && (!spec.done || canRedoQuest(spec)))
+    acts.push({k:'quest', wait:280, label: canRedoQuest(spec) ? 'เล่นอีกรอบ 🔁' : 'รับงาน 💪',
+               run:()=>offerQuest(spec)});
+  /* พนักงานที่ดูแลร้าน (ธง `shop` ใน NPC_DEFS) — หน่วงให้อ่านฟองคำพูดทันก่อนกล่องร้านเลื่อนขึ้น */
+  if(d.shop && SHOP)
+    acts.push({k:'shop', wait:900, label:'เข้าร้าน 🛒', run:()=>SHOP.open(d.shop)});
+  /* 🍬 NPC แลกของเทศกาล (ไฟล์เทศกาลเพิ่มมาเอง ธง `exchange`) */
   if(d.exchange && window.HouseFestUI)
-    setTimeout(()=>{ if(houseOpen && hMode==='world' && !editMode) window.HouseFestUI.openExchange(); }, 700);
+    acts.push({k:'exchange', wait:700, label:'แลกของ 🍬', run:()=>window.HouseFestUI.openExchange()});
+  if(!acts.length) return;
+  const one = acts.length === 1;
+  setTimeout(()=>{
+    if(!houseOpen || hMode !== 'world' || editMode) return;
+    if(one){ if(!questPlayOpen()) acts[0].run(); }
+    else offerNpcActions(d, acts);
+  }, one ? acts[0].wait : 420);
+}
+/* เมนู "อยากทำอะไรดี?" — ใช้การ์ดใบเดียวกับการ์ดเควสต์ (`hqz`) ไม่ทำกล่องใหม่ซ้อนระบบเดิม */
+function offerNpcActions(d, acts){
+  if(hMode !== 'world' || editMode || questPlayOpen()) return;
+  if(window.HouseQB && window.HouseQB.isOpen()) return;
+  closeQuestSummary(); closeQuestBoard();
+  qzShow();
+  const who = $('hqz-who'); if(who) setIconName(who, d.id, d.icon || '🙂', d.name);
+  const s = $('hqz-sub'); if(s) s.textContent = 'อยากทำอะไรดี?';
+  const st = qzStage(); if(!st) return;
+  const line = document.createElement('div');
+  line.className = 'hqz-line';
+  line.textContent = 'เลือกได้เลยนะ ทำอย่างอื่นทีหลังก็ได้';
+  const row = document.createElement('div'); row.className = 'hqz-row';
+  acts.forEach((a, i)=>row.appendChild(qzBtn(a.label, i ? 'hqz-no' : 'hqz-yes', ()=>{
+    if(typeof playClick==='function') playClick();
+    closeQuestPanel();
+    setTimeout(()=>{ if(houseOpen && hMode==='world' && !editMode) a.run(); }, 180);
+  })));
+  const row2 = document.createElement('div'); row2.className = 'hqz-row';
+  row2.appendChild(qzBtn('ไว้ก่อน', 'hqz-no', ()=>{
+    if(typeof playClick==='function') playClick();
+    closeQuestPanel();
+  }));
+  st.appendChild(line); st.appendChild(row); st.appendChild(row2);
+}
+/* 🍬 การ์ด "ได้ของจากเพื่อนบ้านแล้ว" ของงานเดินไปขอของ (festvisit) */
+function showTreatPopup(d, row){
+  const V = festGet('visit', null) || {};
+  const e = (row && row.e) || V.emoji || '🎉';
+  qzShow();
+  const who = $('hqz-who'); if(who) setIconName(who, d.id, e, d.name);
+  const s = $('hqz-sub'); if(s) s.textContent = 'ได้ของแล้ว!';
+  const st = qzStage(); if(!st) return;
+  const line = document.createElement('div');
+  line.className = 'hqz-line';
+  line.textContent = V.got ? V.got(d.name) : ('ได้ของจาก' + d.name + 'แล้ว!');
+  const left = (walkQuest && walkQuest.need || []).filter(r => r.k === 'talk' && catchGot(r) < r.n).length;
+  const to   = npcDefById(walkQuest && walkQuest.toNpc);
+  const sub  = document.createElement('div');
+  sub.className = 'hqz-line';
+  sub.textContent = left
+    ? ('เหลืออีก ' + left + ' คน' + (to ? ' แล้วกลับไปหา' + to.name + 'นะ' : ''))
+    : (to ? ('ครบแล้ว! กลับไปหา' + to.name + 'ได้เลย') : 'ครบแล้ว!');
+  const row2 = document.createElement('div'); row2.className = 'hqz-row';
+  row2.appendChild(qzBtn('เยี่ยม! 🎉', 'hqz-yes', ()=>{
+    if(typeof playClick==='function') playClick();
+    closeQuestPanel();
+    walkHint();
+  }));
+  st.appendChild(line); st.appendChild(sub); st.appendChild(row2);
 }
 function updateNpcLabels(){
   const el = $('house-npc-bubble'); if(!el) return;
@@ -7736,6 +7802,8 @@ function renderWalkStep(st, it){
                     `buy` = งานนี้ต้องใช้เงินซื้อของจริง ⇒ คืนเงินให้ตอนจบ (ผู้ใช้สั่ง) */
                  leg: it.target === 'mart' ? 1 : 0, buy: !!it.buy, spent: 0};
     closeQuestPanel();                       /* ⚠ ล้าง qRun ทิ้ง จึงต้องคว้า run ไว้ก่อนบรรทัดนี้ */
+    /* 🍬 งานที่สั่งให้ไปหาคน — สร้างป้ายเหนือหัวคนในรายชื่อทันที ไม่งั้นเด็กต้องไล่แตะทั้งเมือง */
+    buildNpcMarks();
     walkHint();
   }));
   st.appendChild(row2);
@@ -7978,6 +8046,7 @@ function walkQuestArrive(target){
   const run = walkQuest.run;
   run.spent = walkQuest.spent | 0;      /* 💸 ส่งยอดที่จ่ายไประหว่างงานต่อให้ตอนจบเควสต์คืนเงิน */
   walkQuest = null;
+  buildNpcMarks();                      /* 🍬 งานจบแล้ว — เก็บป้ายของคนที่ต้องไปหาออก */
   qRun = run; qLock = false;
   const r = QUESTS.submit(qRun, true);
   if(r.done){ qzShow(); finishQuest(); return true; }
@@ -9761,18 +9830,26 @@ function refreshQuestMark(){
    ทำเป็นแผ่นภาพวาดจาก canvas เอง (ไม่ยัดเข้า SIGN_ICONS atlas ที่เต็มพอดี 5×5 อยู่แล้ว)
    วัสดุใช้ร่วมกันทุกป้าย → เพิ่มแค่ draw call ละใบ ไม่กระทบเฟรมเรต */
 const npcMarkMats = {};
+/* ป้ายเหนือหัว NPC — `open` มีงาน · `done` ทำแล้ว · **ป้ายเทศกาลวาดอิโมจิที่ไฟล์เทศกาลส่งมา**
+   (`festMarkEmoji()` — ไม่ฮาร์ดโค้ดชื่อเทศกาลที่นี่ ตามกติกาเหล็กข้อ 2 ของข้อ 58)
+   ⚠ เด็กต้องแยกออกจากไกลว่า "งานเทศกาล" กับ "งานปกติ" คนละอัน ⇒ พื้นป้ายคนละสีด้วย ไม่ใช่แค่รูป */
 function npcMarkMat(kind){
   if(npcMarkMats[kind]) return npcMarkMats[kind];
   const cv = document.createElement('canvas');
   cv.width = cv.height = 128;
   const c = cv.getContext('2d');
-  const gold = kind === 'done' ? '#8fd18f' : '#ffc73a';
-  const edge = kind === 'done' ? '#4f9e5a' : '#e09400';
+  const fest = kind.charAt(0) === '@';           /* '@<emoji>' = ป้ายเทศกาล */
+  const gold = kind === 'done' ? '#8fd18f' : (fest ? '#9c6ad6' : '#ffc73a');
+  const edge = kind === 'done' ? '#4f9e5a' : (fest ? '#5e3d8f' : '#e09400');
   c.beginPath(); c.arc(64, 64, 52, 0, Math.PI*2);
   c.fillStyle = gold; c.fill();
   c.lineWidth = 9; c.strokeStyle = edge; c.stroke();
   c.strokeStyle = '#fffdf5'; c.lineCap = 'round'; c.lineJoin = 'round';
-  if(kind === 'done'){
+  if(fest){
+    c.font = '64px system-ui, "Apple Color Emoji", "Segoe UI Emoji", sans-serif';
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText(kind.slice(1), 64, 68);
+  }else if(kind === 'done'){
     c.lineWidth = 14;
     c.beginPath(); c.moveTo(40, 66); c.lineTo(57, 84); c.lineTo(90, 44); c.stroke();
   }else{
@@ -9785,31 +9862,64 @@ function npcMarkMat(kind){
   npcMarkMats[kind] = new THREE.MeshBasicMaterial({map:tex, transparent:true, alphaTest:.25, depthWrite:false});
   return npcMarkMats[kind];
 }
-let npcMarks = [];                     /* [{n, open, done}] — ป้าย 2 ใบต่อคน สลับโชว์ตามสถานะ */
+/* อิโมจิบนป้ายเทศกาล — `quest` = คนแจกงานเทศกาล · `treat` = คนที่ต้องไปหาเพื่อรับของ
+   ไม่มีเทศกาล/ไฟล์ไม่ได้บอกมา = คืนค่าว่าง แล้วทุกอย่างกลับไปใช้ป้ายปกติ */
+function festMarkEmoji(kind){
+  const V = festGet('visit', null) || {};
+  if(kind === 'treat') return String(V.emoji || '');
+  return String(V.mark || V.emoji || '');
+}
+let npcMarks = [];                     /* [{n, m, ph}] — ป้าย 1 ใบต่อคน สลับ "รูป" ตามสถานะ */
 const NPC_MARK_GEO = { g:null };
+/* 🍬 คนที่งานเดินซึ่งทำค้างอยู่สั่งให้ไปหา (เช่น ไปขอขนมตามบ้าน)
+   เด็กต้องเห็นป้ายเหนือหัวคนกลุ่มนี้ ไม่งั้นต้องไล่แตะทีละคนทั้งเมือง (ผู้ใช้แจ้ง 2026-09-22) */
+function walkTalkIds(){
+  if(!walkQuest || walkQuest.target !== 'catch' || !walkQuest.need) return [];
+  return walkQuest.need.filter(r => r.k === 'talk' && r.id).map(r => r.id);
+}
+/* รูปที่ควรโชว์เหนือหัวคนนี้ — '' = ไม่โชว์ · '@<emoji>' = ป้ายเทศกาล
+   🔒 ลำดับความสำคัญ (ผู้ใช้สั่ง): **ป้ายเทศกาลมาก่อนป้ายงานปกติเสมอ**
+      คนที่เป็นทั้ง "คนให้ขนม" และ "คนมีงานรายวัน" ⇒ โชว์รูปขนม ไม่ใช่เครื่องหมาย ! */
+function npcMarkKind(id){
+  if(walkQuest && walkQuest.target === 'catch'){
+    const row = (walkQuest.need || []).filter(r => r.k === 'talk' && r.id === id)[0];
+    if(row && catchGot(row) < row.n){
+      const e = festMarkEmoji('treat');
+      if(e) return '@' + e;
+    }
+  }
+  const st = QUESTS.npcStatus(id);
+  if(st === 'open'){
+    const d = npcDefById(id);
+    /* คนแจกงานประจำของเทศกาล (`mech` ใน def) — ป้ายเป็นรูปเทศกาล เด็กจะได้รู้ว่าเป็นงานพิเศษ */
+    if(d && d.mech){ const e = festMarkEmoji('quest'); if(e) return '@' + e; }
+  }
+  return st;
+}
 function buildNpcMarks(){
-  npcMarks.forEach(m=>{ worldGroup.remove(m.open); worldGroup.remove(m.done); });
+  npcMarks.forEach(k=>{ worldGroup.remove(k.m); });
   npcMarks = [];
   if(!QUESTS) return;
   if(!NPC_MARK_GEO.g) NPC_MARK_GEO.g = new THREE.PlaneGeometry(.74, .74);
-  QUESTS.state().npcIds.forEach(id=>{
+  const ids = (QUESTS.state().npcIds || []).slice();
+  walkTalkIds().forEach(id=>{ if(ids.indexOf(id) < 0) ids.push(id); });
+  ids.forEach(id=>{
     const n = npcs.find(k => k.def.id === id);
     if(!n) return;
-    const open = new THREE.Mesh(NPC_MARK_GEO.g, npcMarkMat('open'));
-    const done = new THREE.Mesh(NPC_MARK_GEO.g, npcMarkMat('done'));
-    open.renderOrder = done.renderOrder = 5;
-    worldGroup.add(open); worldGroup.add(done);
-    npcMarks.push({n, open, done, ph: Math.random()*6.28});
+    const m = new THREE.Mesh(NPC_MARK_GEO.g, npcMarkMat('open'));
+    m.renderOrder = 5;
+    worldGroup.add(m);
+    npcMarks.push({n, m, ph: Math.random()*6.28});
   });
   refreshNpcMarks();
 }
 /* เรียกทุกครั้งที่สถานะเควสต์เปลี่ยน (ทำเสร็จ/ขึ้นวันใหม่) */
 function refreshNpcMarks(){
   if(!QUESTS) return;
-  npcMarks.forEach(m=>{
-    const st = QUESTS.npcStatus(m.n.def.id);
-    m.open.visible = st === 'open';
-    m.done.visible = st === 'done';
+  npcMarks.forEach(k=>{
+    const kind = npcMarkKind(k.n.def.id);
+    k.m.visible = !!kind;
+    if(kind) k.m.material = npcMarkMat(kind);
   });
 }
 /* ป้ายลอยเหนือหัวเจ้าของ หันเข้าหากล้องเสมอ + เด้งขึ้นลงเบาๆ ให้สะดุดตาจากไกล */
@@ -9817,13 +9927,11 @@ function updateNpcMarks(t){
   if(!npcMarks.length) return;
   const show = hScene === 'out' && !editMode;
   for(let i=0; i<npcMarks.length; i++){
-    const m = npcMarks[i], g = m.n.g;
-    const y = 2.9 + Math.sin(t*.003 + m.ph)*.1;   /* สูงพ้นหัว/หลังคารถเข็น มองเห็นจากอีกฝั่งถนน */
-    m.open.position.set(g.position.x, y, g.position.z);
-    m.done.position.set(g.position.x, y, g.position.z);
-    m.open.rotation.copy(camera.rotation);
-    m.done.rotation.copy(camera.rotation);
-    if(!show){ m.open.visible = false; m.done.visible = false; }
+    const k = npcMarks[i], g = k.n.g;
+    const y = 2.9 + Math.sin(t*.003 + k.ph)*.1;   /* สูงพ้นหัว/หลังคารถเข็น มองเห็นจากอีกฝั่งถนน */
+    k.m.position.set(g.position.x, y, g.position.z);
+    k.m.rotation.copy(camera.rotation);
+    if(!show) k.m.visible = false;
   }
   if(show) refreshNpcMarks();
 }
@@ -15336,7 +15444,12 @@ window.HouseQuestUI = {
   board: () => openQuestBoard(),
   run:   () => qRun,
   setRun:r => { qRun = r; qLock = false; qzShow(); renderQuestStep(); },
-  marks: () => npcMarks.map(m => ({id:m.n.def.id, open:m.open.visible, done:m.done.visible})),
+  /* ⚠ ป้ายเป็น mesh ใบเดียวต่อคนแล้ว (สลับ "รูป" แทนการซ่อน/โชว์ 2 ใบ) — คงรูปแบบผลลัพธ์เดิมไว้
+     ให้เทสที่ดู open/done ใช้ได้เหมือนเดิม · ป้ายเทศกาล ('@<emoji>') นับเป็น open เพราะยังมีงานอยู่ */
+  marks: () => npcMarks.map(m => {
+    const k = npcMarkKind(m.n.def.id);
+    return {id:m.n.def.id, kind:k, open: !!k && k !== 'done', done: k === 'done'};
+  }),
   close: () => { closeQuestPanel(); closeQuestBoard(); },
   /* หน้าคลังคำถาม (js/house-qbrowse.js) เรียกตัวนี้เพื่อเล่นโจทย์แบบทดสอบด้วยเส้นทางวาดจริง */
   playTest: (opt, onClose) => playTestRun(opt, onClose),
@@ -15707,6 +15820,9 @@ if(DEV_API_ENABLED){
   farmTagged:()=>penAnimals.filter(a=>(a.g.children||[]).some(m=>m.userData && m.userData.hFarm))
                            .map(a=>a.kind),
   npcTiles:()=>npcs.filter(n=>(n.tiles||[]).some(t=>inHomeZone(t.x,t.z))).map(n=>n.def.id),
+  /* ป้ายเหนือหัว NPC — '' ไม่โชว์ · 'open'/'done' งานปกติ · '@<emoji>' ป้ายเทศกาล */
+  npcMark: id => (QUESTS ? npcMarkKind(id) : ''),
+  npcMarks: () => npcMarks.map(k => k.n.def.id),
   /* จำลอง "แตะฉากตรงช่องนี้" ผ่านทางเดินโค้ดจริงทั้งเส้น (ใช้เทสว่าม้านั่งในเมืองนั่งได้จริงไหม) */
   tapScene:(x,z)=>tapStaticScene(new THREE.Vector3(outWX(x),0,outWZ(z))),
   /* โหมดปัจจุบัน — ชุดเทสต้องรอให้เป็น 'world' ก่อนสั่งเปิดการ์ดเควสต์/หน้าร้าน
@@ -15879,7 +15995,9 @@ if(DEV_API_ENABLED){
             boost: g.userData.tankBoost || 0, shift: g.userData.animShift || 0};
   },
   /* งานเดินที่กำลังค้างอยู่ (ชุดเทสเควสต์ family-time / shopping-list) */
-  walkQuest: ()=> walkQuest ? {target: walkQuest.target, idx: walkQuest.run.idx} : null,
+  walkQuest: ()=> walkQuest ? {target: walkQuest.target, idx: walkQuest.run.idx,
+                               toNpc: walkQuest.toNpc || '',
+                               need: (walkQuest.need || []).map(r => ({k:r.k, id:r.id, n:r.n}))} : null,
   /* รอยเท้าบอกจุดหมาย — ชุดเทสตรวจว่าปักตรงช่องปลายทางจริงและหายเมื่อเดินถึง */
   walkMark: ()=> walkMark ? {on:walkMark.visible, x:walkMark.position.x, z:walkMark.position.z,
                              ry:walkMark.rotation.y} : null,

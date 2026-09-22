@@ -652,9 +652,9 @@ test('FS23: นอกเทศกาล — ไม่มีคนเทศกา
   expect(errs).toEqual([]);
 });
 
-/* 🚶 น้องแคนดี้ยืนที่ 21,40 ข้างแม่มด — บล็อกช่องตัวเองได้ แต่ห้ามตัดทางเดินไปไหนขาด
-   (กติกาเดียวกับของประดับเทศกาล · แถว z=41 ต้องยังโล่งให้เดินผ่านได้) */
-test('FS24: น้องแคนดี้ยืนข้างแม่มดโดยไม่ตัดทางเดิน', async ({ page }) => {
+/* 🚶 แม่มด (22,40) · รถเข็นขนม (23,40) · น้องแคนดี้ (24,40) — รถเข็นอยู่ตรงกลางระหว่างสองคน
+   ทั้งสามบล็อกช่องตัวเองได้ แต่ห้ามตัดทางเดินไปไหนขาด (แถว z=41 ต้องยังโล่งให้เดินผ่าน) */
+test('FS24: น้องแคนดี้ยืนอีกฝั่งของรถเข็นโดยไม่ตัดทางเดิน', async ({ page }) => {
   await house(page, '?fest=halloween');
   const r = await page.evaluate(() => {
     const g = window.__houseDbg.grid();
@@ -667,12 +667,130 @@ test('FS24: น้องแคนดี้ยืนข้างแม่มด�
       seen[k] = 1;
       st.push([x + 1, z], [x - 1, z], [x, z + 1], [x, z - 1]);
     }
-    return { kid: g[40] && g[40][21], witch: g[40] && g[40][22],
+    return { kid: g[40] && g[40][24], witch: g[40] && g[40][22], cart: g[40] && g[40][23],
              reachEast: !!seen['26,40'], reachWest: !!seen['19,40'], n: Object.keys(seen).length };
   });
-  expect(r.kid, 'น้องแคนดี้ต้องบล็อกช่องที่ตัวเองยืน').toBe(3);
-  expect(r.witch, 'แม่มดยังยืนที่เดิม').toBe(3);
+  expect(r.kid, 'น้องแคนดี้ต้องยืนอีกฝั่งของรถเข็น (24,40) และบล็อกช่องตัวเอง').toBe(3);
+  expect(r.cart, 'รถเข็นขนมอยู่ตรงกลาง (23,40)').toBe(3);
+  expect(r.witch, 'แม่มดยังยืนที่เดิม (22,40)').toBe(3);
   expect(r.reachEast, 'ต้องเดินอ้อมไปฝั่งตะวันออกของแผงได้').toBe(true);
   expect(r.reachWest, 'ต้องเดินอ้อมไปฝั่งตะวันตกได้').toBe(true);
   expect(r.n, 'พื้นที่เดินได้ต้องเชื่อมถึงกันเป็นผืนใหญ่ ไม่ใช่ถูกขังในกระเปาะ').toBeGreaterThan(200);
+});
+
+/* 🎛️ FS25-FS27 — คนที่ทำได้หลายอย่างต้องให้เด็กเลือกเอง + ป้ายเหนือหัวของงานเทศกาล
+   (ผู้ใช้แจ้ง 2026-09-22: แม่มดมีทั้งงานกับแลกของ แต่ถ้ายังไม่ทำเควสต์จะแลกท็อฟฟี่ไม่ได้เลย) */
+
+test('FS25: แม่มดมี 2 อย่าง (รับงาน · แลกของ) — ต้องขึ้นเมนูให้เลือก ไม่ใช่ตัดสินใจแทน', async ({ page }) => {
+  const errs = await house(page, '?fest=halloween');
+  await page.evaluate(() => window.HouseQuestUI.talk('fest-witch'));
+  await expect(page.locator('#house-qz')).toBeVisible({ timeout: 10000 });
+  const r = await page.evaluate(() => ({
+    sub: (document.getElementById('hqz-sub') || {}).textContent || '',
+    btns: Array.from(document.querySelectorAll('#hqz-stage .hqz-btn')).map(b => b.textContent),
+  }));
+  expect(r.sub, 'ต้องเป็นการ์ดถามว่าจะทำอะไร').toContain('อยากทำอะไรดี');
+  expect(r.btns.some(t => /รับงาน|เล่นอีกรอบ/.test(t)), 'ต้องมีปุ่มรับงาน').toBe(true);
+  expect(r.btns.some(t => /แลกของ/.test(t)), 'ต้องมีปุ่มแลกของ — ไม่ต้องรอทำเควสต์ให้จบก่อน').toBe(true);
+  expect(r.btns.some(t => /ไว้ก่อน/.test(t)), 'ต้องมีทางถอย').toBe(true);
+
+  /* กดแลกของแล้วต้องเปิดแผงแลกได้จริง ทั้งที่ยังไม่ได้แตะเควสต์เลย */
+  await page.evaluate(() => {
+    const b = Array.from(document.querySelectorAll('#hqz-stage .hqz-btn')).find(x => /แลกของ/.test(x.textContent));
+    if (b) b.click();
+  });
+  await expect(page.locator('#hfe-modal')).toBeVisible({ timeout: 10000 });
+  expect(errs).toEqual([]);
+});
+
+/* 🍬 น้องแคนดี้มีอย่างเดียว (แจกงาน) ⇒ ต้องยื่นงานให้เลย ห้ามมีเมนูมาคั่นให้กดเพิ่ม */
+test('FS26: คนที่ทำได้อย่างเดียว — ยื่นงานให้เลย ไม่มีเมนูมาคั่น', async ({ page }) => {
+  const errs = await house(page, '?fest=halloween');
+  await page.evaluate(() => window.HouseQuestUI.talk('fest-kid'));
+  await expect(page.locator('#house-qz')).toBeVisible({ timeout: 10000 });
+  const r = await page.evaluate(() => ({
+    sub:  (document.getElementById('hqz-sub') || {}).textContent || '',
+    btns: Array.from(document.querySelectorAll('#hqz-stage .hqz-btn')).map(b => b.textContent),
+  }));
+  expect(r.sub, 'ต้องเป็นการ์ดยื่นงานตรงๆ').not.toContain('อยากทำอะไรดี');
+  expect(r.btns.some(t => /รับงาน/.test(t)), 'ต้องมีปุ่มรับงาน').toBe(true);
+  expect(errs).toEqual([]);
+});
+
+/* 🎃 ป้ายเหนือหัว: คนแจกงานเทศกาลใช้รูปเทศกาล ไม่ใช่เครื่องหมาย ! เหมือนงานปกติ
+   และคนที่ต้องไปขอขนมต้องมีป้ายรูปขนม ไม่งั้นเด็กต้องไล่แตะทีละคนทั้งเมือง */
+test('FS27: ป้ายเหนือหัว — คนแจกงานเทศกาลเป็นรูปเทศกาล · คนให้ขนมเป็นรูปขนม', async ({ page }) => {
+  const errs = await house(page, '?fest=halloween');
+  const before = await page.evaluate(() => ({
+    witch: window.__houseDbg.npcMark('fest-witch'),
+    kid:   window.__houseDbg.npcMark('fest-kid'),
+    marks: window.__houseDbg.npcMarks().length,
+  }));
+  expect(before.witch, 'แม่มดต้องขึ้นป้ายรูปเทศกาล').toBe('@🎃');
+  expect(before.kid,   'น้องแคนดี้ต้องขึ้นป้ายรูปเทศกาล').toBe('@🎃');
+
+  /* รับงานไปขอขนมจากน้องแคนดี้ แล้วคนในรายชื่อต้องขึ้นป้ายรูปขนมทันที */
+  await page.evaluate(() => window.HouseQuestUI.talk('fest-kid'));
+  await expect(page.locator('#house-qz')).toBeVisible({ timeout: 10000 });
+  /* รับงาน → การ์ดเปลี่ยนเป็นปุ่มเริ่มเดิน ("ไปขอขนมกัน!") ⇒ ต้องกดปุ่มเขียวต่อจนงานเดินเริ่มจริง */
+  for (let i = 0; i < 3; i++) {
+    const started = await page.evaluate(() => {
+      const w = window.__houseDbg.walkQuest();
+      if (w && w.need && w.need.length) return true;
+      const b = document.querySelector('#hqz-stage .hqz-yes');
+      if (b) b.click();
+      return false;
+    });
+    if (started) break;
+    await page.waitForTimeout(600);
+  }
+  await page.waitForFunction(() => {
+    const w = window.__houseDbg.walkQuest();
+    return !!(w && w.need && w.need.length);
+  }, null, { timeout: 15000 });
+  const after = await page.evaluate(() => {
+    const w = window.__houseDbg.walkQuest();
+    const ids = (w.need || []).filter(r => r.k === 'talk').map(r => r.id);
+    return { ids, marks: ids.map(id => window.__houseDbg.npcMark(id)),
+             built: window.__houseDbg.npcMarks() };
+  });
+  expect(after.ids.length, 'งานต้องสั่งให้ไปหาคนหลายคน').toBeGreaterThan(1);
+  after.marks.forEach((m, i) => expect(m, after.ids[i] + ' ต้องขึ้นป้ายรูปขนม').toBe('@🍬'));
+  after.ids.forEach(id => expect(after.built, 'ต้องสร้างป้ายจริงให้ ' + id).toContain(id));
+  expect(errs).toEqual([]);
+});
+
+/* 🍬 FS28 — เดินไปถึงคนให้ขนมแล้วต้องเด้งการ์ดบอกให้ชัด (toast มุมจอเล็กไป เด็กเห็นไม่ทัน)
+   และป้ายเหนือหัวคนนั้นต้องดับทันที ไม่งั้นเด็กเดินกลับมาหาซ้ำ */
+test('FS28: ได้ขนมจากเพื่อนบ้าน — เด้งการ์ดบอก + บอกว่าเหลืออีกกี่คน + ป้ายคนนั้นดับ', async ({ page }) => {
+  const errs = await house(page, '?fest=halloween');
+  await page.evaluate(() => window.HouseQuestUI.talk('fest-kid'));
+  await expect(page.locator('#house-qz')).toBeVisible({ timeout: 10000 });
+  for (let i = 0; i < 3; i++) {
+    const started = await page.evaluate(() => {
+      const w = window.__houseDbg.walkQuest();
+      if (w && w.need && w.need.length) return true;
+      const b = document.querySelector('#hqz-stage .hqz-yes');
+      if (b) b.click();
+      return false;
+    });
+    if (started) break;
+    await page.waitForTimeout(600);
+  }
+  const first = await page.evaluate(() =>
+    (window.__houseDbg.walkQuest().need.filter(r => r.k === 'talk')[0] || {}).id);
+  expect(first, 'งานต้องมีคนให้ไปหา').toBeTruthy();
+
+  await page.evaluate(id => window.HouseQuestUI.talk(id), first);
+  await expect(page.locator('#house-qz')).toBeVisible({ timeout: 10000 });
+  const r = await page.evaluate(id => ({
+    sub:  (document.getElementById('hqz-sub') || {}).textContent || '',
+    text: (document.getElementById('hqz-stage') || {}).textContent || '',
+    mark: window.__houseDbg.npcMark(id),
+  }), first);
+  expect(r.sub, 'ต้องเป็นการ์ดบอกว่าได้ของแล้ว').toContain('ได้ของแล้ว');
+  expect(r.text, 'ต้องบอกว่าได้ขนมจากใคร').toMatch(/ขนม|ของ/);
+  expect(r.text, 'ต้องบอกความคืบหน้าว่าเหลืออีกกี่คน หรือครบแล้ว').toMatch(/เหลืออีก|ครบแล้ว/);
+  expect(r.mark, 'คนที่ให้ขนมไปแล้ว ป้ายต้องดับ').not.toBe('@🍬');
+  expect(errs).toEqual([]);
 });
