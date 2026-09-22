@@ -2220,7 +2220,10 @@
       devRollFish: where => rollFish(Math.random, where || 'pond'),
       devFishAll: (on)=>{
         if(!P) return 0;
-        P.fish = Object.assign({}, P.fish, {book: on === false ? [] : FISH.map(f => f.id)});
+        /* ⚠ ต้องกรองปลาเทศกาลออกให้ตรงกับสมุด (house-book.js กรอง `!f.ev` ตอนทำช่อง)
+           ไม่งั้น "ปลดล็อกทั้งเล่ม" จะยัดปลาที่สมุดไม่มีช่องให้ลง save = ตัวเลขไม่ตรงกันตลอดกาล */
+        P.fish = Object.assign({}, P.fish,
+          {book: on === false ? [] : FISH.filter(f => !f.ev).map(f => f.id)});
         persist(); renderPanel();
         return (P.fish.book || []).length;
       },
