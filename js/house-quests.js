@@ -2655,6 +2655,8 @@ const FAM_BASE   = { A:6, B:8, C:7, board:8, family:10 };
       mechShape, mechSecPerQ, mechIcon, MECH_IC, goalSets,
       MECHS, MECH_IDS, ITEM_SETS,
       sync, reset, state, difficulty, quizCats, themeOf, catSubject, questableIds,
+      mechOk,   /* กลไกนี้บ้าน/ชั้นนี้เล่นได้จริงไหม (อ่านอย่างเดียว — ชุดเทสใช้แยก
+                   "กลไกไหลตามพูล" ออกจาก "กลไกนั้นเล่นในชั้นนั้นไม่ได้จริงๆ") */
       /* 🧪 ชุดเทส: สุ่มกระดานของ "วันสมมติ" โดยไม่แตะ state จริง — ใช้วัดความหลากหลายของกลไก */
       devBoardFor: day => rollBoard(day),
       specForNpc, specForBoard, specForFamily, familyWho, familyDone, daySummary,

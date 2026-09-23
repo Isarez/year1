@@ -141,8 +141,14 @@ test('แตะพ่อ/แม่: คนที่มีงานยื่น�
   await expect(page.locator('#house-qz')).toBeVisible();
   await expect(page.locator('#hqz-sub')).toContainText('งานของครอบครัว');
   await expect(page.locator('#hqz-stage .hqz-yes')).toContainText('ช่วยเลย');
-  await page.locator('#hqz-stage .hqz-no').click();       /* "ไว้ก่อน" */
+  /* 🔒 ปฏิเสธ = กดปุ่ม "ปิด" ของการ์ด — ไม่มีปุ่ม "ไว้ก่อน" ซ้ำในเวทีอีกแล้ว (ผู้ใช้สั่ง 2026-09-22)
+     แต่บทปลอบของพ่อ/แม่ต้องยังเล่นเหมือนเดิม (กติกาเหล็กข้อ 2 — ปฏิเสธได้ ไม่มีใครโกรธ) */
+  expect(await page.locator('#hqz-stage .hqz-no').count(),
+         'ห้ามมีปุ่มปฏิเสธซ้ำกับปุ่มปิด').toBe(0);
+  await page.locator('#hqz-close').click();
   await expect(page.locator('#house-qz')).toBeHidden();
+  expect(await page.evaluate(() => (document.getElementById('house-npc-bubble') || {}).textContent || ''),
+         'พ่อ/แม่ต้องพูดปลอบตอนเด็กปฏิเสธ').toMatch(/ไม่เป็นไร/);
   /* ปฏิเสธแล้วงานต้องยังอยู่ ไม่ถูกริบ (ห้ามลงโทษเด็ก) */
   expect(await page.evaluate(() => window.HouseQuests.familyDone())).toBe(false);
   expect(errors).toEqual([]);

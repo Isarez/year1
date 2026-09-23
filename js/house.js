@@ -7560,18 +7560,45 @@ function offerQuest(spec){
         ? 'งานนี้หนูทำได้ครบ 3 ดาวแล้ว! อยากเล่นสนุกอีกรอบก็ได้นะ (รอบนี้ไม่มีเงินเพิ่มแล้ว)'
         : 'งานนี้หนูทำไปแล้วได้ ' + got + ' ดาว — ลองอีกรอบไหม? ถ้าได้ดาวมากกว่าเดิม จะได้เงินเพิ่มด้วยนะ')
     : ((d && d.quest) ? d.quest : 'มาช่วยทำงานให้หน่อยได้ไหมจ๊ะ');
+  /* 🏷️ แถบบอกว่า "รับแล้วต้องไปทำอะไร" — เดิมการ์ดบอกแค่บทพูดของคนสั่ง เด็กกดรับทั้งที่ยังไม่รู้ว่างานอะไร
+     ⚠ เป็นแถบข้อมูล **ไม่ใช่ปุ่ม** (ไม่มี cursor/เงากด) จะได้ไม่สับสนกับปุ่มรับงาน */
+  const M  = (QUESTS && QUESTS.MECHS[spec.mech]) || {};
+  const V  = M.fest ? (festGet('visit', null) || {}) : {};
+  const mn = V.title || M.name || '';
+  let what = null;
+  if(mn){
+    what = document.createElement('div');
+    what.className = 'hqz-what';
+    const wi = document.createElement('span');
+    wi.className = 'hqz-act-ic';
+    /* ไอคอนประจำกลไกนั้น (🎣 ตกปลา · 🧹 เก็บของ …) — สื่อกว่ารูปกระดานที่เหมือนกันทุกงาน
+       `OwlIcons.text()` เปลี่ยนเป็น SVG ให้เองถ้ามีในคลัง · ไม่มีก็ปล่อยเป็น emoji เดิม (กติกาข้อ D/E) */
+    const mi = String(V.emoji || QUESTS.mechIcon(spec.mech) || '📋');
+    wi.innerHTML = (window.OwlIcons && window.OwlIcons.text) ? window.OwlIcons.text(mi, 34) : mi;
+    const wt = document.createElement('span');
+    wt.className = 'hqz-act-tx';
+    const wb = document.createElement('b'); wb.textContent = mn;
+    const ws = document.createElement('span');
+    ws.textContent = 'ทำครบได้ดาวกับเหรียญนะ';
+    wt.appendChild(wb); wt.appendChild(ws);
+    what.appendChild(wi); what.appendChild(wt);
+  }
   const row = document.createElement('div'); row.className = 'hqz-row';
   row.appendChild(qzBtn(redo ? 'เล่นอีกรอบ 🔁' : 'รับงาน! 💪', 'hqz-yes',
     ()=>{ if(typeof playClick==='function') playClick(); startQuest(spec); }));
   /* ⚠ คนที่ดูแลร้าน: ปกติ "ทำงานเสร็จแล้ว = แตะแล้วเข้าร้าน" ⇒ พอมีการ์ดเล่นซ้ำมาคั่น
-     ปุ่มที่สองต้องพาเข้าร้านให้ ไม่งั้นเด็กเข้าร้านนั้นไม่ได้อีกเลย */
-  const toShop = redo && d && d.shop && SHOP;
-  row.appendChild(qzBtn(toShop ? 'เข้าร้าน 🛒' : 'ไว้ก่อน', 'hqz-no', ()=>{
-    if(typeof playClick==='function') playClick();
-    closeQuestPanel();
-    if(toShop) setTimeout(()=>{ if(houseOpen && hMode==='world' && !editMode) SHOP.open(d.shop); }, 200);
-  }));
-  st.appendChild(line); st.appendChild(row);
+     ปุ่มที่สองต้องพาเข้าร้านให้ ไม่งั้นเด็กเข้าร้านนั้นไม่ได้อีกเลย
+     🔒 **ไม่มีปุ่ม "ไว้ก่อน" แล้ว** — ทำเหมือนปุ่ม "ปิด" ของการ์ดเป๊ะ (ผู้ใช้ชี้ 2026-09-22)
+        ทางออกต้องมีทางเดียว ไม่งั้นเด็กเห็นปุ่มปฏิเสธ 2 ปุ่มซ้อนกันในหน้าเดียว */
+  if(redo && d && d.shop && SHOP)
+    row.appendChild(qzBtn('เข้าร้าน 🛒', 'hqz-no', ()=>{
+      if(typeof playClick==='function') playClick();
+      closeQuestPanel();
+      setTimeout(()=>{ if(houseOpen && hMode==='world' && !editMode) SHOP.open(d.shop); }, 200);
+    }));
+  st.appendChild(line);
+  if(what) st.appendChild(what);
+  st.appendChild(row);
   if(typeof playClick==='function') playClick();
 }
 /* 2) ประตูเช็คความพร้อม — ถามก่อนทุกครั้ง ไม่โผล่มาเงียบๆ (ข้อ 24) */
@@ -12132,13 +12159,14 @@ function offerFamilyQuest(spec){
   line.className = 'hqz-line';
   line.textContent = FAMILY.askLine(spec.who);
   const row = document.createElement('div'); row.className = 'hqz-row';
-  row.appendChild(qzBtn('ช่วยเลย! 💪', 'hqz-yes', ()=>{ if(typeof playClick==='function') playClick(); startQuest(spec); }));
-  /* **ปฏิเสธได้เสมอ ไม่มีใครโกรธ** (กติกาเหล็กข้อ 2 · โทน "ขอความช่วยเหลือ" ไม่ใช่ "สั่ง") */
-  row.appendChild(qzBtn('ไว้ก่อน', 'hqz-no', ()=>{
+  row.appendChild(qzBtn('ช่วยเลย! 💪', 'hqz-yes', ()=>{
     if(typeof playClick==='function') playClick();
-    closeQuestPanel();
-    parentBubble(spec.who, 'ไม่เป็นไรเลยลูก ไว้ว่างค่อยมาช่วยนะ 😊');
+    qzOnClose = null;          /* ⚠ รับงานแล้ว = ไม่ใช่การปฏิเสธ ห้ามให้บทปลอบเล่นตามมา */
+    startQuest(spec);
   }));
+  /* **ปฏิเสธได้เสมอ ไม่มีใครโกรธ** (กติกาเหล็กข้อ 2 · โทน "ขอความช่วยเหลือ" ไม่ใช่ "สั่ง")
+     ⇒ ปิดการ์ดคือการปฏิเสธ แล้วพ่อ/แม่พูดปลอบให้ — **ไม่ต้องมีปุ่มปฏิเสธซ้ำในเวที** */
+  qzOnClose = ()=> parentBubble(spec.who, 'ไม่เป็นไรเลยลูก ไว้ว่างค่อยมาช่วยนะ 😊');
   st.appendChild(line); st.appendChild(row);
   if(typeof playClick==='function') playClick();
 }
@@ -12540,7 +12568,7 @@ function offerCure(npcDef){
       }
     }
   }));
-  row.appendChild(qzBtn('ไว้ก่อน', 'hqz-no', ()=>{ if(typeof playClick==='function') playClick(); closeQuestPanel(); }));
+  /* 🔒 ไม่มีปุ่ม "ไว้ก่อน" — ทำงานเหมือนปุ่ม "ปิด" ของการ์ดเป๊ะ (ผู้ใช้ชี้ 2026-09-22) */
   st.appendChild(line); st.appendChild(row);
   if(typeof playClick==='function') playClick();
   return true;
@@ -15714,6 +15742,10 @@ $('house-entry-btn').addEventListener('click', startHouseGame);
 $('hq-claim').addEventListener('click', claimQuestReward);
 $('hq-close').addEventListener('click', ()=>{ if(typeof playClick==='function') playClick(); closeQuestBoard(); });
 { const qc = $('hqz-close');
+  /* 🔒 ปุ่ม "ปิด" คือ **ทางออกทางเดียว** ของการ์ด (ผู้ใช้สั่ง 2026-09-22 — เดิมหลายการ์ดมีปุ่ม
+     "ไว้ก่อน" ที่ทำงานเหมือนกันเป๊ะ เด็กเห็นทางออก 2 ทางซ้อนกัน)
+     ⚠ การ์ดที่อยากพูดอะไรตอนเด็กปฏิเสธ (พ่อแม่ปลอบ) ฝากไว้ที่ `qzOnClose` — `closeQuestPanel()`
+       เรียกให้เองอยู่แล้ว **ห้ามเรียกซ้ำที่นี่** ไม่งั้นบทจะเล่น 2 รอบ */
   if(qc) qc.addEventListener('click', ()=>{ if(typeof playClick==='function') playClick(); closeQuestPanel(); }); }
 /* เฟส 3B — ปุ่มให้อาหาร + ปิดแผง */
 { const fb = $('hpb-feed');

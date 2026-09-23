@@ -3696,7 +3696,17 @@ body.night-mode .hpm-close{background:#5d6ba6; color:#fff;}
   /* 🎛️ เมนู "อยากทำอะไรดี?" ของ NPC ที่ทำได้หลายอย่าง
      🔒 ทุกใบหน้าตาเท่ากันเสมอ (ผู้ใช้สั่ง) — ห้ามทำใบใดใบหนึ่งเด่นกว่า ค่ามันเท่ากันจริงๆ
      🔒 แตะได้ทั้งใบ ไม่ใช่แค่ตัวอักษร — นิ้วเด็ก 5 ขวบต้องกดโดนง่าย */
-  .hqz-acts{display:flex; flex-direction:column; gap:10px;}
+  /* ⚠ `.hqz-stage` เป็น overflow-y:auto ⇒ เงาใต้การ์ดใบล่างสุด (box-shadow 0 4px 0) โดนตัด
+     (ผู้ใช้แจ้ง 2026-09-22 ว่าขอบกับเงาด้านล่างของปุ่มแลกของหายไปครึ่งหนึ่ง)
+     ⇒ เว้นที่ด้านล่างให้เงาเสมอ · กติกาเดียวกับทุกแถบที่มีเงาแล้ววางในกล่องที่เลื่อนได้ */
+  .hqz-acts{display:flex; flex-direction:column; gap:10px; padding-bottom:6px;}
+  /* แถบบอกชนิดงานบนการ์ดยื่นงาน — หน้าตาเหมือนการ์ดตัวเลือกแต่ **ไม่ใช่ปุ่ม** (กดไม่ได้ ไม่มีเงากด) */
+  .hqz-what{display:flex; align-items:center; gap:12px; background:#F6F0FF; border:2px dashed #D8C8F0;
+    border-radius:18px; padding:9px 14px; color:var(--ink);}
+  .hqz-what .hqz-act-ic{width:44px; height:44px; border-radius:14px; background:#fff; font-size:26px;}
+  .hqz-what .hqz-act-ic svg{width:34px; height:34px;}
+  .hqz-what .hqz-act-tx b{font-size:17px;}
+  .hqz-what .hqz-act-tx span{font-size:13.5px;}
   .hqz-act{display:flex; align-items:center; gap:13px; width:100%; text-align:left; cursor:pointer;
     font-family:inherit; color:var(--ink); background:#FFF6E6; border:3px solid #F0DFC0;
     border-radius:20px; padding:12px 16px; box-shadow:0 4px 0 #E6D3B2;}

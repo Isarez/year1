@@ -974,9 +974,16 @@ test('กลไกของเควสต์ต้องไม่เปลี�
   const r = await page.evaluate(() => {
     const q = window.HouseQuests, g0 = activeChild.grade;
     const grades = ['prep-p1', 'p1', 'p2', 'p3', 'p4', 'p5', 'p6'];
-    const across = id => {
+    /* ⚠ `keep` = กลไกที่ล็อกไว้แล้ว — ชั้นที่เล่นกลไกนั้นไม่ได้จริงๆ (เช่น จัดหมวดไม่มีหมวดในชั้นนั้น)
+       การถอยไปกลไกอื่นคือพฤติกรรมที่ถูกต้อง ไม่ใช่ "กลไกไหลตามพูล" ⇒ ไม่นับชั้นพวกนั้น
+       (เด็กไม่เปลี่ยนระดับชั้นกลางวันอยู่แล้ว การกวาดทุกชั้นเป็นแค่วิธีบีบให้พูลเปลี่ยนขนาด) */
+    const across = (id, keep) => {
       const seen = {};
-      grades.forEach(g => { activeChild.grade = g; const s = q.specForNpc(id); if (s) seen[s.mech] = 1; });
+      grades.forEach(g => {
+        activeChild.grade = g;
+        if (keep && q.mechOk && !q.mechOk(keep)) return;
+        const s = q.specForNpc(id); if (s) seen[s.mech] = 1;
+      });
       activeChild.grade = g0;
       return Object.keys(seen);
     };
@@ -987,7 +994,7 @@ test('กลไกของเควสต์ต้องไม่เปลี�
     const before = q.specForNpc(id).mech;
     q.buildRun(q.specForNpc(id));            /* = เด็กกดรับงาน */
     const locked = (q.state().npc[id] || {}).m;
-    const after = across(id);                /* พูลเปลี่ยนขนาดทุกแบบแล้วยังต้องได้กลไกเดิม */
+    const after = across(id, locked);        /* พูลเปลี่ยนขนาดทุกแบบแล้วยังต้องได้กลไกเดิม */
     return { id, before, locked, after, stable: after.length === 1 && after[0] === before };
   });
   if (!r.skip) {
@@ -1137,5 +1144,39 @@ test('โจทย์ท้าทาย: คลังของชั้นถั
   await page.evaluate(() => window.OwlQBank.load('p6'));
   const after = await page.evaluate(() => window.HouseQuests.quizCats('p6').length);
   expect(after, 'โหลดคลังแล้วต้องเห็นหมวดครบ ไม่ใช่ค่าที่แคชไว้ตอนยังว่าง').toBeGreaterThan(before);
+  expect(errors).toEqual([]);
+});
+
+/* 🚪 ทางออกของการ์ดต้องมีทางเดียว (ผู้ใช้สั่ง 2026-09-22)
+   เดิมหลายการ์ดมีปุ่ม "ไว้ก่อน" ที่เรียก closeQuestPanel() เหมือนปุ่ม "ปิด" ของการ์ดเป๊ะ
+   ⇒ เด็กเห็นปุ่มปฏิเสธ 2 ปุ่มซ้อนกันในหน้าเดียว · เทสนี้สแกนซอร์สกันไม่ให้ใครใส่กลับมา
+   ⚠ ปุ่มรองที่ "ทำอย่างอื่นจริงๆ" (เข้าร้าน · ฟังอีกครั้ง · กลับไปที่ตาราง · ยังไม่พร้อม) ยังมีได้ */
+test('การ์ดในโหมดบ้าน: ห้ามมีปุ่มปฏิเสธซ้ำกับปุ่ม "ปิด" ของการ์ด', async () => {
+  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'js', 'house.js'), 'utf8');
+  /* ตัดคอมเมนต์ออกก่อนสแกน — คำอธิบายบั๊กมีคำว่า "ไว้ก่อน" อยู่ในเนื้อความ (บทเรียน OG1) */
+  const code = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
+  const bad = (code.match(/qzBtn\(\s*'ไว้ก่อน'/g) || []).length;
+  expect(bad, 'พบปุ่ม "ไว้ก่อน" ที่ซ้ำกับปุ่มปิด — ใช้ qzOnClose ฝากบทตอนปฏิเสธแทน').toBe(0);
+});
+
+/* 🖼️ เวทีการ์ด (`#hqz-stage`) เป็น overflow-y:auto ⇒ เงาใต้ของชิ้นล่างสุดโดนตัด
+   (ผู้ใช้แจ้ง 2026-09-22: ขอบกับเงาด้านล่างของปุ่มแลกของหายไปครึ่งหนึ่ง) */
+test('การ์ดเลือก action: ขอบและเงาของใบล่างสุดต้องไม่ถูกตัด', async ({ page }) => {
+  const errors = await openHouse(page);
+  /* หาคนที่ทำได้หลายอย่างในวันนี้ — ไม่มีก็ข้าม (รายชื่อสุ่มรายวัน) */
+  const who = await page.evaluate(() => (window.HouseQuests.state().npcIds || [])
+    .filter(id => { const d = window.__houseDbg.npcDef(id); return d && d.shop; })[0] || '');
+  test.skip(!who, 'วันนี้ไม่มีคนที่ทำได้หลายอย่าง');
+  await page.evaluate(id => window.HouseQuestUI.talk(id), who);
+  await expect(page.locator('#house-qz')).toBeVisible({ timeout: 10000 });
+  const r = await page.evaluate(() => {
+    const st = document.getElementById('hqz-stage');
+    const acts = Array.from(document.querySelectorAll('.hqz-act'));
+    if (!acts.length) return null;
+    const last = acts[acts.length - 1];
+    const sh = parseFloat(getComputedStyle(last).boxShadow.match(/(\d+(?:\.\d+)?)px/g)?.[1] || '0');
+    return { gap: st.getBoundingClientRect().bottom - last.getBoundingClientRect().bottom, sh };
+  });
+  if (r) expect(r.gap, 'ต้องเหลือที่ใต้ใบล่างสุดให้เงาไม่โดนตัด').toBeGreaterThanOrEqual(r.sh);
   expect(errors).toEqual([]);
 });
