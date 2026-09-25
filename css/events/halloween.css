@@ -166,7 +166,7 @@ body.fest-soon-halloween .fsn-swing{transform-origin:56px 78px;
   animation:festSignSway 1.8s ease-in-out -.45s infinite alternate;}
 /* ตัวอักษรบนป้ายไม้ — เหลืองอำพันเรืองแสงบนไม้ม่วงเข้ม */
 body.fest-soon-halloween .fsn-d{font-family:inherit; font-size:20px; font-weight:800; fill:#ffe07a;}
-body.fest-soon-halloween .fsn-w{font-family:inherit; font-size:10px; font-weight:700; fill:#fff; letter-spacing:.2px;}
+body.fest-soon-halloween .fsn-w{font-family:inherit; font-size:13px; font-weight:700; fill:#fff;}
 body.fest-soon-halloween.night-mode .fsn-fly{filter:drop-shadow(0 0 12px rgba(255,214,150,.45));}
 @keyframes festSignSway{from{transform:rotate(-5deg);} to{transform:rotate(5deg);}}
 /* โชว์เฉพาะหน้าเลือกเด็ก (ฟ้าโล่ง) — หน้าหมวด/หน้าทำโจทย์มีตัวหนังสือด้านบน บินผ่านแล้วรก

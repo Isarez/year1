@@ -57,9 +57,13 @@ test('CD1: ช่วงนับถอยหลัง — มีแม่มด�
   expect(r.soon.days, 'ต้องบอกจำนวนวันที่เหลือ').toBeGreaterThan(0);
   expect(r.n, 'ต้องมีตัวนับชิ้นเดียว').toBe(1);
   expect(r.svg, 'รูปต้องเป็น SVG (กติกาโปรเจค)').toBe(true);
-  expect(r.txt, 'ป้ายต้องบอกจำนวนวัน').toContain('อีก ' + r.soon.days + ' วัน');
+  expect(r.txt, 'ป้ายต้องบอกว่าเหลืออีกกี่วัน')
+    .toContain(r.soon.days === 1 ? 'พรุ่งนี้แล้ว' : 'อีก ' + r.soon.days + ' วัน');
   expect(r.sameSvg, 'ป้ายต้องอยู่ใน SVG เดียวกับแม่มด ไม่งั้นแกว่งคนละจังหวะและดูไม่ติดไม้กวาด').toBe(true);
-  expect(r.txt, 'ป้ายต้องบอกว่าเป็นงานอะไร').toMatch(/Halloween/i);
+  /* 🔒 ข้อความต้องเป็นภาษาไทย (เด็ก 5 ขวบอ่านอังกฤษไม่ออก) และสื่อว่า "ยังไม่ถึง" ไม่ใช่คำต้อนรับ */
+  expect(r.txt, 'ป้ายต้องบอกว่าเป็นงานอะไร เป็นภาษาไทย').toContain('ฮาโลวีน');
+  expect(r.txt, 'ต้องสื่อว่างานยังไม่เริ่ม ไม่ใช่คำต้อนรับ').toMatch(/กำลังจะมา|ใกล้/);
+  expect(r.txt, 'ห้ามมีข้อความอังกฤษบนป้าย').not.toMatch(/[A-Za-z]{3}/);
   expect(r.pe, 'ของประดับห้ามบังปุ่ม').toBe('none');
 
   /* 🔒 หัวใจของข้อนี้: ธีมหลักต้องเหมือนเดิมทุกอย่าง */
@@ -181,4 +185,41 @@ test('CD7: ตัวนับอยู่หน้าเนื้อหา · �
   expect(r.flyTop, 'แม่มดต้องเริ่มต่ำกว่าขอบล่างของแถบบน').toBeGreaterThanOrEqual(r.headBottom);
   expect(r.layerPE, 'ทั้งชั้นต้องกดทะลุได้').toBe('none');
   expect(r.hitsCard, 'แตะกลางการ์ดชื่อเด็กต้องโดนการ์ด ไม่ใช่โดนของประดับ').toBe(true);
+});
+
+/* 📏 CD8 — ข้อความบนป้ายต้องไม่ล้นแผ่นไม้ ไม่ว่าจะเหลือกี่วัน
+   ⚠ วัดจาก getBBox() ของข้อความจริง ไม่ใช่เดาจากจำนวนตัวอักษร (ฟอนต์ไทยกว้างไม่เท่าอังกฤษ)
+   ⚠ "พรุ่งนี้แล้ว!" (เหลือ 1 วัน) ยาวกว่า "อีก 7 วัน!" ⇒ ต้องเช็คเคสนั้นด้วย */
+test('CD8: ข้อความบนป้ายต้องอยู่ในแผ่นไม้เสมอ (ทั้งแบบนับวันและแบบพรุ่งนี้)', async ({ page }) => {
+  await openApp(page, '?fest=soon:halloween');
+  const r = await page.evaluate(() => {
+    const layer = document.getElementById('fest-app-soon');
+    const out = [];
+    [1, 7].forEach(d => {
+      /* วาดซ้ำด้วยจำนวนวันที่ต้องการลงกล่องชั่วคราว แล้ววัดจากของจริง */
+      const box = document.createElement('span');
+      box.className = 'fsn-fly'; box.style.cssText = 'left:0;opacity:1;animation:none';
+      const inner = document.createElement('span');
+      inner.className = 'fsn-in'; inner.style.animation = 'none';
+      box.appendChild(inner); layer.appendChild(box);
+      window.__festTeaser(inner, d);
+      const big = inner.querySelector('.fsn-d').getBBox();
+      const sub = inner.querySelector('.fsn-w').getBBox();
+      /* ⚠ ต้องเจาะจงกลุ่มป้าย — `querySelector('rect')` ตัวแรกของ SVG คือที่นั่งบนไม้กวาดของแม่มด */
+      const plate = inner.querySelector('.fsn-swing rect');
+      const px = +plate.getAttribute('x'), pw = +plate.getAttribute('width');
+      out.push({ d, big: [big.x, big.x + big.width], sub: [sub.x, sub.x + sub.width],
+                 plate: [px, px + pw], txt: inner.querySelector('.fsn-d').textContent });
+      box.remove();
+    });
+    return out;
+  });
+  r.forEach(x => {
+    const pad = 6;      /* เว้นขอบในอย่างน้อยเท่านี้ ไม่ให้ตัวอักษรชนกรอบ */
+    expect(x.big[0], 'บรรทัดวัน (' + x.d + ') ล้นซ้าย: ' + x.txt).toBeGreaterThan(x.plate[0] + pad);
+    expect(x.big[1], 'บรรทัดวัน (' + x.d + ') ล้นขวา: ' + x.txt).toBeLessThan(x.plate[1] - pad);
+    expect(x.sub[0], 'บรรทัดชื่องานล้นซ้าย').toBeGreaterThan(x.plate[0] + pad);
+    expect(x.sub[1], 'บรรทัดชื่องานล้นขวา').toBeLessThan(x.plate[1] - pad);
+  });
+  expect(r[0].txt, 'เหลือ 1 วันต้องบอกว่าพรุ่งนี้ ไม่ใช่ "อีก 1 วัน"').toContain('พรุ่งนี้');
 });
