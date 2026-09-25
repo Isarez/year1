@@ -8,11 +8,33 @@
 (function(){
   const F = window.OwlFestival;
   const want = F ? F.today() : null;
-  const info = want ? F.info(want) : null;
+  /* ⏳ ยังไม่ถึงเทศกาลแต่ใกล้แล้ว — โหลดไฟล์ของเทศกาลนั้นมา **เฉพาะตัวนับถอยหลัง**
+     🔒 ธีมหลักต้องไม่เปลี่ยนอะไรเลย: ไม่บังคับกลางคืน · ไม่เปลี่ยนของลอย · ไม่แปะของประดับ
+        (ตัวนับคือ "ป้ายบอกว่าอีกไม่กี่วันจะมีเทศกาล" ไม่ใช่ตัวเทศกาลเอง) */
+  const near = (!want && F && F.soon) ? F.soon() : null;
+  const want2 = want || (near ? near.id : null);
+  const info = want2 ? F.info(want2) : null;
   let spec = null;
   const ver = () => (window.APP_ASSET_VER || '');
 
   function safe(fn, fb){ try{ const r = fn(); return r === undefined ? fb : r; }catch(e){ if(window.console) console.warn('[app-festival]', e); return fb; } }
+  /* ⏳ โหมดนับถอยหลัง — เรียกเฉพาะ `teaser()` ของไฟล์เทศกาล แล้วจบ */
+  function applySoon(){
+    if(!spec || typeof spec.teaser !== 'function') return;
+    document.body.classList.add('fest-soon', 'fest-soon-' + spec.id);
+    const layer = ensureLayer('fest-app-soon', 'fest-app-soon');
+    safe(() => spec.teaser(layer, near.days));
+  }
+  function ensureLayer(id, cls){
+    let layer = document.getElementById(id);
+    if(!layer){
+      layer = document.createElement('div');
+      layer.id = id; layer.className = cls; layer.setAttribute('aria-hidden', 'true');
+      const bg = document.getElementById('bg-decor');
+      if(bg && bg.parentNode) bg.parentNode.insertBefore(layer, bg.nextSibling); else document.body.appendChild(layer);
+    }
+    return layer;
+  }
   function apply(){
     if(!spec) return;
     document.body.classList.add('fest-on', 'fest-' + spec.id);
@@ -22,25 +44,23 @@
       window.OWL_THEME_NOSAVE = true;
       if(typeof setTheme === 'function' && !(typeof isNightMode === 'function' && isNightMode())) setTheme(true, false);
     }
-    if(typeof spec.decor === 'function'){
-      let layer = document.getElementById('fest-app-decor');
-      if(!layer){
-        layer = document.createElement('div');
-        layer.id = 'fest-app-decor'; layer.className = 'fest-app-decor'; layer.setAttribute('aria-hidden', 'true');
-        const bg = document.getElementById('bg-decor');
-        if(bg && bg.parentNode) bg.parentNode.insertBefore(layer, bg.nextSibling); else document.body.appendChild(layer);
-      }
-      safe(() => spec.decor(layer));
-    }
+    if(typeof spec.decor === 'function') safe(() => spec.decor(ensureLayer('fest-app-decor', 'fest-app-decor')));
   }
   window.OwlAppFest = {
-    register(sp){ if(!sp || sp.id !== want || spec) return false; spec = sp; apply(); return true; },
-    id: () => spec ? spec.id : null,
-    active: () => !!spec,
+    register(sp){
+      if(!sp || sp.id !== want2 || spec) return false;
+      spec = sp;
+      if(near) applySoon(); else apply();
+      return true;
+    },
+    id: () => (spec && !near) ? spec.id : null,      /* ⚠ ช่วงนับถอยหลัง "ยังไม่ใช่เทศกาล" */
+    active: () => !!spec && !near,
+    /* ⏳ ช่วงนับถอยหลัง: {id, days} — หน้าอื่นถามได้ว่าอีกกี่วันจะถึงเทศกาลไหน */
+    soon: () => near ? {id: near.id, days: near.days} : null,
     /* โหมดบ้านถาม: แอปคุมกลางคืนอยู่แล้วหรือยัง (ถ้าใช่ บ้านไม่ต้องล็อก/คืนธีมเอง) */
-    nightLocked: () => !!(spec && spec.night),
+    nightLocked: () => !!(spec && spec.night && !near),
     /* พื้นหลังลอย (js/app-ui.js spawnFloater) — คืน {html, cls?, vars?} หรือ null = ของปกติ */
-    floater: night => spec && typeof spec.floater === 'function' ? safe(() => spec.floater(!!night), null) : null,
+    floater: night => (spec && !near && typeof spec.floater === 'function') ? safe(() => spec.floater(!!night), null) : null,
   };
   if(!info || !info.app) return;
   if(info.css){

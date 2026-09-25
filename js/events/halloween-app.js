@@ -99,9 +99,53 @@
     });
   }
 
+  /* 🪧 ป้ายห้อย "ท้ายไม้กวาด" ของช่วงนับถอยหลัง
+     🔒 **วาดรวมใน SVG เดียวกับแม่มด** — ของเดิมแยกเป็น element ต่างหากแล้วใส่ animation ของตัวเอง
+        ⇒ แกว่งคนละจังหวะกับตัวแม่มดและดูไม่ติดกับไม้กวาด (ผู้ใช้แจ้ง 2026-09-23)
+        อยู่ SVG เดียวกัน = เชือกต่อกับด้ามไม้กวาดจริง และขยับพร้อมกันเสมอโดยไม่ต้องจูนอะไร
+     🎃 ธีม: แผ่นไม้ม่วงเข้มขอบส้มเรืองแสง · ใยแมงมุมมุมซ้าย · ค้างคาวน้อยเกาะขอบขวา ·
+        ฟักทองยิ้มคั่นบรรทัด — ทุกตัวยิ้ม ไม่มีอะไรน่ากลัว (ธีมเด็ก 5 ขวบ)
+     ⚠ ด้ามไม้กวาดใน WITCH คือเส้น `M44 78 168 70` ⇒ เชือกต้องเริ่มจากช่วง x 40-100 บนเส้นนั้น */
+  const TEASER = (d) => '<svg viewBox="0 0 200 182" aria-hidden="true">'
+    + WITCH.replace('<svg viewBox="0 0 200 110" aria-hidden="true">', '<g>').replace(/<\/svg>$/, '</g>')
+    /* กลุ่มป้าย — แกว่งรอบ "จุดผูกบนด้ามไม้กวาด" (คาบเดียวกับตัวแม่มดโยก ⇒ ขยับพร้อมกัน) */
+    + '<g class="fsn-swing">'
+    +   '<path d="M46 79 44 116M64 77 122 114" stroke="#c9b28e" stroke-width="2.6" stroke-linecap="round"/>'
+    +   '<rect x="12" y="112" width="144" height="58" rx="12" fill="#3f2a5a" stroke="#ffb45a" stroke-width="3.6"/>'
+    +   '<rect x="18" y="118" width="132" height="46" rx="8" fill="#5a3d84"/>'
+    +   '<path d="M20 130h128M20 146h128" stroke="#4a3070" stroke-width="1.6" opacity=".5"/>'
+    /* 🕸️ ใยแมงมุมมุมซ้ายบนของป้าย */
+    +   '<g stroke="#e9dcff" stroke-width="1.4" fill="none" opacity=".75">'
+    +     '<path d="M12 112h22M12 112v20M12 112l16 16"/>'
+    +     '<path d="M12 120q8 0 10-8M12 128q16 0 18-16"/></g>'
+    /* 🦇 ค้างคาวน้อยเกาะขอบขวาบน (ยิ้ม ตาโต) */
+    +   '<g transform="translate(140 106)">'
+    +     '<path d="M0 6c-5-2-9-2-14 2 .6-4.4-1.2-7.6-5-9 5.7-1.3 10 .6 14 3.8 1.3-1.9 3.2-3.2 5-3.2z" fill="#5e3d8f"/>'
+    +     '<path d="M0 6c5-2 9-2 14 2-.6-4.4 1.2-7.6 5-9-5.7-1.3-10 .6-14 3.8-1.3-1.9-3.2-3.2-5-3.2z" fill="#5e3d8f"/>'
+    +     '<ellipse cx="0" cy="5" rx="4.4" ry="5" fill="#6b4a8a"/>'
+    +     '<path d="M-3.6 1l1.2-4.4L0-.4zM3.6 1l-1.2-4.4L0-.4z" fill="#6b4a8a"/>'
+    +     '<circle cx="-1.6" cy="4.4" r="1.4" fill="#fff"/><circle cx="1.6" cy="4.4" r="1.4" fill="#fff"/></g>'
+    /* ⚠ เคยมีฟักทองจิ๋วมุมป้ายด้วย — ถอดออกแล้ว มันเบียดท้ายบรรทัด "Welcome to Halloween" เสมอ
+       ไม่ว่าจะย้ายมุมไหน (ป้ายกว้างพอสำหรับข้อความเท่านั้น) · ใยแมงมุม + ค้างคาวพอแล้ว */
+    +   '<text class="fsn-d" x="92" y="137" text-anchor="middle">อีก ' + d + ' วัน!</text>'
+    +   '<text class="fsn-w" x="84" y="157" text-anchor="middle">Welcome to Halloween</text>'
+    + '</g></svg>';
+
   window.OwlAppFest.register({
     id: 'halloween',
     night: true,
+    /* ⏳ ช่วงก่อนเทศกาล (ยังเป็นธีมหลักอยู่) — แม่มดบินข้ามจอลากป้ายนับถอยหลัง
+       🔒 ชิ้นเดียวเท่านั้น · `pointer-events:none` · ธีมหลักไม่เปลี่ยนอะไรเลย
+       🔒 พอถึงวันเริ่มเทศกาล ตัวนับหายไปเอง (ตัวโหลดไม่เรียก teaser แล้ว) แล้วธีมเทศกาลมาแทน */
+    teaser(layer, days){
+      const wrap = document.createElement('span');
+      wrap.className = 'fsn-fly';
+      const inner = document.createElement('span');
+      inner.className = 'fsn-in';
+      inner.innerHTML = TEASER(Math.max(1, days | 0));
+      wrap.appendChild(inner);
+      layer.appendChild(wrap);
+    },
     /* 🦇 กลางคืน: ดาวลอย → ค้างคาวบินข้ามจอ · กลางวัน: ลูกโป่งส้ม/ม่วงหน้าฟักทอง */
     floater(night){
       /* ค้างคาวลอยขึ้นจากขอบล่างแทนดาว (ทางเดียวกับดาว/ลูกโป่งเดิม) · ส่ายซ้ายขวาเบาๆ ระหว่างทาง */

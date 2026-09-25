@@ -138,3 +138,35 @@ body.fest-halloween .question-card > .fd-qbat{width:58px; height:32px; left:-12p
 /* footer: ฟักทองเล็กข้างเครดิต */
 body.fest-halloween footer{position:relative;}
 body.fest-halloween footer > .fd-fpk{position:relative; display:inline-block; width:22px; height:22px; vertical-align:middle;}
+
+/* ================= ⏳ ช่วงนับถอยหลังก่อนเทศกาล (body.fest-soon-halloween) =================
+   🔒 **ยังเป็นธีมหลักอยู่** — ห้ามแตะสี/พื้นหลัง/ของลอยของธีมปกติเด็ดขาด
+      ทุกกฎในบล็อกนี้ครอบด้วย `body.fest-soon-halloween` และแตะเฉพาะชั้น #fest-app-soon
+   🔒 พอถึงวันเริ่มเทศกาล class นี้หายไป (ตัวโหลดไม่เรียก teaser แล้ว) ธีมเทศกาลมาแทนทั้งชุด */
+body.fest-soon-halloween .fest-app-soon{position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden;}
+/* โหมดบ้านมีบรรยากาศของตัวเอง ⇒ ตัวนับของหน้าหลักห้ามติดเข้าไป (กติกาเดียวกับ .fest-app-decor) */
+body.fest-soon-halloween.house-open .fest-app-soon{display:none;}
+/* 🧹 แม่มดบินข้ามจอลากป้าย — ท่าบิน/โยกตัวใช้ชุดเดียวกับแม่มดของธีมเทศกาล ไม่เขียนใหม่
+   🔒 ป้ายอยู่ใน SVG เดียวกับแม่มด ⇒ เชือกติดด้ามไม้กวาดจริงและขยับพร้อมกันเสมอ
+      (ของเดิมแยก element แล้วใส่ animation ของตัวเอง ⇒ แกว่งคนละจังหวะ · ผู้ใช้แจ้ง) */
+body.fest-soon-halloween .fsn-fly{position:absolute; display:block; width:212px; height:193px;
+  top:6vh; left:-260px; opacity:0; animation:festWitch 26s linear 1.5s infinite;}
+body.fest-soon-halloween .fsn-in{display:block; width:100%; height:100%;
+  animation:festWitchBob 1.8s ease-in-out infinite alternate;}
+body.fest-soon-halloween .fsn-in > svg{width:100%; height:100%; display:block; overflow:visible;}
+body.fest-soon-halloween .fsn-fly .fw-trail{animation:festTwinkle 1s ease-in-out infinite alternate;}
+/* 🪧 ป้ายแกว่งรอบ "จุดผูกบนด้ามไม้กวาด" — คาบเท่าการโยกตัวแม่มด (1.8s) จึงขยับไปด้วยกัน
+   ⚠ หน่วงครึ่งจังหวะ (-0.45s) ให้ดูเป็นของห้อยที่แกว่งตามหลัง ไม่ใช่ติดแข็งเป็นชิ้นเดียว */
+body.fest-soon-halloween .fsn-swing{transform-origin:56px 78px;
+  animation:festSignSway 1.8s ease-in-out -.45s infinite alternate;}
+/* ตัวอักษรบนป้ายไม้ — เหลืองอำพันเรืองแสงบนไม้ม่วงเข้ม */
+body.fest-soon-halloween .fsn-d{font-family:inherit; font-size:20px; font-weight:800; fill:#ffe07a;}
+body.fest-soon-halloween .fsn-w{font-family:inherit; font-size:10px; font-weight:700; fill:#fff; letter-spacing:.2px;}
+body.fest-soon-halloween.night-mode .fsn-fly{filter:drop-shadow(0 0 12px rgba(255,214,150,.45));}
+@keyframes festSignSway{from{transform:rotate(-5deg);} to{transform:rotate(5deg);}}
+/* โชว์เฉพาะหน้าเลือกเด็ก (ฟ้าโล่ง) — หน้าหมวด/หน้าทำโจทย์มีตัวหนังสือด้านบน บินผ่านแล้วรก
+   กติกาเดียวกับแม่มดของธีมเทศกาล (เห็นจากภาพจริงตอนทำธีม) */
+body.fest-soon-halloween:not(:has(#child-select-view:not([hidden]))) .fsn-fly{display:none;}
+@media (max-width:560px){
+  body.fest-soon-halloween .fsn-fly{width:170px; height:155px;}
+}
