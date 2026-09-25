@@ -904,3 +904,39 @@ test('FS32: หน้าแลกของ — ป้ายบอกสถาน
   expect(r.cardH - r.bodyH, 'กล่องต้องพอดีเนื้อหา ไม่เหลือที่ว่างก้อนใหญ่').toBeLessThan(80);
   expect(errs).toEqual([]);
 });
+
+/* 🔒 FS33 — งานของเทศกาลต้องรับจาก "คนของเทศกาล" เท่านั้น (ผู้ใช้สั่ง 2026-09-23)
+   เดิม `festvisit` อยู่ในพูลพื้นฐานที่ทุกคนแจกได้ ⇒ ชาวบ้านทั่วเมืองและกระดานเควสต์
+   ก็สุ่มแจกงานขอขนมได้ เด็กเลยไม่รู้ว่าต้องไปหาใคร */
+test('FS33: งานขอขนมตามบ้าน — รับได้จากแม่มดกับน้องแคนดี้เท่านั้น', async ({ page }) => {
+  const errs = await house(page, '?fest=halloween');
+  const r = await page.evaluate(() => {
+    const q = window.HouseQuests;
+    const ids = q.questableIds();
+    /* กวาดทุกคนในเมือง × ทุกระดับชั้น — พูลของใครก็ตามที่ไม่ใช่คนของเทศกาล ห้ามมี festvisit */
+    const grades = ['prep-p1', 'p1', 'p2', 'p3', 'p4', 'p5', 'p6'];
+    const g0 = activeChild.grade;
+    const leak = [];
+    ids.forEach(id => {
+      const d = window.__houseDbg.npcDef(id);
+      if (d && d.mech === 'festvisit') return;          /* คนของเทศกาล — ต้องแจกได้ */
+      grades.forEach(g => {
+        activeChild.grade = g;
+        const sp = q.specForNpc(id);
+        if (sp && sp.mech === 'festvisit') leak.push(id + '@' + g);
+      });
+    });
+    activeChild.grade = g0;
+    /* กระดานเควสต์ก็ต้องไม่มี */
+    const board = q.daySummary().items.filter(x => x.src === 'board' && x.mech === 'festvisit').length;
+    const fest = ids.filter(id => {
+      const d = window.__houseDbg.npcDef(id);
+      return d && d.mech === 'festvisit';
+    });
+    return { leak: leak.slice(0, 5), n: leak.length, board, fest };
+  });
+  expect(r.n, 'ชาวบ้านทั่วเมืองห้ามแจกงานเทศกาล: ' + r.leak.join(', ')).toBe(0);
+  expect(r.board, 'กระดานเควสต์ก็ห้ามแจกงานเทศกาล').toBe(0);
+  expect(r.fest.sort(), 'คนของเทศกาลต้องยังแจกได้ตามเดิม').toEqual(['fest-kid', 'fest-witch']);
+  expect(errs).toEqual([]);
+});

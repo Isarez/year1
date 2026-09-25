@@ -390,7 +390,10 @@ const FAM_BASE   = { A:6, B:8, C:7, board:8, family:10 };
       if(lab) return lab.filter(m => mechOk(m));
       const out = [];
       const add = m => { if(MECHS[m] && out.indexOf(m) < 0 && mechOk(m)) out.push(m); };
-      ['quiz', 'count', 'deliver', 'festvisit'].forEach(add);   /* พื้นฐานที่ทุกคนแจกได้ (festvisit เฉพาะช่วงเทศกาล) */
+      /* 🔒 `festvisit` **ไม่อยู่ในพูลพื้นฐาน** (ผู้ใช้สั่ง 2026-09-23) — งานของเทศกาลต้องรับจาก
+         คนของเทศกาลเท่านั้น (แม่มดใจดี · น้องแคนดี้) ซึ่งได้มาทางธง `mech` ใน def ข้างบน
+         ⇒ ชาวบ้านทั่วเมืองและกระดานเควสต์จะไม่แจกงานนี้อีก เด็กจะได้รู้ว่าต้องไปหาใคร */
+      ['quiz', 'count', 'deliver'].forEach(add);                 /* พื้นฐานที่ทุกคนแจกได้ */
       bonusMechsFor(npcId).forEach(add);           /* งานที่เข้ากับร้าน/อาชีพของคนนี้ (เฟส 7) */
       ENGINE_MECHS.forEach(add);                   /* เกมที่ยืม engine หน้าหลัก (เฟส 5) */
       return out;
