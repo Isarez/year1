@@ -153,3 +153,32 @@ test('CD6: ปฏิทิน — นับวันถูกต้อง · โ
   expect(r.soonEdge, 'วันเริ่มเทศกาลพอดี = ไม่ใช่ช่วงนับถอยหลังแล้ว').toBeNull();
   expect(r.teaser, 'ฮาโลวีนตั้งกรอบนับถอยหลังไว้').toBeGreaterThan(0);
 });
+
+/* 🔝 CD7 — ชั้นซ้อนของตัวนับ (ผู้ใช้สั่ง 2026-09-23)
+   "เอา element countdown มาไว้หน้าสุดไม่โดน object อื่นทับ และขยับแม่มดลงต่ำกว่าแถบ bar ด้านบน"
+   🔒 หน้าเนื้อหา (การ์ด/ปุ่ม) แต่ **ต่ำกว่าแถบบนและ modal ทุกตัว** — มันเป็นของประดับ ห้ามบังของที่ต้องกด */
+test('CD7: ตัวนับอยู่หน้าเนื้อหา · ต่ำกว่าแถบบน/กล่องข้อความ · เริ่มใต้แถบบน · ยังกดทะลุได้', async ({ page }) => {
+  await openApp(page, '?fest=soon:halloween');
+  const r = await page.evaluate(() => {
+    const layer = document.getElementById('fest-app-soon');
+    const fly = document.querySelector('.fsn-fly');
+    const head = document.querySelector('.app-header');
+    const z = n => { const v = parseInt(getComputedStyle(n).zIndex, 10); return isNaN(v) ? 0 : v; };
+    /* จุดกึ่งกลางการ์ดชื่อเด็ก — ต้องแตะโดนการ์ด ไม่ใช่โดนแม่มด */
+    const card = document.querySelector('#child-select-view .child-card');
+    const cr = card.getBoundingClientRect();
+    const hit = document.elementFromPoint(cr.left + cr.width / 2, cr.top + cr.height / 2);
+    return {
+      zLayer: z(layer), zHead: z(head),
+      flyTop: Math.round(fly.getBoundingClientRect().top),
+      headBottom: Math.round(head.getBoundingClientRect().bottom),
+      hitsCard: !!(hit && hit.closest('.child-card')),
+      layerPE: getComputedStyle(layer).pointerEvents,
+    };
+  });
+  expect(r.zLayer, 'ต้องอยู่หน้าเนื้อหาหน้า (z-index > 0)').toBeGreaterThan(0);
+  expect(r.zLayer, 'แต่ต้องต่ำกว่าแถบบน').toBeLessThan(r.zHead);
+  expect(r.flyTop, 'แม่มดต้องเริ่มต่ำกว่าขอบล่างของแถบบน').toBeGreaterThanOrEqual(r.headBottom);
+  expect(r.layerPE, 'ทั้งชั้นต้องกดทะลุได้').toBe('none');
+  expect(r.hitsCard, 'แตะกลางการ์ดชื่อเด็กต้องโดนการ์ด ไม่ใช่โดนของประดับ').toBe(true);
+});
