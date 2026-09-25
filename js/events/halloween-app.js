@@ -142,8 +142,13 @@
        🔒 ชิ้นเดียวเท่านั้น · `pointer-events:none` · ธีมหลักไม่เปลี่ยนอะไรเลย
        🔒 พอถึงวันเริ่มเทศกาล ตัวนับหายไปเอง (ตัวโหลดไม่เรียก teaser แล้ว) แล้วธีมเทศกาลมาแทน */
     teaser(layer, days){
-      /* 🧪 ทางให้ชุดเทสวาดป้ายด้วยจำนวนวันอื่นเพื่อวัดว่าข้อความล้นกรอบไหม (อ่านอย่างเดียว) */
-      window.__festTeaser = (host, d) => { host.innerHTML = TEASER(Math.max(1, d | 0)); };
+      /* 🧪 ทางให้ชุดเทสวาดป้ายด้วยจำนวนวันอื่น เพื่อวัดว่าข้อความล้นกรอบไหม (อ่านอย่างเดียว)
+         🔒 **เปิดเฉพาะเครื่องพัฒนา** — กติกาเดียวกับ `DEV_API_ENABLED` ของโหมดบ้าน:
+            เครื่องมือเทสห้ามหลุดขึ้น production (บทเรียน v3.2.3/v3.2.4)
+         ⚠ ต้องคำนวณจาก `location.hostname` เอง **ห้ามอ่านจาก `window.*`** — ไฟล์นี้โหลดทีหลัง
+            เด็กตั้งค่าดักไว้ก่อนได้ · `location.hostname` เขียนทับไม่ได้ */
+      if(/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol === 'file:')
+        window.__festTeaser = (host, d) => { host.innerHTML = TEASER(Math.max(1, d | 0)); };
       const wrap = document.createElement('span');
       wrap.className = 'fsn-fly';
       const inner = document.createElement('span');

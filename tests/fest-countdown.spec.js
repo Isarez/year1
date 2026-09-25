@@ -223,3 +223,36 @@ test('CD8: ข้อความบนป้ายต้องอยู่ใน
   });
   expect(r[0].txt, 'เหลือ 1 วันต้องบอกว่าพรุ่งนี้ ไม่ใช่ "อีก 1 วัน"').toContain('พรุ่งนี้');
 });
+
+/* 🔒 CD9 — เครื่องมือเทสของตัวนับห้ามหลุดขึ้น production (บทเรียน v3.2.3/v3.2.4)
+   ยิงจาก hostname จริง 2 ฝั่งด้วย page.route() ⇒ `location.hostname` เป็นของจริง ไม่ใช่การ mock */
+test('CD9: hook สำหรับเทสของป้ายนับถอยหลัง ต้องไม่มีบน production', async ({ page }) => {
+  const fs = require('fs'), path = require('path');
+  const ROOT = path.join(__dirname, '..');
+  const MIME = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css',
+                 '.svg':'image/svg+xml', '.png':'image/png', '.json':'application/json' };
+  await page.route('https://owlkids.net/**', route => {
+    const u = new URL(route.request().url());
+    const rel = decodeURIComponent(u.pathname).replace(/^\/+/, '') || 'index.html';
+    const file = path.join(ROOT, rel);
+    if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory())
+      return route.fulfill({ status: 404, body: 'not found' });
+    route.fulfill({ body: fs.readFileSync(file),
+                    contentType: MIME[path.extname(file)] || 'application/octet-stream' });
+  });
+  await page.addInitScript(c => {
+    localStorage.setItem('p1quiz_children', JSON.stringify([c]));
+    localStorage.setItem('p1quiz_music', 'off');
+  }, CHILD);
+  await page.goto('https://owlkids.net/index.html');
+  await page.waitForFunction(() => typeof CATS !== 'undefined' && !!window.OwlAppFest, null, { timeout: 30000 });
+  await page.waitForTimeout(800);
+  const r = await page.evaluate(() => ({
+    host: location.hostname,
+    hook: typeof window.__festTeaser,
+    /* ?fest= บังคับอะไรไม่ได้บน production — ตัวนับต้องมาจากวันจริงเท่านั้น */
+    forced: (() => { try { return window.OwlFestival.today('force-check') === undefined; } catch (e) { return 'err'; } })(),
+  }));
+  expect(r.host, 'ต้องยิงจาก hostname จริง').toBe('owlkids.net');
+  expect(r.hook, 'hook สำหรับเทสต้องไม่มีบน production').toBe('undefined');
+});
