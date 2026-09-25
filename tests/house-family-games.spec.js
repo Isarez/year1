@@ -577,7 +577,10 @@ test('เควสต์เดิน: รับงานแล้วการ์
 
   await page.locator('#hqz-stage .hqz-yes').click();
   await expect(page.locator('#house-qz')).toBeHidden();          /* การ์ดต้องปิด ไม่งั้นเดินไม่ได้ */
-  expect(await page.evaluate(() => window.__houseDbg.walkQuest())).toEqual({ target: 'market', idx: 0 });
+  /* ⚠ `toMatchObject` ไม่ใช่ `toEqual` — `walkQuest()` เป็น API ของชุดเทสที่ถูกเติมฟิลด์ใหม่ได้
+     (เพิ่ม toNpc/need มาตอนทำเทสป้ายเหนือหัวเทศกาล) เทียบตรงเป๊ะแล้วจะแดงทุกครั้งที่มีคนเติมฟิลด์
+     ⇒ ตรวจเฉพาะสิ่งที่ข้อนี้สนใจจริง: ปลายทางกับข้อที่ค้างอยู่ */
+  expect(await page.evaluate(() => window.__houseDbg.walkQuest())).toMatchObject({ target: 'market', idx: 0 });
   expect(errors).toEqual([]);
 });
 
@@ -619,7 +622,7 @@ test('เควสต์กินข้าวพร้อมหน้า: นั
   await expect(page.locator('#house-qz')).toBeVisible();
   await page.locator('#hqz-stage .hqz-yes').click();
   await expect(page.locator('#house-qz')).toBeHidden();
-  expect(await page.evaluate(() => window.__houseDbg.walkQuest())).toEqual({ target: 'table', idx: 0 });
+  expect(await page.evaluate(() => window.__houseDbg.walkQuest())).toMatchObject({ target: 'table', idx: 0 });
 
   expect(await page.evaluate(() => window.__houseDbg.sitIndoor()), 'บ้านต้องมีที่นั่งให้ไปนั่ง').toBe(true);
   await expect(page.locator('.hqz-stars')).toBeVisible({ timeout: 20000 });
