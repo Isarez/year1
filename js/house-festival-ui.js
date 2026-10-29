@@ -153,11 +153,14 @@
     /* 🔒 popup ต้อนรับ/รายละเอียดเป็น carousel ⇒ **สูงคงที่ทุกหน้า** (ผู้ใช้สั่ง · เทส FS20)
        แต่หน้าแลกของไม่ใช่ carousel ⇒ สูงตามจำนวนของจริง ไม่งั้นเหลือที่ว่างครึ่งล่าง */
     const card = m.querySelector('.hfe-card'), body = $('hfe-body');
-    if(card) card.classList.toggle('hfe-card-fit', !!body && /hfe-exchange/.test(body.className));
+    if(card) card.classList.toggle('hfe-card-fit', !!body && /hfe-exchange|hfe-fit/.test(body.className));
     m.hidden = false;
     document.body.classList.add('hfe-open');
   }
-  function close(){ const m = $('hfe-modal'); if(m) m.hidden = true; document.body.classList.remove('hfe-open'); }
+  function close(){
+    if(prevSlot) hidePrev();              /* 🪷 กรอบพรีวิว 3D ของหน้าประดิษฐ์ต้องปิดตามการ์ดเสมอ */
+    const m = $('hfe-modal'); if(m) m.hidden = true; document.body.classList.remove('hfe-open');
+  }
   const isOpen = () => { const m = $('hfe-modal'); return !!m && !m.hidden; };
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if(cls) e.className = cls; if(txt != null) e.textContent = txt; return e; };
 
@@ -170,6 +173,8 @@
     const [fm, fd] = f.from.split('-').map(Number), [tm, td] = f.to.split('-').map(Number);
     const now = new Date(), cur = (now.getMonth() + 1) * 100 + now.getDate();
     let y = now.getFullYear(); if(fm * 100 + fd > tm * 100 + td && cur <= tm * 100 + td) y--;
+    /* 🌕 ปฏิทินบอกปีของรอบนี้มาเอง (เทศกาลรายปี เช่น ลอยกระทง) ⇒ เชื่อค่านั้น ไม่ต้องเดาจากวันนี้ */
+    if(typeof f.year === 'number') y = f.year;
     const ty = (fm * 100 + fd > tm * 100 + td) ? y + 1 : y;
     return 'เล่นและแลกของได้ตั้งแต่วันที่ ' + fd + ' ' + TH_MON[fm - 1] + (ty !== y ? ' ' + (y + 543) : '')
          + ' – ' + td + ' ' + TH_MON[tm - 1] + ' ' + (ty + 543);
@@ -379,16 +384,392 @@
   }
   function toast(ic, msg){ if(typeof showToast === 'function') showToast(ic, msg); }
 
+  /* ================= ⑤ กิจกรรมประดิษฐ์ของเทศกาล (`craft` · ข้อ 59 — ลอยกระทง = ทำกระทงแล้วไปลอย) =================
+     ทำตามขั้นที่ไฟล์เทศกาลกำหนด → ถือของเดินไป "จุดปล่อย" (ท่าน้ำ) → ถึงแล้วปล่อยลงน้ำจริง (ลอยไหลไป)
+     → ได้ของแบบเดียวกันเป็นของตกแต่งถาวร (`item(ch)` = id เฟอร์นิเจอร์ในไฟล์หลัก) + เงินเทศกาลโบนัส
+     🔑 ไฟล์นี้ไม่รู้จักกระทงเลย — ชื่อขั้น/ตัวเลือก/ไอคอน/ข้อความ/จุดปล่อยมาจาก `craft:{…}` ในไฟล์เทศกาล
+     🔒 state = house save `festCraft:{<id เทศกาล>:{day, n, carry, made:[]}}` (ย้ายเครื่องได้ · แยกตามเทศกาล)
+     🔒 วันละ `daily` ชิ้น (ผู้ใช้สั่ง: ฟรีวันละ 1) · ถืออยู่ = ยังทำชิ้นใหม่ไม่ได้ (ต้องไปปล่อยก่อน)
+     🔒 **ห้ามทำของหาย**: ถือค้างอยู่แล้วเทศกาลจบ ⇒ เข้าเมืองครั้งถัดไปได้ของที่ระลึกให้เอง (ดู settleOrphans)
+     🔒 ไม่มีถูก/ผิด ไม่มีจับเวลา (กติกาเหล็กข้อ 2) — ทุกตัวเลือกได้ของสวยเหมือนกันหมด */
+  const W = () => window.HouseWorld;
+  const craftCfg = () => { const c = get('craft', null); return (c && Array.isArray(c.steps) && typeof c.item === 'function') ? c : null; };
+  let crCache = null;                       /* สถานะวันนี้ (แคช — ป้ายเหนือหัวถามทุกเฟรม) */
+  function crLoad(){
+    const k = K(), id = EV() && EV().id();
+    if(!k || !id) return null;
+    const all = (k.load().festCraft) || {};
+    const st = Object.assign({day:'', n:0, carry:null, made:[]}, all[id] || {});
+    if(st.day !== k.dayKey()){ st.day = k.dayKey(); st.n = 0; }
+    return (crCache = st);
+  }
+  function crSave(st){
+    const k = K(), id = EV() && EV().id(); if(!k || !id) return;
+    const all = Object.assign({}, k.load().festCraft || {});
+    /* `made` เก็บแบบไม่ซ้ำ — แผงตกแต่งบ้านอ่านลิสต์นี้ตัดสินว่าโชว์กระทงแบบไหน ห้ามตัดแบบเก่าทิ้ง */
+    all[id] = {day: st.day, n: st.n | 0, carry: st.carry || null, made: Array.from(new Set(st.made || [])).slice(-60)};
+    k.save({festCraft: all});
+    crCache = st;
+  }
+  const crState = () => crCache || crLoad();
+  function craftReady(){
+    const c = craftCfg(); if(!c || !active()) return false;
+    const st = crState(); if(!st) return false;
+    return !st.carry && st.n < Math.max(1, c.daily | 0);
+  }
+  function craftAct(){
+    const c = craftCfg(); if(!c || !active()) return null;
+    const st = crState() || {};
+    return {label: c.title || 'ประดิษฐ์ของ', svg: safeSvg(c.icon),
+            desc: st.carry ? (c.busyDesc || '') : (craftReady() ? (c.desc || '') : (c.doneDesc || ''))};
+  }
+  /* ---------- กรอบพรีวิว 3D วางทับช่องในการ์ด (ใช้กรอบเดียวกับร้าน — ห้ามเปิด WebGL context ใหม่) ---------- */
+  let prevSlot = null, prevRaf = 0;
+  /* ⚠ ตามช่องทุกเฟรม (การ์ดเลื่อนขึ้นตอนเปิด/เลื่อนดูในกล่องได้) · ช่องโดนตัดขอบกล่อง = ซ่อนกรอบไว้ก่อน
+     ไม่งั้นกรอบ 3D ลอยทับปุ่ม/ข้อความที่อยู่นอกช่อง */
+  function placePrev(){
+    const card = $('house-prev-card');
+    if(!card || !prevSlot || !prevSlot.isConnected) return;
+    const r = prevSlot.getBoundingClientRect();
+    const box = prevSlot.closest('.hfe-card');
+    const b = box ? box.getBoundingClientRect() : null;
+    const inside = !b || (r.top >= b.top - 1 && r.bottom <= b.bottom + 1);
+    Object.assign(card.style, {left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px',
+                               right: 'auto', transform: 'none', zIndex: '97', visibility: inside ? '' : 'hidden'});
+  }
+  function prevLoop(){
+    prevRaf = 0;
+    if(!prevSlot) return;
+    placePrev();
+    prevRaf = requestAnimationFrame(prevLoop);
+  }
+  function showPrev(g, slot){
+    prevSlot = slot;
+    if(!g){ hidePrev(); return; }
+    const c = craftCfg() || {};
+    if(K().preview(g, c.preview || null)){ placePrev(); if(!prevRaf) prevRaf = requestAnimationFrame(prevLoop); }
+  }
+  function hidePrev(){
+    prevSlot = null;
+    if(prevRaf){ cancelAnimationFrame(prevRaf); prevRaf = 0; }
+    if(K() && K().preview) K().preview(null);
+    const card = $('house-prev-card');
+    if(card) ['left', 'top', 'width', 'height', 'right', 'transform', 'zIndex', 'visibility'].forEach(p => { card.style[p] = ''; });
+  }
+
+  let crCh = null, crStep = 0, crTaps = null;
+  function openCraft(){
+    const c = craftCfg(); if(!c || !active() || !ensureDom()) return;
+    const st = crLoad();
+    if(st && st.carry){ craftBusyCard(c); return; }
+    if(!craftReady()){ craftDoneCard(c, st); return; }
+    crCh = {}; crStep = 0; crTaps = null;
+    craftStepCard(c);
+  }
+  function craftHead(body, c, kicker){
+    const hd = el('div', 'hfe-dhead');
+    const bg = el('div', 'hfe-dhead-bg'); bg.innerHTML = safeSvg((get('welcome', {}) || {}).scene);
+    hd.appendChild(bg);
+    if(kicker) hd.appendChild(el('div', 'hfe-kicker', kicker));
+    hd.appendChild(el('h2', 'hfe-title', c.title || ''));
+    body.appendChild(hd);
+  }
+  /* ค่าของขั้นที่ยังไม่ได้เลือก = ตัวเลือกแรก (พรีวิวต้องวาดได้ตั้งแต่ขั้นแรก) */
+  function chFull(c){
+    const ch = Object.assign({}, crCh);
+    c.steps.forEach(s=>{ if(s.opts && ch[s.key] == null) ch[s.key] = s.opts[0].id; });
+    return ch;
+  }
+  function craftStepCard(c){
+    const body = $('hfe-body'); body.innerHTML = '';
+    body.className = 'hfe-body hfe-details hfe-craft';
+    const S = c.steps[crStep];
+    craftHead(body, c, 'ขั้นที่ ' + (crStep + 1) + '/' + c.steps.length);
+    body.appendChild(el('p', 'hfe-sub hfe-cr-q', S.title || ''));
+    if(S.hint) body.appendChild(el('p', 'hfe-cr-hint', S.hint));
+    const wrap = el('div', 'hfe-cr-wrap');
+    const slot = el('div', 'hfe-cr-prev');
+    wrap.appendChild(slot);
+    const opts = el('div', 'hfe-cr-opts');
+    const done = () => S.taps ? S.taps.every(t => (crTaps[t.id] | 0) >= t.n) : crCh[S.key] != null;
+    const stage = () => crCh[S.key] != null ? crStep : crStep - 1;
+    /* ขั้นแตะ (ธูปเทียน) ส่งจำนวนที่แตะแล้วไปด้วย ⇒ แตะ 1 ขึ้น 1 ทันที ไม่ต้องรอแตะครบ (ผู้ใช้สั่ง 2026-10-28) */
+    const redraw = () => {
+      const g = K().buildFurn(c.item(chFull(c)), S.taps ? {stage: crStep, taps: Object.assign({}, crTaps)}
+                                                        : {stage: Math.max(0, stage())});
+      showPrev(g, slot);
+      next.disabled = !done();
+      next.classList.toggle('hfe-cr-wait', !done());
+    };
+    if(S.taps){
+      /* ขั้น "แตะให้ครบจำนวน" (ปักเทียน 1 · ธูป 3) — ได้ฝึกนับ · แตะเกินไม่เป็นไร ไม่มีผิด */
+      if(!crTaps) crTaps = {};
+      S.taps.forEach(t=>{
+        const b = el('button', 'hfe-cr-opt hfe-cr-tap'); b.type = 'button';
+        const ic = el('span', 'hfe-cr-ic'); ic.innerHTML = safeSvg(t.icon); b.appendChild(ic);
+        const nm = el('span', 'hfe-cr-n', ''); b.appendChild(nm);
+        const dots = el('span', 'hfe-cr-dots'); b.appendChild(dots);
+        const paint = () => {
+          const k = Math.min(t.n, crTaps[t.id] | 0);
+          nm.textContent = t.name + ' ' + k + '/' + t.n;
+          dots.innerHTML = '';
+          for(let i = 0; i < t.n; i++) dots.appendChild(el('i', i < k ? 'on' : ''));
+          b.classList.toggle('hfe-cr-ok', k >= t.n);
+        };
+        paint();
+        b.onclick = ()=>{ click(); crTaps[t.id] = Math.min(t.n, (crTaps[t.id] | 0) + 1); paint(); redraw(); };
+        opts.appendChild(b);
+      });
+    }else{
+      S.opts.forEach(o=>{
+        const b = el('button', 'hfe-cr-opt' + (crCh[S.key] === o.id ? ' on' : '')); b.type = 'button';
+        const ic = el('span', 'hfe-cr-ic'); ic.innerHTML = safeSvg(o.icon); b.appendChild(ic);
+        b.appendChild(el('span', 'hfe-cr-n', o.name || ''));
+        b.onclick = ()=>{ click(); crCh[S.key] = o.id;
+          opts.querySelectorAll('.hfe-cr-opt').forEach(x => x.classList.toggle('on', x === b)); redraw(); };
+        opts.appendChild(b);
+      });
+    }
+    wrap.appendChild(opts);
+    body.appendChild(wrap);
+    const nav = el('div', 'hfe-nav');
+    const prev = el('button', 'hfe-arrow', '‹'); prev.type = 'button';
+    prev.setAttribute('aria-label', crStep === 0 ? 'ปิด' : 'ขั้นก่อน');
+    prev.onclick = ()=>{ click(); if(crStep === 0){ closeCraft(); return; } crStep--; crTaps = null; craftStepCard(c); };
+    const dots = el('div', 'hfe-dots');
+    c.steps.forEach((_, j)=> dots.appendChild(el('span', 'hfe-dot' + (j === crStep ? ' on' : ''))));
+    const last = crStep === c.steps.length - 1;
+    const next = el('button', 'hfe-arrow hfe-next', last ? (c.finish || 'เสร็จแล้ว!') : 'ถัดไป ›'); next.type = 'button';
+    next.onclick = ()=>{
+      if(!done()){ toast('👆', S.taps ? (S.hint || 'แตะให้ครบก่อนนะ') : 'เลือกก่อน 1 อย่างนะ'); return; }
+      click();
+      if(last){ craftFinish(c); return; }
+      crStep++; crTaps = null; craftStepCard(c);
+    };
+    nav.appendChild(prev); nav.appendChild(dots); nav.appendChild(next);
+    body.appendChild(nav);
+    open();
+    redraw();
+  }
+  function closeCraft(){ hidePrev(); close(); }
+  /* ทำเสร็จ ⇒ "ถือ" ไว้ + ชี้ทางไปจุดปล่อยที่ใกล้ที่สุด (วัดด้วยเส้นทางเดินจริง ไม่ใช่เส้นตรง) */
+  function nearestSpot(c){
+    const w = W(); if(!w) return null;
+    const me = w.tile();
+    let best = null, bd = Infinity;
+    (c.spots || []).forEach(s=>{
+      const d = w.pathLen(me, {x: s.x, z: s.z});
+      if(d >= 0 && d < bd){ bd = d; best = s; }
+    });
+    return best || (c.spots || [])[0] || null;
+  }
+  function craftFinish(c){
+    const ch = chFull(c), id = c.item(ch);
+    const st = crLoad();
+    st.carry = {id, ch};
+    crSave(st);
+    hidePrev();
+    craftCarryStart(c);
+    const body = $('hfe-body'); body.innerHTML = '';
+    body.className = 'hfe-body hfe-details hfe-craft hfe-fit';
+    craftHead(body, c, '');
+    const sl = el('div', 'hfe-cr-prev hfe-cr-big'); body.appendChild(sl);
+    const T2 = c.text || {};
+    body.appendChild(el('p', 'hfe-text', T2.made || 'เสร็จแล้ว! ถือไปที่จุดที่มีลูกศรชี้ได้เลย'));
+    const row = el('div', 'hfe-btns');
+    const go = el('button', 'hpl-btn hfe-go', T2.goBtn || 'พาไปเลย'); go.type = 'button';
+    go.onclick = ()=>{ click(); closeCraft(); craftWalk(c); };
+    const self = el('button', 'hfe-later', T2.selfBtn || 'เดินไปเอง'); self.type = 'button';
+    self.onclick = ()=>{ click(); closeCraft(); };
+    row.appendChild(go); row.appendChild(self); body.appendChild(row);
+    open();
+    showPrev(K().buildFurn(id), sl);
+  }
+  function craftBusyCard(c){
+    const body = $('hfe-body'); body.innerHTML = '';
+    body.className = 'hfe-body hfe-details hfe-craft hfe-fit';
+    craftHead(body, c, '');
+    const T2 = c.text || {};
+    body.appendChild(el('p', 'hfe-text', T2.busy || 'หนูถืออยู่นะ ไปที่จุดที่ลูกศรชี้ได้เลย'));
+    const row = el('div', 'hfe-btns');
+    const go = el('button', 'hpl-btn hfe-go', T2.goBtn || 'พาไปเลย'); go.type = 'button';
+    go.onclick = ()=>{ click(); close(); if(!crWatch) craftCarryStart(c); craftWalk(c); };
+    row.appendChild(go); body.appendChild(row);
+    open();
+  }
+  function craftDoneCard(c, st){
+    const body = $('hfe-body'); body.innerHTML = '';
+    body.className = 'hfe-body hfe-details hfe-craft hfe-fit';
+    craftHead(body, c, '');
+    const T2 = c.text || {};
+    body.appendChild(el('p', 'hfe-text', T2.done || 'วันนี้ทำครบแล้ว พรุ่งนี้มาใหม่นะ'));
+    const mine = Array.from(new Set((st && st.made) || []));
+    if(mine.length){
+      body.appendChild(el('p', 'hfe-sub', (T2.gallery || 'ของที่หนูทำแล้ว') + ' ' + mine.length + ' ชิ้น'));
+      const g = el('div', 'hfe-grid');
+      const items = K().furnItems();
+      mine.forEach(id=>{ const it = items.filter(f => f.id === id)[0]; if(!it) return;
+        const cell = el('div', 'hfe-cell'); const ic = el('span', 'hfe-cell-ic'); ic.innerHTML = IC('furn-' + id);
+        cell.appendChild(ic); cell.appendChild(el('span', 'hfe-cell-n', it.name)); g.appendChild(cell); });
+      body.appendChild(g);
+    }
+    const row = el('div', 'hfe-btns');
+    const ok = el('button', 'hpl-btn hfe-go', 'ตกลง'); ok.type = 'button';
+    ok.onclick = ()=>{ click(); close(); };
+    row.appendChild(ok); body.appendChild(row);
+    open();
+  }
+  /* ---------- ถือของเดินไป → ถึงจุดปล่อยแล้วปล่อยเอง ---------- */
+  let crWatch = null, crBusy = false;
+  function craftCarryStart(c){
+    const st = crState(); if(!st || !st.carry || !W()) return;
+    const id = st.carry.id;
+    K().carry(() => K().buildFurn(id));
+    const s = nearestSpot(c);
+    if(s) W().guideTo({x: s.x, z: s.z});
+    clearInterval(crWatch);
+    crWatch = setInterval(()=>craftTick(c), 300);
+  }
+  function craftWalk(c){
+    const s = nearestSpot(c), w = W(); if(!s || !w) return;
+    if(w.scene() === 'in'){ w.goOutside(); toast('🚪', 'ออกจากบ้านก่อน แล้วค่อยเดินไปท่าน้ำนะ'); return; }
+    w.walkTo(s.x, s.z);
+  }
+  function craftTick(c){
+    const w = W(), st = crState();
+    if(!w || !st || !st.carry){ clearInterval(crWatch); crWatch = null; return; }
+    if(crBusy || w.scene() !== 'out' || !K().ready() || isOpen()) return;
+    const me = w.tile();
+    const s = (c.spots || []).filter(p => Math.abs(p.x - me.x) <= 1 && Math.abs(p.z - me.z) <= 1)[0];
+    if(s) craftRelease(c, s);
+  }
+  function craftRelease(c, spot){
+    const w = W(), k = K(), st = crState();
+    if(!st || !st.carry) return;
+    crBusy = true;
+    clearInterval(crWatch); crWatch = null;
+    const id = st.carry.id;
+    w.guideTo(null);
+    w.faceTo(spot.wx, spot.wz);
+    w.pose(c.pose || 'plant', 1400);
+    setTimeout(()=>{
+      k.carry(null);
+      /* ของที่ปล่อยลงน้ำ = โมเดลเดียวกับของที่ได้เก็บ · merge ก่อนลอย (ลด draw call) */
+      const g = k.buildFurn(id);
+      if(g){
+        k.merge(g);
+        const sc = c.floatScale || 1.25;
+        g.scale.setScalar(sc);
+        g.position.set(w.wx(spot.wx), k.waterY() + .02, w.wz(spot.wz));
+        w.spawn(g);
+        drift(g, spot, sc);
+      }
+      /* ให้ของ + โบนัส (ของที่ระลึกได้ครั้งละ 1 ชิ้นเสมอ ไม่ติดเพดาน) */
+      const S2 = window.HouseShop;
+      if(S2 && S2.grantFree) S2.grantFree(id);
+      const bonus = c.bonus | 0;
+      if(bonus && k.wallet()) k.addCur(bonus);
+      st.n = (st.n | 0) + 1; st.carry = null; st.made = (st.made || []).concat([id]);
+      crSave(st);
+      if(typeof playCorrect === 'function') playCorrect();
+      setTimeout(()=>{ crBusy = false; craftResult(c, id, bonus); }, 1500);
+    }, 700);
+  }
+  /* ลอยไหลไปตามทิศของจุดนั้น (`flow:[dx,dz]` ช่อง/วินาที) เฉพาะบนผิวน้ำ — ชนฝั่งแล้วลอยวนอยู่กับที่
+     ⚠ ใช้นาฬิกาจริง (performance.now) ไม่ใช่ dt ของลูปวาด (เครื่องช้าเวลาในเกมเดินช้ากว่าจริงหลายเท่า)
+     หายไปเองหลัง ~24 วิ (ย่อลงก่อนหาย ไม่หายวับ) · ออกจากเมืองระหว่างลอย = หายไปพร้อมฉาก */
+  function drift(g, spot, sc){
+    const w = W(), t0 = performance.now(), LIFE = 24000;
+    const fl = spot.flow || [0, 0];
+    const bx = g.position.x, bz = g.position.z;
+    let px = 0, pz = 0, last = t0;
+    const step = ()=>{
+      if(!g.parent){ return; }
+      const now = performance.now(), dt = Math.min(.1, (now - last) / 1000), age = now - t0;
+      last = now;
+      const nx = px + fl[0] * dt * .35, nz = pz + fl[1] * dt * .35;
+      const tx = Math.round(spot.wx + nx), tz = Math.round(spot.wz + nz);
+      if(w.isWater(tx, tz)){ px = nx; pz = nz; }
+      const s = age / 1000;
+      g.position.x = bx + px + Math.sin(s * .9) * .08;
+      g.position.z = bz + pz + Math.cos(s * .7) * .08;
+      g.position.y = K().waterY() + .02 + Math.sin(s * 2.1) * .025;
+      g.rotation.y = s * .25;
+      if(age > LIFE - 2500) g.scale.setScalar(sc * Math.max(.01, (LIFE - age) / 2500));
+      if(age >= LIFE){ w.despawn(g); return; }
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+  function craftResult(c, id, bonus){
+    if(!ensureDom()) return;
+    const T2 = c.text || {}, cur = get('currency', null);
+    const body = $('hfe-body'); body.innerHTML = '';
+    body.className = 'hfe-body hfe-details hfe-craft hfe-fit';
+    craftHead(body, c, '');
+    body.appendChild(el('p', 'hfe-cr-q', T2.released || 'ปล่อยแล้ว!'));
+    const wishes = Array.isArray(T2.wish) ? T2.wish : [];
+    if(wishes.length) body.appendChild(el('p', 'hfe-text', wishes[Math.floor(Math.random() * wishes.length)]));
+    const it = K().furnItems().filter(f => f.id === id)[0];
+    const gift = el('div', 'hfe-cr-gift');
+    const ic = el('span', 'hfe-cell-ic'); ic.innerHTML = IC('furn-' + id, 64); gift.appendChild(ic);
+    const tx = el('div', 'hfe-row-tx');
+    tx.appendChild(el('b', '', (T2.gotItem || 'ได้ของที่ระลึก: ') + (it ? it.name : '')));
+    tx.appendChild(el('span', '', T2.where || 'ไปวางได้ในโหมดตกแต่งบ้าน'));
+    if(bonus && cur){
+      const pr = el('span', 'hfe-cell-cost');
+      const ci = el('span', 'hfe-mini'); ci.innerHTML = safeSvg(cur.icon);
+      pr.appendChild(document.createTextNode('+ ' + bonus + ' ')); pr.appendChild(ci);
+      pr.appendChild(document.createTextNode(' ' + (cur.name || '')));
+      tx.appendChild(pr);
+    }
+    gift.appendChild(tx); body.appendChild(gift);
+    const row = el('div', 'hfe-btns');
+    const ok = el('button', 'hpl-btn hfe-go', 'เย้!'); ok.type = 'button';
+    ok.onclick = ()=>{ click(); close(); };
+    row.appendChild(ok); body.appendChild(row);
+    open();
+  }
+  /* 🔒 ของที่ถือค้างไว้ของเทศกาลที่จบไปแล้ว (หรือเทศกาลอื่น) ⇒ ให้ของที่ระลึกไปเลย ห้ามหาย (กติกาเหล็กข้อ 3) */
+  function settleOrphans(){
+    const k = K(), S2 = window.HouseShop; if(!k || !S2 || !S2.grantFree) return;
+    const all = Object.assign({}, k.load().festCraft || {});
+    const now = EV() && EV().id();
+    let dirty = false;
+    Object.keys(all).forEach(fid=>{
+      const r = all[fid];
+      if(fid === now || !r || !r.carry || !r.carry.id) return;
+      S2.grantFree(r.carry.id);
+      all[fid] = Object.assign({}, r, {carry: null, made: (r.made || []).concat([r.carry.id])});
+      dirty = true;
+    });
+    if(dirty) k.save({festCraft: all});
+  }
+
   /* ---------- ④ เริ่ม/หยุดตอนเข้า-ออกเมือง ---------- */
-  let welcomeT = null;
+  let welcomeT = null, carryT = null;
   function seenKey(){ return (EV() ? EV().id() : '') + '-' + new Date().getFullYear(); }
   function start(){
+    settleOrphans();
+    crCache = null;
     if(!active() || !K()) { refresh(); return; }
     refresh();
+    /* 🪷 ถือของค้างไว้ตั้งแต่รอบก่อน (ออกจากเมืองก่อนไปปล่อย) ⇒ ถือต่อ + ลูกศรชี้ทางเหมือนเดิม */
+    const cc = craftCfg();
+    if(cc){
+      const st = crLoad();
+      /* ⚠ รอจนเมืองพร้อมจริง (เครื่องช้าอาจเกิน 1.5 วิ) — ไม่งั้นไม่มีตัวเฝ้าท่าน้ำ = ถือค้างลอยไม่ได้ */
+      if(st && st.carry){
+        const resume = n => { if(K().ready()) craftCarryStart(cc); else if(n < 60) carryT = setTimeout(()=>resume(n + 1), 1000); };
+        carryT = setTimeout(()=>resume(0), 1500);
+      }
+    }
     clearTimeout(welcomeT);
     /* popup ต้อนรับ: ครั้งแรกของเทศกาลนี้ในปีนี้ (ต่อเด็ก) · รอให้บทเรียนสอนเล่นจบก่อน ไม่ซ้อนกัน */
     const tryShow = (n)=>{
-      if(!K().ready() || isOpen()) return;
+      if(isOpen()) return;
+      /* 🐞 เดิมเมืองยังไม่พร้อมตอน 1.2 วิ (เครื่องช้า/iPad) = popup ไม่เด้งเลยทั้งรอบ ⇒ รอจนพร้อมแล้วค่อยเด้ง */
+      if(!K().ready()){ if(n < 60) welcomeT = setTimeout(()=>tryShow(n + 1), 1000); return; }
       if(K().tutorBusy()){ if(n < 40) welcomeT = setTimeout(()=>tryShow(n + 1), 3000); return; }
       const d = K().load();
       const seen = Array.isArray(d.festSeen) ? d.festSeen : [];
@@ -398,7 +779,15 @@
     };
     welcomeT = setTimeout(()=>tryShow(0), 1200);
   }
-  function stop(){ clearTimeout(welcomeT); close(); refresh(); }
+  function stop(){
+    clearTimeout(welcomeT); clearTimeout(carryT); close();
+    clearInterval(crWatch); crWatch = null; crBusy = false; crCache = null;
+    if(K() && K().carry) K().carry(null);
+    if(W() && W().guideTo) W().guideTo(null);
+    refresh();
+  }
 
-  window.HouseFestUI = {start, stop, refresh, openWelcome, openDetails, openExchange, close, isOpen, pages, exItems};
+  window.HouseFestUI = {start, stop, refresh, openWelcome, openDetails, openExchange, close, isOpen, pages, exItems,
+    craftAct, craftReady, openCraft,
+    craftState: () => { const st = crLoad(); return st ? JSON.parse(JSON.stringify(st)) : null; }};
 })();

@@ -9,7 +9,7 @@ test('charsheet', async ({ page }) => {
     localStorage.setItem('p1quiz_active_child','c'); window.__TUT_OFF=true; localStorage.setItem('p1quiz_music','off');
     localStorage.setItem('p1quiz_house_c', JSON.stringify({v:1,mapV:4,tut:{skip:true},festSeen:{'halloween-2026':1},char:{gender:0,hair:0,hairC:0,eyes:1,eyeC:0,shirt:5,bottom:0,shoes:0},decor:{in:[],out:[]}}));
   });
-  await page.goto('/?fest=halloween');
+  await page.goto('/?fest=' + (process.env.CH_FEST || 'halloween'));
   await page.locator('#child-select-view .child-card').first().click();
   await clickEnterHouse(page);
   await page.waitForFunction(() => window.__houseDbg && window.__houseDbg.ready(), null, { timeout: 60000 });

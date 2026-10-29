@@ -36,6 +36,24 @@
     const BRIGHT = [0xef5350, 0xffa726, 0xffd54f, 0x66bb6a, 0x42a5f5, 0xab47bc, 0xf06292, 0x26c6da];
     const GREEN  = [0x66bb6a, 0x4caf50, 0x81c784, 0x9ccc65];
     const PLASTIC= [0xff7043, 0x42a5f5, 0xffca28, 0x66bb6a, 0xab47bc, 0xec407a];
+    /* 🪷 ตัวเลือกกระทงที่ระลึก (ข้อ 59) — ไฟล์เทศกาล js/events/loykrathong.js ใช้ id ชุดเดียวกันเป๊ะ
+       ⚠ **ต่อท้ายเท่านั้น** (id ของกระทงสร้างจากค่าพวกนี้ · ของที่เด็กได้ไปแล้วผูกกับ id) */
+    const LK_KT_BASE = [
+      {id:'leaf',  n:'ใบตอง',   body:0x7cb84f, rim:0x5c9a3c, petal:[0x5aa83e, 0x86c95e]},
+      {id:'trunk', n:'กาบกล้วย', body:0xf3ecd6, rim:0xc9d9a8, petal:[0x8ec86a, 0xb8e08e]},
+      {id:'bread', n:'ขนมปัง',  body:0xdca866, rim:0xb9823f, petal:[0xe8bc78, 0xf3d39a]},
+    ];
+    const LK_KT_FLOWER = [
+      {id:'pink',   n:'สีชมพู', c:0xff8fb8},
+      {id:'yellow', n:'สีเหลือง', c:0xffb12e},
+      {id:'white',  n:'สีขาว',  c:0xfff4e4},
+      {id:'purple', n:'สีม่วง',  c:0xb47fe2},
+    ];
+    const LK_KT_TOP = [
+      {id:'lotus',   n:'ดอกบัวบาน'},
+      {id:'garland', n:'พวงมาลัย'},
+      {id:'flag',    n:'ธงกระดาษ'},
+    ];
 
     /* ---------- 💗 helper รูปหัวใจ 3D ----------
        ⚠ **ห้ามใช้ลูกกลมลูกเดียวแทนหัวใจ** — ของเดิมทั้งเก้าอี้เด็กและป้ายชื่อบ้านใช้ `ball()`
@@ -2242,6 +2260,58 @@
           const seat=box(.62,.06,.22,0xffd54f,.03); seat.position.y=.54; g.add(seat);
           [[-.5,1.6],[.5,1.5],[0,1.7]].forEach(([x,y])=>{ const st=ball(.05,0xfff1a8,6); st.material=glow(0xfff1a8); st.position.set(x,y,.06); g.add(st); });
         } },
+
+      /* ============ 🪷 เทศกาลลอยกระทง (ข้อ 59 · ผู้ใช้อนุมัติ 2026-10-25) ============
+         ⚠ **อยู่ไฟล์หลักถาวรโดยตั้งใจ** (หลักเดียวกับของฮาโลวีน) · id ขึ้นต้น `lk-` · **ห้ามเปลี่ยน/ลบ id**
+         ---- ของแลกด้วยดอกบัว (เงินเทศกาล) — `noShop` + ราคาดอกบัวอยู่ที่ `toffee` (ชื่อคีย์กลางของ "ราคาเงินเทศกาล") ---- */
+      { id:'lk-lanna-lamp', ev:'loykrathong', noShop:true, toffee:70, name:'เสาโคมล้านนา', cat:'decorout', scope:'out', emoji:'🏮',
+        colors:[0xe8473a,0xf2a03a,0xf4d35e], action:'bounce',
+        build(g,col){
+          const base=cyl(.2,.24,.06,0x8d5a3a,12); base.position.y=.03; g.add(base);
+          const post=cyl(.035,.04,1.2,0x8d5a3a,8); post.position.y=.63; g.add(post);
+          const arm=box(.42,.04,.04,0x8d5a3a,.01); arm.position.set(.18,1.22,0); g.add(arm);
+          lanna(g, col, 1, .36, 1.2, 0);
+        } },
+      { id:'lk-elephant', ev:'loykrathong', noShop:true, toffee:60, name:'ตุ๊กตาช้างน้อย', cat:'decor', scope:'in', emoji:'🐘',
+        colors:[0xb8c4d6,0xf2b8cf,0xc9b8ea], action:'bounce',
+        build(g,col){
+          const body=ball(.22,col,14); body.scale.set(1.15,.95,1); body.position.y=.24; g.add(body);
+          [[-.12,-.1],[.12,-.1],[-.12,.1],[.12,.1]].forEach(([x,z])=>{ const L=cyl(.06,.065,.16,col,8); L.position.set(x,.08,z); g.add(L); });
+          const head=ball(.16,col,12); head.position.set(0,.42,.14); g.add(head);
+          [-1,1].forEach(s=>{
+            const ear=ball(.12,shade(col,.92),10); ear.scale.set(.35,1,1); ear.position.set(s*.16,.44,.08); g.add(ear);
+            const ein=ball(.08,0xffc4d6,8); ein.scale.set(.3,1,1); ein.position.set(s*.175,.44,.1); g.add(ein);
+            const e=ball(.022,0x33261d,6); e.position.set(s*.06,.46,.28); g.add(e);
+            const ch=ball(.025,0xffb3c7,6); ch.scale.z=.4; ch.position.set(s*.1,.39,.28); g.add(ch);
+          });
+          /* งวงม้วนขึ้น (3 ปล้อง) + ผ้าคลุมหลังลายทองแบบช้างงานบุญ */
+          [[0,.36,.3,.05],[0,.3,.36,.042],[0,.3,.42,.036]].forEach(([x,y,z,r])=>{ const t=ball(r,col,8); t.position.set(x,y,z); g.add(t); });
+          const cloth=box(.3,.04,.26,0xe8473a,.02); cloth.position.set(0,.45,-.04); g.add(cloth);
+          const trim=box(.32,.03,.28,0xf4c542,.01); trim.position.set(0,.43,-.04); g.add(trim);
+        } },
+      { id:'lk-lotus-tub', ev:'loykrathong', noShop:true, toffee:50, name:'อ่างบัวเล็ก', cat:'garden', scope:'out', emoji:'🪷',
+        colors:[0x6fa8c8,0xd98a5a,0x8fbf8a], action:'bounce',
+        build(g,col){
+          const tub=cyl(.32,.24,.34,col,16); tub.position.y=.17; g.add(tub);
+          const rim=torus(.31,.035,shade(col,1.15),18); rim.rotation.x=Math.PI/2; rim.position.y=.34; g.add(rim);
+          const water=cyl(.29,.29,.02,0x6cc3e8,16); water.position.y=.32; g.add(water);
+          [[-.12,.08],[.13,-.06],[.02,-.16]].forEach(([x,z])=>{ const pad=cyl(.09,.09,.015,0x5fa64a,10); pad.position.set(x,.34,z); g.add(pad); });
+          lotusFlower(g, 0xff9cc0, .09, -.02, .35, .06);
+          lotusFlower(g, 0xfff3f6, .065, .14, .35, .1);
+        } },
+      /* ---- 🛶 กระทงที่ระลึก — **ได้จากกิจกรรมทำกระทงเท่านั้น** (ไม่มีขาย · ไม่มีแลก · `craft:true`) ----
+         ประกอบ 4 ขั้นที่ซุ้มยายบัว: ฐาน 3 × ดอกไม้ 4 สี × ของประดับ 3 = **36 แบบ** (ขั้นธูปเทียนไม่มีตัวเลือก)
+         ⇒ เด็กลอยแล้วได้ "แบบเดียวกับที่ทำ" เป็นของตกแต่งถาวร (ผู้ใช้สั่ง) · id = `lk-kt-<ฐาน>-<ดอก>-<ประดับ>`
+         🔒 **ห้ามเพิ่ม/ลบตัวเลือกกลางลิสต์** — id ผูกกับของที่เด็กได้ไปแล้ว ต่อท้ายได้อย่างเดียว
+         `rec.stage` (0-3) = พรีวิวระหว่างทำ: วาดถึงขั้นไหน (ไม่ส่ง = ครบทุกชิ้น)
+         `rec.taps` = ขั้นปักธูปเทียนที่ยังแตะไม่ครบ {candle, incense} ⇒ วาดเท่าที่แตะแล้ว (แตะ 1 ขึ้น 1) */
+      ...LK_KT_BASE.flatMap(b => LK_KT_FLOWER.flatMap(f => LK_KT_TOP.map(t => ({
+        id:'lk-kt-' + b.id + '-' + f.id + '-' + t.id, ev:'loykrathong', noShop:true, craft:true, stack:true,
+        kt:{b:b.id, f:f.id, t:t.id},
+        name:'กระทง' + b.n + ' ดอก' + f.n + ' (' + t.n + ')', cat:'decor', scope:'in', emoji:'🌸',
+        colors:[f.c], action:'bounce',
+        build(g, col, k2, rec){ krathong(g, b, f, t, rec && rec.stage != null ? rec.stage : 9, rec && rec.taps); },
+      })))),
     ];
 
     /* ---------- helper ฟักทอง/ผี/ค้างคาว ของชุดฮาโลวีน (ใช้ร่วมหลายชิ้น) ---------- */
@@ -2283,6 +2353,97 @@
       const b=ball(.07,col,10); b.position.set(x,y,0); g.add(b);
       [-1,1].forEach(s=>{ const w=box(.12,.05,.015,col,.01); w.position.set(x+s*.1,y+.02,0); w.rotation.z=.35*s; g.add(w);
         const e=ball(.018,0xffffff,6); e.position.set(x+s*.025,y+.02,.06); g.add(e); });
+    }
+
+    /* ---------- helper ชุดลอยกระทง (ข้อ 59) ---------- */
+    /* ชิ้นที่ต้องเอียงออกจากแกนกลาง (กลีบใบตองพับ/กลีบบัว) — วางใน pivot ที่หมุนรอบแกน y แล้วเอียงออก
+       ⚠ ห้ามตั้ง userData (ของนี้ถูก merge ทั้งในบ้านและตอนลอยน้ำ) */
+    function ringOut(g, n, r, y, tilt, make, phase){
+      for(let i=0; i<n; i++){
+        const pv = new T.Group();
+        pv.rotation.y = (i + (phase || 0)) / n * Math.PI * 2;
+        const m = make(i);
+        m.position.set(0, y, r);          /* แกน local +z = ออกนอกวง */
+        m.rotation.x = tilt;              /* บวก = ปลายเอนออกนอก */
+        pv.add(m); g.add(pv);
+      }
+    }
+    function lotusFlower(g, col, r, x, y, z){
+      const fl = new T.Group(); fl.position.set(x, y, z); g.add(fl);
+      const pet = i => { const p = ball(r * .5, i % 2 ? shade(col, .94) : col, 8); p.scale.set(.62, 1.5, .4); return p; };
+      ringOut(fl, 8, r * .55, r * .55, .62, pet);
+      ringOut(fl, 5, r * .28, r * .7, .3, i => { const p = pet(i); p.scale.multiplyScalar(.8); return p; }, .5);
+      const c = ball(r * .26, 0xffd34d, 8); c.position.y = r * .55; fl.add(c);
+    }
+    /* โคมล้านนา (โคมกระบอกพู่ห้อย) แขวนจากจุด (x,y,z) — ตัวโคมเรืองแสง ไม่ใช้ดวงไฟจริง */
+    function lanna(g, col, s, x, y, z){
+      const h = new T.Group(); h.position.set(x, y, z); h.scale.setScalar(s); g.add(h);
+      const str = cyl(.008, .008, .12, 0x6b4a2e, 4); str.position.y = -.06; h.add(str);
+      const top = cone(.15, .08, 0xf4c542, 10); top.position.y = -.14; h.add(top);
+      const body = cyl(.13, .13, .2, col, 12); body.material = glow(col); body.position.y = -.28; h.add(body);
+      [-.2, -.36].forEach(yy=>{ const r = torus(.132, .012, 0xf4c542, 12); r.rotation.x = Math.PI/2; r.position.y = yy; h.add(r); });
+      const bot = cone(.13, .07, 0xf4c542, 10); bot.rotation.x = Math.PI; bot.position.y = -.42; h.add(bot);
+      [-1, 0, 1].forEach(i=>{ const tz = box(.03, .16, .008, i ? shade(col, 1.1) : 0xf4c542, .004);
+        tz.position.set(i * .05, -.53, .02); h.add(tz); });
+    }
+    /* 🛶 กระทง 1 ใบ — ฐาน + กลีบใบตองพับ 2 ชั้น · ดอกไม้ 7 ดอก · เทียน 1 ธูป 3 · ของประดับ
+       stage: 0 ฐาน · 1 +ดอกไม้ · 2 +ธูปเทียน · 3+ ครบ (พรีวิวระหว่างทำที่ซุ้มยายบัว)
+       taps: {candle, incense} = จำนวนที่แตะปักแล้ว (ขั้นธูปเทียนที่ยังไม่ครบ) · ไม่ส่ง = ครบ (เทียน 1 ธูป 3)
+       ⚠ ก้นแตะ y=0 พอดี (ห้ามลอย · เทส house-furn-fit) · เปลวเทียน/ปลายธูปเรืองแสงด้วยวัสดุ ไม่ใช้ PointLight */
+    function krathong(g, B, F, Tp, stage, taps){
+      if(B.id === 'bread'){
+        /* ⚠ ขนมปังต้อง **แบนกว่าชั้นดอกไม้** (y .16-.18) — ของเดิมโดมสูงถึง .22 กลืนดอกไม้ทั้ง 7 ดอกมิด
+           (ผู้ใช้แจ้ง 2026-10-28: "กระทงขนมปังไม่เห็นดอกไม้") ⇒ ยอดโดม .145 ก้นแตะพื้นพอดี */
+        const bd = ball(.24, B.body, 14); bd.scale.set(1, .31, 1); bd.position.y = .072; g.add(bd);
+      }else{
+        const bd = cyl(.23, .21, .12, B.body, 16); bd.position.y = .06; g.add(bd);
+        const rim = torus(.21, .02, B.rim, 18); rim.rotation.x = Math.PI/2; rim.position.y = .12; g.add(rim);
+      }
+      const leaf = (sz, i) => { const p = cone(sz, sz * 3.1, B.petal[i % 2], 4);
+        if(B.id === 'bread'){ p.scale.set(1.15, .55, .7); } return p; };
+      ringOut(g, 12, .2, .15, .55, i => leaf(.055, i));
+      /* กลีบชั้นใน (r .13) ซ้อนทับวงดอกไม้ (r .11) — ใบตอง/กาบกล้วยสีเขียวตัดกับดอกจึงยังเห็น
+         แต่ขนมปังสีอ่อนกลืนดอกไม้ ⇒ ขนมปังไม่มีกลีบชั้นใน (กระทงขนมปังจริงก็ไม่พับใบตอง) */
+      if(B.id !== 'bread') ringOut(g, 8, .13, .19, .3, i => leaf(.045, i + 1), .5);
+      const top = cyl(.15, .15, .02, B.id === 'bread' ? shade(B.body, 1.08) : shade(B.rim, 1.08), 14); top.position.y = .15; g.add(top);
+      if(stage >= 1){
+        for(let i=0; i<7; i++){
+          const a = i / 7 * Math.PI * 2 + .3, x = Math.cos(a) * .11, z = Math.sin(a) * .11;
+          for(let j=0; j<5; j++){ const b2 = j / 5 * Math.PI * 2;
+            const p = ball(.026, F.c, 6); p.scale.y = .6; p.position.set(x + Math.cos(b2) * .026, .175, z + Math.sin(b2) * .026); g.add(p); }
+          const c = ball(.018, F.id === 'yellow' ? 0xe0731a : 0xffd34d, 6); c.position.set(x, .185, z); g.add(c);
+        }
+      }
+      if(stage >= 2){
+        const nC = taps ? Math.min(1, taps.candle | 0) : 1, nI = taps ? Math.min(3, taps.incense | 0) : 3;
+        if(nC){
+          const cd = cyl(.028, .03, .15, 0xfffaf0, 10); cd.position.y = .235; g.add(cd);
+          const fl = cone(.022, .06, 0, 8); fl.material = glow(0xffc53d); fl.position.y = .34; g.add(fl);
+          const fi = ball(.012, 0, 6); fi.material = glow(0xfff6c8); fi.position.y = .325; g.add(fi);
+        }
+        /* ธูปดอกที่ 1 อยู่กลาง แล้วซ้าย-ขวา ⇒ แตะทีละดอกเห็นเพิ่มทีละดอกจริง */
+        [0, -1, 1].slice(0, nI).forEach(i=>{
+          const a = 1.9 + i * .55;
+          const st = cyl(.006, .006, .2, 0xb5523b, 4);
+          st.position.set(Math.cos(a) * .055, .26, Math.sin(a) * .055); st.rotation.z = -i * .12; g.add(st);
+          const tip = ball(.01, 0, 5); tip.material = glow(0xff6a3d);
+          tip.position.set(Math.cos(a) * .055 + i * .012, .36, Math.sin(a) * .055); g.add(tip);
+        });
+      }
+      if(stage >= 3){
+        if(Tp.id === 'lotus') lotusFlower(g, F.id === 'white' ? 0xff9cc0 : shade(F.c, 1.08), .105, 0, .16, 0);
+        else if(Tp.id === 'garland'){
+          const gr = torus(.085, .018, 0xfffaf2, 14); gr.rotation.x = Math.PI/2; gr.position.y = .2; g.add(gr);
+          [0, 2.1, 4.2].forEach(a=>{ const r = ball(.026, 0xe8473a, 8); r.position.set(Math.cos(a) * .085, .21, Math.sin(a) * .085); g.add(r); });
+          const ts = box(.02, .1, .02, 0xf4c542, .005); ts.position.set(0, .16, .1); g.add(ts);
+        }else{
+          [[0xe8473a, -.9], [0xf4c542, .3], [0x4aa3df, 1.5]].forEach(([c, a])=>{
+            const x = Math.cos(a) * .15, z = Math.sin(a) * .15;
+            const st = cyl(.005, .005, .24, 0x8d5a3a, 4); st.position.set(x, .27, z); g.add(st);
+            const fg = cone(.04, .09, c, 3); fg.rotation.z = -Math.PI/2; fg.scale.set(1, 1, .18); fg.position.set(x + .045, .35, z); g.add(fg);
+          });
+        }
+      }
     }
 
     /* หมวดหมู่ (แท็บในกล่อง edit) — แยกฉาก in/out */

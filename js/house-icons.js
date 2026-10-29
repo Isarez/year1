@@ -1837,6 +1837,68 @@
   };
   Object.keys(HW).forEach(id=>{ REG[id] = HW[id]; });
 
+  /* ================= 🪷 ลอยกระทง (ข้อ 59) =================
+     กระทงที่ระลึก 36 แบบ = ฐาน 3 × ดอกไม้ 4 สี × ของประดับ 3 · **วาดจากตัวสร้างเดียว ไม่วาดทีละใบ**
+     ⚠ ค่าสีต้องตรงกับ LK_KT_* ใน js/house-furniture.js (เด็กเทียบรูปในโหมดตกแต่งกับของในบ้าน) */
+  const LK_B = {leaf:['#7cb84f', '#4f8a35', '#5aa83e', '#86c95e'], trunk:['#f3ecd6', '#b9a77c', '#8ec86a', '#b8e08e'],
+                bread:['#dca866', '#a87533', '#e8bc78', '#f3d39a']};
+  const LK_F = {pink:'#ff8fb8', yellow:'#ffb12e', white:'#fff4e4', purple:'#b47fe2'};
+  function lkFlower(cx, cy, r, c, d){
+    let s = '';
+    for(let i = 0; i < 5; i++){ const a = i / 5 * Math.PI * 2 - Math.PI / 2;
+      s += '<circle cx="' + (cx + Math.cos(a) * r * .55).toFixed(1) + '" cy="' + (cy + Math.sin(a) * r * .55).toFixed(1) + '" r="' + (r * .52).toFixed(1) + '" fill="' + c + '" stroke="' + d + '" stroke-width=".8"/>'; }
+    return s + '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r * .4).toFixed(1) + '" fill="#ffd34d"/>';
+  }
+  function lkKrathong(b, f, t){
+    const B = LK_B[b] || LK_B.leaf, F = LK_F[f] || LK_F.pink, Fd = dk(F, .72);
+    let s = '';
+    /* ธูปเทียนอยู่หลังสุด (โผล่เหนือกลีบ) */
+    s += '<path d="M27 30 L25.4 14 M37 30 L38.6 14" stroke="#b5523b" stroke-width="1.6" stroke-linecap="round"/><circle cx="25.4" cy="13.6" r="1.6" fill="#ff6a3d"/><circle cx="38.6" cy="13.6" r="1.6" fill="#ff6a3d"/>';
+    s += '<rect x="29.6" y="15" width="4.8" height="16" rx="1.6" fill="#fffaf0" stroke="#d9cbb0" stroke-width="1"/>'
+       + '<path d="M32 5.6 Q35.4 10.4 32 13.6 Q28.6 10.4 32 5.6 Z" fill="#ffc53d" stroke="#f08a24" stroke-width="1"/>';
+    if(t === 'flag') [['#e8473a', 17, 22], ['#f4c542', 46, 20], ['#4aa3df', 52, 27]].forEach(([c, x, y])=>{
+      s += '<path d="M' + x + ' ' + (y + 14) + ' V' + y + '" stroke="#8d5a3a" stroke-width="1.4"/><path d="M' + x + ' ' + y + ' l7 3 -7 3 z" fill="' + c + '"/>'; });
+    /* กลีบใบตองพับ 2 ชั้น (หยักสามเหลี่ยม) */
+    s += G('<path d="M8 40 L11.4 29 L15 40 L18.6 27 L22.2 40 L25.8 26 L29.4 40 L32 25 L34.6 40 L38.2 26 L41.8 40 L45.4 27 L49 40 L52.6 29 L56 40 Z" fill="' + B[3] + '"/>', B[1]);
+    s += G('<path d="M13 41 L16 33 L19 41 L22 32 L25 41 L28 31.4 L31 41 L34 31.4 L37 41 L40 31.4 L43 41 L46 33 L49 41 Z" fill="' + B[2] + '"/>', B[1]);
+    /* ฐาน */
+    s += G('<path d="M5 40 H59 Q57 52 46 54 H18 Q7 52 5 40 Z" fill="' + B[0] + '"/>', B[1]);
+    if(b === 'trunk') s += '<path d="M10 45 H54" stroke="' + B[1] + '" stroke-width="1.2" stroke-dasharray="2 2"/>';
+    if(b === 'bread') s += '<circle cx="18" cy="47" r="1.3" fill="#a87533"/><circle cx="32" cy="49" r="1.3" fill="#a87533"/><circle cx="46" cy="47" r="1.3" fill="#a87533"/>';
+    /* ดอกไม้เรียงบนขอบ */
+    [14, 23, 41, 50].forEach(x=>{ s += lkFlower(x, 39, 5, F, Fd); });
+    if(t === 'lotus'){
+      const L = f === 'white' ? '#ff9cc0' : F, Ld = dk(L, .72);
+      s += G('<path d="M32 26 Q24 34 32 41 Q40 34 32 26 Z" fill="' + L + '"/><path d="M24 32 Q22 40 32 41 Q27 36 24 32 Z M40 32 Q42 40 32 41 Q37 36 40 32 Z" fill="' + lt(L, .25) + '"/>', Ld);
+    }else if(t === 'garland'){
+      s += '<ellipse cx="32" cy="36" rx="9" ry="4" fill="none" stroke="#fffaf2" stroke-width="3.2"/><ellipse cx="32" cy="36" rx="9" ry="4" fill="none" stroke="#d9cbb0" stroke-width=".7"/>'
+         + '<circle cx="23" cy="36" r="2" fill="#e8473a"/><circle cx="41" cy="36" r="2" fill="#e8473a"/><circle cx="32" cy="40" r="2" fill="#e8473a"/>';
+    }else s += lkFlower(32, 38, 5.6, F, Fd);
+    return s;
+  }
+  ['leaf', 'trunk', 'bread'].forEach(b => Object.keys(LK_F).forEach(f => ['lotus', 'garland', 'flag'].forEach(t=>{
+    REG['furn-lk-kt-' + b + '-' + f + '-' + t] = () => lkKrathong(b, f, t);
+  })));
+  const LK = {
+    'furn-lk-lanna-lamp': ()=> '<path d="M20 58 H34 M27 58 V10 H44" stroke="#8d5a3a" stroke-width="4" stroke-linecap="round" fill="none"/>'
+      + G('<path d="M35 16 H51 L49 20 H37 Z" fill="#f4c542"/>', '#c9952a')
+      + G('<rect x="36" y="20" width="14" height="16" rx="4" fill="#ff7a3d"/>', '#c74a1f')
+      + '<path d="M36 25 H50 M36 31 H50" stroke="#f4c542" stroke-width="1.6"/>'
+      + G('<path d="M37 36 H49 L47 40 H39 Z" fill="#f4c542"/>', '#c9952a')
+      + '<path d="M40 40 v10 M43 40 v12 M46 40 v10" stroke="#e8473a" stroke-width="1.6" stroke-linecap="round"/>',
+    'furn-lk-elephant': ()=> G('<ellipse cx="30" cy="40" rx="17" ry="12" fill="#b8c4d6"/><circle cx="44" cy="30" r="10" fill="#b8c4d6"/>'
+        + '<path d="M51 33 Q58 40 54 48 Q52 50 50 47 Q53 41 47 37 Z" fill="#b8c4d6"/>'
+        + '<rect x="18" y="48" width="7" height="9" rx="3" fill="#b8c4d6"/><rect x="33" y="48" width="7" height="9" rx="3" fill="#b8c4d6"/>', '#7f8ea6')
+      + G('<ellipse cx="38" cy="28" rx="5.4" ry="8" fill="#f2b8cf"/>', '#7f8ea6')
+      + G('<path d="M16 31 Q30 26 40 31 L38 37 Q28 33 18 37 Z" fill="#e8473a"/>', '#a8322a') + '<path d="M18 37 Q28 33 38 37" stroke="#f4c542" stroke-width="1.6" fill="none"/>'
+      + eye(47, 28, 2.2) + '<circle cx="51" cy="33" r="1.8" fill="#ffb3c7"/>',
+    'furn-lk-lotus-tub': ()=> G('<path d="M10 34 H54 L48 56 H16 Z" fill="#6fa8c8"/>', '#3f789a')
+      + '<rect x="9" y="31" width="46" height="6" rx="3" fill="#8cc0dc" stroke="#3f789a" stroke-width="2"/>'
+      + '<ellipse cx="20" cy="32" rx="7" ry="2.6" fill="#5fa64a"/><ellipse cx="44" cy="32" rx="6" ry="2.4" fill="#5fa64a"/>'
+      + G('<path d="M32 12 Q22 22 32 32 Q42 22 32 12 Z" fill="#ff9cc0"/><path d="M22 20 Q20 30 32 32 Q26 26 22 20 Z M42 20 Q44 30 32 32 Q38 26 42 20 Z" fill="#ffc4d8"/>', '#d9608a'),
+  };
+  Object.keys(LK).forEach(id=>{ REG[id] = LK[id]; });
+
   /* ---------- ประกอบเป็น <svg> ---------- */
   function html(id, size, cls){
     const f = REG[id];
