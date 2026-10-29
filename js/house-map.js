@@ -36,22 +36,25 @@ const H_HAIR_N = 12, H_EYE_N = 12;
 /* จำนวนแบบของชุดตกแต่งใหม่ (index 0 = ไม่ใส่ เสมอ ยกเว้นลายเสื้อที่ index 0 = เสื้อเรียบ)
    ⚠ ทุกแบบวาดใน js/house.js — เพิ่มเลขตรงนี้ต้องไปเพิ่ม case ในฟังก์ชันที่คู่กันด้วยเสมอ
    เฟส 8 (2026-08-12) ขยายทุกแถวตามตารางข้อ 29: 56 → 114 แบบ */
-const H_PATTERN_N = 20;  /* ลายเสื้อ: เรียบ/ทางขวาง/จุด/ดาว/หัวใจ/เอี๊ยม/ซิกแซก/กระเป๋าหน้าอก/ปกกะลาสี/ทางตั้ง
-                            + เฟส 8: ตารางสก็อต/ดาวกระจาย/หัวใจคู่/จุดใหญ่/แถบเฉียง/รอยเท้าสัตว์/เลข 1/ดวงดาวเรียง/สายรุ้ง/หน้ายิ้ม */
-const H_HAT_N = 22;      /* เครื่องหัว: ไม่ใส่/แก๊ป/ไหมพรม/ฟาง/โบว์/มงกุฎ/หูสัตว์/หมวกปาร์ตี้/ที่คาดผมดอกไม้
+const H_PATTERN_N = 23;  /* ลายเสื้อ: เรียบ/ทางขวาง/จุด/ดาว/หัวใจ/เอี๊ยม/ซิกแซก/กระเป๋าหน้าอก/ปกกะลาสี/ทางตั้ง
+                            + เฟส 8: ตารางสก็อต/ดาวกระจาย/หัวใจคู่/จุดใหญ่/แถบเฉียง/รอยเท้าสัตว์/เลข 1/ดวงดาวเรียง/สายรุ้ง/หน้ายิ้ม
+                            + 🪷 ลอยกระทง (ข้อ 59): ชุดไทยเต็มตัว — ประยุกต์/ผ้าขาวม้า/ล้านนา (ทรงต่างตามเพศ) */
+const H_HAT_N = 25;      /* เครื่องหัว: ไม่ใส่/แก๊ป/ไหมพรม/ฟาง/โบว์/มงกุฎ/หูสัตว์/หมวกปาร์ตี้/ที่คาดผมดอกไม้
                             + เฟส 8: หูแมว/หูกระต่าย/หมวกกันน็อก/หมวกกันแดดปีกกว้าง/โบว์ใหญ่/ผ้าโพก/หมวกกัปตัน/มงกุฎดอกไม้/หมวกไหมพรมมีปอม
                             + 🎃 ฮาโลวีน (ข้อ 58): หมวกแม่มด/หมวกฟักทอง/ที่คาดหูค้างคาว
-                            + 🍬 แลกด้วยท็อฟฟี่: หมวกผีน้อย */
+                            + 🍬 แลกด้วยท็อฟฟี่: หมวกผีน้อย
+                            + 🪷 ลอยกระทง: ทัดดอกกล้วยไม้/รัดเกล้าทอง + แลกด้วยดอกบัว: ชฎาเด็ก */
 const H_GLASS_N = 13;    /* แว่น: ไม่ใส่/กลม/เหลี่ยม/กันแดด/หัวใจ/ดาว/แว่นว่ายน้ำ
                             + เฟส 8: กันแดดหัวใจ/แว่นดำน้ำ/นักบิน/วิทยาศาสตร์/แว่นการ์ตูนกลมโต
                             + 🎃 ฮาโลวีน: หน้ากากค้างคาว */
 const H_BAG_N = 16;      /* ของสะพายหลัง: ไม่สะพาย/เป้นักเรียน/เป้หมี/กระดองเต่า/ปีกผีเสื้อ/ปีกนางฟ้า/กระเป๋าสะพายเฉียง
                             + เฟส 8: เป้ลายสัตว์/กระเป๋าคาดอก/ถังน้ำ/เป้จรวด/ปีกค้างคาว/เป้ไดโนเสาร์/กระเป๋าดอกไม้
                             + 🎃 ฮาโลวีน: ผ้าคลุมแวมไพร์/เป้ผีน้อย */
-const H_HOLD_N = 21;     /* ของถือ: ไม่ถือ/ลูกโป่ง/ตุ๊กตาหมี/ไอศกรีม/หนังสือ/ไม้กายสิทธิ์/ลูกบอล/ช่อดอกไม้/ร่ม
+const H_HOLD_N = 25;     /* ของถือ: ไม่ถือ/ลูกโป่ง/ตุ๊กตาหมี/ไอศกรีม/หนังสือ/ไม้กายสิทธิ์/ลูกบอล/ช่อดอกไม้/ร่ม
                             + เฟส 8: ตาข่ายจับแมลง/กล้องถ่ายรูป/ว่าว/ไม้เทนนิส/กระเป๋าเดินทาง/ลูกโป่งสัตว์/ไอศกรีมโคน/กีตาร์จิ๋ว/ธง
                             + 🎃 ฮาโลวีน: ถังขนมฟักทอง/ไม้กวาดแม่มด
-                            + 🍬 แลกด้วยท็อฟฟี่: ไม้กายสิทธิ์ฟักทอง */
+                            + 🍬 แลกด้วยท็อฟฟี่: ไม้กายสิทธิ์ฟักทอง
+                            + 🪷 ลอยกระทง: กระทงจิ๋ว/โคมล้านนา/พวงมาลัย + แลกด้วยดอกบัว: พัดไทย */
 const H_SHOE_STYLE_N = 8;/* รองเท้าแบบ (แถวใหม่เฟส 8): ผ้าใบ/บูท/แตะ/รองเท้าเต้น/บูทกันฝน/สเก็ต/รองเท้าวิ่ง/รองเท้าหิมะ
                             ⚠ แถวนี้เป็น "รูปทรง" ต่างหากจากแถว `shoes` เดิมที่เป็น **สี** — คนละแถวกัน */
 
@@ -267,6 +270,28 @@ const OI_PAT = [
   '<path d="M9.4 12.4 l.4.9.9.1-.7.6.2 1-.8-.5-.8.5.2-1-.7-.6.9-.1z" fill="#fff"/><path d="M12 12.4 l.4.9.9.1-.7.6.2 1-.8-.5-.8.5.2-1-.7-.6.9-.1z" fill="#fff"/><path d="M14.6 12.4 l.4.9.9.1-.7.6.2 1-.8-.5-.8.5.2-1-.7-.6.9-.1z" fill="#fff"/>',
   '<path d="M8 12 H16" stroke="#ff6b6b" stroke-width="1.5"/><path d="M8 14 H16" stroke="#ffd93d" stroke-width="1.5"/><path d="M8 16 H16" stroke="#6bcb77" stroke-width="1.5"/>',
   '<circle cx="12" cy="13.8" r="2.4" fill="#fff"/><circle cx="11.1" cy="13.2" r=".45" fill="#4a3a2a"/><circle cx="12.9" cy="13.2" r=".45" fill="#4a3a2a"/><path d="M10.9 14.8 Q12 15.8 13.1 14.8" fill="none" stroke="#4a3a2a" stroke-width=".8" stroke-linecap="round"/>',
+  /* 🪷 20-22 ชุดไทยเต็มตัว — วาดทั้งชุด (เสื้อ + ท่อนล่าง) แยกตามเพศ ดู OI_THAI ด้านล่าง (ไม่ใช่ลายแปะบนเสื้อ) */
+  '', '', '',
+];
+/* 🪷 ชุดไทย 20-22 (ลอยกระทง) — ไอคอนเต็มตัว [ชาย, หญิง] · เงารวมต้องต่างกันที่ "ท่อนล่าง" (ผ้าถุงยาว/โจงกระเบนพอง)
+   ⚠ ลำดับตรงกับ addThaiOutfit() ใน js/house-avatar.js */
+const OI_TOP = (c, d) => '<path d="M8.4 4.4 L10.2 3.6 Q12 4.8 13.8 3.6 L15.6 4.4 L17.6 6.2 L16.2 7.8 L15.6 7.6 L15.6 12.6 L8.4 12.6 L8.4 7.6 L7.8 7.8 L6.4 6.2 Z" fill="' + c + '" stroke="' + d + '" stroke-width="1.1" stroke-linejoin="round"/>';
+const OI_JONG = (c, d) => '<path d="M8.2 12.4 H15.8 L16.6 16.6 Q16 18 14.2 17.6 L12 16 L9.8 17.6 Q8 18 7.4 16.6 Z" fill="' + c + '" stroke="' + d + '" stroke-width="1.1" stroke-linejoin="round"/>'
+                      + '<rect x="9" y="17.6" width="2.2" height="3.4" rx=".8" fill="' + OI_SKIN + '"/><rect x="12.8" y="17.6" width="2.2" height="3.4" rx=".8" fill="' + OI_SKIN + '"/>';
+const OI_SIN = (c, d, band) => '<path d="M8.4 12.4 H15.6 L16.4 21.2 H7.6 Z" fill="' + c + '" stroke="' + d + '" stroke-width="1.1" stroke-linejoin="round"/>'
+                      + '<path d="M7.8 19.4 H16.2" stroke="' + band + '" stroke-width="1.8"/>';
+const OI_PLAID = y => '<path d="M8 ' + y + ' H16" stroke="#d8453c" stroke-width="1.6"/><path d="M9.6 ' + (y - .8) + ' v1.6 M12 ' + (y - .8) + ' v1.6 M14.4 ' + (y - .8) + ' v1.6" stroke="#fff" stroke-width=".9"/>';
+const OI_THAI = [
+  [ /* 20 ประยุกต์: ชาย ราชปะแตน + โจงกระเบน · หญิง สไบทอง + ผ้าถุงเชิงทอง */
+    OI_TOP(OI_A, OI_AD) + '<rect x="10.4" y="3.2" width="3.2" height="1.6" rx=".6" fill="' + OI_A + '" stroke="#e0a93e" stroke-width=".8"/><circle cx="12" cy="6.6" r=".6" fill="#f4c542"/><circle cx="12" cy="8.6" r=".6" fill="#f4c542"/><circle cx="12" cy="10.6" r=".6" fill="#f4c542"/>' + OI_JONG('#5b6fc0', '#3d4f99'),
+    OI_SIN(OI_B, OI_BD, '#f4c542') + OI_TOP(OI_B, OI_BD) + '<path d="M8.8 4.6 L15.4 11.8" stroke="#f4c542" stroke-width="2.4" stroke-linecap="round"/><path d="M8.2 12.4 H15.8" stroke="#f4c542" stroke-width="1.2"/>' ],
+  [ /* 21 ผ้าขาวม้า */
+    OI_TOP(OI_G, OI_GD) + OI_PLAID(11.8) + '<path d="M9.4 4.8 V10.8" stroke="#d8453c" stroke-width="1.6"/>' + OI_JONG('#8d6e63', '#6d4c41'),
+    OI_SIN(OI_C, OI_CD, '#fff') + '<path d="M7.9 15.6 H16.1 M7.8 17.6 H16.2" stroke="#fff" stroke-width="1"/>' + OI_TOP(OI_A, OI_AD) + '<path d="M10 4.4 Q12 6 14 4.4" fill="none" stroke="#fff" stroke-width="1.2"/>' + OI_PLAID(11.8) ],
+  [ /* 22 ล้านนา: ชาย ม่อฮ่อมกระดุมจีน + กางเกงสะดอ · หญิง เสื้อป้าย + ซิ่นตีนจก */
+    OI_TOP('#3f5aa8', '#2c3f7a') + '<path d="M10.8 6.4 h2.4 M10.8 8.4 h2.4 M10.8 10.4 h2.4" stroke="#fff" stroke-width=".9" stroke-linecap="round"/>' + OI_PLAID(12.2)
+      + '<path d="M8.2 12.6 H15.8 L17 20.8 H12.8 L12 15.4 L11.2 20.8 H7 Z" fill="#3f5aa8" stroke="#2c3f7a" stroke-width="1.1" stroke-linejoin="round"/>',
+    OI_SIN('#9c4f8f', '#6d2f63', '#c0392b') + '<path d="M7.7 20.4 H16.3" stroke="#f4c542" stroke-width=".9"/>' + OI_TOP(OI_B, OI_BD) + '<path d="M9 4.8 L14.6 12.2" stroke="#fff" stroke-width="1.2"/><circle cx="14.8" cy="10.6" r=".8" fill="#f4c542"/>' ],
 ];
 /* ---- เครื่องหัว 18 แบบ (index 0 = ไม่ใส่ ⇒ ไม่มีไอคอน) ---- */
 const OI_HAT = [
@@ -304,6 +329,10 @@ const OI_HAT = [
   '<path d="M5.2 13 A6.8 6.8 0 0 1 18.8 13" fill="none" stroke="' + OI_A + '" stroke-width="2" stroke-linecap="round"/><path d="M12 6.4 L7 3.6 L2.6 5 Q4.4 6.4 3.8 8.2 Q6 7.2 7.4 8.8 Q9.2 7.6 11 8.4 Z M12 6.4 L17 3.6 L21.4 5 Q19.6 6.4 20.2 8.2 Q18 7.2 16.6 8.8 Q14.8 7.6 13 8.4 Z" fill="' + OI_A + '" stroke="' + OI_AD + '" stroke-width=".9" stroke-linejoin="round"/><circle cx="12" cy="7" r="2.6" fill="#3b3348"/><path d="M10.4 5 L10.8 3.2 L11.8 4.6 Z M13.6 5 L13.2 3.2 L12.2 4.6 Z" fill="#3b3348"/><circle cx="11.1" cy="6.8" r=".55" fill="#ffd54f"/><circle cx="12.9" cy="6.8" r=".55" fill="#ffd54f"/>',
   /* 🍬 21 หมวกผีน้อย (แลกด้วยท็อฟฟี่) — บีนนี่ผีน้อย ขอบหยัก ปลายม้วน หน้ายิ้ม (ตรงกับโมเดล 3D ใหม่) */
   '<path d="M5 12.4 Q5 3.6 12 3.4 Q14.6 3.4 16.4 4.6 Q18.4 2.6 20 2.4 Q19 4.4 18.2 6.2 Q19 8.8 19 12.4 L17.6 11.4 L16 12.8 L14.4 11.4 L12.8 12.8 L11.2 11.4 L9.6 12.8 L8 11.4 L6.4 12.8 Z" fill="#f7f3ff" stroke="#9b8fc2" stroke-width="1.1" stroke-linejoin="round"/><ellipse cx="10" cy="7.8" rx="1.1" ry="1.4" fill="#3b3348"/><ellipse cx="14" cy="7.8" rx="1.1" ry="1.4" fill="#3b3348"/><ellipse cx="12" cy="10" rx=".9" ry=".6" fill="#3b3348"/><circle cx="8.2" cy="9.6" r=".9" fill="#ffb3c7"/><circle cx="15.8" cy="9.6" r=".9" fill="#ffb3c7"/>',
+  /* 🪷 ลอยกระทง — 22 ทัดดอกกล้วยไม้ · 23 รัดเกล้าทอง · 24 ชฎาเด็ก (แลกด้วยดอกบัว) */
+  '<g transform="translate(17.6 10.2)"><path d="M0 0 Q-3.6 -4 0 -4.6 Q3.6 -4 0 0 Z M0 0 Q4.4 -1.6 3.6 2 Q1.6 3.6 0 0 Z M0 0 Q-4.4 -1.6 -3.6 2 Q-1.6 3.6 0 0 Z" fill="#c084e6" stroke="#8f4fbf" stroke-width=".8" stroke-linejoin="round"/><circle r="1.1" fill="#ffd34d"/></g><path d="M14 13.4 Q15.6 12 17 13.4" fill="none" stroke="#5aa83e" stroke-width="1.4" stroke-linecap="round"/>',
+  '<path d="M5.4 10.6 Q12 7.4 18.6 10.6" fill="none" stroke="#f4c542" stroke-width="2.2" stroke-linecap="round"/><path d="M12 3.2 L14.2 8.6 H9.8 Z" fill="#f4c542" stroke="#d9a62e" stroke-width=".9" stroke-linejoin="round"/><circle cx="12" cy="7.4" r="1.1" fill="#e8473a"/><path d="M8.2 5.6 L9.6 9 H7 Z M15.8 5.6 L17 9 H14.4 Z" fill="#f4c542" stroke="#d9a62e" stroke-width=".7" stroke-linejoin="round"/>',
+  '<path d="M7.4 10.6 H16.6 L15.8 8 H8.2 Z" fill="#f4c542" stroke="#d9a62e" stroke-width=".9" stroke-linejoin="round"/><path d="M9 8 H15 L14.2 6 H9.8 Z M10.2 6 H13.8 L13.2 4.2 H10.8 Z" fill="#f4c542" stroke="#d9a62e" stroke-width=".8" stroke-linejoin="round"/><path d="M11 4.2 L12 .6 L13 4.2 Z" fill="#f4c542" stroke="#d9a62e" stroke-width=".7"/><circle cx="12" cy="9.3" r=".9" fill="#e8473a"/><path d="M5.6 11 Q4.8 14.4 6.4 16 M18.4 11 Q19.2 14.4 17.6 16" fill="none" stroke="#f4c542" stroke-width="1.6" stroke-linecap="round"/>',
 ];
 /* ---- แว่นตา 12 แบบ ---- */
 const OI_GLASS = [
@@ -367,6 +396,11 @@ const OI_HOLD = [
   '<path d="M16.4 3.4 L9.6 14.4" stroke="#8d6e4a" stroke-width="1.8" stroke-linecap="round"/><path d="M9.4 13.6 L5.4 19.6 Q8 20.8 10.6 20 L12.2 15.2 Z" fill="#e8c874" stroke="#b8963e" stroke-width="1.1" stroke-linejoin="round"/><path d="M8.8 14 L11.8 15.6" stroke="' + OI_A + '" stroke-width="1.6"/>',
   /* 🍬 20 ไม้กายสิทธิ์ฟักทอง (แลกด้วยท็อฟฟี่) */
   '<path d="M7 20 L14.6 9.4" stroke="#6b4a8a" stroke-width="2" stroke-linecap="round"/><ellipse cx="16.4" cy="6.8" rx="4.4" ry="3.8" fill="#f08a24" stroke="#c4661a" stroke-width="1.2"/><path d="M14.8 6.6 l.8-1.2.8 1.2zM17.4 6.6 l.8-1.2.8 1.2z" fill="#ffe07a"/><path d="M16.4 3 v-1.6" stroke="#5b8a3a" stroke-width="1.6" stroke-linecap="round"/><circle cx="9" cy="16.6" r="1" fill="#ffe07a"/><circle cx="6.6" cy="13.8" r=".8" fill="#ffe07a"/>',
+  /* 🪷 ลอยกระทง — 21 กระทงจิ๋ว · 22 โคมล้านนา · 23 พวงมาลัย · 24 พัดไทย (แลกด้วยดอกบัว) */
+  '<path d="M4.6 14 H19.4 L17.6 18 H6.4 Z" fill="#7cb84f" stroke="#4f8a35" stroke-width="1.1" stroke-linejoin="round"/><path d="M5 14 L7 10.6 L9 14 L11 10.4 L13 14 L15 10.4 L17 14 L19 10.6" fill="#86c95e" stroke="#4f8a35" stroke-width="1" stroke-linejoin="round"/><circle cx="8.6" cy="13" r="1.3" fill="' + OI_B + '"/><circle cx="15.4" cy="13" r="1.3" fill="' + OI_B + '"/><rect x="11.2" y="7.4" width="1.6" height="5.2" rx=".6" fill="#fff" stroke="#ccc" stroke-width=".5"/><path d="M12 4.4 Q13.4 6.2 12 7.4 Q10.6 6.2 12 4.4 Z" fill="#ffc53d"/>',
+  '<path d="M7 20.4 V4.4 H13.6" fill="none" stroke="#8d5a3a" stroke-width="1.6" stroke-linecap="round"/><path d="M11.4 6.6 H16 L15.4 8 H12 Z" fill="#f4c542"/><rect x="11.4" y="8" width="4.6" height="5.6" rx="1.4" fill="#ff8a3d" stroke="#d9572a" stroke-width="1"/><path d="M12 13.6 H15.4 L14.8 15 H12.6 Z" fill="#f4c542"/><path d="M13 15 v3 M13.7 15 v3.6 M14.4 15 v3" stroke="#e8473a" stroke-width=".8"/>',
+  '<circle cx="12" cy="9.6" r="5.2" fill="none" stroke="#fffaf2" stroke-width="2.6"/><circle cx="12" cy="9.6" r="5.2" fill="none" stroke="#d9cbb0" stroke-width=".6"/><circle cx="12" cy="14.8" r="1.6" fill="#e8473a"/><circle cx="7.4" cy="12" r="1.2" fill="#e8473a"/><circle cx="16.6" cy="12" r="1.2" fill="#e8473a"/><path d="M12 16.4 V20" stroke="#fffaf2" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="20.4" r="1.1" fill="#e8473a"/>',
+  '<path d="M12 21 V14.6" stroke="#8d5a3a" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="8.6" r="6.4" fill="' + OI_A + '" stroke="#f4c542" stroke-width="1.4"/><path d="M5.8 8.6 H18.2 M12 2.4 V14.8 M7.6 4.2 L16.4 13 M16.4 4.2 L7.6 13" stroke="' + OI_AD + '" stroke-width=".8"/><circle cx="12" cy="8.6" r="1.4" fill="#f4c542"/>',
 ];
 /* ---- แบบรองเท้า 8 แบบ ---- */
 const OI_SHOE = [
@@ -389,7 +423,10 @@ function outfitIcon(rowKey, i, girl){
       return oiSvg(oiHead() + (tb[i] || tb[0]));
     }
     case 'eyes':  return oiSvg(oiHead() + (OI_EYES[i] || ''));
-    case 'pattern': return oiSvg(OI_SHIRT + (OI_PAT[i] || ''));
+    case 'pattern':
+      /* 🪷 ชุดไทยเต็มตัว (20-22) วาดทั้งชุดแทนลายบนเสื้อ · แยกตามเพศเหมือนทรงผม */
+      if(OI_THAI[i - 20]) return oiSvg(OI_THAI[i - 20][girl ? 1 : 0]);
+      return oiSvg(OI_SHIRT + (OI_PAT[i] || ''));
     case 'hat':   return i === 0 ? '' : oiSvg(oiHead(14) + (OI_HAT[i] || ''));
     case 'glass': return i === 0 ? '' : oiSvg(oiHead() + (OI_GLASS[i] || ''));
     case 'bag':   return i === 0 ? '' : oiSvg(OI_BAG[i] || '');

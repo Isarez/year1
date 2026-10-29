@@ -517,9 +517,12 @@ function spawnFloater(){
     </svg>`;
   }
   const isLarge = Math.random() < 0.25;
-  const size = isLarge ? (46 + Math.random()*26)   // 46-72px, ~25% of spawns
-                        : (14 + Math.random()*18); // 14-32px, ~75% of spawns
-  const dur  = 9  + Math.random()*8;
+  /* 🎉 เทศกาลกำหนดขนาด/ระยะเวลาเองได้ (`size` px · `dur` วินาที) — โคมลอยต้องลอยช้ากว่าลูกโป่ง
+     ⚠ `dur` ต้องมาจากที่นี่ที่เดียว (ตัวลบ element ใช้ค่านี้) ห้ามยืดด้วย CSS ไม่งั้นของหายกลางทาง */
+  const size = (ff && ff.size) ? ff.size
+             : isLarge ? (46 + Math.random()*26)   // 46-72px, ~25% of spawns
+                       : (14 + Math.random()*18); // 14-32px, ~75% of spawns
+  const dur  = (ff && ff.dur) ? ff.dur : 9 + Math.random()*8;
   const left = 2  + Math.random()*92;
   const rot  = (Math.random()-0.5)*50;
   const sc   = 0.85 + Math.random()*0.3;

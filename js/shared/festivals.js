@@ -6,6 +6,10 @@
 
    🔒 กติกา
    - ช่วงวันเป็น 'MM-DD' วนทุกปี · ข้ามปีได้ (from > to เช่น 12-20 → 01-05)
+   - 🌕 **เทศกาลตามปฏิทินจันทรคติ (ลอยกระทง · ตรุษจีน ฯลฯ) วันไม่ตรงกันทุกปี** ⇒ ใช้ `dates:{<ปี ค.ศ.>:['MM-DD','MM-DD']}`
+     แทน from/to — **ปีที่ไม่ได้ใส่ไว้ = ไม่เปิดเทศกาลนั้นเลย** (ไม่วนซ้ำวันเดิมให้ผิดวันจริง)
+     ⇒ ปีหน้าต้องมาเติมปีใหม่เอง (ผู้ใช้สั่ง 2026-10-25: "ปีหน้าหรือปีอื่นๆ อาจจะตั้งใหม่อีกที")
+     · ปีของช่วงที่ข้ามปีนับจาก **ปีของวันเริ่ม**
    - **ห้ามให้ช่วงวันทับกัน** — เทศกาลก่อนต้องปิดก่อนเทศกาลใหม่เปิด (ผู้ใช้สั่ง Q12 · มีเทสไล่ทุกคู่)
    - เพิ่มเทศกาลใหม่ = เติม 1 บรรทัดที่นี่ + สร้างไฟล์ js/events/<id>.js
    - บังคับเทศกาลเพื่อเทสได้ **เฉพาะ localhost** (`?fest=<id>` หรือ `?fest=none`) — production อ่านแค่วันที่เครื่อง */
@@ -17,13 +21,34 @@
      file:'js/events/halloween.js',              /* โหมดบ้าน (โหลดตอนเข้าเมือง) */
      app:'js/events/halloween-app.js',           /* ธีมหน้าหลักทั้งแอป (โหลดตอนเปิดแอป) */
      css:'css/events/halloween.css'},
+    /* 🪷 ลอยกระทง — ผู้ใช้กำหนดช่วงวัน 2026-10-25 (เฉพาะปี 2569) · ปีอื่นยังไม่ตั้ง = ไม่เปิด */
+    {id:'loykrathong', dates:{2026:['11-22', '11-28']}, name:'ลอยกระทง',
+     teaser:7,
+     file:'js/events/loykrathong.js',
+     app:'js/events/loykrathong-app.js',
+     css:'css/events/loykrathong.css'},
   ];
 
   const md = s => { const p = String(s).split('-'); return (+p[0])*100 + (+p[1]); };
-  function inRange(f, m){
-    const a = md(f.from), b = md(f.to);
-    return a <= b ? (m >= a && m <= b) : (m >= a || m <= b);   /* ข้ามปี */
+  const DAY = 86400000;
+  const dayNo = (y, mo, d) => Math.round(new Date(y, mo - 1, d).getTime() / DAY);
+  const dayOf = d => Math.round(new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() / DAY);
+  /* ช่วงวันจริง (เป็นเลขวัน) ของเทศกาลนี้ที่ "เริ่มในปี y" — ไม่มีในปีนั้น = null
+     🌕 `dates` = ระบุรายปี (ลอยกระทง) · ไม่มี `dates` = from/to วนทุกปี (ฮาโลวีน) */
+  function spanOf(f, y){
+    const r = f.dates ? f.dates[y] : (f.from && f.to ? [f.from, f.to] : null);
+    if(!r || !r[0] || !r[1]) return null;
+    const [fm, fd] = String(r[0]).split('-').map(Number), [tm, td] = String(r[1]).split('-').map(Number);
+    const cross = md(r[0]) > md(r[1]);
+    return {y, from: r[0], to: r[1], a: dayNo(y, fm, fd), b: dayNo(cross ? y + 1 : y, tm, td)};
   }
+  function hitSpan(f, d){
+    const t = dayOf(d), y = d.getFullYear();
+    for(const yy of [y - 1, y]){ const s = spanOf(f, yy); if(s && t >= s.a && t <= s.b) return s; }
+    return null;
+  }
+  /* ⚠ ชื่อเดิม `inRange(f, m)` รับแค่เดือน-วัน — เทศกาลรายปีต้องรู้ปีด้วย ⇒ รับ Date แทน */
+  const inRange = (f, d) => !!hitSpan(f, d);
   const DEV = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol === 'file:';
   function forced(){
     if(!DEV) return undefined;
@@ -33,28 +58,55 @@
          ไม่งั้นชุดเทสเดิมทั้งหมดจะแดงเฉพาะช่วงเทศกาล (กลางคืน · ของประดับบล็อกช่อง · ร้านมีของเพิ่ม) */
       if(q == null) return navigator.webdriver ? null : undefined;
       if(q === 'none' || q === '') return null;
+      /* ⏳ สั่งดูช่วงนับถอยหลัง = "ยังไม่ใช่เทศกาล" เสมอ — ไม่งั้นเทสนับถอยหลังพังเองทุกครั้งที่วันจริงอยู่ในเทศกาล */
+      if(q === 'soon' || q.indexOf('soon:') === 0) return null;
       return FESTIVALS.some(f => f.id === q) ? q : undefined;
     }catch(e){ return undefined; }
   }
   function today(date){
     if(!date){ const f = forced(); if(f !== undefined) return f; }
     const d = date || new Date();
-    const m = (d.getMonth() + 1) * 100 + d.getDate();
-    const hit = FESTIVALS.filter(f => inRange(f, m))[0];
+    const hit = FESTIVALS.filter(f => inRange(f, d))[0];
     return hit ? hit.id : null;
   }
-  const info = id => FESTIVALS.filter(f => f.id === id)[0] || null;
+  /* ข้อมูลของเทศกาล + `from`/`to` ของ "รอบที่เกี่ยวกับวันนี้" (กำลังเปิด → ไม่งั้นรอบถัดไป → ไม่งั้นรอบล่าสุด)
+     ⇒ หน้าจอที่บอกช่วงวัน (popup ต้อนรับ) ใช้ได้กับทั้งเทศกาลวนทุกปีและเทศกาลรายปี */
+  function info(id, date){
+    const f = FESTIVALS.filter(v => v.id === id)[0];
+    if(!f) return null;
+    const out = Object.assign({}, f);
+    const s = occurrence(f, date || new Date());
+    if(s){ out.from = s.from; out.to = s.to; out.year = s.y; }
+    return out;
+  }
+  function occurrence(f, d){
+    const now = hitSpan(f, d); if(now) return now;
+    const t = dayOf(d), y = d.getFullYear();
+    let next = null, last = null;
+    for(let yy = y - 1; yy <= y + 2; yy++){
+      const s = spanOf(f, yy); if(!s) continue;
+      if(s.a > t && (!next || s.a < next.a)) next = s;
+      if(s.b < t && (!last || s.b > last.b)) last = s;
+    }
+    if(next || last || !f.dates) return next || last;
+    /* รายปีที่ไม่มีรอบใกล้ๆ เลย = ใช้รอบล่าสุดที่ตั้งไว้ */
+    const ys = Object.keys(f.dates).map(Number).sort((a, b) => b - a);
+    return ys.length ? spanOf(f, ys[0]) : null;
+  }
 
   /* ================= ⏳ ช่วง "ใกล้ถึงเทศกาล" (ตัวนับถอยหลังบนธีมหลัก) =================
      คืน {id, days} เมื่อเหลืออีกไม่เกิน `teaser` วันจะถึงวันเริ่มเทศกาล · ไม่เข้าเงื่อนไข = null
      🔒 **ยังไม่ใช่เทศกาล** — ธีมหลักต้องเหมือนเดิมทุกอย่าง ตัวนับเป็นของประดับชิ้นเดียวที่เพิ่มเข้ามา
      🔒 อยู่ในเทศกาลแล้ว = ไม่มีตัวนับ (ของจริงมาแล้ว) */
+  /* อีกกี่วันถึงวันเริ่มรอบถัดไป · เทศกาลรายปีที่ยังไม่ได้ตั้งปีถัดไป = Infinity (ไม่มีตัวนับ) */
   function daysTo(f, d){
-    const p = String(f.from).split('-'), mo = +p[0], da = +p[1];
-    const base = new Date(d.getFullYear(), d.getMonth(), d.getDate());
-    let t = new Date(d.getFullYear(), mo - 1, da);
-    if(t < base) t = new Date(d.getFullYear() + 1, mo - 1, da);
-    return Math.round((t - base) / 86400000);
+    const t = dayOf(d), y = d.getFullYear();
+    let best = Infinity;
+    for(let yy = y; yy <= y + 1; yy++){
+      const s = spanOf(f, yy);
+      if(s && s.a >= t) best = Math.min(best, s.a - t);
+    }
+    return best;
   }
   /* 🧪 บังคับช่วงนับถอยหลังเพื่อเทส (localhost เท่านั้น): `?fest=soon` = เทศกาลถัดไป
      · `?fest=soon:<id>` = เจาะจงเทศกาล · คืน undefined = ไม่ได้บังคับ ให้คิดจากวันจริง */
@@ -75,8 +127,7 @@
     if(!date){ const f = forcedSoon(); if(f !== undefined) return f; }
     const d = date || new Date();
     if(today(date)) return null;                     /* อยู่ในเทศกาลแล้ว */
-    const m = (d.getMonth() + 1) * 100 + d.getDate();
-    if(FESTIVALS.some(f => inRange(f, m))) return null;
+    if(FESTIVALS.some(f => inRange(f, d))) return null;
     let best = null;
     FESTIVALS.forEach(f=>{
       const t = f.teaser | 0; if(t < 1) return;
@@ -89,7 +140,7 @@
   window.OwlFestival = {
     list: FESTIVALS.map(f => Object.assign({}, f)),
     today, info, soon, daysTo,
-    inRange: (id, date) => { const f = info(id); if(!f) return false;
-      const d = date || new Date(); return inRange(f, (d.getMonth()+1)*100 + d.getDate()); },
+    inRange: (id, date) => { const f = FESTIVALS.filter(v => v.id === id)[0]; if(!f) return false;
+      return inRange(f, date || new Date()); },
   };
 })();

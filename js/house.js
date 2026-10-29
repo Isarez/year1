@@ -506,6 +506,8 @@ function onShopChange(){
    รอบที่ 2 ลง "กรอบเล็ก" ด้วย scissor/viewport ให้ตรงกับกล่อง `#house-prev-card` บนจอพอดี
    โมเดลอยู่คนละ scene (prevScene) จึงมีไฟ/พื้นหลังของตัวเอง ไม่ยุ่งกับฉากเมืองที่ยังเดินอยู่ข้างหลัง */
 let prevScene = null, prevCam = null, prevHolder = null, prevModel = null;
+/* กรอบภาพของพรีวิว (หน่วยโลก) — ร้านใช้ค่าปกติ · กิจกรรมประดิษฐ์ของเทศกาลซูมเข้าได้ (ของชิ้นเล็กแค่ฝ่ามือ) */
+let prevFrameH = 3.9, prevFrameTop = 2.3;
 let prevRotY = 0, prevDrag = null, prevSpin = true;
 const PREV_BG = new THREE.Color(0xdff1fb);
 
@@ -562,6 +564,7 @@ function savedCharCfg(){
 }
 function openShopPreview(spec){
   if(!houseOpen || editMode) return false;
+  prevFrameH = 3.9; prevFrameTop = 2.3;
   ensurePrevScene();
   clearPrevModel();
   let g = null;
@@ -620,8 +623,8 @@ function renderPreviewInset(){
   const x = Math.round(r.left + bl) - 1;
   const y = Math.round(window.innerHeight - (r.bottom - bb_)) - 1;   /* WebGL นับแกน y จากขอบล่างจอ */
   const aspect = w / h;
-  const H = 3.9;                                          /* ความสูงกรอบในหน่วยโลก (เล็กลง = โมเดลใหญ่ขึ้น) */
-  prevCam.top = 2.3; prevCam.bottom = prevCam.top - H;
+  const H = prevFrameH;                                   /* ความสูงกรอบในหน่วยโลก (เล็กลง = โมเดลใหญ่ขึ้น) */
+  prevCam.top = prevFrameTop; prevCam.bottom = prevCam.top - H;
   prevCam.left = -H*aspect/2; prevCam.right = H*aspect/2;
   prevCam.updateProjectionMatrix();
   const oldClear = renderer.getClearColor(new THREE.Color());
@@ -5572,7 +5575,31 @@ function buildWorld(){
   initButterflies();                  /* ฝูงผีเสื้อที่บินตอมดอกไม้รอบตัวเด็ก */
 
   collectEdgeTiles();
+  festAmbientBuild();                 /* 🎉 ชั้นบรรยากาศที่ขยับได้ของเทศกาล (ไม่มีเทศกาล = ไม่มีอะไร) */
   scene.add(worldGroup);
+}
+
+/* ================= 🎉 ชั้นบรรยากาศเทศกาลที่ "ขยับได้" (hook `ambient` · ข้อ 59) =================
+   ของประดับทั่วไป (`props`) ถูก merge เป็นก้อนนิ่ง ⇒ ของที่ต้องลอย/ไหล/ลอยขึ้นฟ้าใช้ทางนี้แทน
+   ไฟล์เทศกาลคืน `{group, update(t, dt, ctx)}` — ctx = {cx, cz} ตำแหน่งตัวเด็กในพิกัดโลก
+   🔒 งบประสิทธิภาพ (กติกา 58.5 ข้อ 5): ควรใช้ InstancedMesh ไม่กี่ก้อน · ห้าม PointLight · ห้ามสร้าง/ทิ้ง object ทุกเฟรม
+   ⚠ หมุนเวียนตามฉาก: นอกบ้านเท่านั้น (อยู่ใน worldGroup ⇒ เข้าบ้านแล้วซ่อนไปพร้อมฉากเอง)
+   ⚠ ทุกการเรียกผ่าน festCall (try/catch) — พังแล้วเมืองต้องเดินต่อได้ */
+let festAmb = null;
+function festAmbientBuild(){
+  festAmb = null;
+  const r = festCall('ambient', null, {
+    OUT_W, OUT_D, wx: outWX, wz: outWZ, waterY: WATER_Y,
+    isWater: (x, z) => !!(outGrid && outGrid[z] && outGrid[z][x] === 1),
+  });
+  if(!r || !r.group || !r.group.isObject3D) return;
+  worldGroup.add(r.group);
+  festAmb = r;
+}
+function updateFestAmbient(t, dt){
+  if(!festAmb || hScene !== 'out' || typeof festAmb.update !== 'function') return;
+  try{ festAmb.update(t, dt, {cx: charGroup ? charGroup.position.x : 0, cz: charGroup ? charGroup.position.z : 0}); }
+  catch(e){ console.warn('[festival] ambient', e); festAmb = null; }
 }
 
 /* ---------- ฉากในบ้าน ---------- */
@@ -6600,7 +6627,7 @@ function rebuildChar(cfg){
   charCfgNow = cfg;
   const oldRot = charGroup ? charGroup.rotation.y : 0;
   const oldPos = charGroup ? charGroup.position.clone() : null;
-  if(charGroup){ scene.remove(charGroup); disposeGroup(charGroup); }
+  if(charGroup){ scene.remove(charGroup); disposeGroup(charGroup); carryObj = null; }
   charGroup = buildCharacter(cfg);
   /* YXZ: yaw (หันหน้าตามเฟอร์นิเจอร์) มาก่อน แล้ว pitch (นอนราบ/เอนโยกชิงช้า) หมุนรอบแกนซ้าย-ขวาของตัวเองเสมอ
      — ไม่งั้น XYZ เดิมทำให้ตอนเฟอร์นิเจอร์หมุนไปทิศอื่น การนอน/โยกเพี้ยนทิศ (นอนกลายเป็นนั่งพิงเอียง) */
@@ -6608,6 +6635,7 @@ function rebuildChar(cfg){
   if(oldPos) charGroup.position.copy(oldPos);
   charGroup.rotation.y = oldRot;
   scene.add(charGroup);
+  if(carryMake) attachCarry();          /* 🪷 ของที่ถืออยู่ต้องตามตัวใหม่ไปด้วย */
 }
 
 function buildCreatorRows(cfg){
@@ -7128,6 +7156,13 @@ function talkToNpc(n){
     acts.push({k:'shop', wait:900, ico:'mart', emoji: cfg.icon || '🛒',
                label:'เข้าร้าน', desc: cfg.title || 'ดูของในร้าน',
                run:()=>SHOP.open(d.shop)});
+  }
+  /* 🪷 NPC กิจกรรมประดิษฐ์ของเทศกาล (ธง `craft` · เช่น ยายบัวทำกระทง ข้อ 59) — ข้อความ/ไอคอนมาจากไฟล์เทศกาล
+     ⚠ hook ทั่วไป ไม่รู้จักชื่อเทศกาล · ไม่มีหน้าจอเทศกาล = ไม่มีตัวเลือกนี้ */
+  if(d.craft && window.HouseFestUI && window.HouseFestUI.craftAct){
+    const c = window.HouseFestUI.craftAct();
+    if(c) acts.push({k:'craft', wait:600, svg: c.svg || '', emoji:'🌸', label: c.label, desc: c.desc,
+                     run:()=>window.HouseFestUI.openCraft()});
   }
   /* 🍬 NPC แลกของเทศกาล (ไฟล์เทศกาลเพิ่มมาเอง ธง `exchange`) */
   if(d.exchange && window.HouseFestUI){
@@ -9928,6 +9963,7 @@ function npcMarkMat(kind){
 function festMarkEmoji(kind){
   const V = festGet('visit', null) || {};
   if(kind === 'treat') return String(V.emoji || '');
+  if(kind === 'craft') return String((festGet('craft', null) || {}).mark || '');
   return String(V.mark || V.emoji || '');
 }
 let npcMarks = [];                     /* [{n, m, ph}] — ป้าย 1 ใบต่อคน สลับ "รูป" ตามสถานะ */
@@ -9949,6 +9985,15 @@ function npcMarkKind(id){
       if(e) return '@' + e;
     }
   }
+  /* 🪷 คนที่เปิดกิจกรรมประดิษฐ์ (ธง `craft`) — วันนี้ยังทำได้ = ป้ายรูปเทศกาล (เด็กรู้ว่าไปหาคนนี้แล้วได้ทำอะไร)
+     ⚠ ถูกเรียกทุกเฟรม ⇒ `craftReady()` ต้องอ่านค่าจากแคช ห้ามแตะ localStorage */
+  const dc = npcDefById(id);
+  if(dc && dc.craft){
+    const ready = !!(window.HouseFestUI && window.HouseFestUI.craftReady && window.HouseFestUI.craftReady());
+    const e = ready ? festMarkEmoji('craft') : '';
+    if(e) return '@' + e;
+    if(!dc.mech) return '';                 /* ไม่ได้แจกเควสต์ ⇒ ห้ามตกไปใช้ป้าย "!" ของงานรายวัน */
+  }
   const st = QUESTS.npcStatus(id);
   if(st === 'open'){
     const d = npcDefById(id);
@@ -9964,6 +10009,7 @@ function buildNpcMarks(){
   if(!NPC_MARK_GEO.g) NPC_MARK_GEO.g = new THREE.PlaneGeometry(.74, .74);
   const ids = (QUESTS.state().npcIds || []).slice();
   walkTalkIds().forEach(id=>{ if(ids.indexOf(id) < 0) ids.push(id); });
+  NPC_DEFS.forEach(d=>{ if(d.craft && ids.indexOf(d.id) < 0) ids.push(d.id); });   /* 🪷 คนเปิดกิจกรรมประดิษฐ์ */
   ids.forEach(id=>{
     const n = npcs.find(k => k.def.id === id);
     if(!n) return;
@@ -13473,13 +13519,24 @@ function placedFurnCount(id){
 /* ⚠ **แปลงผักวางได้สูงสุด 8 แปลง** (ผู้ใช้สั่ง 2026-08-14 · กันเงินเฟ้อ)
    แปลงเยอะ = ปลูกขายได้ไม่จำกัด ⇒ รายได้แซงเควสต์ ซึ่งผิดเจตนาของกลุ่ม A */
 const VEG_PLOT_MAX = 8;
+/* 🪷 แบบที่เด็ก "ทำเอง" จริงจากกิจกรรมประดิษฐ์ของทุกเทศกาล (`festCraft.<id>.made`)
+   ⚠ ไม่ดูจากสิทธิ์ทั่วไป (`unlocked`/`owned`) — ปุ่มปลดล็อกทั้งหมดของเครื่องมือเทสเคยแจกกระทงครบ 36 แบบ
+     แผงตกแต่งยาวเหยียด (ผู้ใช้สั่ง 2026-10-28: ให้มีเฉพาะแบบที่เด็กทำเท่านั้น) */
+function craftMadeSet(){
+  const d = loadHouseData() || {}, out = new Set();
+  Object.keys(d.festCraft || {}).forEach(k=>{ const r = d.festCraft[k]; ((r && r.made) || []).forEach(id => out.add(id)); });
+  return out;
+}
 function renderEditItems(){
   const wrap = $('house-edit-items'); if(!wrap) return;
   wrap.innerHTML = '';
+  const made = craftMadeSet();
   FURN.items.filter(it=>it.scope===hScene && it.cat===editCat).forEach(it=>{
     /* 🎉 ของเทศกาลที่ยังไม่มี + นอกเทศกาล = ไม่โชว์ (ซื้อไม่ได้อยู่แล้ว) · มีแล้ว = โชว์เสมอ */
     if(it.ev && !festShows(it.ev, 'furn', it.id) && !(SHOP && SHOP.furnCount(it.id) > 0)) return;
     if(it.toffee && !(SHOP && SHOP.furnCount(it.id) > 0)) return;    /* 🍬 ของแลกด้วยท็อฟฟี่ ยังไม่ได้แลก = ไม่โชว์ */
+    /* 🪷 ของที่ได้จากกิจกรรม (กระทงที่ระลึก) — โชว์เฉพาะแบบที่เด็กทำเองแล้ว (หรือวางอยู่แล้ว) */
+    if(it.craft && !(made.has(it.id) && SHOP && SHOP.furnCount(it.id) > 0) && !placedFurnCount(it.id)) return;
     const b = document.createElement('button');
     /* เฟส 1: ของที่ยังไม่ได้ซื้อ **ยังโชว์อยู่** (สีจาง + ป้ายราคา) ไม่ซ่อน — ให้เด็กเห็นเป้าหมาย
        แตะแล้วบอกว่าไปซื้อได้ที่ไหน ไม่ใช่เงียบเฉยจนนึกว่าแอปเสีย
@@ -14473,6 +14530,7 @@ function frame(t){
       u.arms[0].rotation.z = -.16-Math.sin(t*.0022)*.03;
       u.arms[1].rotation.z = .16+Math.sin(t*.0022)*.03;
     }
+    if(u) carryArms(u, dt);
     /* หมุนตัวนุ่มๆ เข้าหาทิศเดิน */
     let dr = hChar.targetRotY - charGroup.rotation.y;
     while(dr > Math.PI) dr -= Math.PI*2;
@@ -14497,6 +14555,7 @@ function frame(t){
     updateFountainFx(t, dt);
     updatePoolFx(t, dt);
     updateSceneryFx(t, dt);
+    updateFestAmbient(t, dt);
     updateButterflies(dt, t);
     updateDecorWind(t, dt);
 
@@ -14767,8 +14826,79 @@ function festAwardQuest(res, run){
 
 /* 🎉 ประตูข้อมูลให้ js/house-festival-ui.js (popup ต้อนรับ · carousel · แผงแลกของ · ตัวนับท็อฟฟี่)
    ⚠ เปิดเฉพาะของที่หน้าจอต้องใช้ ไม่เปิด scene/worldGroup ดิบ (กติกาเดียวกับ HouseWorld) */
+/* 🪷 ของที่เด็ก "ถือเดินไป" ชั่วคราว (เช่น กระทงที่เพิ่งทำเสร็จ · ข้อ 59) — ถือไว้ระดับเอวด้านหน้า
+   รับเป็น **ฟังก์ชันสร้างของ** ไม่ใช่ตัวของ ⇒ แต่งตัวใหม่ (rebuildChar ทิ้งตัวเดิมทั้งก้อน) ก็สร้างกลับมาได้เอง
+   ⚠ ไม่บันทึกอะไรเลย — หน้าจอเทศกาลเป็นคนจำว่ากำลังถืออยู่ (ออกจากเมืองแล้วกลับมาต้องเรียกใหม่) */
+var carryMake = null, carryObj = null, carryK = 0;    /* ⚠ var: rebuildChar() อยู่ก่อนบรรทัดนี้ในไฟล์ */
+function attachCarry(){
+  if(carryObj){ if(carryObj.parent) carryObj.parent.remove(carryObj); disposeGroup(carryObj); carryObj = null; }
+  const ud = charGroup && charGroup.userData, rig = ud && ud.rig;
+  /* ของถือจากหน้าแต่งตัว (ลูกโป่ง/ร่ม ฯลฯ) อยู่ที่มือขวา — มือทั้ง 2 ข้างไปประคองกระทงแล้ว ⇒ ซ่อนไว้ก่อน */
+  const hold = ud && ud.arms && ud.arms[1] && ud.arms[1].userData.holdItem;
+  if(hold) hold.visible = !carryMake;
+  if(!carryMake || !rig){ return; }
+  let g = null;
+  try{ g = carryMake(); }catch(e){ g = null; }
+  if(!g || !g.isObject3D){ if(hold) hold.visible = true; return; }
+  g.position.set(CARRY_AT.x, CARRY_AT.y, CARRY_AT.z); g.scale.setScalar(.72);
+  rig.add(g); carryObj = g;
+}
+/* 🤲 ท่าถือของด้วย 2 มือ (ผู้ใช้สั่ง 2026-10-28: "ทำเสร็จให้เอามือ 2 มือมาถือกระทง")
+   ยกแขนทั้ง 2 ข้างมาข้างหน้า + หุบเข้าหากัน ⇒ มือประคองขอบกระทง 2 ฝั่ง · ขายังก้าวตามปกติ
+   `carryK` ไล่ 0→1 ตอนเริ่มถือ = เห็นเป็น "ยกมือขึ้นมารับ" ไม่ใช่กระโดดเข้าท่า
+   ⚠ ทับท่าแขนของการเดิน/ยืน **หลัง** สาขาเหล่านั้นเขียนค่าเสร็จ · นั่ง/ทำท่ากิจกรรม (ย่อวางกระทงลงน้ำ) = ปล่อยท่านั้นคุมแขนเอง
+   ⚠ มุมเป็นค่าที่จูนจากภาพจริง (กล้องมองลงเกือบจากบนหัว) ห้ามเดาจากตัวเลข */
+const CARRY_AT = {x:0, y:.5, z:.35};
+const CARRY_ARM_X = -.86, CARRY_ARM_Z = [.2, -.2];
+function carryArms(u, dt){
+  const on = !!carryObj && !sitState && !charAct;
+  if(charAct || sitState){ carryK = 0; return; }
+  carryK = on ? Math.min(1, carryK + dt * 3.2) : Math.max(0, carryK - dt * 4);
+  if(carryK <= 0) return;
+  const e = carryK * carryK * (3 - 2 * carryK);
+  for(let i = 0; i < 2; i++){
+    const a = u.arms[i];
+    a.rotation.x += (CARRY_ARM_X - a.rotation.x) * e;
+    const zb = hChar.walking ? CH_ARM_Z[i] : a.rotation.z;     /* สาขาเดินไม่ตั้งมุมกาง ⇒ ถอยกลับมุมยืนปกติ */
+    a.rotation.z = zb + (CARRY_ARM_Z[i] - zb) * e;
+  }
+}
+/* 🪷 พรีวิว 3D ของ "กลุ่มที่สร้างให้" ในกรอบพรีวิวเดียวกับร้าน (ห้ามเปิด WebGL context ใหม่) · null = ปิด */
+function openGroupPreview(g, opt){
+  if(!houseOpen) return false;
+  if(!g){ closeShopPreview(); return false; }
+  ensurePrevScene();
+  clearPrevModel();
+  /* `opt.scale` = ขนาดคงที่ (ทุกขั้นของงานประดิษฐ์ใหญ่เท่ากัน ไม่เด้งตามกล่องครอบ) · `opt.frame` = ซูม (ความสูงกรอบ) */
+  const o = opt || {};
+  /* ⚠ `top` นับจาก "แกนกล้อง" (มองไปที่ y .78) ไม่ใช่จากพื้น ⇒ ของเตี้ยต้องตั้ง top ต่ำ ไม่งั้นหลุดกรอบหมด (เจอจากภาพจริง) */
+  prevFrameH = o.frame || 3.9;
+  prevFrameTop = (typeof o.top === 'number') ? o.top : (o.frame ? o.frame / 2 : 2.3);
+  if(o.scale){ g.scale.setScalar(o.scale); g.position.set(0, 0, 0); }
+  else fitPreviewModel(g, 1.9);
+  prevModel = g;
+  prevHolder.add(g);
+  prevRotY = 0; prevSpin = true;
+  const card = $('house-prev-card');
+  if(card) card.hidden = false;
+  document.body.classList.add('house-preview');
+  return true;
+}
 window.HouseFestKit = {
   furnItems: () => FURN.items,
+  /* 🪷 ประตูเพิ่มของข้อ 59 (กิจกรรมทำกระทง) — ทั่วไปทั้งหมด ไม่รู้จักชื่อเทศกาล */
+  dayKey: () => questDayKey(),
+  waterY: () => WATER_Y,
+  buildFurn: (id, rec) => {
+    const it = FURN.byId[id]; if(!it) return null;
+    const g = new THREE.Group();
+    try{ it.build(g, (it.colors && it.colors[0]) || 0xffffff, decorKit(), rec || null); }
+    catch(e){ console.error('fest buildFurn', id, e); return null; }
+    return g;
+  },
+  merge: g => mergeDecorGroup(g),
+  preview: (g, opt) => openGroupPreview(g, opt),
+  carry: make => { carryMake = (typeof make === 'function') ? make : null; attachCarry(); },
   outfitIcon: (row, i) => (typeof outfitIcon === 'function') ? outfitIcon(row, i, false) : '',
   petTypes: () => PET_TYPES,
   wallet: () => festWallet(),
@@ -15875,6 +16005,18 @@ if(DEV_API_ENABLED){
 /* DEBUG-TEMP */ window.__houseDbg = {
   /* ออกจากโหมดบ้านผ่านทางเดินโค้ดจริง (ชุดเทสเฟส 14 ใช้ดูว่า playlist ถูกคืนให้หน้าหลักไหม) */
   exit: ()=> stopHouseGame(),
+  /* 🪷 ชั้นบรรยากาศที่ขยับได้ของเทศกาล (ชุดเทส LK7 นับ draw call) — ไม่มีเทศกาล = null */
+  festAmbient: ()=> festAmb ? festAmb.group : null,
+  /* 🤲 ถือของด้วย 2 มือ (ข้อ 59) + จุดต่ำสุดของของถือจากหน้าแต่งตัวเทียบพื้น (ห้ามลากพื้น) */
+  carryInfo: ()=>{
+    const u = charGroup && charGroup.userData; if(!u || !u.arms) return null;
+    const h = u.arms[1].userData.holdItem;
+    let bottom = null;
+    if(h){ charGroup.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(h);
+           if(!b.isEmpty()) bottom = b.min.y - charGroup.position.y; }
+    return {carry: !!carryObj, k: carryK, armLx: u.arms[0].rotation.x, armRx: u.arms[1].rotation.x,
+            armLz: u.arms[0].rotation.z, armRz: u.arms[1].rotation.z, holdVis: h ? h.visible : null, holdBottom: bottom};
+  },
   tp:(x,z)=>{ charGroup.position.set(outWX(x),0,outWZ(z));
               hChar.tile.x = x; hChar.tile.z = z; hChar.path = []; hChar.walking = false; },
   grid:()=>outGrid,

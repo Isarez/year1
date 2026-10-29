@@ -326,8 +326,10 @@ function chArmBand(arms, y, h, col){
     piv.add(b);
   });
 }
-function addShirtPattern(rig, arms, style, shirtC, shirtB, botC, girl){
+function addShirtPattern(rig, arms, style, shirtC, shirtB, botC, girl, extra){
   if(!style) return;
+  /* 🪷 ชุดไทยเต็มตัว (ลอยกระทง · ข้อ 59) — เปลี่ยนทั้งเสื้อและท่อนล่าง จึงต้องรู้จักขา/กระโปรงเดิมด้วย */
+  if(style >= 20 && style <= 22){ addThaiOutfit(rig, arms, style, shirtC, botC, girl, extra || {}); return; }
   const c = chPatColor(shirtC, shirtB);
   const F = CH_BD/2 + .006, BK = -(CH_BD/2 + .006);
   const face = (mesh, x, y, back)=>{                 /* แปะลายแบนบนหน้าอก/หลัง */
@@ -453,6 +455,93 @@ function addShirtPattern(rig, arms, style, shirtC, shirtB, botC, girl){
       [-.04,.04].forEach(x=>{ const e = cyl(.014,.014,.02,0x4a3a2a,8); e.rotation.x=Math.PI/2; face(e,x,.735); });
       const m = box(.08,.018,.02,0x4a3a2a,.008); face(m,0,.66);
       break; }
+  }
+}
+/* ---------- 🪷 ชุดไทยเต็มตัว (ลายเสื้อ 20-22 · ลอยกระทง ข้อ 59) ----------
+   20 ชุดไทยประยุกต์  : หญิง = สไบเฉียงสีทอง + เข็มขัด + ผ้าถุงยาวเชิงทอง · ชาย = เสื้อราชปะแตน (คอตั้ง กระดุมทอง) + โจงกระเบน
+   21 ชุดไทยผ้าขาวม้า : หญิง = คอเสื้อลูกไม้ + ผ้าขาวม้าคาดเอว + ผ้าซิ่นลายขวาง · ชาย = ผ้าขาวม้าคาดเอว+พาดบ่า + โจงกระเบน
+   22 ชุดพื้นเมืองล้านนา: หญิง = เสื้อป้าย + ผ้าซิ่นตีนจก · ชาย = เสื้อม่อฮ่อมกระดุมจีน + ผ้าคาดเอว + กางเกงสะดอขาบาน
+   🔑 สีเสื้อ/ผ้าถุง = สีที่เด็กเลือกเอง (shirt/bottom) · ของประดับ (สไบ/ผ้าขาวม้า/เชิงผ้า) เป็นสีประจำชุด
+   ⚠ กระโปรงสั้นเดิมของเด็กหญิงถูกถอดออก (ผ้าถุงยาวมาแทน) · ของที่ต้องแกว่งตามขาติดที่ pivot ขาเสมอ
+   ⚠ ห้ามตั้ง userData บนชิ้นส่วน (NPC ที่ยืนนิ่งถูก merge) */
+const TH_GOLD = 0xf4c542, TH_GOLD2 = 0xd9a62e;
+function thPlaid(rig, y, h, z, w, d){              /* ผ้าขาวม้าลายตาราง = แถบสลับแดง/ขาว/น้ำเงิน รอบเอว */
+  const cols = [0xd8453c, 0xfaf3e6, 0x3e6db5, 0xfaf3e6];
+  for(let i=0;i<4;i++){
+    const b = box((w || CH_BW) + .02 + (i % 2) * .004, h / 4, (d || CH_BD) + .02, cols[i], .03);
+    b.position.set(0, y + h/2 - h/8 - i * h/4, z || 0); rig.add(b);
+  }
+}
+function thLongSkirt(rig, botC, bands){
+  const sk = new THREE.Mesh(new THREE.CylinderGeometry(.27, .31, .36, 14), toonMat(botC));
+  sk.castShadow = hSh(); sk.position.y = .27; rig.add(sk);
+  (bands || [[.11, .05, TH_GOLD]]).forEach(([y, h, c])=>{
+    const b = new THREE.Mesh(new THREE.CylinderGeometry(.312 - (y - .09) * .1, .316 - (y - .09) * .1, h, 14), toonMat(c));
+    b.position.y = y; rig.add(b);
+  });
+}
+function thPuffyLegs(legs, botC, skinCalf){
+  (legs || []).forEach(piv=>{
+    const pf = sphere(.15, botC, 12); pf.scale.set(.95, 1.1, 1); pf.position.y = -.08; piv.add(pf);
+    const cuff = cyl(.115, .115, .05, petShade(botC, .82), 10); cuff.position.y = -.21; piv.add(cuff);
+    if(skinCalf){ const cf = box(.186, .13, .186, H_SKIN, .06); cf.position.y = -.29; piv.add(cf); }
+  });
+}
+function addThaiOutfit(rig, arms, style, shirtC, botC, girl, extra){
+  const F = CH_BD/2 + .006, BK = -(CH_BD/2 + .006);
+  if(girl && extra.skirts) extra.skirts.forEach(m=>{ if(m && m.parent) m.parent.remove(m); });
+  if(style === 20){
+    if(girl){
+      thLongSkirt(rig, botC, [[.11, .05, TH_GOLD], [.42, .025, TH_GOLD]]);
+      const pleat = box(.06, .3, .012, TH_GOLD, .01); pleat.position.set(0, .27, .3); rig.add(pleat);
+      const belt = box(CH_BW + .02, .05, CH_BD + .02, TH_GOLD, .02); belt.position.y = .46; rig.add(belt);
+      /* สไบเฉียงจากไหล่ซ้ายลงสะโพกขวา (หน้า + หลัง) + ชายสไบห้อยหลังไหล่ */
+      [F, BK].forEach(z=>{
+        const sb = box(.66, .12, .014, TH_GOLD2, .02); sb.position.set(0, .68, z); sb.rotation.z = z > 0 ? -.72 : .72; rig.add(sb);
+        const ln = box(.66, .025, .016, 0xfff1b8, .005); ln.position.set(0, .66, z + (z > 0 ? .002 : -.002)); ln.rotation.z = z > 0 ? -.72 : .72; rig.add(ln);
+      });
+      const tail = box(.13, .32, .03, TH_GOLD, .02); tail.position.set(-.18, .74, BK - .02); tail.rotation.z = .1; rig.add(tail);
+    }else{
+      const col = cyl(.17, .18, .07, shirtC, 14); col.position.y = .955; rig.add(col);
+      const cr = torus(.172, .012, TH_GOLD, 14); cr.rotation.x = Math.PI/2; cr.position.y = .99; rig.add(cr);
+      [.86, .76, .66, .56, .48].forEach(y=>{ const bt = sphere(.022, TH_GOLD, 8); bt.scale.z = .5; bt.position.set(0, y, F + .004); rig.add(bt); });
+      const pk = box(.1, .016, .012, petShade(shirtC, .8), .004); pk.position.set(.13, .78, F + .002); rig.add(pk);
+      const hip = box(.56, .24, .35, botC, .1); hip.position.y = .47; rig.add(hip);
+      const tuck = box(.12, .2, .03, petShade(botC, .85), .02); tuck.position.set(0, .4, -.18); rig.add(tuck);
+      thPuffyLegs(extra.legs, botC, true);
+    }
+    return;
+  }
+  if(style === 21){
+    if(girl){
+      thLongSkirt(rig, botC, [[.13, .035, 0xfaf3e6], [.21, .035, petShade(botC, .75)], [.3, .035, 0xfaf3e6]]);
+      const lace = torus(.17, .03, 0xfffaf2, 14); lace.rotation.x = Math.PI/2; lace.position.y = .93; rig.add(lace);
+      thPlaid(rig, .47, .09);
+      const knot = sphere(.05, 0xd8453c, 8); knot.position.set(.2, .46, F + .01); rig.add(knot);
+    }else{
+      thPlaid(rig, .5, .1);
+      [-1,1].forEach(s=>{ const tl = box(.06, .16, .02, s < 0 ? 0xd8453c : 0x3e6db5, .01); tl.position.set(.2 + s*.035, .37, F + .02); tl.rotation.z = s*.1; rig.add(tl); });
+      /* ผ้าขาวม้าพาดบ่าซ้าย (หน้า-หลัง) */
+      [F, BK].forEach(z=>{ const sc = box(.1, .34, .016, 0xd8453c, .01); sc.position.set(-.16, .78, z); rig.add(sc);
+        const st = box(.1, .04, .018, 0xfaf3e6, .005); st.position.set(-.16, .7, z + (z > 0 ? .002 : -.002)); rig.add(st); });
+      const hip = box(.56, .24, .35, botC, .1); hip.position.y = .47; rig.add(hip);
+      thPuffyLegs(extra.legs, botC, true);
+    }
+    return;
+  }
+  /* 22 ล้านนา */
+  if(girl){
+    thLongSkirt(rig, botC, [[.12, .07, 0xc0392b], [.12, .02, TH_GOLD], [.19, .025, TH_GOLD]]);
+    const wrap = box(.3, .44, .012, petShade(shirtC, 1.12), .03); wrap.position.set(-.06, .7, F + .002); wrap.rotation.z = -.32; rig.add(wrap);
+    const tie = sphere(.035, TH_GOLD, 8); tie.position.set(.16, .56, F + .01); rig.add(tie);
+    const belt = box(CH_BW + .02, .045, CH_BD + .02, 0xc0392b, .02); belt.position.y = .46; rig.add(belt);
+  }else{
+    [.84, .72, .6].forEach(y=>{ const fr = box(.11, .02, .012, 0xfaf3e6, .005); fr.position.set(0, y, F + .002); rig.add(fr);
+      const kn = sphere(.016, 0xfaf3e6, 6); kn.position.set(.06, y, F + .006); rig.add(kn); });
+    const nk = torus(.15, .016, petShade(shirtC, .8), 14); nk.rotation.x = Math.PI/2; nk.position.y = .935; rig.add(nk);
+    thPlaid(rig, .48, .08);
+    const hip = box(.56, .24, .35, botC, .1); hip.position.y = .46; rig.add(hip);
+    thPuffyLegs(extra.legs, botC, false);
   }
 }
 /* ---------- ทรงผมประจำหมวก ----------
@@ -804,6 +893,44 @@ function addHeadwear(head, style, col){
       });
       const mo = sphere(.03, 0x3b3348, 8); mo.scale.set(1.2, .8, .4); mo.position.set(0, cy+.08, fz(.08)); head.add(mo);
       break; }
+    /* ---------- 🪷 ลอยกระทง (ข้อ 59) — ต่อท้ายเท่านั้น · ทั้ง 3 ใบ "วางบนผม" ไม่ล็อกผม ---------- */
+    case 22: {                                     /* ทัดดอกกล้วยไม้ — ดอกใหญ่ข้างหูขวา + ใบ 2 ใบ (สีดอก = สีเครื่องหัว) */
+      const fl = new THREE.Group(); fl.position.set(.36, HT-.3, .12); fl.rotation.set(0, .5, -.3); head.add(fl);
+      for(let i=0;i<5;i++){ const a = i/5*Math.PI*2 + .3;
+        const p = sphere(.06, i%2 ? col : petShade(col,1.15), 8); p.scale.set(1, .6, .35);
+        p.position.set(Math.cos(a)*.06, Math.sin(a)*.06, 0); p.rotation.z = a; fl.add(p); }
+      const lip = sphere(.035, 0xffd34d, 8); lip.scale.z = .5; lip.position.z = .02; fl.add(lip);
+      [-1,1].forEach(s=>{ const lf = sphere(.05, 0x6fb04a, 6); lf.scale.set(1.6, .45, .3);
+        lf.position.set(-.07, -.06*s, -.02); lf.rotation.z = .5*s; fl.add(lf); });
+      break; }
+    case 23: {                                     /* รัดเกล้าทอง — วงคาดรอบผม + กระจังทรงพุ่มกลางหน้าผาก + พลอยสีเครื่องหัว */
+      const FY = HT-.3, FR = .49;                  /* ระดับเดียวกับมงกุฎดอกไม้ (คล้องรอบนอกก้อนผมพอดี) */
+      const band = torus(FR, .035, TH_GOLD, 22); band.rotation.x = Math.PI/2; band.position.y = FY; head.add(band);
+      for(let i=0;i<10;i++){ const a = i/10*Math.PI*2;          /* ลายจุดทองรอบวง */
+        const d = sphere(.022, TH_GOLD2, 6); d.position.set(Math.sin(a)*FR, FY+.03, Math.cos(a)*FR); head.add(d); }
+      const crest = cone(.11, .24, TH_GOLD, 4); crest.scale.z = .35; crest.position.set(0, FY+.14, FR); head.add(crest);
+      const gem = sphere(.035, col, 8); gem.scale.z = .6; gem.position.set(0, FY+.08, FR+.03); head.add(gem);
+      [-1,1].forEach(s=>{ const sc = cone(.06, .12, TH_GOLD, 4); sc.scale.z = .35;
+        sc.position.set(Math.sin(.32*s)*FR, FY+.07, Math.cos(.32*s)*FR); sc.rotation.y = .32*s; head.add(sc); });
+      break; }
+    case 24: {                                     /* 🪷 ชฎาเด็ก (แลกด้วยดอกบัว) — ฐานบนยอดผม + ยอดซ้อนชั้น + กรรเจียกข้างหู */
+      const CY = HT-.06, CR = R*.66;
+      const base = cyl(CR, CR+.02, .14, TH_GOLD, 16); base.position.y = CY; head.add(base);
+      const rim = torus(CR+.01, .025, TH_GOLD2, 16); rim.rotation.x = Math.PI/2; rim.position.y = CY-.06; head.add(rim);
+      for(let i=0;i<6;i++){ const a = i/6*Math.PI*2;
+        const g2 = sphere(.026, i%2 ? col : 0xe8473a, 6); g2.position.set(Math.sin(a)*(CR+.02), CY, Math.cos(a)*(CR+.02)); head.add(g2); }
+      [[.2, .08], [.15, .07], [.11, .07], [.075, .06]].forEach(([r, h], i)=>{
+        const y = CY + .1 + i*.075;
+        const t = cyl(r*.88, r, h, i%2 ? TH_GOLD2 : TH_GOLD, 12); t.position.y = y; head.add(t);
+        const tr = torus(r, .014, TH_GOLD2, 12); tr.rotation.x = Math.PI/2; tr.position.y = y - h/2; head.add(tr);
+      });
+      const spire = cone(.05, .3, TH_GOLD, 10); spire.position.y = CY + .52; head.add(spire);
+      const tip = sphere(.028, col, 8); tip.position.y = CY + .68; head.add(tip);
+      [-1,1].forEach(s=>{                          /* กรรเจียก = แผ่นทองโค้งข้างหู */
+        const ek = box(.04, .22, .12, TH_GOLD, .03); ek.position.set(.37*s, HT-.42, .02); ek.rotation.z = -.25*s; head.add(ek);
+        const eg = sphere(.022, col, 6); eg.position.set(.395*s, HT-.38, .08); head.add(eg);
+      });
+      break; }
   }
 }
 /* ---------- แว่นตา (index 0 = ไม่ใส่) ----------
@@ -1091,6 +1218,7 @@ function addHoldItem(piv, style, col){
      + **แกน x เอียงมาข้างหน้า** เพราะของงอกขึ้นจากมือแล้วชนท่อนแขนที่อยู่เหนือมือพอดี (ผู้ใช้แจ้ง 2026-08-04) */
   g.rotation.set(.42, 0, -CH_ARM_T - .12);
   piv.add(g);
+  piv.userData.holdItem = g;      /* 🪷 ถือของด้วย 2 มือ (กระทง · js/house.js attachCarry) ⇒ ซ่อนของถือชั่วคราว */
   switch(style){
     case 1: {                                        /* ลูกโป่ง — เอียงเชือกออกนอกตัว ไม่งั้นลูกโป่งไปทับหัวพอดี */
       g.rotation.z -= .2;
@@ -1283,8 +1411,51 @@ function addHoldItem(piv, style, col){
       const stem = cyl(.01,.012,.05, 0x5b8a3a, 6); stem.position.y = .55; g.add(stem);
       [[.08,.4],[-.07,.5],[.06,.58]].forEach(([x,y])=>{ const sp = sphere(.018, 0xffe07a, 6); sp.position.set(x,y,.02); g.add(sp); });
       break; }
+    /* ---------- 🪷 ลอยกระทง (ข้อ 59) — ต่อท้ายเท่านั้น · ไฟ/เปลวเทียนเรืองแสงด้วยวัสดุ ไม่ใช้ดวงไฟจริง ---------- */
+    case 21: {                                       /* กระทงจิ๋ว — ถือแนวนอนบนฝ่ามือ (ใบตอง + ดอก + เทียน) */
+      g.rotation.x -= .42;                           /* หักมุมเอียงหน้าทิ้ง ⇒ ตัวกระทงตั้งตรงขนานพื้น */
+      const k = new THREE.Group(); k.position.set(0, .03, .08); k.scale.setScalar(1.35); g.add(k);
+      const bd = cyl(.11, .1, .06, 0x7cb84f, 12); bd.position.y = .03; k.add(bd);
+      for(let i=0;i<8;i++){ const a = i/8*Math.PI*2;
+        const pv = new THREE.Group(); pv.rotation.y = a; k.add(pv);
+        const p = cone(.03, .09, i%2 ? 0x5aa83e : 0x86c95e, 4); p.position.set(0, .07, .1); p.rotation.x = .5; pv.add(p); }
+      [0, 2.1, 4.2].forEach(a=>{ const f = sphere(.025, col, 6); f.position.set(Math.cos(a)*.055, .08, Math.sin(a)*.055); k.add(f); });
+      const cd = cyl(.014, .015, .08, 0xfffaf0, 8); cd.position.y = .1; k.add(cd);
+      const fl = cone(.012, .035, 0, 6); fl.material = holdGlow(0xffc53d); fl.position.y = .16; k.add(fl);
+      break; }
+    case 22: {                                       /* โคมล้านนาด้ามไม้ — ไม้ตรง + คานสั้น + โคมกระบอกเรืองแสงห้อย */
+      const st = cyl(.014, .016, .62, 0x8d5a3a, 8); st.position.y = .26; g.add(st);
+      const arm = cyl(.01, .01, .16, 0x8d5a3a, 6); arm.rotation.z = Math.PI/2; arm.position.set(.08, .56, 0); g.add(arm);
+      const L = new THREE.Group(); L.position.set(.16, .55, 0); g.add(L);
+      const cap = cone(.075, .045, TH_GOLD, 8); cap.position.y = -.05; L.add(cap);
+      const body = cyl(.065, .065, .11, 0, 10); body.material = holdGlow(col); body.position.y = -.13; L.add(body);
+      const bot = cone(.065, .04, TH_GOLD, 8); bot.rotation.x = Math.PI; bot.position.y = -.2; L.add(bot);
+      [-1,0,1].forEach(i=>{ const tz = box(.014, .08, .006, i ? col : TH_GOLD, .003); tz.position.set(i*.025, -.26, .01); L.add(tz); });
+      break; }
+    case 23: {                                       /* พวงมาลัย — ห้อยจากมือ (มะลิขาว + กุหลาบแดง + อุบะห้อยท้าย) */
+      /* ⚠ มืออยู่สูงจากพื้นแค่ ~.43 ⇒ ทั้งพวงรวมอุบะต้องยาวไม่เกิน ~.32 ใต้มือ
+         ของเดิมห้อยลง .49 = ลากพื้น (ผู้ใช้แจ้ง 2026-10-28) */
+      g.rotation.x -= .35;
+      const ring = torus(.105, .03, 0xfffaf2, 18); ring.position.set(0, -.12, .03); g.add(ring);
+      [-.7, -.35, 0, .35, .7].forEach(a=>{ const r = sphere(.034, col, 8);
+        r.position.set(Math.sin(a)*.105, -.12 - Math.cos(a)*.105, .05); g.add(r); });
+      const ub = cyl(.012, .032, .07, 0xfffaf2, 8); ub.position.set(0, -.27, .03); g.add(ub);
+      const ub2 = sphere(.025, col, 6); ub2.position.set(0, -.31, .03); g.add(ub2);
+      break; }
+    case 24: {                                       /* 🪷 พัดไทย (แลกด้วยดอกบัว) — พัดสานกลม ขอบทอง ลายแฉกจากกลาง */
+      const st = cyl(.013, .016, .26, 0x8d5a3a, 8); st.position.y = .1; g.add(st);
+      const fan = new THREE.Group(); fan.position.set(0, .34, 0); g.add(fan);
+      const disc = cyl(.15, .15, .016, col, 20); disc.rotation.x = Math.PI/2; fan.add(disc);
+      const rim = torus(.15, .014, TH_GOLD, 20); fan.add(rim);
+      for(let i=0;i<6;i++){ const a = i/6*Math.PI;
+        const sp = box(.27, .014, .02, petShade(col, .8), .004); sp.rotation.z = a; fan.add(sp); }
+      const ctr = sphere(.03, TH_GOLD, 8); ctr.scale.z = .5; fan.add(ctr);
+      break; }
   }
 }
+/* วัสดุเรืองแสงของของถือ (เปลวเทียน/โคม) — แคชตามสี · ไม่โปร่งใส */
+const _holdGlow = {};
+function holdGlow(c){ return _holdGlow[c] || (_holdGlow[c] = new THREE.MeshBasicMaterial({color:c})); }
 
 /* ---------- แบบรองเท้า (แถวใหม่เฟส 8 · index 0 = ผ้าใบ ซึ่งเป็นทรงเดิมของเกม) ----------
    ⚠ index 0 ต้องเป็น "ทรงเดิม" เป๊ะเสมอ — เด็กที่เล่นอยู่ก่อนเฟส 8 ไม่มีคีย์ `shoeStyle` ใน save
@@ -1415,12 +1586,13 @@ function buildCharacter(cfg){
     addShoe(piv, cfg.shoeStyle|0, shoeC, girl);   /* เฟส 8: แบบรองเท้า (0 = ทรงผ้าใบเดิม) */
     rig.add(piv); return piv;
   });
+  const skirts = [];                                  /* 🪷 ชุดไทยเต็มตัวถอดกระโปรงสั้นออกแล้วใส่ผ้าถุงยาวแทน */
   if(girl){
     const skirt = new THREE.Mesh(new THREE.CylinderGeometry(.24,.4,.24,10), toonMat(botC));
-    skirt.castShadow = hSh(); skirt.position.y = .42; rig.add(skirt);
+    skirt.castShadow = hSh(); skirt.position.y = .42; rig.add(skirt); skirts.push(skirt);
     if(bot2){                                         /* กระโปรง 2 สี: ตัวกระโปรง a + ชายกระโปรง b */
       const hem = new THREE.Mesh(new THREE.CylinderGeometry(.385,.42,.09,10), toonMat(botB));
-      hem.castShadow = hSh(); hem.position.y = .335; rig.add(hem);
+      hem.castShadow = hSh(); hem.position.y = .335; rig.add(hem); skirts.push(hem);
     }
   }
   /* ตัว (เสื้อ) — ใช้ทรงเดียวกับแบบสีเดียวเสมอ (กล่องขอบมน) ให้ silhouette เหมือนกัน
@@ -1441,7 +1613,7 @@ function buildCharacter(cfg){
   /* ลายเสื้อ + ของสะพายหลัง + ของถือ (ลายต้องมาหลังแขน เพราะลายทางขวางต้องพันแขนด้วย)
      สีของแต่งแยกจานสีของใครของมัน (hatC/glassC/bagC/holdC) — ค่าที่ไม่มีในข้อมูลเก่าถอยไปใช้ค่า default */
   const accOf = (k, d) => H_ACC_COLORS[cfg[k] ?? H_DEFAULT_CHAR[k] ?? d] ?? H_ACC_COLORS[d];
-  addShirtPattern(rig, arms, (cfg.pattern|0) % H_PATTERN_N, shirtC, null, botC, girl);
+  addShirtPattern(rig, arms, (cfg.pattern|0) % H_PATTERN_N, shirtC, null, botC, girl, {legs, skirts});
   addBackpack(rig, (cfg.bag|0) % H_BAG_N, accOf('bagC', 0));
   addHoldItem(arms[1], (cfg.hold|0) % H_HOLD_N, accOf('holdC', 2));   /* arms[1] = แขนขวา (s=+1) */
   /* หัว + หน้า — ใช้ softMat กับกะโหลกให้เงาบนใบหน้านุ่มลง (ไม่เข้มเป็นหย่อม) */

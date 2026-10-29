@@ -1,0 +1,162 @@
+/* ================= 🪷 ธีมลอยกระทงของทั้งแอป (ข้อ 59) =================
+   โหลดโดย js/app-festival.js เฉพาะช่วงเทศกาล · **ทุกกฎต้องครอบด้วย body.fest-loykrathong** (หรือ fest-soon-loykrathong)
+   ⚠ ของประดับทุกชิ้น pointer-events:none — ห้ามบังปุ่ม/การ์ด/โจทย์
+   ⚠ ห้ามเปลี่ยนขนาดการ์ดหมวด (.cat-card) ⇒ ของประดับเป็น absolute ล้วน
+   🔒 ผู้ใช้สั่ง: สีหน้าจอเป็นสีปกติ (ไม่ย้อมฟ้า) · ตกแต่งเพิ่มแค่โคมลอย + แม่น้ำ/กระทง/เรือ */
+
+/* ---------- 🌕 คืนวันเพ็ญ: พระจันทร์เต็มดวงสว่างขึ้น (ท้องฟ้าใช้สีกลางคืนปกติ) ---------- */
+body.fest-loykrathong.night-mode .bg-moon{filter:drop-shadow(0 0 22px rgba(255,236,170,.75)) brightness(1.08);}
+
+/* ---------- 🏮 ปล่อยโคมลอยขึ้นจากผิวน้ำ (แทนดาวลอย) ----------
+   🔒 ผู้ใช้สั่ง 2026-10-28: ต้องดูเป็น "การลอยโคม" — **ห้ามใช้ทางบินซิกแซกแบบค้างคาวฮาโลวีน**
+   จังหวะ: จุดไฟลอยค้างเหนือน้ำ → ค่อยๆ ยกตัว → ลอยขึ้นเรื่อยๆ ลมพัดไปทางเดียว (--bx) → เล็กลง+จางหายบนฟ้าไกล
+   ตัวลอย = ยก/ย่อ · `.flk-sway` ข้างใน = โยกเบาๆ · `.flk-fire` = ไฟเชื้อเพลิงไหว (transform คนละชั้นกัน) */
+body.fest-loykrathong .bg-floater.flk-lantern{
+  animation-name:flkLaunch !important; animation-timing-function:linear !important;
+  filter:drop-shadow(0 0 5px rgba(255,200,110,.95)) drop-shadow(0 0 16px rgba(255,150,50,.55));
+}
+/* 🔒 โคมอยู่ "หลัง" ผืนน้ำ (ผู้ใช้สั่งรอบ 2 · 2026-10-28) — ชั้นของลอย (#bg-decor) มาก่อนแม่น้ำ (#fest-app-decor) ใน DOM
+   ด้วย z 0 เท่ากัน ⇒ น้ำบังโคมเอง = เห็นโคมค่อยๆ โผล่ขึ้นจากหลังผิวน้ำ · **ห้ามยก z ของ #bg-decor** (เคยยกแล้วถูกตีกลับ) */
+/* หน้าเลือกเด็กมีแม่น้ำ ⇒ เกิดบนผิวน้ำ (ใกล้ = ต่ำ · ไกล = สูง) · หน้าอื่นเกิดจากขอบล่างจอตามเดิม
+   ⚠ อิงความสูงแม่น้ำจริง (`--rh` ตัวเดียวกับ .flk-river) ไม่ใช่ vh ล้วน — แม่น้ำถูก clamp เป็น px บนจอสูงโคมจะเกิดลอยเหนือน้ำ
+     `--wf` = สัดส่วนของความสูงแม่น้ำ (ผิวน้ำอยู่ที่ ~.81) */
+body.fest-loykrathong:has(#child-select-view:not([hidden])) .bg-floater.flk-lantern{bottom:calc(var(--rh) * var(--wf,.6)) !important;}
+/* 🔒 **ลอยจนพ้นขอบบนจอ** (ผู้ใช้แจ้งรอบ 2: ของเดิมย่อจนจางหายกลางฟ้า "ลอยไม่ถึงด้านบน") ⇒ ย่อแค่ถึง .6 แล้วออกพ้นขอบบน */
+@keyframes flkLaunch{
+  0%  {transform:translate(0,0) scale(1);                                     opacity:0;}
+  6%  {transform:translate(0,-1vh) scale(1);                                  opacity:1;}
+  16% {transform:translate(calc(var(--bx,6vw) * .04),-6vh) scale(.98);}
+  45% {transform:translate(calc(var(--bx,6vw) * .35),-38vh) scale(.84);}
+  75% {transform:translate(calc(var(--bx,6vw) * .7),-76vh) scale(.7);}
+  94% {opacity:1;}
+  100%{transform:translate(var(--bx,6vw),-112vh) scale(.6);                    opacity:.6;}
+}
+body.fest-loykrathong .flk-lantern .flk-sway{display:block; transform-origin:50% 30%;
+  animation:flkSway var(--sw,3s) ease-in-out infinite alternate;}
+body.fest-loykrathong .flk-lantern svg{display:block;}
+@keyframes flkSway{from{transform:rotate(-4deg);} to{transform:rotate(4deg);}}
+body.fest-loykrathong .flk-lantern .flk-fire{transform-box:fill-box; transform-origin:50% 0;
+  animation:flkFlame .45s ease-in-out infinite alternate;}
+body.fest-loykrathong .flk-lantern .flk-in{animation:flkGlow 1.3s ease-in-out infinite alternate;}
+@keyframes flkGlow{from{opacity:.55;} to{opacity:.85;}}
+
+/* ---------- ฉากหลังคงที่ (#fest-app-decor) — อยู่หลังเนื้อหาเสมอ ---------- */
+body.fest-loykrathong .fest-app-decor{position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden;}
+/* 🔒 โหมดบ้านมีบรรยากาศของตัวเองในโลก 3D ⇒ ของประดับหน้าหลักห้ามติดเข้าไป (กติกาเดียวกับฮาโลวีน) */
+body.fest-loykrathong.house-open .fest-app-decor{display:none;}
+body.fest-loykrathong .fest-app-decor svg{width:100%; height:100%; display:block;}
+
+/* 🌊 แม่น้ำล่างจอ — **เฉพาะหน้าเลือกเด็ก** (ผู้ใช้สั่ง) · หน้าอื่นมีแต่โคมลอย */
+body.fest-loykrathong{--rh:clamp(110px,18vh,190px);}
+body.fest-loykrathong .flk-river{position:absolute; left:0; right:0; bottom:0; height:var(--rh); display:block;}
+body.fest-loykrathong:not(:has(#child-select-view:not([hidden]))) .flk-river{display:none;}
+body.fest-loykrathong .flk-river > span{position:absolute; display:block;}
+/* คลื่น 2 ชั้น เลื่อนวนคนละความเร็ว (ผืนกว้าง 200% ลายซ้ำ 2 รอบ ⇒ ไม่เห็นรอยต่อ) */
+body.fest-loykrathong .flk-w, body.fest-loykrathong .flk-wd{left:0; width:200%; animation:flkWave 26s linear infinite;}
+body.fest-loykrathong .flk-w1, body.fest-loykrathong .flk-wd1{top:0; height:100%; z-index:1;}
+body.fest-loykrathong .flk-w2, body.fest-loykrathong .flk-wd2{top:78%; height:22%; z-index:12; animation-duration:17s; animation-direction:reverse;}
+@keyframes flkWave{from{transform:translateX(0);} to{transform:translateX(-50%);}}
+/* กลางคืน = น้ำสีครามมีแสงจันทร์ทอด · กลางวัน = แม่น้ำสีฟ้าใส */
+body.fest-loykrathong:not(.night-mode) .flk-w,
+body.fest-loykrathong.night-mode .flk-wd{display:none !important;}
+body.fest-loykrathong .flk-glint{right:6%; top:26%; width:min(260px,34vw); height:22%; z-index:2; border-radius:50%;
+  background:radial-gradient(ellipse at center, rgba(255,240,190,.55), rgba(255,240,190,0) 70%);
+  animation:flkGlint 3.6s ease-in-out infinite alternate;}
+body.fest-loykrathong:not(.night-mode) .flk-glint{display:none;}
+@keyframes flkGlint{from{opacity:.55; transform:scaleX(.9);} to{opacity:1; transform:scaleX(1.08);}}
+
+/* 🛶 กระทง (กลางคืน) ลอยข้ามจอ — 6 ช่องตามระยะใกล้-ไกล · เรือ (กลางวัน) แทนกระทง (ผู้ใช้สั่ง)
+   🔒 **ลำดับซ้อนต้องตามระยะ** (ผู้ใช้แจ้ง 2026-10-28: ใบเล็กด้านหลังมาทับใบใหญ่ด้านหน้า) — ของเดิม z-index เท่ากันหมด
+      ⇒ ซ้อนตามลำดับใน HTML · ตอนนี้ไกล (สูงบนผืนน้ำ · เล็ก · ช้า) = z ต่ำ · ใกล้ (ต่ำ · ใหญ่ · เร็ว) = z สูง
+      คลื่นแถบหน้า (.flk-w2) อยู่บนสุดเสมอ (ทับก้นกระทงใบหน้า = ลอยอยู่ในน้ำ)
+   --k = ขนาดตามระยะ · --km = ตัวย่อจอแคบ */
+body.fest-loykrathong .flk-kt{--km:1; width:calc(var(--k) * var(--km) * 100px); height:calc(var(--k) * var(--km) * 77px);
+  left:-140px; animation:flkDrift 46s linear infinite;}
+body.fest-loykrathong .flk-kt1{--k:1;   bottom:15%; z-index:9; animation-duration:40s; animation-delay:-6s;}
+body.fest-loykrathong .flk-kt2{--k:.9;  bottom:21%; z-index:8; animation-duration:44s; animation-delay:-27s;}
+body.fest-loykrathong .flk-kt3{--k:.8;  bottom:27%; z-index:7; animation-duration:49s; animation-delay:-15s;}
+body.fest-loykrathong .flk-kt4{--k:.71; bottom:32%; z-index:6; animation-duration:54s; animation-delay:-40s;}
+body.fest-loykrathong .flk-kt5{--k:.63; bottom:36%; z-index:5; animation-duration:59s; animation-delay:-3s;}
+body.fest-loykrathong .flk-kt6{--k:.56; bottom:40%; z-index:4; animation-duration:64s; animation-delay:-33s;}
+body.fest-loykrathong .flk-kt4 .flk-bob, body.fest-loykrathong .flk-kt5 .flk-bob, body.fest-loykrathong .flk-kt6 .flk-bob{filter:brightness(.88);}
+body.fest-loykrathong .flk-boat{width:170px; height:93px; bottom:22%; left:-200px; z-index:8; animation:flkDrift 64s linear infinite;}
+body.fest-loykrathong .flk-boat1{animation-delay:-14s;}
+/* ลำที่ 2 วิ่งสวนทาง (ทางขวา → ซ้าย) อยู่ไกลกว่า (ซ้อนหลังลำแรก) ออกตัวคนละช่วง ⇒ ไม่ซ้อนกันตอนเปิดหน้า */
+body.fest-loykrathong .flk-boat2{left:auto; right:-200px; bottom:32%; width:140px; height:76px; z-index:5; animation:flkDriftL 78s linear -30s infinite;}
+body.fest-loykrathong .flk-boat2 svg{transform:scaleX(-1);}   /* วิ่งสวนกัน ⇒ หันหัวเรือตามทิศ */
+@keyframes flkDriftL{from{transform:translateX(0);} to{transform:translateX(calc(-100vw - 360px));}}
+body.fest-loykrathong:not(.night-mode) .flk-kt,
+body.fest-loykrathong.night-mode .flk-boat{display:none;}
+@keyframes flkDrift{from{transform:translateX(0);} to{transform:translateX(calc(100vw + 360px));}}
+body.fest-loykrathong .flk-bob{display:block; width:100%; height:100%; animation:flkBob 2.6s ease-in-out infinite alternate;}
+@keyframes flkBob{from{transform:translateY(0) rotate(-2.5deg);} to{transform:translateY(-6px) rotate(2.5deg);}}
+body.fest-loykrathong .flk-flame{transform-origin:60px 22px; animation:flkFlame .5s ease-in-out infinite alternate;}
+@keyframes flkFlame{from{transform:scale(.9,.92); opacity:.85;} to{transform:scale(1.08,1.1); opacity:1;}}
+body.fest-loykrathong .flk-paddle{transform-origin:146px 46px; animation:flkPaddle 1.6s ease-in-out infinite alternate;}
+@keyframes flkPaddle{from{transform:rotate(-12deg);} to{transform:rotate(16deg);}}
+body.fest-loykrathong.night-mode .flk-kt{filter:drop-shadow(0 0 10px rgba(255,200,110,.55));}
+
+/* 🔒 ปุ่ม "ติดตั้งบนแท็บเล็ต" (มุมซ้ายล่าง) ต้องอ่านออกบนผืนน้ำ — พื้นทึบขึ้นนิด */
+body.fest-loykrathong:has(#child-select-view:not([hidden])) .install-link-btn{background:rgba(255,255,255,.92);}
+body.fest-loykrathong.night-mode:has(#child-select-view:not([hidden])) .install-link-btn{background:rgba(30,40,90,.88);}
+
+@media (max-width:600px){
+  body.fest-loykrathong .flk-kt{--km:.72;}
+  body.fest-loykrathong .flk-boat{width:120px; height:66px;}
+  body.fest-loykrathong .flk-boat2{width:100px; height:55px;}
+  body.fest-loykrathong{--rh:clamp(90px,14vh,140px);}
+}
+
+/* ---------- 🌸 ทัดดอกกล้วยไม้ให้นกฮูก (span.fd ใส่จาก js/events/loykrathong-app.js) ---------- */
+body.fest-loykrathong .fd{position:absolute; pointer-events:none; display:block; z-index:2;}
+body.fest-loykrathong .fd svg{width:100%; height:100%; display:block;}
+body.fest-loykrathong .brand{position:relative;}
+body.fest-loykrathong .brand > .fd-lkfl{width:18px; height:18px; left:22px; top:-3px; transform:rotate(14deg);
+  animation:idleBounceBar 2.6s ease-in-out infinite;}
+body.fest-loykrathong .cs-mascot,
+body.fest-loykrathong .hero-mascot{position:relative;}
+body.fest-loykrathong .cs-mascot > .fd-lkfl{width:30px; height:30px; left:48px; top:-4px; transform:rotate(14deg);}
+body.fest-loykrathong .hero-mascot > .fd-lkfl{width:33px; height:33px; left:54px; top:-4px; transform:rotate(14deg);}
+
+/* ---------- 🎉 หน้าจอเทศกาลในโหมดบ้าน (popup/รายละเอียด/แลกของ/ทำกระทง) — สีน้ำเงินคืนวันเพ็ญ + ทอง ---------- */
+body.fest-loykrathong .hfe-title{color:#2f4f9a;}
+body.fest-loykrathong .hfe-dhead .hfe-title{color:#fff;}   /* หัวข้อทับฉากกลางคืนต้องขาวเสมอ */
+body.fest-loykrathong .hfe-welcome .hfe-title{color:#2f4f9a; text-shadow:0 2px 0 #FFE9A8;}
+body.fest-loykrathong .hfe-details .hfe-dhead{background:linear-gradient(#14204f, #4a5fae);}
+body.fest-loykrathong .hfe-dhead::after{background:linear-gradient(rgba(10,20,60,.45), rgba(10,20,60,.05));}
+body.fest-loykrathong .hfe-dhead .hfe-kicker{color:#FFE9A8;}
+body.fest-loykrathong .hfe-details .hfe-sub,
+body.fest-loykrathong .hfe-row-tx b,
+body.fest-loykrathong .hfe-cr-q,
+body.fest-loykrathong .hfe-bal{color:#2f4f9a;}
+body.fest-loykrathong .hfe-dot{background:#D6E0F7;}
+body.fest-loykrathong .hfe-dot.on{background:#3b5fb0;}
+body.fest-loykrathong .hfe-arrow{background:#E4ECFF; color:#2f4f9a;}
+body.fest-loykrathong .hfe-teaser-n{color:#2f4f9a;}
+body.fest-loykrathong .hfe-details .hfe-row-ic{background:#EAF0FF;}
+
+/* ================= ⏳ ช่วงนับถอยหลังก่อนเทศกาล (body.fest-soon-loykrathong) =================
+   🔒 **ยังเป็นธีมหลักอยู่** — แตะเฉพาะชั้น #fest-app-soon · ต่ำกว่าแถบบน (20) และ modal ทุกตัว */
+body.fest-soon-loykrathong .fest-app-soon{position:fixed; inset:0; z-index:15; pointer-events:none; overflow:hidden;}
+body.fest-soon-loykrathong.house-open .fest-app-soon{display:none;}
+/* โคมลอยดวงใหญ่ลากป้ายลอยข้ามจอช้าๆ · เริ่มใต้แถบบนเสมอ (px ไม่ใช่ vh) */
+body.fest-soon-loykrathong .flk-tz-fly{position:absolute; display:block; width:180px; height:200px;
+  top:86px; left:-220px; opacity:0; animation:flkTzFly 30s linear 1.5s infinite;}
+body.fest-soon-loykrathong .flk-tz-in{display:block; width:100%; height:100%; animation:flkBob 2.4s ease-in-out infinite alternate;}
+body.fest-soon-loykrathong .flk-tz-in > svg{width:100%; height:100%; display:block; overflow:visible;}
+body.fest-soon-loykrathong .flk-tz-l{filter:drop-shadow(0 0 10px rgba(255,190,90,.7));}
+body.fest-soon-loykrathong .flk-tz-d{font-family:inherit; font-size:22px; font-weight:800; fill:#ffe9a8;}
+body.fest-soon-loykrathong .flk-tz-w{font-family:inherit; font-size:13.5px; font-weight:700; fill:#fff;}
+@keyframes flkTzFly{
+  0%  {transform:translate(0,0); opacity:0;}
+  3%  {opacity:1;}
+  50% {transform:translate(55vw,-2vh); opacity:1;}
+  62% {transform:translate(calc(84vw + 220px),-4vh); opacity:1;}
+  63% {opacity:0;}
+  100%{transform:translate(calc(84vw + 220px),-4vh); opacity:0;}
+}
+/* โชว์เฉพาะหน้าเลือกเด็ก (ฟ้าโล่ง) — กติกาเดียวกับตัวนับของฮาโลวีน */
+body.fest-soon-loykrathong:not(:has(#child-select-view:not([hidden]))) .flk-tz-fly{display:none;}
+@media (max-width:560px){
+  body.fest-soon-loykrathong .flk-tz-fly{width:150px; height:167px; top:104px;}
+}

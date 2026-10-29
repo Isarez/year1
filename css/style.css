@@ -3053,6 +3053,13 @@ body.night-mode .hpm-close{background:#5d6ba6; color:#fff;}
     display:flex; flex-direction:column; gap:8px; max-height:46vh; max-height:46dvh;
   }
   .house-edit-panel[hidden]{display:none;}
+  /* ⚠ หัวกล่อง/แถบหมวด/ปุ่มจัดบ้าน **ห้ามหด** — ของในหมวดเยอะจนล้นเพดาน 46vh แล้ว flex บีบทุกลูกเท่ากัน
+     แถบหมวด (`overflow-x:auto` ⇒ min-height = 0) ถูกบีบจนปุ่มหมวดเหลือแถบบางๆ (ผู้ใช้แจ้ง 2026-10-28)
+     ⇒ ให้รายการของ (.he-items · เลื่อนดูได้อยู่แล้ว) เป็นตัวเดียวที่ยืด/หด */
+  .house-edit-panel > .he-panel-title,
+  .house-edit-panel > .he-tabs,
+  .house-edit-panel > .hs-reset-btn{flex-shrink:0;}
+  .house-edit-panel > .he-items{flex:1 1 auto;}
   .he-panel-title{font-size:14.5px; font-weight:700; color:var(--ink); text-align:center;}
   .he-tabs{display:flex; gap:7px; overflow-x:auto; padding:2px 2px 4px; -webkit-overflow-scrolling:touch;}
   .he-tab{
@@ -5572,6 +5579,31 @@ body.night-mode .hpm-close{background:#5d6ba6; color:#fff;}
 .hfe-btn svg{width:28px; height:28px;}
 .hqz-gain-fest{display:inline-flex; align-items:center; gap:6px; justify-content:center;}
 .hqz-fest-ic svg{width:26px; height:26px; display:block;}
+/* 🪷 กิจกรรมประดิษฐ์ของเทศกาล (ข้อ 59 · ลอยกระทง = ทำกระทง) — ใช้ได้ทุกเทศกาล (สีปรับได้ใน css/events/<id>.css)
+   ⚠ `.hfe-cr-prev` เป็นแค่ "ช่องว่าง" — กรอบพรีวิว 3D (#house-prev-card) ถูกวางทับช่องนี้พอดีทุกเฟรม
+     ⇒ ขนาดช่องคือขนาดกรอบพรีวิว · พื้นสีเดียวกับขอบกรอบ (#DFF1FB) กันเห็นช่องโหว่ระหว่างเปิด */
+.hfe-craft{gap:8px;}
+.hfe-cr-q{margin:0; font-size:21px; font-weight:800; color:#5E3D8F;}
+.hfe-cr-hint{margin:-4px 0 0; font-size:15px; color:var(--ink-soft);}
+.hfe-cr-wrap{display:flex; flex-direction:column; align-items:center; gap:10px; width:100%;}
+.hfe-cr-prev{flex:0 0 auto; width:min(280px,72vw); height:170px; border-radius:26px; background:#DFF1FB;}
+.hfe-cr-prev.hfe-cr-big{height:200px;}
+.hfe-cr-opts{display:grid; grid-template-columns:repeat(auto-fit,minmax(96px,1fr)); gap:10px; width:100%;}
+.hfe-cr-opt{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; font:inherit; color:var(--ink);
+  background:#fff; border:3px solid #F1E6FF; border-radius:18px; padding:8px 6px 9px; cursor:pointer; box-shadow:0 3px 0 #EFE2FA;
+  -webkit-tap-highlight-color:transparent;}
+.hfe-cr-opt:active{transform:scale(.95);}
+.hfe-cr-opt.on{border-color:#FFB45A; background:#FFF6E8; box-shadow:0 0 0 3px rgba(255,180,90,.35), 0 3px 0 #F6D8AE;}
+.hfe-cr-ic svg{width:58px; height:58px; display:block;}
+.hfe-cr-n{font-size:15px; font-weight:800; line-height:1.25;}
+.hfe-cr-dots{display:flex; gap:5px; justify-content:center;}
+.hfe-cr-dots i{width:13px; height:13px; border-radius:50%; background:#E7DCC8;}
+.hfe-cr-dots i.on{background:#FFB45A;}
+.hfe-cr-tap.hfe-cr-ok{border-color:#8FD18F; background:#F1FFF1;}
+.hfe-arrow.hfe-cr-wait{opacity:.45;}
+.hfe-cr-gift{display:flex; align-items:center; gap:12px; width:100%; text-align:left; background:#fff; border-radius:18px;
+  padding:10px 14px; border:2px solid #F6DDBF; box-shadow:0 3px 0 #F4E4D0;}
+.hfe-cr-gift .hfe-cell-cost{margin-top:2px;}
 @media (max-width:480px){
   .hfe-title{font-size:21px;}
   .hfe-grid{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));}
