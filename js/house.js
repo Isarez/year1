@@ -7509,6 +7509,7 @@ function closeQuestPanel(){
   qRun = null; qLock = false; qzNpcId = null;   /* ปล่อยให้คนออกโจทย์เดินต่อได้ตามปกติ */
   if(window.OwlGames) OwlGames.unmount();   /* ปิดกลางเกมที่ยืมมา → คืน view กลับหน้าหลักให้เรียบร้อย */
   stopHouseTune();                          /* ปิดกลางเสียงเครื่องดนตรี → ตัดโน้ตที่ยังรอเล่นทิ้ง */
+  if(window.OwlQuizExtras) OwlQuizExtras.stop();   /* ปิดการ์ดกลางเสียงอ่านโจทย์ → หยุดอ่าน */
   /* ปิดการ์ดกลางลาก → เก็บ ghost ทิ้ง ไม่งั้นค้างลอยอยู่บนจอตลอด */
   if(shelfDrag){ if(shelfDrag.ghost.parentNode) shelfDrag.ghost.parentNode.removeChild(shelfDrag.ghost);
                  shelfDrag = null; }
@@ -7709,6 +7710,12 @@ function renderQuestStep(){
     renderVanishPick(st, it); return;
   }
   if(it.kind === 'colornum'){ renderColorNum(st, it); return; }   /* เฟส 13: ระบายสีตามเลข */
+  /* 🧩 ข้อจากคลังโจทย์ที่มีฟิลด์ใหม่ (เรื่องอ่าน/ตาราง/แผนภูมิ/เส้นจำนวน) — ตัววาดเดียวกับหน้าทำโจทย์
+     (js/quiz-extras.js) ⇒ หน้าตาเหมือนกันทั้ง 2 ที่ · ข้อเดิมไม่มีฟิลด์พวกนี้ = ไม่มีอะไรเพิ่ม */
+  const QX = window.OwlQuizExtras;
+  if(QX) QX.stop();
+  const qxPass = QX ? QX.passageEl(it) : null;
+  if(qxPass) st.appendChild(qxPass);
   /* ---- ส่วนหัวโจทย์มี 4 แบบตามชนิดข้อมูลในคลัง CATS — ห้ามตกแบบใดแบบหนึ่ง ---- */
   if(it.show){                                   /* โจทย์นับของ: แถวอิโมจิให้เด็กนับจริง */
     const sh = document.createElement('div'); sh.className = 'hqz-show'; sh.textContent = it.show;
@@ -7736,6 +7743,14 @@ function renderQuestStep(){
                      ? it.emoji + '\uFE0F' : it.emoji;
     st.appendChild(em);
   }
+  const qxVis = QX ? QX.visualEl(it) : null;
+  if(qxVis) st.appendChild(qxVis);
+  /* 🔊 ปุ่มฟังโจทย์ — เฉพาะข้อจากคลังโจทย์ (`bank` จาก normQuiz) · เตรียม ป.1 – ป.1 ปุ่มใหญ่มีคำกำกับ */
+  if(QX && it.bank){
+    const g = (qRun && qRun.gid) || 'prep-p1';
+    const sb = QX.speakButton(it, {big: g === 'prep-p1' || g === 'p1'});
+    if(sb){ const row = document.createElement('div'); row.className = 'q-speak-row'; row.appendChild(sb); st.appendChild(row); }
+  }
   /* โจทย์ภาพไม่มีข้อความ (q.q ว่าง) — ใส่คำสั่งสั้นๆ แทน ไม่งั้นเด็กเห็นแค่รูปเปล่าๆ ไม่รู้ว่าต้องทำอะไร */
   const qText = it.q || (it.img ? 'ดูรูปแล้วเลือกข้อที่ถูกต้อง' : (it.pattern ? 'ช่อง ? ควรเป็นอะไร?' : ''));
   if(qText){
@@ -7749,7 +7764,7 @@ function renderQuestStep(){
   it.choices.forEach((c, i)=>{
     const b = document.createElement('button');
     b.className = 'hqz-choice'
-      + (it.pattern ? (Array.from(c).length > 1 ? ' hqz-ch-emoji hqz-ch-multi' : ' hqz-ch-emoji') : '');
+      + ((it.pattern || (QX && QX.emojiChoices(it))) ? (Array.from(c).length > 1 ? ' hqz-ch-emoji hqz-ch-multi' : ' hqz-ch-emoji') : '');
     b.textContent = c;
     b.addEventListener('click', ()=>answerQuest(i, b));
     wrap.appendChild(b);

@@ -235,7 +235,9 @@
     codeloop: 'แล็บ: engine หุ่นยนต์ชุดที่มีคำสั่ง "วนซ้ำ" (ป.2 ขึ้นไป)',
     codecond: 'แล็บ: engine หุ่นยนต์ชุดที่มีเงื่อนไข "ถ้าเจอกำแพงให้เลี้ยว" (ป.3 ขึ้นไป)',
   };
-  const KIND_LABEL = {img:'🖼️ ภาพ', pattern:'🔮 แพทเทิร์น', emoji:'😀 อิโมจิ', text:'🔤 ข้อความ'};
+  const KIND_LABEL = {img:'🖼️ ภาพ', pattern:'🔮 แพทเทิร์น', emoji:'😀 อิโมจิ', text:'🔤 ข้อความ',
+                      /* ฟิลด์ใหม่ของคลัง (2026-12-01 · วาดด้วย js/quiz-extras.js) */
+                      passage:'📖 เรื่องอ่าน', grid:'🔲 ตารางภาพ', bars:'📊 แผนภูมิแท่ง', numline:'📏 เส้นจำนวน', say:'🔊 ฟังแล้วตอบ'};
   const SUBJ_LABEL = {math:'เลข', thai:'ไทย', eng:'อังกฤษ', iq:'เชาว์', sci:'วิทย์',
                       social:'สังคม', art:'ศิลปะ', misc:'อื่นๆ'};
   /* ชื่อไทยของธีมของในกลไก `count` (คีย์ = ITEM_SETS ใน js/house-quests.js) */
@@ -336,12 +338,14 @@
     const all  = Q().catalogQuiz(gid);
     const rows = catId ? all.filter(r => r.catId === catId) : all;
     const cnt  = {img:0, pattern:0, emoji:0, text:0};
-    all.forEach(r => { cnt[r.kind]++; });
+    all.forEach(r => { cnt[r.kind] = (cnt[r.kind] || 0) + 1; });
     sum.textContent = rows.length + ' ข้อ จาก ' + Q().catalogCats(gid).length + ' หมวด'
       + ' · ทั้งชั้นนี้: ' + KIND_LABEL.text + ' ' + cnt.text
       + ' · ' + KIND_LABEL.emoji + ' ' + cnt.emoji
       + ' · ' + KIND_LABEL.pattern + ' ' + cnt.pattern
-      + ' · ' + KIND_LABEL.img + ' ' + cnt.img;
+      + ' · ' + KIND_LABEL.img + ' ' + cnt.img
+      + ['passage', 'grid', 'bars', 'numline', 'say'].filter(k => cnt[k])
+          .map(k => ' · ' + KIND_LABEL[k] + ' ' + cnt[k]).join('');
 
     const tb = el('table', 'hqb-table');
     tb.appendChild(head([{t:'#', c:'hqb-n'}, {t:'หมวด', c:'hqb-cat'}, {t:'วิชา', c:'hqb-subj'},
