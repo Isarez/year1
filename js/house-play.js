@@ -1571,7 +1571,13 @@
     d.className = 'hpl-row';
     const ic = document.createElement('span'); ic.className = 'hpl-ic';
     /* ไอคอนเป็น SVG (ขึ้นต้น `<svg`) หรือ emoji ก็ได้ — ของเก่ายังส่ง emoji มาได้เหมือนเดิม */
-    if(typeof icon === 'string' && icon.slice(0, 4) === '<svg') ic.innerHTML = icon;
+    if(typeof icon === 'string' && icon.slice(0, 4) === '<svg'){
+      ic.innerHTML = icon;
+      /* SVG ที่มีแค่ viewBox (เช่นไอคอนจากไฟล์เทศกาล) ไม่มีขนาดในตัว ⇒ ในช่อง flex ยุบเหลือ 0 มองไม่เห็น
+         (เจอจากภาพจริงตอนทำคริสต์มาส · ข้อ 60) ⇒ ใส่ขนาดเท่าไอคอนอื่นในแผงให้ */
+      const sv = ic.querySelector('svg');
+      if(sv && !sv.getAttribute('width')){ sv.setAttribute('width', '30'); sv.setAttribute('height', '30'); }
+    }
     else ic.textContent = icon;
     const tx = document.createElement('span'); tx.className = 'hpl-tx';
     const t1 = document.createElement('span'); t1.className = 'hpl-name'; t1.textContent = title;

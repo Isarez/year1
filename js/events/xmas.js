@@ -251,10 +251,12 @@
 
   /* ================= 🧺 ไอคอน SVG (กฎถาวร) ================= */
   const SVG = s => '<svg viewBox="0 0 64 64" aria-hidden="true">' + s + '</svg>';
+  /* 🍬 แคนดี้เคน — ขอบแดงเข้มรอบนอก + ตัวแดง + ลายขาวแคบ (ภาพจริงรอบแรก: ลายขาวกว้างเกินที่ 16px ดูเป็นชมพูจาง) */
+  const CANE_D = 'M14 36 V14 A8 8 0 0 1 30 14 V17';
   const CANE_ICON = '<svg viewBox="0 0 40 40" aria-hidden="true">'
-    + '<path d="M14 36 V14 A8 8 0 0 1 30 14 V17" fill="none" stroke="#e23d3a" stroke-width="7" stroke-linecap="round"/>'
-    + '<path d="M14 36 V14 A8 8 0 0 1 30 14 V17" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" stroke-dasharray="3.6 4.4"/>'
-    + '<path d="M14 36 V14 A8 8 0 0 1 30 14 V17" fill="none" stroke="#9e2622" stroke-width="1.2" stroke-linecap="round" opacity=".35"/></svg>';
+    + '<path d="' + CANE_D + '" fill="none" stroke="#9e2622" stroke-width="10" stroke-linecap="round"/>'
+    + '<path d="' + CANE_D + '" fill="none" stroke="#e23d3a" stroke-width="7" stroke-linecap="round"/>'
+    + '<path d="' + CANE_D + '" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="butt" stroke-dasharray="2.4 5.6"/></svg>';
   const TREE_SVG = (cls) => SVG('<path d="M32 6 L46 24 H39 L50 38 H42 L54 52 H10 L22 38 H14 L25 24 H18 Z" fill="#2f9e5b" stroke="#1f6e45" stroke-width="2.4" stroke-linejoin="round"/>'
     + '<path d="M15 50 H49 M20 37 H44 M25 23 H39" stroke="#f6fbff" stroke-width="3" stroke-linecap="round"/>'
     + '<rect x="28" y="52" width="8" height="7" rx="1.5" fill="#8d5a3a"/>'
