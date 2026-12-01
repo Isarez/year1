@@ -3041,7 +3041,7 @@ js/events/halloween.js   (ใหม่ · ข้อมูลเกือบล�
 | จุด | ไฟล์ | คีย์ในไฟล์เทศกาล |
 |---|---|---|
 | แสง | `lightTargets()` | `light:{night:{…}, day:{…}}` (ทับทีละค่า) |
-| สีโคม/ไฟเสา | `STREET_BULB` · `initStreetLights()` | `lamp:{bulb, light}` |
+| สีโคม/ไฟเสา | `STREET_BULB` · `initStreetLights()` | `lampColor:{bulb, light}` — ⚠ **คนละคีย์กับ `lamp()`** (ของแต่งเสาไฟ) · เดิมใช้ชื่อ `lamp` ซ้ำกัน คีย์ซ้ำใน object ตัวหลังชนะ ⇒ สีไฟของฮาโลวีนไม่เคยทำงาน (แก้ 2026-12-01) |
 | กลางคืน + ท้องฟ้า | `festEnter()`/`festExit()` ใน `enterHouseGame`/`stopHouseGame` | `night:true` · `sky:'<css>'` |
 | ของประดับ | `buildStaticScenery` (merge ตาม chunk) + `buildOutGrid` (`b:1` บล็อกช่อง) | `props:[{k,x,z,r?,y?,b?}]` + `prop(kit,k,rec)` |
 | ชุดชาวบ้าน | `festLook(d)` → `buildVillager` → `dressNpc` | `npc(kit,id,look,def)` คืน `{fest:…}` + `dressNpc(kit,c,{head,core,hold,…})` |

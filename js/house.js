@@ -4577,7 +4577,7 @@ function buildVillager(lk, animated){
    ต่างกันแค่ไม่ใส่ PointLight ทีละต้น เพราะเสาไฟฉากมีหลายสิบต้น จะหนักเครื่องเด็ก
    → ใช้วงแสงนวลบนพื้นแทนแสงจริงที่ตกกระทบ
    วัสดุ 2 ชิ้นนี้ใช้ร่วมกันทุกต้นและกันไม่ให้ถูก merge รวม (userData.noMerge) → ปรับทีเดียวติด/ดับทั้งเมือง */
-const STREET_BULB = ((festGet('lamp', null) || {}).bulb) || 0xfff59d;   /* สีโคมชุดเดียวกับเสาไฟตกแต่งบ้าน (🎉 เทศกาลเปลี่ยนสีได้) */
+const STREET_BULB = ((festGet('lampColor', null) || {}).bulb) || 0xfff59d;   /* สีโคมชุดเดียวกับเสาไฟตกแต่งบ้าน (🎉 เทศกาลเปลี่ยนสีได้) */
 const STREET_LIGHT_N = 12;                 /* ดวงไฟจริงมีแค่ 12 ดวง สร้างตอนเข้าฉากครั้งเดียว แล้ววนย้ายไปเสาที่ใกล้เด็กที่สุด
                                               (เสาไฟมี 37 ต้น ถ้าใส่ PointLight ต้นละดวงจะหนักเครื่องเกินไป — ทุกดวงคิดค่าทุกเฟรม
                                               ไม่ว่าจะหรี่ไฟอยู่หรือไม่) เลข 12 มาจากการนับเสาที่อยู่ในรัศมีแสง (18 ช่อง)
@@ -4607,7 +4607,7 @@ function initStreetLights(parent){
   streetLampLights.forEach(li => { if(li.parent) li.parent.remove(li); });
   streetLampLights = [];
   for(let i=0; i<STREET_LIGHT_N; i++){
-    const li = new THREE.PointLight(((festGet('lamp', null) || {}).light) || 0xfff2b0, 0, 5.5, 1.6);   /* ค่าเดียวกับเสาไฟ decor เป๊ะ (color/dist/decay ตาม lamp-post ใน house-furniture.js) */
+    const li = new THREE.PointLight(((festGet('lampColor', null) || {}).light) || 0xfff2b0, 0, 5.5, 1.6);   /* ค่าเดียวกับเสาไฟ decor เป๊ะ (color/dist/decay ตาม lamp-post ใน house-furniture.js) */
     li.castShadow = false;                 /* เงาจากไฟเสาหนักเกินไป ใช้แค่แสงนวลพอ */
     li.position.set(0, -50, 0);            /* ยังไม่มีเสาที่ใกล้ → ซุกไว้ใต้พื้นแล้วหรี่เป็น 0 */
     li.userData.k = 0; li.userData.post = null; li.userData.want = null;   /* ตัวหรี่ของดวงนี้ / เสาที่อยู่ตอนนี้ / เสาที่จะย้ายไป */
@@ -16129,6 +16129,8 @@ const DEV_API_ENABLED = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostn
 
 if(DEV_API_ENABLED){
 /* DEBUG-TEMP */ window.__houseDbg = {
+  /* 🎃 สีโคม/สีดวงไฟของเสาไฟฉากที่ใช้อยู่จริง (ชุดเทส FS12 — คีย์ `lampColor` ของเทศกาลต้องมาถึงฉาก) */
+  streetLamp: ()=> ({bulb: STREET_BULB, light: streetLampLights[0] ? streetLampLights[0].color.getHex() : null}),
   /* ออกจากโหมดบ้านผ่านทางเดินโค้ดจริง (ชุดเทสเฟส 14 ใช้ดูว่า playlist ถูกคืนให้หน้าหลักไหม) */
   exit: ()=> stopHouseGame(),
   /* 🪷 ชั้นบรรยากาศที่ขยับได้ของเทศกาล (ชุดเทส LK7 นับ draw call) — ไม่มีเทศกาล = null */

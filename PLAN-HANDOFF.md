@@ -29,9 +29,9 @@
    - สคริปต์ถ่ายซ้ำ: `tests/_xmshot.spec.js` (เมือง · `XM_PH=xmas|ny|winter`) · `tests/_xmui.spec.js` (การ์ดกิจกรรม) · `tests/_xmlook.spec.js` (กวาง · ชุด · หน้าแรก) — `XM_OUT=<โฟลเดอร์> npx playwright test --config=tools/pw-review.config.js <ไฟล์>`
 2. ✅ `tests/house-xmas.spec.js` ผ่านทั้ง desktop และ tablet (9/9)
 3. 📱 วัดเฟรมเรตบน iPad จริง `?fps=1` (หิมะ 360 เกล็ด + กองหิมะ ≤520 + พลุ) — ถ้าตกเยอะ ลด `NS` / จำนวนกองหิมะใน `ambient()` ของ `js/events/xmas.js`
-4. **ถามผู้ใช้ก่อน merge เข้า `main`** (กฎ: feature ใหม่ต้องถามก่อน merge) → release **v3.5.0** ตามขั้นตอนใน `CLAUDE.md`
+4. ⏸ **ผู้ใช้สั่ง 2026-12-01 (22:15): ยังไม่ต้อง merge xmas** — รอผู้ใช้สั่งเอง ห้าม merge เข้า `main` ก่อนนั้น · เมื่อสั่งแล้ว → release **v3.5.0** ตามขั้นตอนใน `CLAUDE.md`
    (version · changelog สำหรับผู้ปกครอง · LOG.md · README · `?v=` ใน index.html + teacher/index.html · **`APP_ASSET_VER` ใน js/app-core.js** · `gh release create` หลัง push) — **ต้องขึ้นก่อน 9 ธ.ค.** (ป้ายนับถอยหลังเริ่ม 7 วันก่อน 16 ธ.ค.) · ห้าม push ก่อนผู้ใช้ตอบ "cf"
-5. ⚠ ข้อสังเกตที่เจอระหว่างทำ (ยังไม่แก้ เพราะเป็นของฮาโลวีน): `js/events/halloween.js` มีคีย์ `lamp` ซ้ำ 2 ตัว (object สีไฟ + function ของแต่งเสา) ตัวหลังชนะ ⇒ สีไฟเสาส้มของฮาโลวีนไม่เคยทำงาน — ถามผู้ใช้ก่อนแก้
+5. ✅ **แก้แล้ว 2026-12-01** (ผู้ใช้สั่ง): `js/events/halloween.js` เคยมีคีย์ `lamp` ซ้ำ 2 ตัว (object สีไฟ + function ของแต่งเสา) ตัวหลังชนะ ⇒ สีไฟเสาส้มไม่เคยทำงาน — แยกสีไฟไปคีย์ใหม่ **`lampColor`** (แกนหลักอ่านคีย์นี้ 2 จุดใน `js/house.js`) · เทส FS12 วัดว่าสีมาถึงเสาไฟจริงผ่าน `__houseDbg.streetLamp()` · ⚠ ยังไม่มีเทสทั่วไปที่จับคีย์ซ้ำในไฟล์เทศกาล
 
 ---
 
@@ -48,15 +48,17 @@
 | ⚙️ engine ระลอก 0 | `worktree-agent-a5b36f524398fa84c` @ `a83dbc9` | ✅ เสร็จ — ตัวสุ่มไม่ซ้ำ (`js/quiz-seen.js` · คีย์ `p1quiz_seen_<id>` · รวมใน export/import) · ตัววาด `passage/grid/bars/numline` (`js/quiz-extras.js` ใช้ร่วมกับการ์ดเควสต์) · ปุ่ม 🔊 ฟังโจทย์ · แถวแพทเทิร์นกลับเป็น emoji · `tools/qmetrics.js` · `checkq` ตรวจฟิลด์ใหม่ · เทส `tests/quiz-extras.spec.js` (QX1-QX8) |
 | 🧒 เตรียม ป.1 | `worktree-agent-ab955f3cd30caf11e` @ `8b766a5` | ✅ เสร็จ — 15 หมวดผ่านเกณฑ์ 4.3 ทุกหมวด · 1,083 → 1,693 ข้อ (+610 · แก้ ~180 · ลบ 0) · ใช้ `k` 675 · `say` 26 · `grid` 24 · `checkq` ผ่าน · ข้อสังเกต: ข้อ tier 2 บางข้ออาจยากสำหรับ 5 ขวบ · emoji รุ่นใหม่ (🪥 🪛 🛟 🪨) ในข้อเดิมยังไม่ได้แก้ |
 | 1️⃣ ป.1 | `worktree-agent-aa0e7e9824cab9bdf` @ `f96d37e` | ✅ เสร็จ — 22 หมวดผ่านเกณฑ์ 4.3 · 1,640 → 2,520 ข้อ (+880 · เขียนใหม่ 170 · ตัวลวงใหม่ ~220 · ลบ 0) · `k` 1,050 · bars 15 · numline 4 · grid 9 · say 30 · passage 15 (5 เรื่อง) · ให้คนตรวจซ้ำ: thai3 "ล้างผักก่อนหั่น" · art2 ระยะใกล้ไกล · nature1/2 ข้อทดสอบยุติธรรม 3 ข้อ (tier 2) · eng3 เปลี่ยนคำถาม 3 ข้อเป็นไทยเพื่อผ่านเกณฑ์แม่แบบ |
-| 2️⃣ ป.2 | `worktree-agent-aebc…` (ดู `git worktree list`) | 🟡 เริ่ม 2026-12-01 |
-| 3️⃣ ป.3 | `worktree-agent-a66d…` | 🟡 เริ่ม 2026-12-01 |
-| 4️⃣-6️⃣ ป.4 – ป.6 | — | ⬜ ยังไม่เริ่ม — เปิดเมื่อ ป.1/ป.2/ป.3 จบ (ไม่เกิน 3 ตัวพร้อมกัน) |
+| 2️⃣ ป.2 | `worktree-agent-aebc2a312459065ab` | 🟡 agent ตัวแรกหยุดกลางคัน 19:52 (ผ่าน 5/22 หมวด · 1,880 ข้อ · มีงานไม่ commit ค้าง) → **session ใหม่สั่งทำต่อ 22:10** · ยังตก: ไทย/อังกฤษ/สังคม/มารยาท/IQ/ดนตรี/ศิลปะ/spell/odd (`arch8<6`) + nature1 (`long`) |
+| 3️⃣ ป.3 | `worktree-agent-a66d4c63520071449` | 🟡 agent ตัวแรกหยุดกลางคัน 19:47 (ผ่าน 7/25 หมวด · 2,200 ข้อ · มีงานไม่ commit ค้าง) → **session ใหม่สั่งทำต่อ 22:10** · ยังตก 18 หมวด — หนักที่ "ตัวถูกยาวสุด" (social2 79% · nature2 74% · thai3 70%) |
+| 4️⃣ ป.4 | `qbank-p4` (`.claude/worktrees/qbank-p4` · แตกจาก `main`) | 🟡 เริ่ม 2026-12-01 22:10 · ตั้งต้น 0/24 หมวด · 1,467 ข้อ |
+| 5️⃣-6️⃣ ป.5 – ป.6 | — | ⬜ ยังไม่เริ่ม — เปิดเมื่อมีช่องว่าง (ไม่เกิน 3 ตัวพร้อมกัน) · สร้าง worktree เองจาก `main`: `git worktree add .claude/worktrees/qbank-pN -b qbank-pN main` |
 | 🎮 ระลอก 4 โหมดใหม่ของเกม engine | — | ⬜ ยังไม่เริ่ม |
 
 ### B.3 วิธีทำต่อ
 1. **ชั้นที่ยังไม่เริ่ม** — เปิด agent ชนิด `question-author` ทีละชั้น (ไม่เกิน ~3 พร้อมกัน) `isolation: worktree` · prompt แบบเดียวกับชั้นอื่น:
    อ่าน `research/วิธีคิด/BRIEF-agents.md` + รายงานข้อ 3.3-3.5/4.2-4.4 + `CLAUDE.md` + หลักสูตรชั้นนั้นใน `research/curriculum/ปN/` ·
-   แก้ได้เฉพาะ `js/qbank/pN.js` · วัดก่อน/หลังด้วย `node tools/qmetrics.js` (มีใน branch engine — ถ้า worktree ยังไม่มี ให้คัดลอกมา) ·
+   แก้ได้เฉพาะ `js/qbank/pN.js` · วัดก่อน/หลังด้วย `qmetrics.js` + `checkq.js` **ของ branch engine รันด้วย path เต็มจาก root ของ worktree ตัวเอง** (สคริปต์อ่านไฟล์จาก cwd · worktree รายชั้นแตกจาก `main` จึงไม่มี `qmetrics` และ `checkq` เป็นรุ่นเก่า — ไม่ต้องคัดลอกมา จะได้ไม่ชนตอนรวมงาน):
+   `node /Users/isarez/year1/.claude/worktrees/agent-a5b36f524398fa84c/tools/qmetrics.js pN` ·
    ซ่อมระลอก 0 → เติม ~900-1,100 ข้อ (ป.2 ~900 · ป.3/ป.4 ~1,000 · ป.5/ป.6 ~1,100) · ผ่านเกณฑ์ข้อ 4.3 ทุกหมวด · `node tools/checkq.js` 0 error ·
    **ห้ามรัน `npx playwright test`** (พอร์ต 8899 ใช้ร่วม) · commit เป็นช่วงๆ ใน worktree branch ตัวเอง · ห้าม push/merge
    ⚠ `k` ต้องเป็นรหัสเต็ม (`R6a/R6b/R6c/R6L` ไม่ใช่ `R6` เปล่า — `checkq` ของ engine ไม่ยอมรับ)

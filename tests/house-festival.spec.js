@@ -330,6 +330,8 @@ test('FS12: ป้ายร้านเทศกาล · ม่านม่ว�
       shadow: E.call('npcShadow', '', {head:'witch', type:'witch'}),
       swap: ['sun', 'field', 'bed'].map(k => !!E.call('swap', null, k, {x:3, z:4, x0:1, x1:2, z0:1, z1:2, i:0})),
       lamp: !!E.call('lamp', null, {x:2, z:2}),
+      lampKey: typeof E.get('lamp'), lampColor: E.get('lampColor'),
+      street: window.__houseDbg.streetLamp(),
     };
   });
   ['mall-furniture', 'mall-fashion', 'shop-pet', 'shop-garden'].forEach(id =>
@@ -342,6 +344,11 @@ test('FS12: ป้ายร้านเทศกาล · ม่านม่ว�
   expect(r.shadow).toMatch(/^<path/);
   expect(r.swap).toEqual([true, true, true]);
   expect(r.lamp).toBe(true);
+  /* 🎃 สีไฟเสา: `lamp` = ฟังก์ชันของแต่งเสา · สีอยู่คีย์ `lampColor` (เดิมชื่อซ้ำกัน สีไม่เคยมาถึงฉาก) */
+  expect(r.lampKey).toBe('function');
+  expect(r.street.bulb, 'สีโคมของเทศกาลต้องมาถึงเสาไฟจริง').toBe(r.lampColor.bulb);
+  expect(r.street.light, 'สีดวงไฟของเทศกาลต้องมาถึงเสาไฟจริง').toBe(r.lampColor.light);
+  expect(r.street.bulb, 'ต้องไม่ใช่สีโคมปกติ').not.toBe(0xfff59d);
   expect(errs).toEqual([]);
 });
 test('FS12b: นอกเทศกาล ไม่มีป้ายร้าน ไม่มีหมอก', async ({ page }) => {
