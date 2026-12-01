@@ -189,7 +189,8 @@ test('LK4: ของเป็นเจ้าของได้ — กระท�
     const ex = window.HouseFestUI.exItems();
     const exTotal = ex.reduce((a, e) => a + e.cost, 0);
     ['pattern', 'hat', 'hold'].forEach(row => { const n = (S.FIT_NAMES[row] || []).length;
-      const N = {pattern: 23, hat: 25, hold: 25}[row]; if (n !== N) bad.push('names ' + row + ' ' + n); });
+      /* ⚠ ชุดเทศกาลอื่นต่อท้ายแถวได้ (กติกา "ต่อท้ายเท่านั้น" · คริสต์มาส ข้อ 60) ⇒ เช็คว่าของลอยกระทงยังอยู่ครบ ไม่ใช่ล็อกจำนวนเป๊ะ */
+      const N = {pattern: 23, hat: 25, hold: 25}[row]; if (n < N) bad.push('names ' + row + ' ' + n); });
     Object.keys(S.FIT_EV).filter(k => S.FIT_EV[k] === 'loykrathong').forEach(k => {
       const [row, i] = k.split(':');
       [0, 1].forEach(gd => { try { const g = D.buildChar(Object.assign(D.defaultChar(), { gender: gd, [row]: +i }));

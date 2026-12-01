@@ -679,3 +679,11 @@ state คีย์ `npc` = `{v, who:{ <npcId>: {n, d, m:{<mech>:count}} }}` — 
 - ⚠ พรีวิว 3D ใน modal = `HouseFestKit.preview(g, {scale, frame, top})` — **`top` นับจากแกนกล้อง (y .78) ไม่ใช่พื้น**
 - ⚠ ของแขวนบนเสาไฟต้องยื่นไปทาง "ขวาบนจอ" `(1,0,−1)` — ยื่นเข้าหากล้องแล้วซ้อนเสามองไม่เห็น
 - 🧪 `tests/house-loykrathong.spec.js` · รีวิวด้วยตา `tests/_lkShot.spec.js` / `_lkSheet` / `_lkHome` (รันผ่าน config ที่ไม่ ignore ไฟล์ `_`)
+
+### 🎄 คริสต์มาส + ปีใหม่ (ข้อ 60 · 2026-11-30) — สิ่งที่เพิ่มให้ระบบเทศกาล (ใช้ได้ทุกเทศกาล)
+- 📅 `phases:[{id, from, to}]` ในปฏิทิน + `OwlFestival.phase(id)` (บังคับ `?phase=` localhost) · `more:['ไฟล์คู่']` โหลดต่อหลังไฟล์หลัก
+- 🌗 `day:true` บังคับกลางวัน (คู่ `night:true`) · ไม่บันทึกธีม · `OwlAppFest.nightLocked()` = แอปคุมธีมอยู่ (ทั้งกลางวัน/คืน)
+- 🔌 hook: `enter/exit` · `dress(k,'wild',g,info)` (แต่งต้นไม้ฉากก่อน merge) · `npcActs(k,id)` (ตัวเลือกเมนูคุย) · `questDone(k,info)` · `playRows(k)` (แถวแผง 🎈) · `pick(k,p)` (`hPick.game==='fest'`) · `seekText` + `seekDone`
+- 🧊 `pondIce:true` = บ่อใหญ่เป็นลานสเก็ต (กริดจริงเท่านั้น · ตัววาดพื้นเว้นช่องบ่อด้วย `noGround()` · ตกปลาเหลือทะเล · เควสต์ตกปลาสั่งทะเล · ท่าสเก็ตใน `iceSeg`)
+- ⛄ ของที่หน้าตาขึ้นกับ save: `decorKit().houseData()` + `HouseFestKit.rebuildDecor()` · วางของให้อัตโนมัติ `autoPlaceOut(id)` · ธง `gift:true` = ได้จากกิจกรรมเท่านั้น (ไม่โชว์จนกว่าจะมี)
+- 🧪 `tests/house-xmas.spec.js` (XM1-XM9)

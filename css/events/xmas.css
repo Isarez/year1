@@ -26,7 +26,8 @@ body.fest-xmas .fest-app-decor > span{position:absolute; display:block;}
 body.fest-xmas .fest-app-decor svg{width:100%; height:100%; display:block;}
 
 /* 💡 สายไฟประดับขอบบน — วิบวับสลับ 3 กลุ่ม */
-body.fest-xmas .fxm-lights{left:0; right:0; top:0; height:34px; z-index:3; opacity:.95;}
+/* แถบบนสูง ~70px และทึบ ⇒ สายไฟห้อยใต้ขอบแถบบนพอดี (อยู่หลังเนื้อหา) */
+body.fest-xmas .fxm-lights{left:0; right:0; top:68px; height:34px; z-index:0; opacity:.95;}
 body.fest-xmas .fxm-bulb ellipse{filter:drop-shadow(0 0 4px currentColor);}
 body.fest-xmas .fxm-b0{animation:fxmTw 1.8s ease-in-out infinite;}
 body.fest-xmas .fxm-b1{animation:fxmTw 1.8s ease-in-out .6s infinite;}

@@ -988,7 +988,7 @@
         {name:'สุขสันต์วันหิมะตก', bpm:118,
          voices:{lead:'piano', bass:'piano', chord:'pianoCh'},
          layers:{
-           lead:  seq([W1, W2, W1].join(' ')),
+           lead:  seq([W1, W2, W1, W2, W1, W2].join(' ')),
            bass:  seq(`F3:1 C3:1 C3:1  D3:1 A3:1 A3:1  G3:1 D3:1 D3:1  C3:1 G3:1 G3:1`),
            chord: seq([waltz('F4+A4+C5'), waltz('D4+F4+A4'), waltz('D4+G4+As4'), waltz('E4+G4+C5')].join(' ')),
          }},
