@@ -141,6 +141,30 @@ test('QX2: 1 รอบได้ ≥ 3 วิธีคิด (k) · ข้อเ�
   expect(errs).toEqual([]);
 });
 
+test('QX2b: โจทย์ท้าทาย (tier 5) รอบละไม่เกิน 1 ข้อ · อยู่ท้ายรอบ · ไม่โผล่ทุกรอบ · ข้อยังครบ', async ({ page }) => {
+  /* ป.6 เก็บโจทย์จำนวนลบ (เกินหลักสูตร) ไว้เป็น tier 5 หมวดละไม่กี่ข้อ — ถ้าเกลี่ยเท่า tier อื่น
+     เด็กจะเจอ 2-3 ข้อทุกรอบและเป็นข้อเดิมวนซ้ำ */
+  const errs = await boot(page);
+  await addCat(page, {id:'zz-chal', grade:'zz', poolPick:10,
+    questions: mkQs(64, i => ({tier: i >= 60 ? 5 : 1 + (i % 3), k: ['R1', 'R2', 'R7', 'A1'][i % 4]}))});
+  let withChal = 0;
+  for(let r = 0; r < 12; r++){
+    const rd = await playRound(page, 'zz-chal');
+    expect(rd.length, 'รอบที่ ' + (r + 1)).toBe(10);
+    const n5 = rd.filter(x => x.tier === 5).length;
+    expect(n5, 'รอบที่ ' + (r + 1) + ' ข้อท้าทายเกิน 1').toBeLessThanOrEqual(1);
+    if(n5){ withChal++; expect(rd[rd.length - 1].tier, 'ข้อท้าทายต้องอยู่ท้ายรอบ').toBe(5); }
+    const ts = rd.map(x => x.tier);
+    expect(ts).toEqual(ts.slice().sort((a, b) => a - b));
+  }
+  expect(withChal, 'ข้อท้าทาย 4 จาก 64 ข้อ ต้องไม่โผล่ทุกรอบ').toBeLessThan(12);
+  /* หมวดเล็กที่ข้อปกติไม่พอ — ต้องยังได้ครบจำนวนเสมอ (เติมด้วยข้อท้าทายได้) */
+  await addCat(page, {id:'zz-chal2', grade:'zz', poolPick:10,
+    questions: mkQs(12, i => ({tier: i >= 7 ? 5 : 1 + (i % 2)}))});
+  expect((await playRound(page, 'zz-chal2')).length).toBe(10);
+  expect(errs).toEqual([]);
+});
+
 const RICH = [
   {q:'ช่อง ❓ ควรเป็นอะไร?', grid:[['🍎','🍌','🍇'],['🍌','🍇','🍎'],['🍇','🍎','❓']],
    choices:['🍌','🍎','🍇','🍉'], correct:0, explain:'แต่ละแถวมีผลไม้ครบ 3 ชนิด', tier:1, k:'R1'},

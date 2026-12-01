@@ -24,7 +24,8 @@
 window.OwlQuizSeen = (function(){
   'use strict';
   const PREFIX = 'p1quiz_seen_';
-  const PID_CAP = 3;                    /* ข้อจากเรื่องอ่านเดียวกันต่อรอบ ไม่เกินนี้ (กันเรื่องเดียวกินทั้งรอบ) */
+  const PID_CAP = 3;
+  const CHAL_TIER = 5;                  /* tier ≥ 5 = "โจทย์ท้าทาย" (เนื้อหาเกินหลักสูตรที่เก็บไว้ไม่ลบ เช่น จำนวนลบของ ป.6) */                    /* ข้อจากเรื่องอ่านเดียวกันต่อรอบ ไม่เกินนี้ (กันเรื่องเดียวกินทั้งรอบ) */
 
   function childId(){
     try{ return (typeof activeChild !== 'undefined' && activeChild && activeChild.id) || 'guest'; }
@@ -200,28 +201,45 @@ window.OwlQuizSeen = (function(){
       count += ms.length;
       return ms.length;
     }
-    const tiers = [...new Set(units.map(u => u.tier))].sort((a, b) => a - b);
+    /* 🌟 โจทย์ท้าทาย (tier ≥ CHAL_TIER) ไม่เข้าการเกลี่ยเท่ากันราย tier — หมวดหนึ่งมีแค่ไม่กี่ข้อ
+       ถ้าเกลี่ยเท่า tier อื่น เด็กจะเจอเนื้อหาเกินชั้น 2-3 ข้อ "ทุกรอบ" และเป็นข้อเดิมวนซ้ำ
+       ⇒ รอบละไม่เกิน 1 ข้อ · โอกาสโผล่ = สัดส่วนของมันในคลัง (4 ข้อจาก 104 ⇒ ~4 ใน 10 รอบ) · อยู่ท้ายรอบเสมอ (tier สูงสุด)
+       ⚠ หมวดที่ทั้งหมวดเป็น tier ≥ 5 (ไม่มีจริงตอนนี้) = ไม่มี "ข้อปกติ" ให้เกลี่ย ⇒ ถือเป็นข้อปกติทั้งหมด */
+    const hasNormal = units.some(u => u.tier < CHAL_TIER);
+    const isChal = u => hasNormal && u.tier >= CHAL_TIER;
+    const chalUnits = units.filter(isChal), normUnits = units.filter(u => !isChal(u));
+    const chalItems = items.filter(x => hasNormal && x.tier >= CHAL_TIER);
+    const chalN = (chalUnits.length && rand() < chalItems.length / items.length * N) ? 1 : 0;
+    const cap = N - chalN;              /* โควตาของข้อปกติ */
+    const tiers = [...new Set(normUnits.map(u => u.tier))].sort((a, b) => a - b);
     if(tiers.length <= 1){
-      if(items.filter(x => !x.seen).length < N) cycleReset.push(items);
-      units.slice().sort(pref).forEach(u => take(u, N - count));
+      const normItems = items.filter(x => chalItems.indexOf(x) < 0);
+      if(normItems.filter(x => !x.seen).length < cap) cycleReset.push(normItems);
+      normUnits.slice().sort(pref).forEach(u => take(u, cap - count));
     }else{
-      const per = Math.floor(N / tiers.length);
+      const per = Math.floor(cap / tiers.length);
       /* เศษที่หารไม่ลงตัว: ให้ tier ที่ "ยังไม่เห็นเหลือเยอะสุด" ก่อน (เท่ากัน = tier ง่ายก่อน เหมือนของเดิม)
          ⚠ ถ้าให้ tier ง่ายทุกรอบ tier ง่ายจะหมดก่อนแล้ววนซ้ำ ทั้งที่ tier ยากยังมีข้อใหม่ (คลัง 40 ข้อ
            จะได้ข้อไม่ซ้ำแค่ 38 ใน 4 รอบ) — สลับแบบนี้ 4 รอบได้ครบ 40 และยังเกลี่ยทุก tier เท่าเดิม */
       const unseenOf = t => items.filter(x => x.tier === t && !x.seen).length;
       const extraTiers = tiers.slice().sort((a, b) => (unseenOf(b) - unseenOf(a)) || (a - b))
-                              .slice(0, N - per * tiers.length);
+                              .slice(0, cap - per * tiers.length);
       tiers.forEach(t => {
         const want = per + (extraTiers.indexOf(t) >= 0 ? 1 : 0);
         const inTier = items.filter(x => x.tier === t);
         if(inTier.filter(x => !x.seen).length < want) cycleReset.push(inTier);
         let got = 0;
-        units.filter(u => u.tier === t).sort(pref).forEach(u => { if(got < want) got += take(u, Math.min(want - got, N - count)); });
+        normUnits.filter(u => u.tier === t).sort(pref).forEach(u => { if(got < want) got += take(u, Math.min(want - got, cap - count)); });
       });
       /* tier ที่มีข้อน้อยกว่าโควตา ⇒ เติมจากที่เหลือให้ครบ N เสมอ (กติกาเดิมของ pickQuizQuestions) */
-      if(count < N) units.slice().sort(pref).forEach(u => take(u, N - count));
+      if(count < cap) normUnits.slice().sort(pref).forEach(u => take(u, cap - count));
     }
+    if(chalN){
+      if(!chalItems.some(x => !x.seen)) cycleReset.push(chalItems);
+      chalUnits.slice().sort(pref).some(u => take(u, 1) > 0);
+    }
+    /* ข้อปกติมีไม่พอ N จริงๆ ⇒ ยอมเติมด้วยอะไรก็ได้ที่เหลือ (รวมข้อท้าทาย) — ห้ามให้ข้อขาด */
+    if(count < N) units.slice().sort(pref).forEach(u => take(u, N - count));
 
     /* ④ กระจายวิธีคิด — สลับข้อเดี่ยวที่ k ซ้ำ (หรือไม่มี k) ออก ใส่ข้อที่ k ยังไม่มีในรอบ */
     const kAll = new Set(items.filter(x => x.k).map(x => x.k));
@@ -231,9 +249,9 @@ window.OwlQuizSeen = (function(){
       chosen.forEach(c => c.take.forEach(x => { cnt[x.k] = (cnt[x.k] || 0) + 1; }));
       const have = Object.keys(cnt).filter(k => k).length;
       if(have >= target) break;
-      const cands = units.filter(u => !used.has(u) && u.members.length === 1 && u.members[0].k && !cnt[u.members[0].k])
+      const cands = units.filter(u => !used.has(u) && !isChal(u) && u.members.length === 1 && u.members[0].k && !cnt[u.members[0].k])
                          .sort(pref);
-      const victims = chosen.filter(c => c.take.length === 1 && c.unit.members.length === 1
+      const victims = chosen.filter(c => c.take.length === 1 && c.unit.members.length === 1 && !isChal(c.unit)
                                          && (!c.take[0].k || cnt[c.take[0].k] >= 2));
       if(!cands.length || !victims.length) break;
       /* ตัวที่ถูกสลับออก: เลือก tier เดียวกับข้อที่จะใส่ก่อน · k ที่ซ้ำมากสุดก่อน · ที่เห็นแล้วก่อน */
