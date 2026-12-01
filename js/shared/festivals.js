@@ -27,6 +27,18 @@
      file:'js/events/loykrathong.js',
      app:'js/events/loykrathong-app.js',
      css:'css/events/loykrathong.css'},
+    /* 🎄 คริสต์มาส + ปีใหม่ — ผู้ใช้กำหนด 2026-11-30: เทศกาลเดียว 16 ธ.ค. – 31 ม.ค. (ข้ามปี · วนทุกปี)
+       แบ่ง 3 ช่วง (`phases`) — ไฟล์เทศกาลถาม `OwlFestival.phase()` เอง แกนหลักไม่รู้จักช่วงเลย
+         xmas   16–26 ธ.ค.  คริสต์มาส · กลางวัน · หิมะตก
+         ny     27 ธ.ค.–5 ม.ค. ปีใหม่ · กลางคืน · พลุในเมือง
+         winter 6–31 ม.ค.   หน้าหนาว · กลางวัน · หิมะตก */
+    {id:'xmas', from:'12-16', to:'01-31', name:'คริสต์มาสและปีใหม่',
+     teaser:7,
+     phases:[{id:'xmas', from:'12-16', to:'12-26'}, {id:'ny', from:'12-27', to:'01-05'}, {id:'winter', from:'01-06', to:'01-31'}],
+     file:'js/events/xmas.js',
+     more:['js/events/xmas-play.js'],         /* หน้าจอ/กติกากิจกรรมคริสต์มาส (โหลดต่อหลังไฟล์หลัก) */
+     app:'js/events/xmas-app.js',
+     css:'css/events/xmas.css'},
   ];
 
   const md = s => { const p = String(s).split('-'); return (+p[0])*100 + (+p[1]); };
@@ -137,9 +149,30 @@
     return best;
   }
 
+  /* ================= 🗓️ ช่วงย่อยภายในเทศกาล (`phases`) =================
+     เทศกาลยาวที่หน้าตาเปลี่ยนกลางทาง (คริสต์มาส → ปีใหม่ → หน้าหนาว) — คืน id ของช่วง หรือ null
+     🔑 ทั่วไป: แกนหลักไม่รู้จักชื่อช่วงเลย ไฟล์เทศกาลถามเองแล้วตัดสินหน้าตา
+     🧪 บังคับช่วงเพื่อเทสได้ **เฉพาะ localhost** (`?phase=<id>`) แบบเดียวกับ `?fest=` */
+  function forcedPhase(f){
+    if(!DEV) return undefined;
+    try{
+      const q = new URLSearchParams(location.search).get('phase');
+      if(q && (f.phases || []).some(p => p.id === q)) return q;
+    }catch(e){}
+    return undefined;
+  }
+  function phase(id, date){
+    const f = FESTIVALS.filter(v => v.id === (id || today(date)))[0];
+    if(!f || !Array.isArray(f.phases) || !f.phases.length) return null;
+    if(!date){ const q = forcedPhase(f); if(q !== undefined) return q; }
+    const d = date || new Date();
+    for(const p of f.phases){ if(inRange(p, d)) return p.id; }
+    return f.phases[0].id;            /* นอกทุกช่วง (เช่นบังคับเทศกาลเพื่อเทส) = ช่วงแรก */
+  }
+
   window.OwlFestival = {
     list: FESTIVALS.map(f => Object.assign({}, f)),
-    today, info, soon, daysTo,
+    today, info, soon, daysTo, phase,
     inRange: (id, date) => { const f = FESTIVALS.filter(v => v.id === id)[0]; if(!f) return false;
       return inRange(f, date || new Date()); },
   };

@@ -875,7 +875,11 @@ const FAM_BASE   = { A:6, B:8, C:7, board:8, family:10 };
       return {
         id:'fishcatch', name:'ตกปลาไปส่ง', fam:'A', walk:true,
         gen(rng, diff, def){
-          const where = rng() < .5 ? 'pond' : 'sea';
+          /* 🧊 บ่อเป็นลานน้ำแข็งช่วงเทศกาล (`pondIce` · ข้อ 60) ⇒ สั่งปลาทะเลเท่านั้น
+             ⚠ ยังกิน rng() 1 ครั้งเท่าเดิม — ลำดับสุ่มของงานอื่นวันนี้ต้องไม่ขยับ */
+          const r0 = rng();
+          const iced = !!(window.HouseEvent && window.HouseEvent.get('pondIce', false));
+          const where = iced ? 'sea' : (r0 < .5 ? 'pond' : 'sea');
           const easy = orderable(where, 1);                    /* หาง่าย โผล่ 60% */
           const mid  = orderable(where, 2).filter(f => (f.rare | 0) === 2);   /* โผล่ 30% */
           if(!easy.length) return MECHS.count.gen(rng, diff, def || {id:'', job:'villager'});

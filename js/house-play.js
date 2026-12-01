@@ -194,6 +194,16 @@
   const SEEK_MIN = 3, SEEK_MAX = 5;
   let seekObjs = [];
 
+  /* 🎉 ข้อความ/ไอคอนของเกมซ่อนแอบเปลี่ยนตามเทศกาลได้ (hook `seekText` · ข้อ 60 — คริสต์มาส = ตามหากวางที่หลงทาง)
+     ⚠ ต้องคู่กับ `seekKid`/`seekFace` ของเทศกาลเดียวกัน · ไม่มี = ข้อความเดิมเป๊ะ */
+  function seekStr(key, fb){
+    const t = window.HouseEvent ? window.HouseEvent.get('seekText', null) : null;
+    return (t && t[key] != null) ? t[key] : fb;
+  }
+  function seekIco(){
+    const f = window.HouseEvent ? window.HouseEvent.call('seekFace', '', 0) : '';
+    return (typeof f === 'string' && f.slice(0, 4) === '<svg') ? f : ICO('ui-seek', '🙈');
+  }
   function seekStart(){
     const w = W(); if(!w || !P) return false;
     /* ⚠ ต้องกัน "เริ่มซ้ำ" ตอนที่ยังเล่นค้างอยู่ด้วย ไม่ใช่เช็คแค่ `done` — ไม่งั้นกดปุ่มซ้ำ
@@ -337,7 +347,7 @@
       seekIntro = null;
       if(w.bigCount) w.bigCount(null);
       seekBuild();                               /* วางกลับที่จุดแอบให้ตรงเป๊ะ */
-      w.toast(ICO('ui-seek', '🙈'), 'เพื่อนแอบเรียบร้อยแล้ว ไปตามหากันเลย!');
+      w.toast(ICO('ui-seek', '🙈'), seekStr('ready', 'เพื่อนแอบเรียบร้อยแล้ว ไปตามหากันเลย!'));
     }
   }
   function seekIntroSkip(){
@@ -406,7 +416,8 @@
     const w = W();
     if(typeof playCorrect === 'function') playCorrect();
     if(left > 0){
-      w.toast(ICO('ui-seek', '🙈'), 'เจอแล้ว 1 คน! เหลืออีก ' + left + ' คนนะ');
+      const fs = seekStr('found', null);
+      w.toast(ICO('ui-seek', '🙈'), typeof fs === 'function' ? fs(left) : ('เจอแล้ว 1 คน! เหลืออีก ' + left + ' คนนะ'));
       seekBuild();
       renderPanel();
       return;
@@ -418,7 +429,9 @@
     const coins = payFor(3);
     w.award(coins);
     if(typeof playCongrats === 'function') playCongrats();
-    w.toast('🎉', 'เจอเพื่อนครบทุกคนแล้ว! ได้ ' + coins + ' บาท');
+    w.toast('🎉', seekStr('allFound', 'เจอเพื่อนครบทุกคนแล้ว!') + ' ได้ ' + coins + ' บาท');
+    /* 🎉 hook ทั่วไป `seekDone` — ไฟล์เทศกาลฉลองต่อได้ (เช่น เลื่อนซานต้าบินข้ามฟ้า ข้อ 60) */
+    if(window.HouseEvent) window.HouseEvent.call('seekDone', null);
     renderPanel();
     w.refreshHud();
   }
@@ -1632,26 +1645,36 @@
     list.innerHTML = '';
     const th = colTheme();
 
+    /* 🎉 แถวกิจกรรมของเทศกาล (hook ทั่วไป `playRows` · ข้อ 60) — [{icon, title, sub, btns:[{label, ico?, alt?, id?, fn}]}]
+       ⚠ ไม่รู้จักชื่อเทศกาล · ไฟล์เทศกาลพัง/ไม่มี = ไม่มีแถวเพิ่ม (แผงเดิมทุกอย่าง) */
+    const fr = window.HouseEvent ? window.HouseEvent.call('playRows', null) : null;
+    if(Array.isArray(fr)) fr.forEach(x=>{
+      if(!x || !x.title) return;
+      list.appendChild(row(x.icon || '🎉', x.title, x.sub || '', (x.btns || []).map(b => ({
+        label: b.label, ico: b.ico, alt: b.alt, id: b.id, off: b.off,
+        fn: ()=>{ try{ b.fn(); }catch(e){ if(window.console) console.warn('[festival] playRows', e); } }}))));
+    });
+
     /* 🙈 ซ่อนแอบ */
     if(P.seek.done){
-      list.appendChild(row(ICO('ui-seek', '🙈'), 'ซ่อนแอบกับเพื่อนบ้าน', 'วันนี้เล่นครบแล้ว พรุ่งนี้เพื่อนจะมาแอบใหม่นะ', []));
+      list.appendChild(row(seekIco(), seekStr('title', 'ซ่อนแอบกับเพื่อนบ้าน'), seekStr('done', 'วันนี้เล่นครบแล้ว พรุ่งนี้เพื่อนจะมาแอบใหม่นะ'), []));
     }else if(P.seek.on){
       const h = seekHint();
-      const r = row(ICO('ui-seek', '🙈'), 'ซ่อนแอบกับเพื่อนบ้าน',
-        'เจอแล้ว ' + P.seek.found.length + '/' + P.seek.spots.length + ' คน · ' + (h ? h.text : ''),
+      const r = row(seekIco(), seekStr('title', 'ซ่อนแอบกับเพื่อนบ้าน'),
+        'เจอแล้ว ' + P.seek.found.length + '/' + P.seek.spots.length + ' ' + seekStr('unit', 'คน') + ' · ' + (h ? h.text : ''),
         [{label:'พักก่อน', alt:true, id:'hpl-seek-pause', fn: seekPause}]);
       r.insertBefore(seekFaces(), r.querySelector('.hpl-btns'));
       list.appendChild(r);
     }else if(seekPaused()){
-      const r = row(ICO('ui-seek', '🙈'), 'ซ่อนแอบกับเพื่อนบ้าน',
-        'พักอยู่ · เจอแล้ว ' + P.seek.found.length + '/' + P.seek.spots.length + ' คน เพื่อนยังแอบที่เดิม',
+      const r = row(seekIco(), seekStr('title', 'ซ่อนแอบกับเพื่อนบ้าน'),
+        'พักอยู่ · เจอแล้ว ' + P.seek.found.length + '/' + P.seek.spots.length + ' ' + seekStr('unit', 'คน') + ' ' + seekStr('still', 'เพื่อนยังแอบที่เดิม'),
         [{label:'เล่นต่อ', id:'hpl-seek-resume', fn: ()=>{ if(seekResume()) closePanel(); }}]);
       r.insertBefore(seekFaces(), r.querySelector('.hpl-btns'));
       list.appendChild(r);
     }else{
-      const r = row(ICO('ui-seek', '🙈'), 'ซ่อนแอบกับเพื่อนบ้าน', 'เพื่อนจะไปแอบในเมือง เดินไปหาให้เจอทุกคน',
+      const r = row(seekIco(), seekStr('title', 'ซ่อนแอบกับเพื่อนบ้าน'), seekStr('idle', 'เพื่อนจะไปแอบในเมือง เดินไปหาให้เจอทุกคน'),
         [{label:'เริ่มเล่น', id:'hpl-seek', fn: ()=>{
-          if(seekStart()){ closePanel(); W().toast(ICO('ui-seek', '🙈'), 'เพื่อนไปแอบแล้ว! ออกไปหาให้เจอนะ'); }
+          if(seekStart()){ closePanel(); W().toast(ICO('ui-seek', '🙈'), seekStr('start', 'เพื่อนไปแอบแล้ว! ออกไปหาให้เจอนะ')); }
           else W().toast(ICO('ui-seek', '🙈'), 'วันนี้เล่นไปแล้ว พรุ่งนี้มาใหม่นะ');
         }}]);
       r.insertBefore(seekFaces(true), r.querySelector('.hpl-btns'));
@@ -2152,6 +2175,8 @@
     /* ⚠ **อยู่ในโหมดถ่ายรูปห้ามทำกิจกรรมใดๆ** (ผู้ใช้สั่ง 2026-08-14)
        เด็กกำลังเล็งกล้องอยู่ ถ้าแตะโดนของแล้วเด้งหน้าต่างขึ้นมาจะเสียจังหวะถ่าย */
     if(photoMode()){ w.toast(ICO('ui-camera', '📷'), 'กำลังถ่ายรูปอยู่นะ กดปุ่ม ✕ ออกจากโหมดถ่ายรูปก่อนได้เลย'); return true; }
+    /* 🎉 ของในโลกที่ไฟล์เทศกาลวางไว้ให้แตะ (hook `pick` · ข้อ 60 — เช่น เป้าปาหิมะ) — ไม่เดินไปหา ไฟล์เทศกาลจัดการเอง */
+    if(pick.game === 'fest') return !!(window.HouseEvent && window.HouseEvent.call('pick', false, pick));
     if(pick.game === 'fish'){ fishPull(); return true; }
     if(pick.game === 'fishspot' && fishState){ fishPull(); return true; }   /* กำลังตกอยู่ = แตะเพื่อดึง */
     const t = w.nearWalkable(pick.x, pick.z);

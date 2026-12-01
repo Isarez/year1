@@ -358,6 +358,9 @@ var FEST_NPC_TILES = [];
   });
 })();
 function festCall(key, fb){ return HEV ? HEV.call.apply(HEV, arguments) : fb; }
+/* 🧊 บ่อน้ำใหญ่กลายเป็นลานน้ำแข็ง (hook ทั่วไป `pondIce` · ข้อ 60) — เดินบนบ่อได้ + ท่าไถลสเก็ต
+   ปิดตกปลาในบ่อ · ไม่มีใบบัว/เป็ด/วงคลื่นในบ่อ · ⚠ กระทบเฉพาะกริดเดินจริง (`!noWild`) ป่าไม่ขยับ */
+function pondIced(){ return !!festGet('pondIce', false); }
 function festShows(ev, kind, key){ return HEV ? HEV.shows(ev, kind, key) : !ev; }
 
 /* ของเล่นสัตว์เลี้ยงเฟส 12.1 (js/house-pet-toys.js โหลดก่อนไฟล์นี้) — โมเดล + ท่าเล่นประจำชิ้น
@@ -4842,6 +4845,8 @@ function buildStaticScenery(){
     if(!(sw && sw.isObject3D)){
       try { item.build(g, pal[(rec.col||0) % pal.length], decorKit(), rec); }
       catch(err){ console.error('wild build', rec.id, err); }
+      /* 🎉 hook ทั่วไป `dress` — แต่งต้นเดิมเพิ่ม (หิมะเกาะยอด ข้อ 60) ก่อน merge · ไม่ขยับ/ไม่เปลี่ยนต้น */
+      festCall('dress', null, 'wild', g, {id:rec.id, x:rec.x, z:rec.z, tall: WILD_TALL.includes(rec.id)});
     }
     g.position.copy(decorWorldPos('out', item, {x:rec.x, z:rec.z}, rec.rot||0));
     g.rotation.y = (rec.rot||0) * Math.PI/2;
@@ -4916,7 +4921,7 @@ function buildStaticScenery(){
     rk.rotation.y = (rot||0) * Math.PI/2;
     mergeCollectFx(rk, parts, chunkKeyOf(x, z));
   });
-  POND_PADS.forEach(([x,z],i)=>{
+  (pondIced() ? [] : POND_PADS).forEach(([x,z],i)=>{       /* 🧊 บ่อเป็นน้ำแข็ง = ไม่มีใบบัว */
     const lp = buildLilyPad(i%3===0);
     lp.position.set(outWX(x)+.2, 0, outWZ(z)-.15);
     mergeCollectFx(lp, parts, chunkKeyOf(x, z));
@@ -5047,7 +5052,7 @@ function buildStaticScenery(){
   /* ลุงตกปลาย้ายไปเป็น NPC เต็มตัวแล้ว (ดู npc-fisher ใน NPC_DEFS) จึงไม่สร้างเป็นฉากตายตัวที่นี่ */
   /* เป็ดประจำบ่อ 2 ตัว — ใช้โมเดลเดียวกับเป็ดที่ว่ายในแหล่งน้ำอื่น (buildCritter) และว่ายเปะปะ
      ไปเรื่อยๆ ในบ่อ (สุ่มจุดหมายทีละจุด ไม่ใช่วนเป็นวงกลม) อยู่ในบ่อตลอด ไม่มีวันหายไป */
-  POND_DUCKS.forEach(([x,z])=>{
+  (pondIced() ? [] : POND_DUCKS).forEach(([x,z])=>{        /* 🧊 บ่อเป็นน้ำแข็ง = เป็ดไปว่ายแม่น้ำแทน */
     const dk = buildCritter('duck');
     delete dk.userData.hCritter;              /* ไม่ใช่สัตว์ป่าในระบบ critter — กันแตะแล้วไปเรียก startleCritter */
     dk.position.set(outWX(x)+.15, WATER_Y + .06, outWZ(z)-.1);
@@ -5243,6 +5248,8 @@ function buildOutGrid(noWild){
   if(!noWild){
     festProps().forEach(rec=>{ if(rec.b && grid[rec.z] && grid[rec.z][rec.x]===0) grid[rec.z][rec.x] = 3; });
     FEST_NPC_TILES.forEach(([x,z])=>{ if(grid[z] && grid[z][x]===0) grid[z][x] = 3; });
+    if(pondIced()) for(let z=0; z<OUT_D; z++) for(let x=0; x<OUT_W; x++)
+      if(grid[z][x] === 1 && isPondTile(x, z)) grid[z][x] = 0;        /* 🧊 ผิวน้ำแข็งเดินได้ */
   }
   FARM_PROPS.concat(BANNER_POLES, BENCH_SPOTS, CART_SPOTS, CARPENTER_PROPS, POOL_PROPS, PET_PEN_PROPS, POT_SPOTS)
     .forEach(([x,z])=>{ if(grid[z] && grid[z][x]===0) grid[z][x] = 3; });
@@ -5368,11 +5375,24 @@ function buildWorld(){
   /* บ่อน้ำใหญ่ทิศเหนือ: วงรีแผ่นเดียว (ทำใหญ่กว่าขอบช่องน้ำเล็กน้อย ให้บล็อกหญ้าริมบ่อบังขอบเนียนๆ) */
   const pondGeo = new THREE.CylinderGeometry(1, 1, .14, 40);
   pondGeo.scale(POND.rx + .8, 1, POND.rz + .8);
-  const pond = new THREE.Mesh(pondGeo, waterMat);
-  pond.position.set(outWX(POND.cx), -.25, outWZ(POND.cz));
+  /* 🧊 ลานน้ำแข็ง (`pondIce` · ข้อ 60): ผิวยกขึ้นมาเกือบเสมอพื้น (เด็กเดินบนนั้นต้องไม่ลอย) + สีน้ำแข็งฟ้าขาว
+     ⚠ วัสดุต้องสร้างใหม่ ห้ามแก้ waterMat (แคชรวมแม่น้ำ/ทะเลทั้งเมือง) */
+  const iced = pondIced();
+  const pond = new THREE.Mesh(pondGeo, iced ? toonMat(0xd6efff) : waterMat);
+  pond.position.set(outWX(POND.cx), iced ? -.09 : -.25, outWZ(POND.cz));
   worldGroup.add(pond);
+  if(iced){
+    /* รอยเส้นสเก็ต + ประกายน้ำแข็ง (โปร่งจางๆ ไม่เขียน depth) */
+    const sheen = new THREE.MeshBasicMaterial({color:0xffffff, transparent:true, opacity:.55, depthWrite:false});
+    [[-1.6, -1.2, 1.4, .3], [1.2, .8, 1.9, -.5], [-.4, 2.2, 1.1, 1.1], [1.6, -2.4, 1.3, .8]].forEach(([dx, dz, r, rot])=>{
+      const ring = new THREE.Mesh(new THREE.RingGeometry(r, r + .05, 32, 1, 0, Math.PI * 1.2), sheen);
+      ring.rotation.set(-Math.PI/2, 0, rot);
+      ring.position.set(outWX(POND.cx) + dx, -.015, outWZ(POND.cz) + dz);
+      worldGroup.add(ring);
+    });
+  }
   /* วงคลื่นบนบ่อน้ำ 3 วง ขยายออกแล้วจางหาย ให้ผิวน้ำดูไม่นิ่งสนิท */
-  for(let i=0; i<3; i++){
+  for(let i=0; i<(iced ? 0 : 3); i++){
     const rp = new THREE.Mesh(new THREE.RingGeometry(.5, .62, 26),
       new THREE.MeshBasicMaterial({color:0xdff5ff, transparent:true, opacity:.3, depthWrite:false}));
     rp.rotation.x = -Math.PI/2;
@@ -5591,6 +5611,9 @@ function festAmbientBuild(){
   const r = festCall('ambient', null, {
     OUT_W, OUT_D, wx: outWX, wz: outWZ, waterY: WATER_Y,
     isWater: (x, z) => !!(outGrid && outGrid[z] && outGrid[z][x] === 1),
+    /* ชนิดช่องดิบ (0 เดินได้ · 1 น้ำ · 2 สะพาน/ท่า · 3 บล็อก · -1 นอกแผนที่) — ของประดับที่ต้องรู้ขอบทาง (กองหิมะ ข้อ 60) */
+    cell: (x, z) => (outGrid && outGrid[z] && outGrid[z][x] != null) ? outGrid[z][x] : -1,
+    homeZone: (x, z) => inHomeZone(x, z),
   });
   if(!r || !r.group || !r.group.isObject3D) return;
   worldGroup.add(r.group);
@@ -6201,7 +6224,7 @@ let fishZoomWant = 0;                 /* ระยะที่กำลังไ
 let fishZoomOff = false;
 function nearFishStand(){
   const t = hChar && hChar.tile; if(!t || hScene !== 'out') return false;
-  const list = POND_FISH_SPOTS.concat(seaFishSpots());
+  const list = POND_FISH_SPOTS.concat(seaFishSpots()).filter(s => !(pondIced() && isPondTile(s.water.x, s.water.z)));
   for(let i = 0; i < list.length; i++){
     const st = list[i].stand;
     if(Math.abs(st.x - t.x) <= 1 && Math.abs(st.z - t.z) <= 1) return true;
@@ -7164,6 +7187,14 @@ function talkToNpc(n){
     if(c) acts.push({k:'craft', wait:600, svg: c.svg || '', emoji:'🌸', label: c.label, desc: c.desc,
                      run:()=>window.HouseFestUI.openCraft()});
   }
+  /* 🎉 ตัวเลือกเพิ่มจากไฟล์เทศกาล (hook ทั่วไป `npcActs` · ข้อ 60) — คืน [{label, desc, svg, run}]
+     ⚠ ไม่รู้จักชื่อเทศกาล · ไฟล์เทศกาลพัง/ไม่มี = ไม่มีตัวเลือกเพิ่ม (festCall คืน null) */
+  const fa = festCall('npcActs', null, d.id);
+  if(Array.isArray(fa)) fa.forEach(a=>{
+    if(a && typeof a.run === 'function' && a.label)
+      acts.push({k: a.k || 'fest', wait: a.wait || 500, svg: a.svg || '', emoji: a.emoji || '🎉',
+                 label: a.label, desc: a.desc || '', run: a.run});
+  });
   /* 🍬 NPC แลกของเทศกาล (ไฟล์เทศกาลเพิ่มมาเอง ธง `exchange`) */
   if(d.exchange && window.HouseFestUI){
     const cur = festGet('currency', null) || {};
@@ -9286,6 +9317,10 @@ function finishQuest(){
   const back = run.spent | 0;
   awardCoins(res.coins + back);
   const festGot = festAwardQuest(res, run);      /* 🍬 เงินเทศกาล (ท็อฟฟี่) — มีเฉพาะช่วงเทศกาลที่ตั้ง `currency` */
+  /* 🎉 hook ทั่วไป `questDone` — บอกไฟล์เทศกาลว่าเควสต์ของใครจบ (เช่น ให้ของแต่งตุ๊กตาหิมะ · ข้อ 60)
+     ⚠ ไม่รู้จักชื่อเทศกาล · ไม่มี hook = ไม่มีอะไรเกิด · เรียกผ่าน festCall (พังแล้วเควสต์ยังจบปกติ) */
+  festCall('questDone', null, {npc: (run.spec && run.spec.npc) || '', mech: (run.spec && run.spec.mech) || '',
+                               stars: res.stars | 0, redo: !!res.redo});
   if(back > 0 && typeof showToast === 'function')
     showToast('💰', 'ได้ค่าตอบแทน ' + res.coins + ' บาท + คืนค่าของที่ซื้อ ' + back + ' บาท');
   /* ติดค้าง "ทำงานแทนค่ารักษา" อยู่ → งานนี้ถือว่าใช้หนี้ครบ น้องหายป่วยทันที (ข้อ 18.4) */
@@ -9598,7 +9633,7 @@ function spawnCritter(){
        (ไม่งั้นเป็ดในบ่อจะแน่นและมีทั้งตัวที่อยู่ถาวรกับตัวที่เดี๋ยวก็ว่ายหายไป ดูสับสน) */
     c.water = (type === 'duck')
       ? (r < .7 ? riverWaterRegion() : seaWaterRegion())
-      : (r < .45 ? pondWaterRegion() : (r < .85 ? riverWaterRegion() : seaWaterRegion()));
+      : (r < .45 && !pondIced() ? pondWaterRegion() : (r < .85 ? riverWaterRegion() : seaWaterRegion()));
     const start = new THREE.Vector3(c.water.xmin + Math.random()*(c.water.xmax-c.water.xmin), WATER_Y, c.water.exitZ);
     g.position.copy(start);
     critterLine(c, start, randWaterPoint(c.water), c.speed);
@@ -10384,11 +10419,13 @@ const PET_TYPES = [
   /* 🦇 สัตว์เทศกาลฮาโลวีน (ข้อ 58) — ขายเฉพาะช่วงเทศกาล (`ev`) · ซื้อแล้วเลี้ยงได้ตลอดไป
      ⚠ อาหาร (ผลไม้) ต้องขายตลอดปี ไม่งั้นหลังเทศกาลน้องหิวจนป่วย = ทางตัน */
   {id:'bat',     emoji:'🦇', label:'ค้างคาวน้อย', def:'ฟักทอง', ev:'halloween'},
+  /* 🦌 สัตว์เทศกาลคริสต์มาส (ข้อ 60) — อาหาร = ผักสด (ขายตลอดปีอยู่แล้ว ไม่มีทางตันหลังเทศกาล) */
+  {id:'reindeer', emoji:'🦌', label:'กวางเรนเดียร์', def:'รูดี้', ev:'xmas'},
 ].map(p => Object.assign(p, {
   colors: ((window.OWL_PET_COLORS || {})[p.id]) || [{c:0xd7a86e, n:'สีปกติ'}],
 }));
 const PET_SPEED = {dog:3.6, cat:3.4, rabbit:3.5, chick:3.1, hamster:3.3, turtle:2.6,
-                   pig:3.2, sheep:3.0, frog:3.3, penguin:2.9, unicorn:3.7, panda:2.8, bat:3.6};
+                   pig:3.2, sheep:3.0, frog:3.3, penguin:2.9, unicorn:3.7, panda:2.8, bat:3.6, reindeer:3.7};
 const PET_SCALE = 1.45;   /* สัตว์เลี้ยงตัวใหญ่กว่าสัตว์ป่าในฉากชัดเจน (โมเดล base ขนาดใกล้กัน) */
 const PET_IDLE_EMOJI = ['❤️','⭐','🎵','😊','🦋','💤'];
 const hPet = {cfg:null, group:null, tile:null, path:[], seg:0, segT:0, segFrom:null,
@@ -10456,6 +10493,8 @@ const PET_COLLAR_FIT = {
   panda:  {y:.27,  z:.10,  r:.09,  tilt:.18},
   /* 🦇 ตัวลอยอยู่สูง (HY .42) ⇒ ปลอกคอรัดใต้หัวกลม */
   bat:    {y:.45,  z:.03,  r:.085, tilt:.15},
+  /* 🦌 คอสั้นระหว่างตัว (ยอด .32) กับหัว (ฐาน .35) ที่ z .19 */
+  reindeer:{y:.33, z:.19,  r:.075, tilt:.3},
 };
 /* จี้/ของห้อยหน้าปลอกคอของแต่ละแบบ — วาดไว้ที่ตำแหน่ง (0,0,0) แล้วให้ addPetCollar ย้ายไปห้อยเอง
    ⚠ **ทุกแบบต้องต่างกันที่ "เงารวม" ไม่ใช่รายละเอียดเล็ก** — เห็นบนจอจริงแค่ ~20px
@@ -10532,6 +10571,10 @@ function collarCharm(style, col){
     const c = sphere(.022, 0xff6b9a, 8); c.scale.set(1.3,.9,.8); gg.add(c);
     [-1,1].forEach(s=>{ const w = new THREE.Mesh(new THREE.ConeGeometry(.016,.03,5), toonMat(0xffd54f));
       w.rotation.z = (Math.PI/2) * s; w.position.x = .035*s; gg.add(w); });
+  }else if(style === 'holly'){              /* 🎄 ปลอกคอใบฮอลลี่ (คริสต์มาส · แลกด้วยแคนดี้เคน) — ใบเขียว 2 ใบ + ผลแดง 3 ลูก */
+    [-1,1].forEach(s=>{ const lf = sphere(.022, 0x2f9e5b, 8); lf.scale.set(1.8,.7,.35); lf.position.set(.024*s, .004, 0); lf.rotation.z = .5*s; gg.add(lf); });
+    [[-.01,-.012],[.01,-.012],[0,.006]].forEach(([x,y])=>{ const b = sphere(.011, 0xe23d3a, 6); b.position.set(x, y, .012); gg.add(b); });
+    gg.scale.setScalar(1.3);
   }else if(style === 'batwing'){            /* 🦇 โบว์ปีกค้างคาว (ฮาโลวีน) — ปีกแหลม 2 ข้าง + ปมกลาง */
     [-1,1].forEach(s=>{
       const w = new THREE.Mesh(new THREE.ConeGeometry(.024,.06,3), toonMat(0x3b3348));
@@ -10811,6 +10854,34 @@ function buildPet(type, colIdx, opt){
       g.add(piv); return piv;
     });
     u.bat = true;
+  }else if(type==='reindeer'){
+    /* 🦌 กวางเรนเดียร์ (คริสต์มาส · ข้อ 60) — ทรงลูกกวาง: ขายาวเรียว หัวโต ตาโตมีประกาย แก้มชมพู
+       เขากวางทรงมน (ปลายกลม ไม่แหลม) · สีจมูกมาจากสีขน (`nose` — แบบ "จมูกแดง" เรืองแสงเหมือนรูดอล์ฟ)
+       ⚠ ห้ามตกไปสาขาสุดท้าย (แพนด้า) */
+    const colRec = (((window.OWL_PET_COLORS || {}).reindeer) || []).filter(x => x.c === c)[0] || {};
+    const belly = 0xead2ae, dark = petShade(c,.7);
+    const body = box(.24,.19,.36,c); body.position.y = .24; g.add(body);
+    const bl = box(.18,.06,.28,belly); bl.position.set(0,.16,0); g.add(bl);
+    [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([sx,sz])=>{
+      const lg = cyl(.026,.022,.18,dark,6); lg.position.set(.08*sx,.09,.13*sz); g.add(lg);
+      const hf = cyl(.03,.03,.03,0x3b2a20,6); hf.position.set(.08*sx,.015,.13*sz); g.add(hf);
+    });
+    const nk = box(.1,.14,.1,c); nk.position.set(0,.36,.16); nk.rotation.x = .3; g.add(nk);
+    const head = box(.17,.15,.16,c); head.position.set(0,.45,.23); g.add(head); u.head = head;
+    const mz = box(.12,.08,.08,belly); mz.position.set(0,.41,.31); g.add(mz);
+    const noseC = colRec.nose || 0x33261d;
+    const nose = sphere(.03,noseC,8); nose.position.set(0,.43,.355); g.add(nose);
+    if(colRec.nose) nose.material = new THREE.MeshBasicMaterial({color:noseC});
+    [-1,1].forEach(s=>{
+      const ew = sphere(.026,0xffffff,8); ew.scale.z = .5; ew.position.set(.05*s,.47,.31); g.add(ew);
+      const ep = sphere(.017,0x2a2030,6); ep.scale.z = .5; ep.position.set(.05*s,.465,.322); g.add(ep);
+      const ck = sphere(.018,0xffa7c4,6); ck.scale.z = .4; ck.position.set(.075*s,.42,.31); g.add(ck);
+      const ear = sphere(.035,c,6); ear.scale.set(1.6,.5,.6); ear.position.set(.1*s,.5,.2); ear.rotation.z = -.4*s; g.add(ear);
+      const a1 = cyl(.012,.016,.15,0xc9a26b,5); a1.position.set(.05*s,.58,.2); a1.rotation.z = -.35*s; g.add(a1);
+      const a2 = cyl(.01,.012,.08,0xc9a26b,5); a2.position.set(.1*s,.61,.2); a2.rotation.z = -1.1*s; g.add(a2);
+      const tp = sphere(.014,0xc9a26b,5); tp.position.set(.075*s,.655,.2); g.add(tp);
+    });
+    const tail = sphere(.035,0xffffff,6); tail.position.set(0,.3,-.19); g.add(tail); u.tail = tail;
   }else{ /* panda */
     const body = sphere(.17,c,10); body.scale.set(1,.95,1.1); body.position.y = .17; g.add(body);
     const head = sphere(.13,c,10); head.position.set(0,.38,.1); g.add(head); u.head = head;
@@ -11235,7 +11306,7 @@ function updatePet(dt){
   let y = 0;
   if(moving){
     y = ({dog:.09, cat:.05, rabbit:.14, chick:.07, hamster:.06, turtle:.02,
-          pig:.06, sheep:.07, frog:.16, penguin:.04, unicorn:.12, panda:.05, bat:.03})[type] * Math.abs(Math.sin(hPet.t*10));
+          pig:.06, sheep:.07, frog:.16, penguin:.04, unicorn:.12, panda:.05, bat:.03, reindeer:.08})[type] * Math.abs(Math.sin(hPet.t*10));
   }
   /* เพนกวินเดินส่ายตัวซ้ายขวา (waddle) น่ารักสมจริง */
   hPet.group.rotation.z = (type==='penguin' && moving) ? Math.sin(hPet.t*11)*.12 : 0;
@@ -13116,7 +13187,9 @@ function compassGoHome(){
    เฟส 3 — ระบบตกแต่งบ้าน (คลังของ + วาง/ลาก/หมุน + interaction)
    ============================================================ */
 function cloneGrid(g){ return g.map(r=>r.slice()); }
-function decorKit(){ return {THREE, box, ball:sphere, cyl, cone, torus, mat:toonMat, shade:petShade}; }
+/* `houseData` = อ่าน save ของบ้าน (ของที่หน้าตาขึ้นกับข้อมูลเด็ก เช่น ตุ๊กตาหิมะ ข้อ 60) — เรียกตอนวาดเท่านั้น */
+function decorKit(){ return {THREE, box, ball:sphere, cyl, cone, torus, mat:toonMat, shade:petShade,
+                             houseData: () => loadHouseData() || {}}; }
 /* 🎨 ไอคอน SVG ของโหมดบ้าน (js/house-icons.js) — ไม่มีไอคอนตัวนั้น = ถอยไปใช้ emoji เดิม (ห้ามพัง)
    ⚠ ใช้กับ "ไอคอนของของ/ปุ่ม/สถานะ" เท่านั้น · **อารมณ์/ท่าทางในฟองคำพูดยังเป็น emoji ตามเดิม**
      (ผู้ใช้สั่ง 2026-08-18: emoji แสดงผลไม่เหมือนกันข้าม OS แต่ฟองอารมณ์ยังใช้ได้) */
@@ -13535,6 +13608,7 @@ function renderEditItems(){
     /* 🎉 ของเทศกาลที่ยังไม่มี + นอกเทศกาล = ไม่โชว์ (ซื้อไม่ได้อยู่แล้ว) · มีแล้ว = โชว์เสมอ */
     if(it.ev && !festShows(it.ev, 'furn', it.id) && !(SHOP && SHOP.furnCount(it.id) > 0)) return;
     if(it.toffee && !(SHOP && SHOP.furnCount(it.id) > 0)) return;    /* 🍬 ของแลกด้วยท็อฟฟี่ ยังไม่ได้แลก = ไม่โชว์ */
+    if(it.gift && !(SHOP && SHOP.furnCount(it.id) > 0) && !placedFurnCount(it.id)) return;   /* 🎁 ของที่ได้จากกิจกรรมเทศกาล ยังไม่ได้ = ไม่โชว์ */
     /* 🪷 ของที่ได้จากกิจกรรม (กระทงที่ระลึก) — โชว์เฉพาะแบบที่เด็กทำเองแล้ว (หรือวางอยู่แล้ว) */
     if(it.craft && !(made.has(it.id) && SHOP && SHOP.furnCount(it.id) > 0) && !placedFurnCount(it.id)) return;
     const b = document.createElement('button');
@@ -14431,7 +14505,9 @@ function frame(t){
       hChar.getUpT0 = 0;
       const from = hChar.segFrom || hChar.tile;
       const to = hChar.path[hChar.seg];
-      hChar.segT += dt*WALK_SPEED;
+      /* 🧊 ลานน้ำแข็ง: ไถลเร็วกว่าเดินปกตินิดหน่อย (ข้อ 60) */
+      const iceSeg = !!(pondIced() && to && (isPondTile(from.x, from.z) || isPondTile(to.x, to.z)));
+      hChar.segT += dt*WALK_SPEED*(iceSeg ? 1.35 : 1);
       /* เดินอยู่ = ยกเลิกท่ากิจกรรมที่ค้าง ⚠ ต้องล้างข้อต่อด้วย ไม่ใช่แค่ทิ้ง charAct
          (สาขาเดินเขียนทับแค่ rotation.x ของแขน/ขา ตัวจะเอียงค้างตามท่าเดิม)
          ⚠ **ต้องอยู่ก่อน `finishArrive()` ของบล็อกข้างล่าง** — ของเดิมอยู่ท้ายสาขา ⇒ ท่าที่
@@ -14447,11 +14523,26 @@ function frame(t){
         walkQuestTileCheck();          /* เควสต์ไปตลาด: เช็คทุกช่องที่ก้าวถึง ไม่ต้องเดินจนสุดทาง */
         if(hChar.seg >= hChar.path.length){
           hChar.path = []; hChar.walking = false;
+          /* ⛸️ หยุดเดินบนลานน้ำแข็ง = คืนท่ายืนปกติ (สาขายืนไม่ได้ตั้งมุมกางแขน/โยกตัว) */
+          if(hChar.skating && u){ hChar.skating = false; u.rig.rotation.z = 0;
+            u.arms[0].rotation.z = CH_ARM_Z[0]; u.arms[1].rotation.z = CH_ARM_Z[1]; }
           finishArrive();
           saveCharSpot();          /* 📍 เดินถึงที่แล้วจดตำแหน่งไว้ (หน่วง 1.5 วิในตัว) */
         }
       }
-      if(u){
+      if(u && iceSeg){
+        /* ⛸️ ท่าสเก็ต: ขาถีบไปข้างหลังทีละข้างช้าๆ · กางแขนทรงตัว · ตัวโยกซ้าย-ขวาเบาๆ · ไม่เด้ง
+           ⚠ `rig` หมุนรอบฝ่าเท้า — โยกไม่เกิน .12 rad (เกิน .26 เห็นเป็นล้ม · กติกาเดิมของท่าทาง) */
+        const ph = t*.0065, sw = Math.sin(ph);
+        u.legs[0].rotation.x = Math.max(0, sw)*.75; u.legs[1].rotation.x = Math.max(0, -sw)*.75;
+        u.arms[0].rotation.x = -.25; u.arms[1].rotation.x = -.25;
+        u.arms[0].rotation.z = -.95; u.arms[1].rotation.z = .95;
+        u.rig.rotation.z = sw*.1;
+        u.rig.position.y = 0;
+        hChar.skating = true;
+      }else if(u){
+        if(hChar.skating){ hChar.skating = false; u.rig.rotation.z = 0;
+          u.arms[0].rotation.z = CH_ARM_Z[0]; u.arms[1].rotation.z = CH_ARM_Z[1]; }
         const sw = Math.sin(t*.014)*.55;
         u.legs[0].rotation.x = sw; u.legs[1].rotation.x = -sw;
         u.arms[0].rotation.x = -sw*.8; u.arms[1].rotation.x = sw*.8;
@@ -14772,19 +14863,25 @@ function festEnter(){
   const sky = festGet('sky', '');
   if(houseView) houseView.style.background = sky || '';
   festFogApply(true);
-  if(!festGet('night', false) || festThemeLocked) return;
-  /* แอปคุมกลางคืนของเทศกาลอยู่แล้ว (js/app-festival.js) ⇒ แค่ให้เข้าเมืองเป็นกลางคืน ไม่ต้องล็อก/คืนธีมเอง */
+  festCall('enter', null);              /* 🎉 hook ทั่วไป — ไฟล์เทศกาลเริ่มของที่ต้องทำตอนเข้าเมือง (ข้อ 60) */
+  /* 🌗 ธีมบังคับของเทศกาล: `night:true` = กลางคืน · `day:true` = กลางวัน (ข้อ 60: คริสต์มาสกลางวัน/ปีใหม่กลางคืน)
+     ไม่ตั้งทั้งคู่ = ใช้ธีมที่เด็กเลือกไว้ตามปกติ · ทุกแบบ **ไม่บันทึกลงเครื่อง** */
+  const want = festGet('night', false) === true ? true : (festGet('day', false) === true ? false : null);
+  if(want === null || festThemeLocked) return;
+  const isN = () => typeof isNightMode === 'function' && isNightMode();
+  /* แอปคุมธีมของเทศกาลอยู่แล้ว (js/app-festival.js) ⇒ แค่ให้เข้าเมืองเป็นธีมนั้น ไม่ต้องล็อก/คืนธีมเอง */
   if(window.OwlAppFest && window.OwlAppFest.nightLocked()){
-    if(typeof setTheme === 'function' && !(typeof isNightMode === 'function' && isNightMode())) setTheme(true, false);
+    if(typeof setTheme === 'function' && isN() !== want) setTheme(want, false);
     return;
   }
   festThemeLocked = true;
   window.OWL_THEME_NOSAVE = true;
-  if(typeof setTheme === 'function' && !(typeof isNightMode === 'function' && isNightMode())) setTheme(true, false);
+  if(typeof setTheme === 'function' && isN() !== want) setTheme(want, false);
 }
 function festExit(){
   if(houseView) houseView.style.background = '';
   festFogApply(false);
+  festCall('exit', null);
   if(!festThemeLocked) return;
   festThemeLocked = false;
   window.OWL_THEME_NOSAVE = false;
@@ -14907,6 +15004,29 @@ window.HouseFestKit = {
   save: patch => saveHouseData(patch),
   ready: () => houseOpen && hMode === 'world',
   tutorBusy: () => !!(window.HouseTutor && window.HouseTutor.active && window.HouseTutor.active()),
+  /* ⛄ ประตูเพิ่มของข้อ 60 (ตุ๊กตาหิมะ) — ทั่วไปทั้งหมด ไม่รู้จักชื่อเทศกาล */
+  snowParts: () => FURN.snowParts || [],
+  /* วาดของตกแต่งใหม่ทั้งชุด (ของที่หน้าตาอ่านจาก save เปลี่ยนแล้ว) · ⚠ หนัก — เรียกเฉพาะตอนเด็กกดเปลี่ยนเอง */
+  rebuildDecor: () => { if(houseOpen && !editMode){ loadDecorForChild(); return true; } return false; },
+  /* วางของชิ้นหนึ่งลงบริเวณบ้าน (นอกบ้าน) ให้เลย — ช่องว่างใกล้ประตูบ้านก่อน · คืน true ถ้าวางได้
+     ⚠ ต้องมีสิทธิ์ของชิ้นนั้นแล้ว (grantFree ก่อน) · วางแล้วยังย้าย/เก็บได้ในโหมดตกแต่งตามปกติ */
+  autoPlaceOut: id => {
+    const item = FURN.byId[id]; if(!item || item.scope !== 'out' || !houseOpen) return false;
+    const d = loadHouseData() || {};
+    const decor = d.decor || {out:[], in:[]};
+    if((decor.out || []).some(r => r.id === id)) return true;
+    const c = {x: DOOR_TILE.x, z: DOOR_TILE.z + 2};
+    for(let r = 0; r < 12; r++) for(let dz = -r; dz <= r; dz++) for(let dx = -r; dx <= r; dx++){
+      if(Math.max(Math.abs(dx), Math.abs(dz)) !== r) continue;
+      const a = {x: c.x + dx, z: c.z + dz};
+      if(!inHomeZone(a.x, a.z) || !decorCanPlace('out', item, a, 0)) continue;
+      decor.out = (decor.out || []).concat([{id, x:a.x, z:a.z, rot:0}]);
+      saveHouseData({decor});
+      if(hScene === 'out') loadDecorForChild();
+      return true;
+    }
+    return false;
+  },
 };
 
 /* 🎉 ป้าย "มีของเทศกาลขาย" เหนือร้าน — ป้ายหันเข้ากล้องเสมอ (sprite) วาดจาก canvas
@@ -15780,6 +15900,7 @@ window.HouseWorld = {
   /* จุดตกปลาที่ผังประกาศไว้จริง — ⚠ **ห้ามเดาพิกัดเอง** (กติกาเดียวกับตอนแก้ผังเมือง) */
   pondPier: () => ({x: POND_PIER.x, z: POND_PIER.z, len: POND_PIER.len, rot: POND_PIER.rot}),
   pondFishSpots: () => POND_FISH_SPOTS.concat(seaFishSpots())
+    .filter(s => !(pondIced() && isPondTile(s.water.x, s.water.z)))     /* 🧊 บ่อเป็นน้ำแข็ง = ตกได้แต่ริมทะเล */
     .map(s => ({stand:{x:s.stand.x, z:s.stand.z}, water:{x:s.water.x, z:s.water.z},
                 /* ⚠ ธงนี้ตัดสินว่าจะได้ปลาน้ำจืดหรือปลาทะเล — ดูจากผืนน้ำจริงในกริด ไม่ใช่เดาจากชื่อ */
                 name:s.name, sea: isSeaTile(s.water.x, s.water.z)})),
@@ -15789,6 +15910,8 @@ window.HouseWorld = {
   isSea:  (x, z) => isSeaTile(x, z),
   isSand: (x, z) => isSandTile(x, z),
   isPond: (x, z) => isPondTile(x, z),
+  /* 🧊 ช่องนี้เป็นลานน้ำแข็งของเทศกาลไหม (ข้อ 60) */
+  isIce: (x, z) => pondIced() && isPondTile(x, z),
   homeZone: () => ({x0:HOME_ZONE.x0, x1:HOME_ZONE.x1, z0:HOME_ZONE.z0, z1:HOME_ZONE.z1}),
   /* ตำแหน่งแปลงผัก = อ่านจาก decor ที่วางจริง ⇒ **เด็กย้ายแปลงในโหมดตกแต่งแล้วเกมตามไปเอง**
      (ไม่ได้เก็บพิกัดซ้ำใน play state — ถ้าเก็บซ้ำจะเพี้ยนทันทีที่ย้าย) */

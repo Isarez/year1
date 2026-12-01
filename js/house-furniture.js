@@ -2312,7 +2312,305 @@
         colors:[f.c], action:'bounce',
         build(g, col, k2, rec){ krathong(g, b, f, t, rec && rec.stage != null ? rec.stage : 9, rec && rec.taps); },
       })))),
+
+      /* ============ 🎄 เทศกาลคริสต์มาส + ปีใหม่ (ข้อ 60 · ผู้ใช้อนุมัติ 2026-11-30) ============
+         ⚠ **อยู่ไฟล์หลักถาวรโดยตั้งใจ** (หลักเดียวกับฮาโลวีน/ลอยกระทง) · id ขึ้นต้น `xm-` · **ห้ามเปลี่ยน/ลบ id**
+         ---- ขายด้วยเหรียญช่วงเทศกาล ---- */
+      { id:'xm-tree', ev:'xmas', name:'ต้นคริสต์มาส', cat:'decorout', scope:'out', emoji:'🎄',
+        colors:[0x2f9e5b,0x3fae9a,0xf2f6fa], action:'bounce',
+        build(g,col){ xmPine(g, col, 0, 0, 0, 1.15, {lights:12, balls:8, star:true}); xmGift(g, .26,.2,.26, 0xe23d3a,0xf4c542, .42,0,.36,.4); xmGift(g, .2,.16,.2, 0x4aa3df,0xffffff, -.38,0,.42,-.3); } },
+      { id:'xm-tree-mini', ev:'xmas', stack:true, name:'ต้นคริสต์มาสตั้งโต๊ะ', cat:'decor', scope:'in', emoji:'🎄',
+        colors:[0x2f9e5b,0xf2f6fa,0xc9a0e8], action:'bounce',
+        build(g,col){ const pot=cyl(.12,.1,.12,0xe23d3a,10); pot.position.y=.06; g.add(pot); xmPine(g, col, 0, .1, 0, .5, {lights:6, balls:4, star:true}); } },
+      { id:'xm-gifts', ev:'xmas', name:'กองกล่องของขวัญ', cat:'decor', scope:'in', emoji:'🎁',
+        colors:[0xe23d3a,0x4aa3df,0x45b66f], action:'bounce',
+        build(g,col){ xmGift(g,.36,.3,.36,col,0xf4c542,-.08,0,-.06,.3); xmGift(g,.26,.22,.26,0xb47fe2,0xffffff,.22,0,.16,-.4); xmGift(g,.22,.18,.22,0xf4c542,0xe23d3a,-.06,.3,-.04,.8); } },
+      { id:'xm-snowglobe', ev:'xmas', stack:true, name:'ลูกแก้วหิมะ', cat:'decor', scope:'in', emoji:'🔮',
+        colors:[0x8d5a3a,0xc0392b,0x4a6fa8], action:'bounce',
+        build(g,col){
+          const base=cyl(.16,.19,.1,col,14); base.position.y=.05; g.add(base);
+          const band=cyl(.165,.165,.025,0xf4c542,14); band.position.y=.09; g.add(band);
+          const inner=new k.THREE.Group(); g.add(inner);
+          xmSnowman(inner, 0, .1, 0, .28, {hat:'top', scarf:0xe23d3a, nose:true});
+          xmPine(inner, 0x2f9e5b, -.08, .1, -.06, .18, {});
+          const dome=new k.THREE.Mesh(new k.THREE.SphereGeometry(.17,16,12), glassMat(0xdff3ff,.28)); dome.position.y=.24; g.add(dome);
+        } },
+      { id:'xm-nutcracker', ev:'xmas', name:'ทหารนัทแครกเกอร์', cat:'decor', scope:'in', emoji:'💂',
+        colors:[0xe23d3a,0x2f6fd0,0x2f9e5b], action:'bounce',
+        build(g,col){
+          [-1,1].forEach(s=>{ const L=cyl(.05,.05,.3,0xffffff,8); L.position.set(s*.07,.15,0); g.add(L); const B=box(.1,.07,.14,0x2f2f38,.02); B.position.set(s*.07,.035,.02); g.add(B); });
+          const body=box(.26,.32,.18,col,.06); body.position.y=.45; g.add(body);
+          const belt=box(.27,.04,.19,0xffffff,.01); belt.position.y=.34; g.add(belt);
+          [.5,.42].forEach(y=>{ const bt=ball(.018,0xf4c542,6); bt.position.set(0,y,.095); g.add(bt); });
+          [-1,1].forEach(s=>{ const A=cyl(.04,.04,.28,col,6); A.position.set(s*.16,.46,0); g.add(A); const H=ball(.045,0xf7d3ae,6); H.position.set(s*.16,.31,0); g.add(H); });
+          const head=ball(.13,0xf7d3ae,12); head.position.y=.7; g.add(head);
+          [-1,1].forEach(s=>{ const e=ball(.018,0x2f2f38,6); e.position.set(s*.045,.72,.12); g.add(e); const c=ball(.025,0xff9aa8,6); c.scale.z=.4; c.position.set(s*.075,.67,.11); g.add(c); });
+          const bd=ball(.09,0xffffff,8); bd.scale.set(1.2,.6,.7); bd.position.set(0,.62,.09); g.add(bd);
+          const hat=cyl(.13,.13,.24,0x2f2f38,12); hat.position.y=.9; g.add(hat);
+          const hb=cyl(.135,.135,.04,0xf4c542,12); hb.position.y=.8; g.add(hb);
+          const pl=ball(.05,0xe23d3a,6); pl.position.set(0,1.04,.04); g.add(pl);
+        } },
+      { id:'xm-cane-pole', ev:'xmas', name:'เสาแคนดี้เคน', cat:'decorout', scope:'out', emoji:'🍬',
+        colors:[0xe23d3a,0x45b66f,0x4aa3df], action:'bounce',
+        build(g,col){ xmCane(g, col, -.1, 0, 0, 1.25, 0); xmCane(g, col, .16, 0, .12, .85, Math.PI); } },
+      { id:'xm-light-arch', ev:'xmas', name:'ซุ้มไฟวิบวับ', cat:'decorout', scope:'out', emoji:'✨',
+        colors:[0xffffff,0x2f9e5b,0xe23d3a], action:'bounce',
+        build(g,col){
+          [-1,1].forEach(s=>{ const P=cyl(.04,.05,1.5,col,8); P.position.set(s*.42,.75,0); g.add(P); });
+          const arc=new k.THREE.Mesh(new k.THREE.TorusGeometry(.42,.04,6,16,Math.PI), mat(col)); arc.position.y=1.5; g.add(arc);
+          const LC=[0xff5a5a,0xffd23f,0x5ad1ff,0x7ee36b,0xff8fd8];
+          for(let i=0;i<11;i++){ const a=i/10*Math.PI; const b=ball(.04,LC[i%5],6); b.material=glow(LC[i%5]); b.position.set(Math.cos(a)*.42,1.5+Math.sin(a)*.42,.03); g.add(b); }
+          [-1,1].forEach(s=>{ for(let i=0;i<5;i++){ const b=ball(.035,LC[(i+s+5)%5],6); b.material=glow(LC[(i+s+5)%5]); b.position.set(s*.42+.04*s,.3+i*.27,.03); g.add(b); } });
+          xmStar(g, 0, 1.98, 0, .1);
+        } },
+      { id:'xm-ny-sign', ev:'xmas', name:'ป้ายสวัสดีปีใหม่', cat:'decorout', scope:'out', emoji:'🎊',
+        colors:[0xf4c542,0xe23d3a,0x4aa3df], action:'bounce',
+        build(g,col){
+          [-1,1].forEach(s=>{ const P=cyl(.03,.03,.9,0x8d5a3a,6); P.position.set(s*.34,.45,0); g.add(P); });
+          const board=box(.8,.36,.05,0xfff6dc,.04); board.position.y=.86; g.add(board);
+          const rim=box(.84,.4,.03,col,.04); rim.position.set(0,.86,-.02); g.add(rim);
+          /* ดาวกระพริบ + ตัวอักษรภาพแบบเรียบง่าย: พลุ 3 ดอก (อ่านออกโดยไม่ต้องรู้หนังสือ) */
+          [[-.24,0xe23d3a],[0,0x4aa3df],[.24,0x45b66f]].forEach(([x,c])=>{ for(let i=0;i<6;i++){ const a=i/6*Math.PI*2; const r=box(.1,.018,.012,c,.004); r.position.set(x+Math.cos(a)*.06,.86+Math.sin(a)*.06,.03); r.rotation.z=a; g.add(r);} const d=ball(.025,0xffd23f,6); d.material=glow(0xffd23f); d.position.set(x,.86,.04); g.add(d); });
+          [[-.42,1.12,0xe23d3a],[.44,1.16,0xf4c542],[.38,1.04,0x4aa3df]].forEach(([x,y,c])=>{ const bl=ball(.09,c,10); bl.scale.y=1.15; bl.position.set(x,y,0); g.add(bl); const st=cyl(.005,.005,.3,0xdddddd,4); st.position.set(x,y-.22,0); g.add(st); });
+        } },
+      { id:'xm-sled', ev:'xmas', name:'เลื่อนหิมะไม้', cat:'decorout', scope:'out', emoji:'🛷',
+        colors:[0xc0392b,0x8d5a3a,0x4aa3df], action:'bounce',
+        build(g,col){
+          [-.12,.0,.12].forEach(z=>{ const sl=box(.7,.04,.1,col,.02); sl.position.set(0,.2,z); g.add(sl); });
+          [-1,1].forEach(s=>{ const rn=box(.8,.03,.035,0x9aa3ad,.01); rn.position.set(0,.03,s*.18); g.add(rn);
+            const cu=new k.THREE.Mesh(new k.THREE.TorusGeometry(.08,.017,5,8,Math.PI), mat(0x9aa3ad)); cu.rotation.z=-Math.PI/2; cu.position.set(.4,.11,s*.18); g.add(cu);
+            [-.22,.18].forEach(x=>{ const st=cyl(.015,.015,.16,0x9aa3ad,5); st.position.set(x,.11,s*.18); g.add(st); }); });
+          const rope=torus(.08,.012,0xd9b27c,8); rope.position.set(.45,.2,0); g.add(rope);
+        } },
+      /* ---- ของแลกด้วยแคนดี้เคน (เงินเทศกาล) — `noShop` + ราคาอยู่ที่ `toffee` (ชื่อคีย์กลางของ "ราคาเงินเทศกาล") ---- */
+      { id:'xm-sleigh', ev:'xmas', noShop:true, toffee:200, name:'เลื่อนซานต้า', cat:'decorout', scope:'out', emoji:'🛷',
+        colors:[0xe23d3a,0x2f9e5b,0x4aa3df], action:'bounce',
+        build(g,col){ xmSleigh(g, col, .8); } },
+      { id:'xm-gingerbread', ev:'xmas', noShop:true, toffee:150, name:'บ้านขนมปังขิง', cat:'decorout', scope:'out', emoji:'🏠',
+        colors:[0xb8733a,0xc98a4e,0xa86a3a], action:'bounce',
+        build(g,col){
+          const wall=box(.8,.55,.6,col,.05); wall.position.y=.28; g.add(wall);
+          [-1,1].forEach(s=>{ const rf=box(.5,.06,.72,0xffffff,.03); rf.position.set(s*.2,.7,0); rf.rotation.z=-s*.62; g.add(rf);
+            const rf2=box(.46,.04,.7,col,.02); rf2.position.set(s*.2,.66,0); rf2.rotation.z=-s*.62; g.add(rf2); });
+          const door=box(.18,.28,.02,0x8a5226,.05); door.position.set(0,.14,.305); g.add(door);
+          [-1,1].forEach(s=>{ const w=box(.14,.14,.02,0xffe39a,.03); w.position.set(s*.25,.34,.305); g.add(w);
+            const wf=box(.16,.02,.025,0xffffff,.01); wf.position.set(s*.25,.42,.31); g.add(wf); });
+          const LC=[0xe23d3a,0x45b66f,0x4aa3df,0xf4c542,0xff8fd8];
+          for(let i=0;i<8;i++){ const c=ball(.04,LC[i%5],6); c.position.set(-.34+i*.1,.03,.32); g.add(c); }
+          for(let i=0;i<5;i++){ const c=ball(.035,LC[(i+2)%5],6); c.position.set(-.2+i*.1,.88-(Math.abs(i-2))*.06,.0); g.add(c); }
+          xmCane(g, 0xe23d3a, .3, 0, .36, .45, Math.PI); xmCane(g, 0xe23d3a, -.3, 0, .36, .45, 0);
+        } },
+      { id:'xm-reindeer-lamp', ev:'xmas', noShop:true, toffee:90, name:'ตุ๊กตากวางเรืองแสง', cat:'decorout', scope:'out', emoji:'🦌',
+        colors:[0xfff2c8,0xcfe8ff,0xffd0e4], action:'bounce',
+        build(g,col){
+          const m=glow(col); const L=0xc9a26b;
+          const body=box(.22,.2,.42,col,.08); body.material=m; body.position.y=.42; g.add(body);
+          [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([x,z])=>{ const l=cyl(.03,.03,.32,col,6); l.material=m; l.position.set(x*.07,.16,z*.14); g.add(l); });
+          const nk=box(.1,.24,.1,col,.03); nk.material=m; nk.position.set(0,.58,.16); nk.rotation.x=.3; g.add(nk);
+          const hd=box(.16,.14,.18,col,.05); hd.material=m; hd.position.set(0,.74,.24); g.add(hd);
+          const no=ball(.035,0xff4a4a,6); no.material=glow(0xff4a4a); no.position.set(0,.72,.34); g.add(no);
+          [-1,1].forEach(s=>{ const a=cyl(.014,.016,.2,L,5); a.position.set(s*.05,.9,.2); a.rotation.z=-s*.35; g.add(a); const b=cyl(.012,.012,.1,L,5); b.position.set(s*.09,.93,.2); b.rotation.z=-s*1.1; g.add(b); });
+          const base=cyl(.22,.24,.04,0x6b7680,12); base.position.y=.02; g.add(base);
+        } },
+      /* ---- 🎁 ได้จากปฏิทินของขวัญรายวันของซานต้าเท่านั้น (`gift:true` · ไม่มีขาย ไม่มีแลก · ยังไม่ได้ = ไม่โชว์) ---- */
+      { id:'xm-stocking', ev:'xmas', noShop:true, gift:true, name:'ถุงเท้าคริสต์มาส', cat:'decor', scope:'in', emoji:'🧦',
+        colors:[0xe23d3a,0x2f9e5b,0x4aa3df], action:'bounce',
+        build(g,col){
+          const st=cyl(.025,.03,.7,0x8d5a3a,6); st.position.y=.35; g.add(st);
+          const arm=box(.34,.03,.03,0x8d5a3a,.01); arm.position.set(.12,.7,0); g.add(arm);
+          const leg=box(.16,.26,.08,col,.05); leg.position.set(.22,.5,0); g.add(leg);
+          const foot=box(.2,.1,.08,col,.04); foot.position.set(.28,.36,0); g.add(foot);
+          const cuff=box(.18,.07,.09,0xffffff,.03); cuff.position.set(.22,.64,0); g.add(cuff);
+          xmGift(g,.07,.07,.07,0xf4c542,0xe23d3a,.2,.66,0,.3);
+          const base=cyl(.14,.16,.04,0x8d5a3a,10); base.position.y=.02; g.add(base);
+        } },
+      { id:'xm-snowman-mini', ev:'xmas', noShop:true, gift:true, stack:true, name:'ตุ๊กตาหิมะจิ๋ว', cat:'decor', scope:'in', emoji:'⛄',
+        colors:[0xe23d3a,0x4aa3df,0x45b66f], action:'bounce',
+        build(g,col){ xmSnowman(g, 0, 0, 0, .55, {hat:'top', scarf:col, nose:true, smile:true, buttons:true, arms:true}); } },
+      { id:'xm-star-lamp', ev:'xmas', noShop:true, gift:true, stack:true, name:'โคมดาวคริสต์มาส', cat:'decor', scope:'in', emoji:'⭐', light:true,
+        colors:[0xffd23f,0xfff2c8,0xffb3d0], action:'lamp',
+        build(g,col){
+          const base=cyl(.12,.14,.05,0x8d5a3a,10); base.position.y=.025; g.add(base);
+          const st=cyl(.015,.015,.22,0x8d5a3a,5); st.position.y=.15; g.add(st);
+          xmStar(g, 0, .38, 0, .17, col);
+        } },
+      { id:'xm-penguin', ev:'xmas', noShop:true, gift:true, name:'ตุ๊กตาเพนกวินหมวกซานต้า', cat:'decor', scope:'in', emoji:'🐧',
+        colors:[0x2f3a55,0x3b4f7a,0x4a4458], action:'bounce',
+        build(g,col){
+          const body=ball(.2,col,12); body.scale.set(1,1.15,.95); body.position.y=.23; g.add(body);
+          const bel=ball(.15,0xffffff,12); bel.scale.set(1,1.1,.6); bel.position.set(0,.21,.09); g.add(bel);
+          [-1,1].forEach(s=>{ const f=box(.08,.03,.12,0xffa53a,.02); f.position.set(s*.07,.015,.08); g.add(f);
+            const w=ball(.07,col,8); w.scale.set(.35,1,.7); w.position.set(s*.2,.25,0); w.rotation.z=s*.3; g.add(w);
+            const e=ball(.022,0x2f2f38,6); e.position.set(s*.055,.39,.15); g.add(e); const c=ball(.025,0xffa8c0,6); c.scale.z=.4; c.position.set(s*.09,.34,.14); g.add(c); });
+          const bk=cone(.035,.07,0xffa53a,6); bk.rotation.x=Math.PI/2; bk.position.set(0,.35,.2); g.add(bk);
+          const band=cyl(.17,.17,.05,0xffffff,12); band.position.y=.46; g.add(band);
+          const hat=cone(.16,.22,0xe23d3a,12); hat.position.set(.02,.58,0); hat.rotation.z=-.35; g.add(hat);
+          const pp=ball(.035,0xffffff,6); pp.position.set(.1,.67,0); g.add(pp);
+        } },
+      /* ---- ⛄ ตุ๊กตาหิมะของหนู (ปั้นได้ตัวเดียว · ข้อ 60) ----
+         ได้จากน้องหิมะ · ของแต่งได้จากเควสต์วันละ 1-2 ชิ้น · หน้าตาอ่านจาก house save `snowman.wear`
+         (ส่งเข้ามาทาง `k2.houseData()`) ⇒ แต่งใหม่แล้วสั่งวาดของตกแต่งใหม่ทั้งชุดหนึ่งครั้ง
+         🔒 ของแต่งที่ได้แล้วอยู่ถาวร (ผู้ใช้สั่ง: หน้าบ้าน เก็บได้ถาวร) · เพดาน 1 ตัว (`FURN_MAX`) */
+      { id:'xm-snowman', ev:'xmas', noShop:true, gift:true, name:'ตุ๊กตาหิมะของหนู', cat:'decorout', scope:'out', emoji:'⛄',
+        colors:[0xf6fbff], action:'bounce',
+        build(g, col, k2){
+          let w = {};
+          try{ const d = k2 && k2.houseData ? k2.houseData() : null; w = (d && d.snowman && d.snowman.wear) || {}; }catch(e){}
+          xmSnowman(g, 0, 0, 0, 1.25, xmWear(w));
+        } },
     ];
+    /* ⛄ ชิ้นส่วนตุ๊กตาหิมะทั้งหมด (ลำดับ = ลำดับที่ได้จากเควสต์ · **ต่อท้ายเท่านั้น** id ผูกกับ save ของเด็ก) */
+    const XM_SNOW_PARTS = [
+      {id:'nose.carrot',  slot:'nose',    name:'จมูกแครอท'},
+      {id:'mouth.smile',  slot:'mouth',   name:'ปากยิ้มก้อนถ่าน'},
+      {id:'arms.stick',   slot:'arms',    name:'แขนกิ่งไม้'},
+      {id:'scarf.red',    slot:'scarf',   name:'ผ้าพันคอสีแดง'},
+      {id:'hat.top',      slot:'hat',     name:'หมวกทรงสูง'},
+      {id:'buttons.coal', slot:'buttons', name:'กระดุมก้อนถ่าน'},
+      {id:'hat.santa',    slot:'hat',     name:'หมวกซานต้า'},
+      {id:'scarf.blue',   slot:'scarf',   name:'ผ้าพันคอสีฟ้า'},
+      {id:'arms.mitten',  slot:'arms',    name:'แขนใส่ถุงมือ'},
+      {id:'eyes.button',  slot:'eyes',    name:'ตากระดุมสีฟ้า'},
+      {id:'hat.beanie',   slot:'hat',     name:'หมวกไหมพรม'},
+      {id:'hold.broom',   slot:'hold',    name:'ไม้กวาด'},
+      {id:'scarf.green',  slot:'scarf',   name:'ผ้าพันคอสีเขียว'},
+      {id:'buttons.red',  slot:'buttons', name:'กระดุมสีแดง'},
+      {id:'hold.star',    slot:'hold',    name:'ไม้ดาววิเศษ'},
+      {id:'scarf.stripe', slot:'scarf',   name:'ผ้าพันคอลายทาง'},
+      {id:'hat.bucket',   slot:'hat',     name:'หมวกถังน้ำ'},
+      {id:'hold.lantern', slot:'hold',    name:'โคมไฟ'},
+      {id:'hat.crown',    slot:'hat',     name:'มงกุฎทอง'},
+    ];
+    /* wear (house save) → ตัวเลือกวาด · ชิ้นที่ไม่รู้จัก = ไม่วาด (ห้ามพัง) */
+    function xmWear(w){
+      const SC = {red:0xe23d3a, blue:0x4aa3df, green:0x2f9e5b, stripe:'stripe'};
+      return {hat: w.hat || '', scarf: SC[w.scarf] || 0, nose: w.nose === 'carrot', smile: w.mouth === 'smile',
+              arms: w.arms || '', buttons: w.buttons || '', eyes: w.eyes || '', hold: w.hold || ''};
+    }
+    /* ---------- helper ชุดคริสต์มาส (ใช้ร่วมหลายชิ้น) ---------- */
+    function xmPine(g, col, x, y, z, s, o){
+      o = o || {};
+      const t = new T.Group(); t.position.set(x, y, z); t.scale.setScalar(s); g.add(t);
+      const tr = cyl(.07, .09, .3, 0x8d5a3a, 6); tr.position.y = .15; t.add(tr);
+      const TI = [[.5, .6, .3], [.4, .5, .62], [.28, .42, .9]];
+      TI.forEach(([r, h, y0], i)=>{
+        const c = cone(r, h, i % 2 ? shade(col, .85) : col, 10); c.position.y = y0 + h / 2; t.add(c);
+        const rim = cyl(r * .82, r * 1.02, h * .12, 0xf6fbff, 10); rim.position.y = y0 + h * .06; t.add(rim);
+      });
+      const LC = [0xff5a5a, 0xffd23f, 0x5ad1ff, 0x7ee36b, 0xff8fd8];
+      for(let i = 0; i < (o.lights | 0); i++){ const ti = TI[i % 3], f = .25 + ((i * 7) % 5) / 10, a = i * 2.4, r = ti[0] * (1 - f) + .02;
+        const b = ball(.035, LC[i % 5], 6); b.material = glow(LC[i % 5]); b.position.set(Math.cos(a) * r, ti[2] + ti[1] * f, Math.sin(a) * r); t.add(b); }
+      for(let i = 0; i < (o.balls | 0); i++){ const ti = TI[(i + 1) % 3], f = .18 + ((i * 3) % 4) / 10, a = i * 1.9 + 1, r = ti[0] * (1 - f) + .03;
+        const b = ball(.05, [0xe23d3a, 0xf4c542, 0x4aa3df][i % 3], 8); b.position.set(Math.cos(a) * r, ti[2] + ti[1] * f, Math.sin(a) * r); t.add(b); }
+      if(o.star) xmStar(t, 0, 1.38, 0, .13);
+      return t;
+    }
+    let _xmStarGeo = null;
+    function xmStar(g, x, y, z, s, col){
+      if(!_xmStarGeo){
+        const sh = new T.Shape();
+        for(let i = 0; i < 10; i++){ const a = Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? .42 : 1;
+          if(i === 0) sh.moveTo(Math.cos(a) * r, Math.sin(a) * r); else sh.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+        sh.closePath();
+        _xmStarGeo = new T.ExtrudeGeometry(sh, {depth:.25, bevelEnabled:false}); _xmStarGeo.translate(0, 0, -.125);
+      }
+      const m = new T.Mesh(_xmStarGeo, glow(col || 0xffd23f)); m.position.set(x, y, z); m.scale.setScalar(s); m.rotation.y = Math.PI / 4; g.add(m);
+      return m;
+    }
+    function xmGift(g, w, h, d, col, rib, x, y, z, ry){
+      const b = new T.Group(); b.position.set(x, y, z); b.rotation.y = ry || 0; g.add(b);
+      const bx = box(w, h, d, col, .02); bx.position.y = h / 2; b.add(bx);
+      const r1 = box(w + .012, h + .012, Math.max(.03, d * .18), rib, .004); r1.position.y = h / 2; b.add(r1);
+      const r2 = box(Math.max(.03, w * .18), h + .012, d + .012, rib, .004); r2.position.y = h / 2; b.add(r2);
+      const bs = Math.min(w, d) * .2;
+      [-1, 1].forEach(sd=>{ const bw = ball(bs, rib, 6); bw.scale.set(1.3, .75, .8); bw.position.set(sd * bs * 1.1, h + bs * .5, 0); b.add(bw); });
+      return b;
+    }
+    function xmCane(g, col, x, y, z, s, ry){
+      const c = new T.Group(); c.position.set(x, y, z); c.scale.setScalar(s); c.rotation.y = ry || 0; g.add(c);
+      for(let i = 0; i < 8; i++){ const p = cyl(.05, .05, .127, i % 2 ? 0xffffff : col, 8); p.position.y = (i + .5) * .125; c.add(p); }
+      for(let i = 0; i < 3; i++){ const arc = new T.Mesh(new T.TorusGeometry(.14, .05, 6, 5, Math.PI / 3), mat(i % 2 ? 0xffffff : col));
+        arc.position.set(.14, 1, 0); arc.rotation.z = i * Math.PI / 3; c.add(arc); }
+      return c;
+    }
+    function xmSleigh(g, col, s){
+      const t = new T.Group(); t.scale.setScalar(s || 1); g.add(t);
+      const body = box(.9, .3, .6, col, .1); body.position.set(0, .4, 0); t.add(body);
+      const back = box(.18, .44, .6, col, .08); back.position.set(-.4, .64, 0); t.add(back);
+      const nose = new T.Mesh(new T.TorusGeometry(.16, .07, 6, 10, Math.PI), mat(col));
+      nose.rotation.x = Math.PI / 2; nose.rotation.z = -Math.PI / 2; nose.position.set(.45, .44, 0); t.add(nose);
+      const trim = box(.92, .045, .62, 0xf4c542, .01); trim.position.set(0, .56, 0); t.add(trim);
+      const seat = box(.42, .07, .54, 0x2f9e5b, .03); seat.position.set(-.12, .58, 0); t.add(seat);
+      [-1, 1].forEach(sd=>{
+        const rn = box(1.1, .04, .045, 0xf4c542, .015); rn.position.set(0, .07, .25 * sd); t.add(rn);
+        const curl = new T.Mesh(new T.TorusGeometry(.1, .025, 5, 8, Math.PI), mat(0xf4c542));
+        curl.rotation.z = -Math.PI / 2; curl.position.set(.55, .17, .25 * sd); t.add(curl);
+        [-.3, .25].forEach(xx=>{ const st = cyl(.02, .02, .2, 0xf4c542, 5); st.position.set(xx, .17, .25 * sd); t.add(st); });
+      });
+      const sk = ball(.24, 0xa8774a, 10); sk.scale.set(1, 1.05, 1.1); sk.position.set(-.18, .78, 0); t.add(sk);
+      xmGift(t, .16, .14, .16, 0x4aa3df, 0xf4c542, .08, .58, -.12, .4);
+      xmGift(t, .14, .12, .14, 0x45b66f, 0xe23d3a, .14, .58, .14, -.3);
+      return t;
+    }
+    /* ⛄ ตุ๊กตาหิมะ — o = {hat, scarf(สี|'stripe'), nose, smile, arms('stick'|'mitten'|true), buttons('coal'|'red'|true), eyes('button'), hold}
+       ฐานแตะพื้น y=0 พอดี (ห้ามลอย · เทส house-furn-fit) */
+    function xmSnowman(g, x, y, z, s, o){
+      o = o || {};
+      const SN = 0xf6fbff, COAL = 0x2f2f38;
+      const m = new T.Group(); m.position.set(x, y, z); m.scale.setScalar(s); g.add(m);
+      const b1 = ball(.3, SN, 14); b1.scale.y = .9; b1.position.y = .27; m.add(b1);
+      const b2 = ball(.22, SN, 14); b2.position.y = .66; m.add(b2);
+      const hd = ball(.16, SN, 14); hd.position.y = .96; m.add(hd);
+      [-1, 1].forEach(sd=>{
+        if(o.eyes === 'button'){ const e = cyl(.03, .03, .015, 0x4aa3df, 8); e.rotation.x = Math.PI / 2; e.position.set(sd * .055, 1.0, .148); m.add(e); }
+        else { const e = ball(.024, COAL, 6); e.position.set(sd * .055, 1.0, .145); m.add(e); }
+        const ck = ball(.022, 0xffb3c7, 6); ck.scale.z = .3; ck.position.set(sd * .095, .95, .13); m.add(ck);
+      });
+      if(o.nose){ const no = cone(.028, .14, 0xff8a2a, 6); no.rotation.x = Math.PI / 2; no.position.set(0, .96, .22); m.add(no); }
+      if(o.smile) [-2, -1, 0, 1, 2].forEach(i=>{ const d = ball(.013, COAL, 4); d.position.set(i * .028, .905 - (4 - i * i) * .004, .148); m.add(d); });
+      if(o.buttons){ const bc = o.buttons === 'red' ? 0xe23d3a : COAL; [.58, .68, .78].forEach(yy=>{ const bt = ball(.024, bc, 6); bt.position.set(0, yy, .2 + (yy > .7 ? -.02 : 0)); m.add(bt); }); }
+      if(o.scarf){
+        const c1 = o.scarf === 'stripe' ? 0xe23d3a : o.scarf;
+        const sc = torus(.15, .042, c1, 10); sc.rotation.x = Math.PI / 2; sc.position.y = .83; m.add(sc);
+        const tl = box(.08, .22, .03, c1, .01); tl.position.set(.08, .73, .17); tl.rotation.z = .2; m.add(tl);
+        if(o.scarf === 'stripe') [.68, .78].forEach(yy=>{ const st = box(.084, .03, .034, 0xffffff, .005); st.position.set(.08 + (yy - .73) * .2, yy, .17); st.rotation.z = .2; m.add(st); });
+      }
+      if(o.arms){
+        [-1, 1].forEach(sd=>{ const a = cyl(.012, .016, .34, 0x8d5a3a, 4); a.position.set(sd * .32, .74, 0); a.rotation.z = sd * -1.0; m.add(a);
+          if(o.arms === 'mitten'){ const mt = ball(.045, 0xe23d3a, 6); mt.position.set(sd * .46, .84, 0); m.add(mt); } });
+      }
+      if(o.hold === 'broom'){
+        const st = cyl(.014, .014, .8, 0xa8774a, 5); st.position.set(.4, .5, .04); st.rotation.z = -.15; m.add(st);
+        const br = cone(.09, .2, 0xe0b060, 8); br.position.set(.46, .1, .04); br.rotation.z = -.15; m.add(br);
+      }else if(o.hold === 'star'){
+        const st = cyl(.012, .012, .4, 0xf4c542, 5); st.position.set(.46, .9, 0); m.add(st); xmStar(m, .46, 1.12, 0, .07);
+      }else if(o.hold === 'lantern'){
+        const hk = cyl(.008, .008, .12, 0x6b7680, 4); hk.position.set(.46, .78, 0); m.add(hk);
+        const lb = cyl(.05, .05, .1, 0xffe39a, 8); lb.material = glow(0xffe39a); lb.position.set(.46, .67, 0); m.add(lb);
+        const lt = cone(.06, .05, 0x2f2f38, 8); lt.position.set(.46, .74, 0); m.add(lt);
+      }
+      if(o.hat === 'top'){
+        const br = cyl(.19, .19, .025, COAL, 12); br.position.y = 1.08; m.add(br);
+        const top = cyl(.12, .12, .19, COAL, 12); top.position.y = 1.18; m.add(top);
+        const bd = cyl(.122, .122, .04, 0xe23d3a, 12); bd.position.y = 1.11; m.add(bd);
+      }else if(o.hat === 'santa'){
+        const band = cyl(.16, .17, .05, 0xffffff, 10); band.position.y = 1.08; m.add(band);
+        const cn = cone(.15, .24, 0xe23d3a, 10); cn.position.set(.02, 1.22, 0); cn.rotation.z = -.35; m.add(cn);
+        const pp = ball(.04, 0xffffff, 6); pp.position.set(.1, 1.31, 0); m.add(pp);
+      }else if(o.hat === 'beanie'){
+        const bn = ball(.165, 0xe23d3a, 12); bn.scale.y = .62; bn.position.y = 1.04; m.add(bn);
+        const rb = cyl(.166, .17, .05, 0xffffff, 12); rb.position.y = 1.03; m.add(rb);
+        const pp = ball(.045, 0xffffff, 6); pp.position.y = 1.16; m.add(pp);
+      }else if(o.hat === 'bucket'){
+        const bk = cyl(.13, .1, .16, 0x9aa3ad, 12); bk.position.y = 1.15; bk.rotation.z = .12; m.add(bk);
+        const hd2 = torus(.1, .008, 0x6b7680, 8); hd2.position.set(-.02, 1.16, 0); m.add(hd2);
+      }else if(o.hat === 'crown'){
+        const cr = cyl(.13, .13, .08, 0xf4c542, 10); cr.position.y = 1.1; m.add(cr);
+        for(let i = 0; i < 5; i++){ const a = i / 5 * Math.PI * 2; const sp = cone(.03, .08, 0xf4c542, 4); sp.position.set(Math.sin(a) * .11, 1.18, Math.cos(a) * .11); m.add(sp); }
+        const gm = ball(.022, 0xe23d3a, 6); gm.position.set(0, 1.1, .13); m.add(gm);
+      }
+      return m;
+    }
 
     /* ---------- helper ฟักทอง/ผี/ค้างคาว ของชุดฮาโลวีน (ใช้ร่วมหลายชิ้น) ---------- */
     const _glow = {};
@@ -2470,6 +2768,6 @@
 
     const byId = {};
     items.forEach(it=>{ byId[it.id] = it; });
-    return {items, byId, cats};
+    return {items, byId, cats, snowParts: XM_SNOW_PARTS};
   };
 })();

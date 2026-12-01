@@ -40,9 +40,11 @@
     document.body.classList.add('fest-on', 'fest-' + spec.id);
     /* 🌙 กลางคืนเป็นค่าเริ่มต้นช่วงเทศกาล — สลับกลางวันได้ แต่ **ไม่บันทึก** (ค่าธีมใช้ร่วมกับหน้าครู)
        จบเทศกาลแล้วเปิดแอปใหม่ = ได้ธีมที่ผู้ใช้เลือกไว้เดิมกลับมาเอง */
-    if(spec.night){
+    /* ☀️ `day:true` = บังคับกลางวันช่วงเทศกาลแบบเดียวกัน (ข้อ 60: คริสต์มาสกลางวัน · ปีใหม่กลางคืน) */
+    if(spec.night || spec.day){
       window.OWL_THEME_NOSAVE = true;
-      if(typeof setTheme === 'function' && !(typeof isNightMode === 'function' && isNightMode())) setTheme(true, false);
+      const want = !!spec.night;
+      if(typeof setTheme === 'function' && (typeof isNightMode === 'function' && isNightMode()) !== want) setTheme(want, false);
     }
     if(typeof spec.decor === 'function') safe(() => spec.decor(ensureLayer('fest-app-decor', 'fest-app-decor')));
   }
@@ -58,7 +60,8 @@
     /* ⏳ ช่วงนับถอยหลัง: {id, days} — หน้าอื่นถามได้ว่าอีกกี่วันจะถึงเทศกาลไหน */
     soon: () => near ? {id: near.id, days: near.days} : null,
     /* โหมดบ้านถาม: แอปคุมกลางคืนอยู่แล้วหรือยัง (ถ้าใช่ บ้านไม่ต้องล็อก/คืนธีมเอง) */
-    nightLocked: () => !!(spec && spec.night && !near),
+    /* ⚠ ชื่อเดิม แต่หมายถึง "แอปคุมธีมของเทศกาลอยู่" ทั้งกลางคืน (`night`) และกลางวัน (`day`) */
+    nightLocked: () => !!(spec && (spec.night || spec.day) && !near),
     /* พื้นหลังลอย (js/app-ui.js spawnFloater) — คืน {html, cls?, vars?} หรือ null = ของปกติ */
     floater: night => (spec && !near && typeof spec.floater === 'function') ? safe(() => spec.floater(!!night), null) : null,
   };

@@ -1,0 +1,162 @@
+/* ================= 🎄 ธีมคริสต์มาส + ปีใหม่ของทั้งแอป (ข้อ 60) =================
+   โหลดโดย js/app-festival.js เฉพาะช่วงเทศกาล · **ทุกกฎต้องครอบด้วย body.fest-xmas** (หรือ fest-soon-xmas)
+   ⚠ ของประดับทุกชิ้น pointer-events:none — ห้ามบังปุ่ม/การ์ด/โจทย์
+   ⚠ ห้ามเปลี่ยนขนาดการ์ดหมวด (.cat-card) ⇒ ของประดับเป็น absolute ล้วน
+   🔒 ผู้ใช้สั่ง: สีหน้าจอเป็นสีปกติ · หิมะตกแทนของลอย · คริสต์มาสกลางวัน / ปีใหม่กลางคืน + พลุ */
+
+/* ---------- ❄️ หิมะตก (แทนลูกโป่ง/ดาวลอย) — ตกจากขอบบนลงล่าง ส่ายเบาๆ ---------- */
+body.fest-xmas .bg-floater.fxm-flake{
+  top:-6vh !important; bottom:auto !important;
+  animation-name:fxmFall !important; animation-timing-function:linear !important;
+  filter:drop-shadow(0 0 2px rgba(120,160,200,.55));
+}
+body.fest-xmas .bg-floater.fxm-flake svg{display:block; animation:fxmSway var(--sw,3s) ease-in-out infinite alternate;}
+@keyframes fxmFall{
+  0%  {transform:translate(0,0) rotate(0deg); opacity:0;}
+  6%  {opacity:1;}
+  92% {opacity:1;}
+  100%{transform:translate(var(--dx,4vw),112vh) rotate(160deg); opacity:.2;}
+}
+@keyframes fxmSway{from{transform:translateX(-6px);} to{transform:translateX(6px);}}
+
+/* ---------- ฉากหลังคงที่ (#fest-app-decor) — อยู่หลังเนื้อหาเสมอ ---------- */
+body.fest-xmas .fest-app-decor{position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden;}
+body.fest-xmas.house-open .fest-app-decor{display:none;}     /* 🔒 โหมดบ้านมีบรรยากาศของตัวเองในโลก 3D */
+body.fest-xmas .fest-app-decor > span{position:absolute; display:block;}
+body.fest-xmas .fest-app-decor svg{width:100%; height:100%; display:block;}
+
+/* 💡 สายไฟประดับขอบบน — วิบวับสลับ 3 กลุ่ม */
+body.fest-xmas .fxm-lights{left:0; right:0; top:0; height:34px; z-index:3; opacity:.95;}
+body.fest-xmas .fxm-bulb ellipse{filter:drop-shadow(0 0 4px currentColor);}
+body.fest-xmas .fxm-b0{animation:fxmTw 1.8s ease-in-out infinite;}
+body.fest-xmas .fxm-b1{animation:fxmTw 1.8s ease-in-out .6s infinite;}
+body.fest-xmas .fxm-b2{animation:fxmTw 1.8s ease-in-out 1.2s infinite;}
+@keyframes fxmTw{0%,100%{opacity:1;} 50%{opacity:.45;}}
+
+/* 🏔️ พื้นหิมะ + ต้นคริสต์มาส + ตุ๊กตาหิมะ + กล่องของขวัญ — **เฉพาะหน้าเลือกเด็ก** */
+body.fest-xmas{--gh:clamp(90px,15vh,160px);}
+body.fest-xmas .fxm-ground{left:0; right:0; bottom:0; height:var(--gh);}
+body.fest-xmas .fxm-tree{left:2vw; bottom:calc(var(--gh) * .35); width:clamp(90px,11vw,150px); height:clamp(117px,14.3vw,195px);}
+body.fest-xmas .fxm-star{transform-box:fill-box; transform-origin:50% 50%; animation:fxmStar 2.4s ease-in-out infinite;}
+@keyframes fxmStar{0%,100%{transform:scale(1);} 50%{transform:scale(1.18);}}
+body.fest-xmas .fxm-snowman{right:3vw; bottom:calc(var(--gh) * .3); width:clamp(70px,8vw,110px); height:clamp(88px,10vw,138px);
+  animation:fxmBob 3.2s ease-in-out infinite alternate;}
+body.fest-xmas .fxm-gifts{left:calc(2vw + clamp(80px,10vw,140px)); bottom:calc(var(--gh) * .3); width:clamp(70px,8vw,110px); height:clamp(39px,4.4vw,61px);}
+@keyframes fxmBob{from{transform:translateY(0);} to{transform:translateY(-4px);}}
+body.fest-xmas:not(:has(#child-select-view:not([hidden]))) .fxm-ground,
+body.fest-xmas:not(:has(#child-select-view:not([hidden]))) .fxm-tree,
+body.fest-xmas:not(:has(#child-select-view:not([hidden]))) .fxm-snowman,
+body.fest-xmas:not(:has(#child-select-view:not([hidden]))) .fxm-gifts,
+body.fest-xmas:not(:has(#child-select-view:not([hidden]))) .fxm-fw,
+body.fest-xmas:not(:has(#child-select-view:not([hidden]))) .fxm-ny{display:none;}
+body.fest-xmas.night-mode .fxm-ground path:nth-child(1){fill:#c9d8ee;}
+body.fest-xmas.night-mode .fxm-ground path:nth-child(2){fill:#dfe9f6;}
+
+/* 🎆 พลุ (ช่วงปีใหม่) — บานแล้วจาง วนต่างจังหวะกัน · ป้ายสวัสดีปีใหม่ */
+body.fest-xmas .fxm-fw{width:clamp(80px,12vw,150px); height:clamp(80px,12vw,150px); opacity:0; z-index:1;
+  animation:fxmBurst 4.2s ease-out infinite;}
+@keyframes fxmBurst{
+  0%  {transform:scale(.1); opacity:0;}
+  8%  {opacity:1;}
+  40% {transform:scale(1); opacity:1;}
+  70% {transform:scale(1.08) translateY(6px); opacity:0;}
+  100%{transform:scale(1.08) translateY(6px); opacity:0;}
+}
+body.fest-xmas .fxm-ny{left:50%; top:clamp(70px,11vh,110px); transform:translateX(-50%); text-align:center; z-index:2;
+  font-family:inherit; color:#ffe9a8; text-shadow:0 2px 0 rgba(0,0,0,.25), 0 0 14px rgba(255,210,90,.7);}
+body.fest-xmas .fxm-ny b{display:block; font-size:clamp(18px,3vw,28px); font-weight:800;}
+body.fest-xmas .fxm-ny i{display:block; font-style:normal; font-size:clamp(28px,5vw,48px); font-weight:900; letter-spacing:.06em;}
+/* หน้าเลือกเด็กมีหัวข้อ/การ์ดอยู่กลางจอ ⇒ ป้ายปีใหม่ซ่อนบนจอเตี้ย (ไม่ทับหัวข้อ) */
+@media (max-height:700px){ body.fest-xmas .fxm-ny{display:none;} }
+@media (max-width:600px){
+  body.fest-xmas .fxm-gifts{display:none;}
+  body.fest-xmas{--gh:clamp(70px,11vh,120px);}
+}
+/* ปุ่มลอยมุมล่างซ้ายอยู่บนพื้นหิมะ — พื้นทึบให้อ่านออก */
+body.fest-xmas:has(#child-select-view:not([hidden])) .install-link-btn{background:rgba(255,255,255,.92);}
+
+/* ---------- 🎅 หมวกซานต้าบนนกฮูก (span.fd ใส่จาก js/events/xmas-app.js) ---------- */
+body.fest-xmas .fd{position:absolute; pointer-events:none; display:block; z-index:2;}
+body.fest-xmas .fd svg{width:100%; height:100%; display:block;}
+body.fest-xmas .brand{position:relative;}
+body.fest-xmas .brand > .fd-xmhat{width:24px; height:21px; left:8px; top:-9px; transform:rotate(-8deg);
+  animation:idleBounceBar 2.6s ease-in-out infinite;}
+body.fest-xmas .cs-mascot,
+body.fest-xmas .hero-mascot{position:relative;}
+body.fest-xmas .cs-mascot > .fd-xmhat{width:40px; height:34px; left:16px; top:-16px; transform:rotate(-8deg);}
+body.fest-xmas .hero-mascot > .fd-xmhat{width:44px; height:37px; left:18px; top:-17px; transform:rotate(-8deg);}
+
+/* ---------- 🎉 หน้าจอเทศกาลในโหมดบ้าน (popup/รายละเอียด/แลกของ) — แดง-เขียวคริสต์มาส ---------- */
+body.fest-xmas .hfe-title{color:#c62f2b;}
+body.fest-xmas .hfe-dhead .hfe-title{color:#fff;}
+body.fest-xmas .hfe-welcome .hfe-title{color:#c62f2b; text-shadow:0 2px 0 #ffe3e0;}
+body.fest-xmas .hfe-details .hfe-dhead{background:linear-gradient(#1f6e45, #2f9e5b);}
+body.fest-xmas .hfe-dhead::after{background:linear-gradient(rgba(10,40,20,.4), rgba(10,40,20,.05));}
+body.fest-xmas .hfe-dhead .hfe-kicker{color:#ffe9a8;}
+body.fest-xmas .hfe-details .hfe-sub,
+body.fest-xmas .hfe-row-tx b,
+body.fest-xmas .hfe-bal{color:#1f6e45;}
+body.fest-xmas .hfe-dot{background:#d6eadb;}
+body.fest-xmas .hfe-dot.on{background:#2f9e5b;}
+body.fest-xmas .hfe-arrow{background:#e6f4ea; color:#1f6e45;}
+body.fest-xmas .hfe-teaser-n{color:#c62f2b;}
+body.fest-xmas .hfe-details .hfe-row-ic{background:#eaf6ee;}
+
+/* ---------- 🎁 กิจกรรมคริสต์มาสในโหมดบ้าน (กล่อง #xmp-modal · js/events/xmas-play.js) ---------- */
+body.fest-xmas .xmp-body{display:flex; flex-direction:column; align-items:center; text-align:center; gap:8px;}
+body.fest-xmas .xmp-line{margin:4px 0; font-size:17px; font-weight:700; color:#3b2a1d; line-height:1.45;}
+body.fest-xmas .xmp-gift{width:150px; height:150px; display:block; margin:6px auto; border:0; background:none; padding:0;}
+body.fest-xmas .xmp-gift svg{width:100%; height:100%; display:block;}
+body.fest-xmas .xmp-gift-btn{cursor:pointer; animation:fxmBob 1.2s ease-in-out infinite alternate;}
+body.fest-xmas .xmp-gift-done{opacity:.55; filter:grayscale(.3);}
+body.fest-xmas .xmp-shake{animation:xmpShake .18s linear 5 !important;}
+@keyframes xmpShake{0%,100%{transform:rotate(0);} 25%{transform:rotate(-9deg);} 75%{transform:rotate(9deg);}}
+body.fest-xmas .xmp-prize{width:120px; height:120px; display:flex; align-items:center; justify-content:center; animation:xmpPop .5s ease-out;}
+body.fest-xmas .xmp-prize svg{width:100%; height:100%;}
+@keyframes xmpPop{0%{transform:scale(.3);} 70%{transform:scale(1.12);} 100%{transform:scale(1);}}
+/* 🎄 แพทเทิร์นลูกบอล */
+body.fest-xmas .xmp-pat{display:flex; flex-wrap:wrap; justify-content:center; gap:4px; padding:10px 8px; background:#f2faf4; border-radius:16px; border:2px dashed #b9dcc4;}
+body.fest-xmas .xmp-ball{display:block; line-height:0;}
+body.fest-xmas .xmp-pop{animation:xmpPop .4s ease-out;}
+body.fest-xmas .xmp-opts{display:flex; justify-content:center; gap:14px; margin-top:6px;}
+body.fest-xmas .xmp-opt{display:flex; flex-direction:column; align-items:center; gap:2px; border:3px solid #e5d8c0; background:#fffaf0;
+  border-radius:18px; padding:6px 10px 4px; cursor:pointer; min-width:84px;}
+body.fest-xmas .xmp-opt:hover{border-color:#2f9e5b;}
+body.fest-xmas .xmp-opt-n{font-size:15px; font-weight:800; color:#3b2a1d;}
+body.fest-xmas .xmp-nope{animation:xmpShake .12s linear 3;}
+/* ⛄ ปั้น/แต่งตุ๊กตาหิมะ */
+body.fest-xmas .xmp-build{display:flex; flex-direction:column-reverse; align-items:center; gap:0; min-height:230px; justify-content:flex-start; padding-top:6px;}
+body.fest-xmas .xmp-snowball{width:var(--sz); height:var(--sz); border-radius:50%; background:#eef4fa; border:3px dashed #c9d8e6; opacity:.5; margin-top:-8px;}
+body.fest-xmas .xmp-snowball.on{background:radial-gradient(circle at 35% 30%, #ffffff, #e2eef8); border:3px solid #aac4dc; opacity:1; animation:xmpPop .4s ease-out;}
+body.fest-xmas .xmp-snowball.next{opacity:.85; animation:fxmBob .8s ease-in-out infinite alternate;}
+body.fest-xmas .xmp-slots{display:flex; flex-direction:column; gap:8px; width:100%; max-width:560px;}
+body.fest-xmas .xmp-slot{display:flex; align-items:center; gap:10px; background:#f7fbff; border-radius:14px; padding:6px 10px;}
+body.fest-xmas .xmp-slot-n{min-width:74px; text-align:left; font-size:16px; color:#2f5f8a;}
+body.fest-xmas .xmp-slot-o{display:flex; flex-wrap:wrap; gap:6px;}
+body.fest-xmas .xmp-part{width:56px; height:56px; border-radius:14px; border:3px solid #dbe6f0; background:#fff; padding:4px; cursor:pointer; display:flex; align-items:center; justify-content:center;}
+body.fest-xmas .xmp-part svg{width:100%; height:100%;}
+body.fest-xmas .xmp-part.on{border-color:#2f9e5b; background:#eaf7ee; box-shadow:0 0 0 2px #bfe6cb;}
+body.fest-xmas .xmp-part.xmp-lock{opacity:.35; filter:grayscale(1);}
+
+/* ================= ⏳ ช่วงนับถอยหลังก่อนเทศกาล (body.fest-soon-xmas) =================
+   🔒 **ยังเป็นธีมหลักอยู่** — แตะเฉพาะชั้น #fest-app-soon · ต่ำกว่าแถบบน (20) และ modal ทุกตัว */
+body.fest-soon-xmas .fest-app-soon{position:fixed; inset:0; z-index:15; pointer-events:none; overflow:hidden;}
+body.fest-soon-xmas.house-open .fest-app-soon{display:none;}
+body.fest-soon-xmas .fxm-tz-fly{position:absolute; display:block; width:260px; height:150px;
+  top:86px; left:-280px; opacity:0; animation:fxmTzFly 30s linear 1.5s infinite;}
+body.fest-soon-xmas .fxm-tz-in{display:block; width:100%; height:100%; animation:fxmBob 2.4s ease-in-out infinite alternate;}
+body.fest-soon-xmas .fxm-tz-in > svg{width:100%; height:100%; display:block; overflow:visible;}
+body.fest-soon-xmas .fxm-tz-d{font-family:inherit; font-size:15px; font-weight:800; fill:#ffe9a8;}
+body.fest-soon-xmas .fxm-tz-w{font-family:inherit; font-size:10.5px; font-weight:700; fill:#fff;}
+@keyframes fxmTzFly{
+  0%  {transform:translate(0,0); opacity:0;}
+  3%  {opacity:1;}
+  50% {transform:translate(55vw,-2vh); opacity:1;}
+  62% {transform:translate(calc(84vw + 280px),-4vh); opacity:1;}
+  63% {opacity:0;}
+  100%{transform:translate(calc(84vw + 280px),-4vh); opacity:0;}
+}
+body.fest-soon-xmas:not(:has(#child-select-view:not([hidden]))) .fxm-tz-fly{display:none;}
+@media (max-width:560px){
+  body.fest-soon-xmas .fxm-tz-fly{width:210px; height:121px; top:104px;}
+}
