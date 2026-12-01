@@ -193,7 +193,11 @@
     </div>
 
     <div class="question-card">
+      <!-- ส่วนเสริมของข้อ (js/quiz-extras.js) — ซ่อนไว้เมื่อข้อไม่มีฟิลด์ passage/grid/bars/numline -->
+      <div class="q-passage-wrap" id="q-passage" hidden></div>
       <div class="q-emoji" id="q-emoji"></div>
+      <div class="q-visual" id="q-visual" hidden></div>
+      <div class="q-speak-row" id="q-speak-row" hidden></div>
       <div class="q-text" id="q-text"></div>
       <div class="choice-grid" id="choice-grid"></div>
       <div class="feedback" id="feedback" role="status" aria-live="polite">
@@ -1640,6 +1644,8 @@
 <script src="js/music-quiz.js?v=3.4.0"></script>
 <script src="js/app-core.js?v=3.4.0"></script>
 <script src="js/app-festival.js?v=3.4.0"></script>
+<script src="js/quiz-seen.js?v=3.4.0"></script>
+<script src="js/quiz-extras.js?v=3.4.0"></script>
 <script src="js/game-quiz.js?v=3.4.0"></script>
 <script src="js/games-think.js?v=3.4.0"></script>
 <script src="js/games-math.js?v=3.4.0"></script>

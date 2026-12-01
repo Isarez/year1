@@ -1023,6 +1023,49 @@
     animation:patTileIn .38s cubic-bezier(.34,1.4,.64,1) backwards, patPulse 1.15s ease-in-out .9s infinite;
   }
   @keyframes patPulse{ 0%,100%{transform:scale(1);} 50%{transform:scale(1.12);} }
+  /* ---- ส่วนเสริมของข้อ (js/quiz-extras.js · 2026-12-01) — ใช้ทั้งหน้าทำโจทย์และการ์ดเควสต์โหมดบ้าน ----
+     ⚠ ห้ามใส่ word-break:break-word กับข้อความไทย (ตัดกลางคำ) — ปล่อยให้เบราว์เซอร์ตัดคำไทยเอง */
+  .q-passage-wrap[hidden], .q-visual[hidden], .q-speak-row[hidden]{display:none;}
+  .q-passage{
+    text-align:left; background:#FFF8E8; border:3px solid var(--cat-light,#F3E3C3); border-radius:20px;
+    padding:12px 18px 14px; margin:0 0 16px; max-height:min(40vh,340px); overflow-y:auto;
+    -webkit-overflow-scrolling:touch; overscroll-behavior:contain;
+  }
+  .q-passage-h{font-size:14px; font-weight:700; color:var(--cat-color,#C9662A); margin-bottom:4px;}
+  .q-passage-t{font-size:clamp(19px,4.6vw,22px); line-height:1.85; color:var(--ink); white-space:pre-line;}
+  .q-visual-box{display:flex; flex-direction:column; align-items:center; gap:12px; margin:4px 0 12px;}
+  /* 🔒 ตารางภาพเป็น emoji จริง (ตัวเลือกก็เป็น emoji — ต้องเป็นของชุดเดียวกัน) */
+  .q-grid{
+    display:grid; grid-template-columns:repeat(var(--cols,3),minmax(0,1fr)); gap:8px;
+    width:min(100%, calc(var(--cols,3) * 84px)); margin:0 auto;
+  }
+  .q-grid-cell{
+    aspect-ratio:1/1; display:flex; align-items:center; justify-content:center; line-height:1;
+    border-radius:16px; background:var(--cat-light,#FFF1D6); font-size:clamp(28px,8vw,42px);
+    box-shadow:0 3px 0 rgba(0,0,0,.08), inset 0 2px 0 rgba(255,255,255,.55);
+  }
+  .q-grid-cell.q-grid-missing{
+    background:var(--white); border:3px dashed var(--cat-color,#E59A5B);
+    animation:patPulse 1.15s ease-in-out .6s infinite;
+  }
+  .q-bars, .q-numline{width:100%; display:flex; justify-content:center;}
+  .q-bars-svg, .q-numline-svg{display:block; height:auto; font-family:inherit;}
+  /* 🔊 ปุ่มฟังโจทย์ — เตรียม ป.1 – ป.1 ใช้แบบใหญ่ (.q-speak-big) มีคำกำกับ */
+  .q-speak-row{display:flex; justify-content:center; margin:0 0 6px;}
+  .q-speak-btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:8px; min-width:50px; min-height:50px;
+    padding:6px; border-radius:999px; border:3px solid var(--cat-light,#E8DCC6); background:var(--white);
+    box-shadow:0 3px 0 var(--cat-light,#E8DCC6); cursor:pointer; font-family:inherit;
+    font-size:19px; font-weight:700; color:var(--ink); line-height:1;
+  }
+  .q-speak-btn:active{transform:translateY(2px); box-shadow:none;}
+  .q-speak-btn.q-speak-big{padding:8px 22px 8px 14px; min-height:58px; font-size:20px; background:#FFF6E0;}
+  .q-speak-ic{display:flex;}
+  .q-speak-ic svg{display:block;}
+  /* กำลังอ่าน = ไอคอนกะพริบเบาๆ (ขยับแค่ความจาง ไม่ขยับตัวปุ่ม — ปุ่มที่เต้นเด็กกดพลาด) */
+  .q-speak-btn.is-speaking{border-color:var(--cat-color,#F0A14B);}
+  .q-speak-btn.is-speaking .q-speak-ic{animation:qSpeakBlink .9s ease-in-out infinite;}
+  @keyframes qSpeakBlink{0%,100%{opacity:1;} 50%{opacity:.45;}}
   .choice-btn.choice-emoji{font-size:clamp(30px,8vw,42px); line-height:1.5; padding:14px 16px;}
   .choice-btn.choice-emoji-multi{font-size:clamp(20px,5.5vw,27px); letter-spacing:-2px;}
   @media (max-width:480px){
@@ -3743,6 +3786,18 @@ body.night-mode .hpm-close{background:#5d6ba6; color:#fff;}
   .hqz-choice.hqz-ch-emoji{font-size:34px; line-height:1.5;}
   .hqz-choice.hqz-ch-multi{font-size:21px; letter-spacing:-2px;}
   .hqz-q{font-size:21px; font-weight:700; color:var(--ink); text-align:center; line-height:1.6;}
+  /* ส่วนเสริมของข้อจากคลังโจทย์ (js/quiz-extras.js) ในการ์ดเควสต์ — การ์ดเล็กกว่าหน้าหลัก ย่อให้พอดี */
+  /* ⚠ การ์ดลอยสูงได้แค่ ~88vh — ภาพต้องเตี้ยพอให้ปุ่มตัวเลือกทั้ง 4 ยังอยู่ในจอโดยไม่ต้องเลื่อน (วัดจากภาพจริง) */
+  .house-qz .q-passage{margin:0; max-height:24vh; max-height:24dvh; border-color:#F0DFC0; padding:10px 16px 12px;}
+  .house-qz .q-passage-t{font-size:18px; line-height:1.75;}
+  .house-qz .q-visual-box{margin:0;}
+  .house-qz .q-grid{width:min(100%, calc(var(--cols,3) * 50px)); gap:5px;}
+  .house-qz .q-grid-cell{font-size:25px; border-radius:11px; background:#FFE9C7;}
+  .house-qz .q-grid-cell.q-grid-missing{background:#FFFDF7; border-color:#E59A5B;}
+  .house-qz .q-bars-svg, .house-qz .q-numline-svg{max-height:26vh; max-height:26dvh;}
+  .house-qz .q-speak-row{margin:0;}
+  .house-qz .q-speak-btn{border-color:#F0C58A; box-shadow:0 3px 0 #F0C58A; background:#FFFDF7; min-height:44px; min-width:44px;}
+  .house-qz .q-speak-btn.q-speak-big{min-height:46px; padding:4px 16px 4px 10px; font-size:17px;}
   .hqz-choices{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px;}
   .hqz-choices.hqz-ch3{grid-template-columns:repeat(3,minmax(0,1fr));}
   .hqz-choice{

@@ -214,6 +214,13 @@
          + G('<circle cx="49" cy="47" r="13" fill="' + g + '"/>', dk(g))
          + '<path d="M49 40v14M42 47h14" fill="none" stroke="#fff" stroke-width="4.6" stroke-linecap="round"/>'; };
   Object.keys(UI).forEach(id=>{ REG['ui-' + id] = UI[id]; });
+  /* 🔊 ปุ่มฟังโจทย์ (หน้าทำโจทย์ + การ์ดเควสต์ในโหมดบ้าน) — ลำโพงทรงมน + คลื่นเสียง 2 วง
+     ⚠ อ่านออกที่ 22px ⇒ คลื่นต้องหนา ห้ามเป็นเส้นบาง */
+  REG['ui-speaker'] = ()=>{ const c = '#6fb3e8', d = dk(c), w = '#f0a14b';
+    return G('<path d="M8 25h9l14-12c2-1.6 4-.4 4 2v34c0 2.4-2 3.6-4 2L17 39H8c-2 0-3-1-3-3V28c0-2 1-3 3-3z" fill="' + c + '"/>', d)
+         + '<path d="M17 25v14" stroke="' + d + '" stroke-width="2.6" stroke-linecap="round"/>'
+         + '<g fill="none" stroke="' + w + '" stroke-width="5" stroke-linecap="round">'
+         + '<path d="M42 23c4 5 4 13 0 18"/><path d="M49 16c8 9 8 23 0 32"/></g>'; };
   REG['ui-star'] = ()=>{
     let p2 = '';
     for(let i = 0; i < 10; i++){
