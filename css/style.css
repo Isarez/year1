@@ -3787,15 +3787,17 @@ body.night-mode .hpm-close{background:#5d6ba6; color:#fff;}
   .hqz-choice.hqz-ch-multi{font-size:21px; letter-spacing:-2px;}
   .hqz-q{font-size:21px; font-weight:700; color:var(--ink); text-align:center; line-height:1.6;}
   /* ส่วนเสริมของข้อจากคลังโจทย์ (js/quiz-extras.js) ในการ์ดเควสต์ — การ์ดเล็กกว่าหน้าหลัก ย่อให้พอดี */
-  .house-qz .q-passage{margin:0; max-height:30vh; max-height:30dvh; border-color:#F0DFC0;}
+  /* ⚠ การ์ดลอยสูงได้แค่ ~88vh — ภาพต้องเตี้ยพอให้ปุ่มตัวเลือกทั้ง 4 ยังอยู่ในจอโดยไม่ต้องเลื่อน (วัดจากภาพจริง) */
+  .house-qz .q-passage{margin:0; max-height:24vh; max-height:24dvh; border-color:#F0DFC0; padding:10px 16px 12px;}
   .house-qz .q-passage-t{font-size:18px; line-height:1.75;}
   .house-qz .q-visual-box{margin:0;}
-  .house-qz .q-grid{width:min(100%, calc(var(--cols,3) * 70px)); gap:7px;}
-  .house-qz .q-grid-cell{font-size:32px; border-radius:14px; background:#FFE9C7;}
+  .house-qz .q-grid{width:min(100%, calc(var(--cols,3) * 50px)); gap:5px;}
+  .house-qz .q-grid-cell{font-size:25px; border-radius:11px; background:#FFE9C7;}
   .house-qz .q-grid-cell.q-grid-missing{background:#FFFDF7; border-color:#E59A5B;}
-  .house-qz .q-bars-svg, .house-qz .q-numline-svg{max-height:34vh;}
+  .house-qz .q-bars-svg, .house-qz .q-numline-svg{max-height:26vh; max-height:26dvh;}
   .house-qz .q-speak-row{margin:0;}
-  .house-qz .q-speak-btn{border-color:#F0C58A; box-shadow:0 3px 0 #F0C58A; background:#FFFDF7;}
+  .house-qz .q-speak-btn{border-color:#F0C58A; box-shadow:0 3px 0 #F0C58A; background:#FFFDF7; min-height:44px; min-width:44px;}
+  .house-qz .q-speak-btn.q-speak-big{min-height:46px; padding:4px 16px 4px 10px; font-size:17px;}
   .hqz-choices{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px;}
   .hqz-choices.hqz-ch3{grid-template-columns:repeat(3,minmax(0,1fr));}
   .hqz-choice{

@@ -83,7 +83,7 @@ window.OwlQuizExtras = (function(){
     const maxV = Math.max(0, ...items.map(it => Number(it.v)));
     const step = niceStep(maxV), top = Math.max(step, Math.ceil(maxV / step) * step);
     const y = v => T + PH * (1 - v / top);
-    let s = '<svg class="q-bars-svg" viewBox="0 0 ' + W + ' ' + H + '" width="100%" style="max-width:' + W + 'px"'
+    let s = '<svg class="q-bars-svg" viewBox="0 0 ' + W + ' ' + H + '" width="100%" style="max-width:' + Math.round(W * 1.35) + 'px"'
           + ' role="img" aria-label="แผนภูมิแท่ง">';
     if(bars.unit) s += '<text x="8" y="20" font-size="15" font-weight="700" fill="#8A7B6C">หน่วย: ' + esc(bars.unit) + '</text>';
     for(let v = 0; v <= top + 1e-9; v += step){
@@ -125,7 +125,7 @@ window.OwlQuizExtras = (function(){
     const marks = (nl.marks || []).filter(m => m && isFinite(m.v));
     const markedAt = v => marks.some(m => Math.abs(Number(m.v) - v) < step * 1e-6 && m.label != null && m.label !== '');
     const every = Math.max(1, Math.ceil(ticks.length / 12));
-    let s = '<svg class="q-numline-svg" viewBox="0 0 ' + W + ' ' + H + '" width="100%" style="max-width:' + W + 'px"'
+    let s = '<svg class="q-numline-svg" viewBox="0 0 ' + W + ' ' + H + '" width="100%" style="max-width:' + Math.round(W * 1.35) + 'px"'
           + ' role="img" aria-label="เส้นจำนวน">'
           + '<line x1="' + (P - 14) + '" x2="' + (W - P + 14) + '" y1="' + Y + '" y2="' + Y + '" stroke="#6B5A49" stroke-width="3" stroke-linecap="round"/>'
           + '<path d="M' + (P - 20) + ' ' + Y + 'l9 -6v12z M' + (W - P + 20) + ' ' + Y + 'l-9 -6v12z" fill="#6B5A49"/>';

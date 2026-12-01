@@ -77,18 +77,25 @@ test('QX1: ตัวสุ่มหยิบข้อที่ยังไม่
   const obj = JSON.parse(raw);
   expect(typeof obj.c['zz-seen']).toBe('string');
   expect(raw.length).toBeLessThan(120);
-  /* แทรกข้อใหม่กลางอาเรย์ (แบบที่ทีมเขียนโจทย์ทำ) — ข้อเดิมที่เห็นแล้วต้องยังนับว่าเห็นแล้ว */
+  /* แทรกข้อใหม่กลางอาเรย์ (แบบที่ทีมเขียนโจทย์ทำ) — ช่องของข้อผูกกับ hash เนื้อโจทย์ ไม่ใช่ index
+     ⇒ ข้อเดิมที่เห็นแล้วต้องยังนับว่าเห็นแล้วเกือบทั้งหมด (linear probing ขยับได้แค่ข้อในกลุ่มช่องติดกัน)
+     ⚠ ใช้ชุดที่จดแบบกำหนดตายตัว (ไม่ใช่จากการสุ่ม) ผลจึงเหมือนเดิมทุกรอบ */
   const kept = await page.evaluate(() => {
-    const c = CATS.find(x => x.id === 'zz-seen');
-    const before = c.questions.map(q => OwlQuizSeen.isSeen(c, q));
-    const qs = c.questions.slice();
+    const qs0 = Array.from({length:40}, (_, i) => ({q:'ข้อคงที่ ' + i, choices:['ก', 'ข', 'ค', 'ง' + i], correct:0, explain:'x', tier:1 + (i % 4)}));
+    const c = {id:'zz-ins', questions: qs0};
+    qs0.filter((_, i) => i % 2 === 0).forEach(q => OwlQuizSeen.mark(c, q));
+    const before = qs0.map(q => OwlQuizSeen.isSeen(c, q));
+    const qs = qs0.slice();
     qs.splice(7, 0, {q:'ข้อใหม่แทรกกลาง', choices:['1', '2', '3', '4'], correct:0, explain:'x', tier:2});
-    const c2 = {id:c.id, questions: qs};
-    const after = c.questions.map(q => OwlQuizSeen.isSeen(c2, q));
-    return {same: before.every((v, i) => v === after[i]), fresh: !OwlQuizSeen.isSeen(c2, qs[7])};
+    qs.splice(30, 0, {q:'ข้อใหม่แทรกกลาง 2', choices:['1', '2', '3', '5'], correct:0, explain:'x', tier:3});
+    const c2 = {id:'zz-ins', questions: qs};
+    const flips = qs0.filter((q, i) => OwlQuizSeen.isSeen(c2, q) !== before[i]).length;
+    const byIndex = qs.filter((q, i) => i < 40 && OwlQuizSeen.isSeen(c2, q) !== (i % 2 === 0)).length;
+    return {flips, byIndex, seen: before.filter(Boolean).length};
   });
-  expect(kept.same).toBe(true);
-  expect(kept.fresh).toBe(true);
+  expect(kept.seen).toBe(20);
+  expect(kept.flips, 'แทรก 2 ข้อ ข้อเดิมต้องเพี้ยนไม่เกิน 2 ข้อ').toBeLessThanOrEqual(2);
+  expect(kept.byIndex, 'ถ้าผูกกับ index จะเพี้ยนเยอะ — ตัวเทียบให้เห็นว่า hash ดีกว่า').toBeGreaterThan(kept.flips);
   expect(errs).toEqual([]);
 });
 
