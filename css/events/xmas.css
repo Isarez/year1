@@ -107,7 +107,10 @@ body.fest-xmas .xmp-body{display:flex; flex-direction:column; align-items:center
 body.fest-xmas .xmp-line{margin:4px 0; font-size:17px; font-weight:700; color:#3b2a1d; line-height:1.45;}
 body.fest-xmas .xmp-gift{width:150px; height:150px; display:block; margin:6px auto; border:0; background:none; padding:0;}
 body.fest-xmas .xmp-gift svg{width:100%; height:100%; display:block;}
-body.fest-xmas .xmp-gift-btn{cursor:pointer; animation:fxmBob 1.2s ease-in-out infinite alternate;}
+/* ⚠ ห้ามใส่ animation infinite ที่ตัวปุ่ม (กติกาโปรเจกต์: ปุ่มที่ขยับไม่หยุดเด็กกดพลาด + เทสรอ element นิ่งไม่จบ)
+   ⇒ ให้รูปข้างในเด้งแทน ตัวปุ่มนิ่ง */
+body.fest-xmas .xmp-gift-btn{cursor:pointer;}
+body.fest-xmas .xmp-gift-btn svg{animation:fxmBob 1.2s ease-in-out infinite alternate;}
 body.fest-xmas .xmp-gift-done{opacity:.55; filter:grayscale(.3);}
 body.fest-xmas .xmp-shake{animation:xmpShake .18s linear 5 !important;}
 @keyframes xmpShake{0%,100%{transform:rotate(0);} 25%{transform:rotate(-9deg);} 75%{transform:rotate(9deg);}}
@@ -128,7 +131,7 @@ body.fest-xmas .xmp-nope{animation:xmpShake .12s linear 3;}
 body.fest-xmas .xmp-build{display:flex; flex-direction:column-reverse; align-items:center; gap:0; min-height:230px; justify-content:flex-start; padding-top:6px;}
 body.fest-xmas .xmp-snowball{width:var(--sz); height:var(--sz); border-radius:50%; background:#eef4fa; border:3px dashed #c9d8e6; opacity:.5; margin-top:-8px;}
 body.fest-xmas .xmp-snowball.on{background:radial-gradient(circle at 35% 30%, #ffffff, #e2eef8); border:3px solid #aac4dc; opacity:1; animation:xmpPop .4s ease-out;}
-body.fest-xmas .xmp-snowball.next{opacity:.85; animation:fxmBob .8s ease-in-out infinite alternate;}
+body.fest-xmas .xmp-snowball.next{opacity:.85; box-shadow:0 0 0 4px rgba(120,180,230,.35);}
 body.fest-xmas .xmp-slots{display:flex; flex-direction:column; gap:8px; width:100%; max-width:560px;}
 body.fest-xmas .xmp-slot{display:flex; align-items:center; gap:10px; background:#f7fbff; border-radius:14px; padding:6px 10px;}
 body.fest-xmas .xmp-slot-n{min-width:74px; text-align:left; font-size:16px; color:#2f5f8a;}

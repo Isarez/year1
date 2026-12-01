@@ -5320,8 +5320,10 @@ function buildWorld(){
      ตัวกรองเดิมข้ามแค่ `!== 1` ⇒ ปูบล็อกหญ้าลงไปเต็มๆ ทั้งกลางบ่อและกลางทะเล
      ผลคือแผ่นไม้ดู "วางบนสนามหญ้า" และทะเลมีลิ้นหญ้าเขียวยื่นออกไป — นี่คือต้นเหตุจริง
      ⇒ ใช้ isWaterDeckTile ตัวเดียวกับตอนวาดแผ่นไม้ (ดู js/house-map.js) ทั้ง 2 ลูปด้านล่าง */
+  /* 🧊 บ่อที่เป็นลานน้ำแข็ง (`pondIce`) เดินได้ (กริด 0) แต่ยังเป็น "ผิวน้ำ" — ห้ามปูหญ้าทับ ไม่งั้นบ่อหายเป็นสนามหญ้า */
+  const noGround = (x,z) => outGrid[z][x]===1 || isWaterDeckTile(x,z) || (pondIced() && isPondTile(x,z));
   for(let z=0; z<OUT_D; z++) for(let x=0; x<OUT_W; x++){
-    if(outGrid[z][x]!==1 && !isWaterDeckTile(x,z)) counts[tileKind(x,z)]++;
+    if(!noGround(x,z)) counts[tileKind(x,z)]++;
   }
   const grassMat1 = toonMat(0x8fd06c); /* เขียวอ่อน — เรียกก่อนเพื่อให้ gradientMap ถูกสร้างก่อนใช้กับ waterMat */
   const inst = {
@@ -5334,7 +5336,7 @@ function buildWorld(){
   const idx = {g1:0,g2:0,s1:0,s2:0,s3:0};
   const m4 = new THREE.Matrix4();
   for(let z=0; z<OUT_D; z++) for(let x=0; x<OUT_W; x++){
-    if(outGrid[z][x]===1 || isWaterDeckTile(x,z)) continue;
+    if(noGround(x,z)) continue;
     const key = tileKind(x,z);
     m4.makeTranslation(outWX(x), -.12, outWZ(z));
     inst[key].setMatrixAt(idx[key]++, m4);
@@ -5378,12 +5380,12 @@ function buildWorld(){
   /* 🧊 ลานน้ำแข็ง (`pondIce` · ข้อ 60): ผิวยกขึ้นมาเกือบเสมอพื้น (เด็กเดินบนนั้นต้องไม่ลอย) + สีน้ำแข็งฟ้าขาว
      ⚠ วัสดุต้องสร้างใหม่ ห้ามแก้ waterMat (แคชรวมแม่น้ำ/ทะเลทั้งเมือง) */
   const iced = pondIced();
-  const pond = new THREE.Mesh(pondGeo, iced ? toonMat(0xd6efff) : waterMat);
+  const pond = new THREE.Mesh(pondGeo, iced ? toonMat(0x9fd6f2) : waterMat);
   pond.position.set(outWX(POND.cx), iced ? -.09 : -.25, outWZ(POND.cz));
   worldGroup.add(pond);
   if(iced){
     /* รอยเส้นสเก็ต + ประกายน้ำแข็ง (โปร่งจางๆ ไม่เขียน depth) */
-    const sheen = new THREE.MeshBasicMaterial({color:0xffffff, transparent:true, opacity:.55, depthWrite:false});
+    const sheen = new THREE.MeshBasicMaterial({color:0xf2fbff, transparent:true, opacity:.75, depthWrite:false});
     [[-1.6, -1.2, 1.4, .3], [1.2, .8, 1.9, -.5], [-.4, 2.2, 1.1, 1.1], [1.6, -2.4, 1.3, .8]].forEach(([dx, dz, r, rot])=>{
       const ring = new THREE.Mesh(new THREE.RingGeometry(r, r + .05, 32, 1, 0, Math.PI * 1.2), sheen);
       ring.rotation.set(-Math.PI/2, 0, rot);
@@ -5443,7 +5445,7 @@ function buildWorld(){
   /* ถนนหินในชุมชน + ลานกลางชุมชน (แผ่นเดียวต่อช่อง instanced — เดินผ่านได้ ไม่บล็อก) */
   const roadTiles = [], plazaTiles = [], soilTiles = [];
   for(let z=0; z<OUT_D; z++) for(let x=0; x<OUT_W; x++){
-    if(outGrid[z][x]===1 || outGrid[z][x]===2) continue;   /* ไม่ปูพื้นทับผิวน้ำ/สะพาน */
+    if(outGrid[z][x]===1 || outGrid[z][x]===2 || (pondIced() && isPondTile(x,z))) continue;   /* ไม่ปูพื้นทับผิวน้ำ/สะพาน/ลานน้ำแข็ง */
     if(farmPlotAt(x,z) || isPenSoilTile(x,z)) soilTiles.push([x,z]);
     /* ลานตลาดปูพื้นชุดเดียวกับถนน (คำขอผู้ใช้ 2026-08-03) — ถนนใหญ่ z57-58 ที่พาดผ่านกลางตลาด
        จึงต่อเนื่องเป็นผืนเดียวกับลาน ไม่เห็นรอยต่อโซน (เดิมปูอิฐโทนส้ม ห้ามใส่กลับโดยไม่ถาม) */
@@ -5614,6 +5616,7 @@ function festAmbientBuild(){
     /* ชนิดช่องดิบ (0 เดินได้ · 1 น้ำ · 2 สะพาน/ท่า · 3 บล็อก · -1 นอกแผนที่) — ของประดับที่ต้องรู้ขอบทาง (กองหิมะ ข้อ 60) */
     cell: (x, z) => (outGrid && outGrid[z] && outGrid[z][x] != null) ? outGrid[z][x] : -1,
     homeZone: (x, z) => inHomeZone(x, z),
+    ice: (x, z) => pondIced() && isPondTile(x, z),
   });
   if(!r || !r.group || !r.group.isObject3D) return;
   worldGroup.add(r.group);

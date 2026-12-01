@@ -780,6 +780,7 @@
         for(let z = 0; z < C.OUT_D; z++) for(let x = 0; x < C.OUT_W; x++){
           if(C.cell(x, z) !== 0) continue;
           if(C.homeZone && C.homeZone(x, z)) continue;        /* ในรั้วบ้านหนูเว้นไว้ (ของตกแต่งของเด็กเอง) */
+          if(C.ice && C.ice(x, z)) continue;                  /* ลานน้ำแข็งไม่มีกองหิมะ (ไถลสเก็ตได้โล่งๆ) */
           let nb = null, wb = null;
           D4.forEach(([dx, dz])=>{ const u = C.cell(x + dx, z + dz);
             if(u === 3 && !nb) nb = [dx, dz]; else if(u === 1 && !wb) wb = [dx, dz]; });
@@ -849,9 +850,11 @@
       let queue = 0, nextAuto = 4;
       const launch = (sh, c) => {
         sh.st = 1; sh.t = 0; sh.dur = .9 + R() * .4;
-        /* ยิงขึ้นด้านหลังตัวเด็ก (ไกลกล้อง −x −z) ให้ระเบิดอยู่กลาง-บนจอ */
-        sh.x = c.cx + (R() * 2 - 1) * 6 - 3; sh.z = c.cz + (R() * 2 - 1) * 6 - 3;
-        sh.h = 5.8 + R() * 2.4; sh.spd = 2.2 + R() * 1.1;
+        /* กระจายตามแนวซ้าย-ขวาของจอ (แกนจอ (1,0,−1)) ถอยไปด้านหลังตัวเด็กนิดเดียว ⇒ ระเบิดอยู่ครึ่งบนของจอพอดี
+           ⚠ ภาพจริงรอบแรก: ยิงสูง 6-8 + ถอยหลัง 3 ช่อง = หลุดขอบบนจอ มองไม่เห็นเลย */
+        const side = (R() * 2 - 1) * 7, back = 1 + R() * 1.5;
+        sh.x = c.cx + side - back; sh.z = c.cz - side - back;
+        sh.h = 3.2 + R() * 1.6; sh.spd = 1.8 + R() * .9;
         const c1 = FWC[(R() * FWC.length) | 0], c2 = FWC[(R() * FWC.length) | 0];
         for(let j = 0; j < NP; j++) fw.setColorAt(SHL.indexOf(sh) * NP + j, j % 3 ? c1 : c2);
         if(fw.instanceColor) fw.instanceColor.needsUpdate = true;
