@@ -252,9 +252,15 @@ window.OwlQuizSeen = (function(){
       chosen[at] = {unit: best.u, take: best.u.members.slice()};
     }
 
-    /* เรียงง่าย→ยาก (stable) — กลุ่มเรื่องเดียวกันยังติดกันเพราะเรียงทั้งก้อน */
+    /* เรียงง่าย→ยาก (stable) — กลุ่มเรื่องเดียวกันยังติดกันเพราะเรียงทั้งก้อน
+       ⚠ เรื่องอ่านของจริงมีข้อ "คนละ tier" ในเรื่องเดียวกันเสมอ (ข้อแรกตอบจากเรื่องตรงๆ ข้อถัดไปต้องตีความ — คลัง ป.1 เป็น 1,2,2 ทุกเรื่อง)
+         ⇒ วางทั้งก้อนตาม tier ที่ **ง่ายสุดของข้อที่หยิบมาจริง** (ไม่ใช่ tier ของข้อแรกในคลัง — ข้อนั้นอาจไม่ถูกหยิบ)
+           และวางก้อนที่คร่อมหลาย tier ไว้ **ท้าย** ข้อเดี่ยวของ tier นั้น ⇒ ลำดับรวมยังไล่ง่าย→ยาก: 1,1,[1,2,2],2,2
+         (ของเดิมวางตาม tier ของข้อแรกแล้วไม่ดูข้างใน ⇒ ได้ 1,[1,2,2],1,2 — เทส poolPick ใน new-mechanics จับได้ตอนรวมคลัง ป.1) */
+    const minTier = c => Math.min.apply(null, c.take.map(x => x.tier));
+    const spans = c => c.take.some(x => x.tier !== c.take[0].tier) ? 1 : 0;
     const ordered = chosen.map((c, i) => ({c, i}))
-      .sort((a, b) => (a.c.unit.tier - b.c.unit.tier) || (a.i - b.i));
+      .sort((a, b) => (minTier(a.c) - minTier(b.c)) || (spans(a.c) - spans(b.c)) || (a.i - b.i));
     const out = [];
     ordered.forEach(o => o.c.take.forEach(x => out.push(x.q)));
 

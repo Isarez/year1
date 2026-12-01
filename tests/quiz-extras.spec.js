@@ -122,6 +122,22 @@ test('QX2: 1 รอบได้ ≥ 3 วิธีคิด (k) · ข้อเ�
     const qs = round.filter(x => x.pid === p).map(x => Number(x.q.replace(/\D/g, '')));
     expect(qs).toEqual(qs.slice().sort((a, b) => a - b));
   });
+  /* เรื่องอ่านของจริงมีข้อคนละ tier ในเรื่องเดียวกัน (1,2,2) — ทั้งก้อนยังต้องติดกัน และลำดับรวมยังไล่ง่าย→ยาก
+     (บั๊กที่เจอตอนรวมคลัง ป.1: ก้อนถูกวางตาม tier ของข้อแรกโดยไม่ดูข้างใน ⇒ ได้ 1,[1,2,2],1,2) */
+  await addCat(page, {id:'zz-pidmix', grade:'zz', poolPick:10,
+    questions: mkQs(26, i => i < 6 ? {pid:'zm-' + Math.floor(i / 3), passage:'เรื่องที่ ' + Math.floor(i / 3), tier: i % 3 ? 2 : 1}
+                                   : {tier: 1 + (i % 3)})});
+  for(let r = 0; r < 6; r++){
+    const rd = await playRound(page, 'zz-pidmix');
+    const tiers = rd.map(x => x.tier);
+    expect(tiers, 'รอบที่ ' + (r + 1) + ' ต้องไล่ง่าย→ยาก: ' + tiers.join(',')).toEqual(tiers.slice().sort((a, b) => a - b));
+    const ps = rd.map(x => x.pid), first = {};
+    ps.forEach((p, i) => { if(p && first[p] == null) first[p] = i; });
+    Object.keys(first).forEach(p => {
+      const n = ps.filter(x => x === p).length;
+      expect(ps.slice(first[p], first[p] + n).every(x => x === p), 'ข้อของ ' + p + ' ต้องติดกัน').toBe(true);
+    });
+  }
   expect(errs).toEqual([]);
 });
 
@@ -215,7 +231,8 @@ test('QX5: 🔒 แถวแพทเทิร์นเป็น emoji จริ
   const errs = await boot(page);
   await page.evaluate(() => window.OwlQBank.load('prep-p1'));
   const r = await page.evaluate(() => {
-    startQuiz('pattern');
+    /* หมวดนี้มีข้อแบบอื่นปนแล้ว (ตาราง grid · ข้อความ) ⇒ เริ่มรอบใหม่จนข้อแรกเป็นข้อที่มีแถวแพทเทิร์นจริง */
+    for(let i = 0; i < 60; i++){ startQuiz('pattern'); if(state.questions[0] && state.questions[0].pattern) break; }
     const q = state.questions[0];
     const tiles = Array.from(document.querySelectorAll('#q-emoji .pattern-row .pat-tile:not(.pat-missing)'));
     return {

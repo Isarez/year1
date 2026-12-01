@@ -146,8 +146,15 @@ test('ทุกหมวดที่มี poolPick: สุ่มมาแล้
       for (let k = 0; k < 5; k++) {                     /* สุ่มหลายรอบ — ปัญหาอาจโผล่แค่บางรอบ */
         const qs = window.pickQuizQuestions(c);
         if (qs.length !== want) { out.push(c.id + ': ได้ ' + qs.length + '/' + want); break; }
-        const tiers = qs.map(q => q.tier || 1);
-        if (tiers.some((t, i) => i && t < tiers[i - 1])) { out.push(c.id + ': ไม่ได้เรียงง่าย→ยาก'); break; }
+        /* ข้อของเรื่องอ่านเดียวกัน (pid) ต้องมาติดกันทั้งก้อน และในเรื่องเดียวมีข้อคนละ tier ได้
+           ⇒ เทียบเป็น "ก้อน" (tier ของก้อน = ข้อที่ง่ายสุดในก้อน) — ข้อเดี่ยวยังต้องไล่ง่าย→ยากเหมือนเดิมเป๊ะ */
+        const blocks = [];
+        qs.forEach(q => {
+          const t = q.tier || 1, last = blocks[blocks.length - 1];
+          if (q.pid && last && last.pid === q.pid) last.t = Math.min(last.t, t);
+          else blocks.push({pid: q.pid || '', t});
+        });
+        if (blocks.some((b, i) => i && b.t < blocks[i - 1].t)) { out.push(c.id + ': ไม่ได้เรียงง่าย→ยาก'); break; }
       }
     });
     return out;
