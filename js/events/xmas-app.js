@@ -7,6 +7,7 @@
    ⚠ ของประดับทุกชิ้น `pointer-events:none` + aria-hidden — ห้ามบังปุ่ม/การ์ด/โจทย์
    ⚠ ไอคอนเป็น SVG ทั้งหมด · ธีมเด็ก 5 ขวบ: สดใส ยิ้มแย้ม · พลุไม่มีเสียงระเบิด */
 (function(){
+  let hangOn = false;          /* ตัวฟัง resize ของสายไฟติดครั้งเดียว */
   if(!window.OwlAppFest) return;
   const F = window.OwlFestival;
   const PH = (F && F.phase) ? (F.phase('xmas') || 'xmas') : 'xmas';
@@ -130,6 +131,14 @@
         + (NY ? [['#ff5a5a', '#ffd23f', 12, 18, 0], ['#5ad1ff', '#ffffff', 70, 12, 1.3], ['#7ee36b', '#ff8fd8', 40, 26, 2.4], ['#ffd23f', '#ff8fd8', 86, 30, 3.1]]
             .map(([a, b, x, y, dl]) => '<span class="fxm-fw" style="left:' + x + 'vw;top:' + y + 'vh;animation-delay:' + dl + 's">' + BURST(a, b) + '</span>').join('')
             + '<span class="fxm-ny"><b>สวัสดีปีใหม่</b><i>' + (NEWYEAR + 543) + '</i></span>' : '');
+      /* 💡 สายไฟห้อยใต้แถบบนจริง — แถบบนเป็น sticky และขึ้น 2 แถวบนจอแคบ (สูง ~115px)
+         ค่าคงที่ 68px ทำให้สายไฟถูกแถบบังหมดบนมือถือ (เจอจากภาพจริง) ⇒ วัดความสูงจริงทุกครั้งที่จอเปลี่ยนขนาด */
+      const hang = () => {
+        const L = layer.querySelector('.fxm-lights'), hd = document.querySelector('.app-header');
+        if(L && hd) L.style.top = Math.max(0, Math.round(hd.getBoundingClientRect().bottom) - 2) + 'px';
+      };
+      hang();
+      if(!hangOn){ hangOn = true; window.addEventListener('resize', () => requestAnimationFrame(hang)); }
       stick('.brand', 'fd-xmhat', HAT);
       stick('#child-select-view .cs-mascot', 'fd-xmhat', HAT);
       stick('#home-view .hero-mascot', 'fd-xmhat', HAT);
