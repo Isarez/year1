@@ -206,9 +206,14 @@ window.OwlQuizSeen = (function(){
       units.slice().sort(pref).forEach(u => take(u, N - count));
     }else{
       const per = Math.floor(N / tiers.length);
-      let extra = N - per * tiers.length;
+      /* เศษที่หารไม่ลงตัว: ให้ tier ที่ "ยังไม่เห็นเหลือเยอะสุด" ก่อน (เท่ากัน = tier ง่ายก่อน เหมือนของเดิม)
+         ⚠ ถ้าให้ tier ง่ายทุกรอบ tier ง่ายจะหมดก่อนแล้ววนซ้ำ ทั้งที่ tier ยากยังมีข้อใหม่ (คลัง 40 ข้อ
+           จะได้ข้อไม่ซ้ำแค่ 38 ใน 4 รอบ) — สลับแบบนี้ 4 รอบได้ครบ 40 และยังเกลี่ยทุก tier เท่าเดิม */
+      const unseenOf = t => items.filter(x => x.tier === t && !x.seen).length;
+      const extraTiers = tiers.slice().sort((a, b) => (unseenOf(b) - unseenOf(a)) || (a - b))
+                              .slice(0, N - per * tiers.length);
       tiers.forEach(t => {
-        const want = per + (extra > 0 ? 1 : 0); if(extra > 0) extra--;
+        const want = per + (extraTiers.indexOf(t) >= 0 ? 1 : 0);
         const inTier = items.filter(x => x.tier === t);
         if(inTier.filter(x => !x.seen).length < want) cycleReset.push(inTier);
         let got = 0;
