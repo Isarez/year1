@@ -763,6 +763,224 @@
     };
   }
 
+  /* ================= 🛷 เลื่อนซานต้าบินข้ามฟ้า (ambient ⑤) =================
+     ภาพจริงเดิม: เลื่อนกล่อง + กวาง 2 ตัววางหันข้าง ไม่มีสายจูง ไม่ขยับ = "ดูแบน แปลก ไม่เข้ากัน" (ผู้ใช้แจ้ง)
+     แบบใหม่: เลื่อนทรงโค้ง (ExtrudeGeometry ขอบมน) + แท่นเลื่อนม้วนปลาย · ซานต้านั่งมีหน้า/หนวด/เครา/หมวก โบกมือฝั่งที่หันเข้ากล้อง
+              · กวาง 4 ตัว (2 คู่) + รูดอล์ฟนำหน้าจมูกแดงเรือง · สายจูง/กระดิ่งทอง · ขาวิ่งควบ (InstancedMesh ก้อนเดียว 20 ขา)
+              · ทางบินโค้งนุ่มคิดบน "จอ" (อยู่ครึ่งบนของจอทุกซูม ค่อนมาทางกล้อง ⇒ ไม่มุดตึก) · หันตามทิศบิน เงยตามขึ้น-ลง เอียงตามโค้ง
+              · ประกายทองตามหลัง
+     ⚡ ตอนไม่บินซ่อนทั้งหมด (0 draw call) · ตอนบิน ~12 draw call · ไม่ทิ้งเงา · ไม่มี PointLight */
+  const SKIN = 0xf7d3ae, MITT = 0x2f6b45, HARN = 0xb8322f, LEGC = 0x6e4529;
+  function rod(k, g, a, b, r, col){
+    const T = k.THREE, A = new T.Vector3(a[0], a[1], a[2]), B = new T.Vector3(b[0], b[1], b[2]);
+    const m = k.cyl(r, r, A.distanceTo(B), col, 5);
+    m.position.copy(A).add(B).multiplyScalar(.5);
+    m.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), B.clone().sub(A).normalize());
+    g.add(m); return m;
+  }
+  /* กวางท่าบิน (หัวไปทาง +x · ตัวอยู่ที่ y=0) — คืนจุดหมุนขา 4 ข้าง (ขาอยู่ใน InstancedMesh แยก) */
+  function flyDeer(k, g, red){
+    const C1 = BROWN, C2 = TAN;
+    const bd = k.box(.48, .24, .25, C1, .1); g.add(bd);
+    const bl = k.box(.36, .07, .19, C2, .03); bl.position.y = -.1; g.add(bl);
+    const nk = k.box(.15, .28, .14, C1, .06); nk.position.set(.21, .14, 0); nk.rotation.z = -.55; g.add(nk);
+    const hd = new k.THREE.Group(); hd.position.set(.34, .3, 0); g.add(hd);
+    hd.add(k.box(.21, .17, .17, C1, .07));
+    const mz = k.box(.12, .1, .13, C2, .04); mz.position.set(.12, -.04, 0); hd.add(mz);
+    const ns = k.sphere(.048, red ? 0xff3b3b : COAL, 8); ns.position.set(.19, -.02, 0); hd.add(ns);
+    if(red) ns.material = glow(k, 0xff4040);
+    [-1, 1].forEach(sd=>{
+      const ew = k.sphere(.036, WHITE, 8); ew.position.set(.06, .04, .078 * sd); hd.add(ew);
+      const ep = k.sphere(.022, 0x2a2030, 6); ep.position.set(.078, .04, .088 * sd); hd.add(ep);
+      const ck = k.sphere(.022, 0xffa8c0, 6); ck.scale.set(1, .6, .4); ck.position.set(.1, -.03, .085 * sd); hd.add(ck);
+      const ea = k.sphere(.05, C1, 6); ea.scale.set(.5, .55, 1.45); ea.position.set(-.04, .07, .12 * sd); ea.rotation.x = -.5 * sd; hd.add(ea);
+      /* เขากวางทรงมน: ก้านเอนไปหลัง + กิ่งหน้า 2 กิ่ง */
+      const ab = new k.THREE.Group(); ab.position.set(-.03, .09, .05 * sd); ab.rotation.set(-.35 * sd, 0, .35); hd.add(ab);
+      const a1 = k.cyl(.019, .024, .24, ANTLER, 5); a1.position.y = .12; ab.add(a1);
+      const a2 = k.cyl(.015, .018, .11, ANTLER, 5); a2.position.set(.045, .14, 0); a2.rotation.z = -.95; ab.add(a2);
+      const a3 = k.cyl(.014, .016, .09, ANTLER, 5); a3.position.set(.03, .21, 0); a3.rotation.z = -.8; ab.add(a3);
+      [[0, .245], [.09, .175], [.065, .24]].forEach(([ax, ay])=>{ const tp = k.sphere(.02, ANTLER, 5); tp.position.set(ax, ay, 0); ab.add(tp); });
+    });
+    const tl = k.sphere(.055, WHITE, 6); tl.position.set(-.26, .07, 0); g.add(tl);
+    /* สายรัด + ปลอกคอกระดิ่ง */
+    const st = k.box(.07, .27, .27, HARN, .03); st.position.set(-.06, 0, 0); g.add(st);
+    const cl = k.torus(.1, .028, HARN, 10); cl.position.set(.2, .16, 0); cl.rotation.set(0, Math.PI / 2, .55); g.add(cl);
+    [-1, 0, 1].forEach(i=>{ const b = k.sphere(.03, GOLD, 6); b.position.set(.26 + Math.abs(i) * -.02, .07 + i * 0, .07 * i); g.add(b); });
+    return [[.15, -.08, .08, 1], [.15, -.08, -.08, 1], [-.16, -.08, .08, 0], [-.16, -.08, -.08, 0]];
+  }
+  function makeFlyer(k, root){
+    const T = k.THREE, R = Math.random;
+    /* ⚠ ทุกก้อนที่ merge ต้องประกอบตอนยังไม่มีพ่อ + ตำแหน่ง/สเกลเป็น identity แล้วค่อยวาง (mergeDecorGroup อบ matrixWorld ลงจุดยอด)
+       ภาพจริงรอบแรก: ตั้งตำแหน่งกวางก่อน merge ⇒ ตัวกวางเลื่อนไป 2 เท่า หลุดจากขาทั้งฝูง */
+    const team = new T.Group(); team.rotation.order = 'YZX'; team.visible = false;
+    /* -- เลื่อน + ซานต้า + ถุงของขวัญ + สายจูง (ก้อนเดียว) -- */
+    const sl = new T.Group();
+    const shp = new T.Shape();
+    shp.moveTo(-.46, .16); shp.lineTo(.26, .16);
+    shp.quadraticCurveTo(.5, .16, .54, .38); shp.quadraticCurveTo(.58, .6, .42, .64);
+    shp.quadraticCurveTo(.31, .66, .3, .55); shp.quadraticCurveTo(.3, .47, .22, .46);
+    shp.lineTo(-.18, .46); shp.quadraticCurveTo(-.26, .46, -.28, .58);
+    shp.lineTo(-.32, .76); shp.quadraticCurveTo(-.36, .88, -.5, .86); shp.quadraticCurveTo(-.62, .83, -.6, .66);
+    shp.lineTo(-.54, .3); shp.quadraticCurveTo(-.52, .16, -.46, .16);
+    const eg = new T.ExtrudeGeometry(shp, {depth:.48, bevelEnabled:true, bevelThickness:.05, bevelSize:.04, bevelSegments:2, curveSegments:6});
+    eg.translate(0, 0, -.24);
+    sl.add(new T.Mesh(eg, k.mat(RED)));
+    [-1, 1].forEach(sd=>{
+      const tr = k.box(.86, .035, .02, GOLD, .01); tr.position.set(-.08, .3, .3 * sd); sl.add(tr);
+      const sc = k.torus(.06, .016, GOLD, 10); sc.position.set(.4, .46, .3 * sd); sl.add(sc);
+      const dt = k.sphere(.025, GOLD, 6); dt.position.set(-.45, .64, .3 * sd); sl.add(dt);
+      /* แท่นเลื่อนทองม้วนปลาย */
+      const cv = new T.CatmullRomCurve3([[-.66, .07], [-.34, .0], [.3, .0], [.64, .05], [.8, .2], [.76, .35], [.64, .32]]
+        .map(([x, y]) => new T.Vector3(x, y, .2 * sd)));
+      sl.add(new T.Mesh(new T.TubeGeometry(cv, 30, .026, 5), k.mat(GOLD)));
+      [-.34, .0, .32].forEach(x => rod(k, sl, [x, .0, .2 * sd], [x, .14, .2 * sd], .02, GOLD));
+    });
+    const seat = k.box(.42, .08, .44, GRN2, .04); seat.position.set(-.08, .53, 0); sl.add(seat);
+    /* ซานต้า (นั่งหันไป +x) */
+    const bdy = k.sphere(.2, RED, 14); bdy.scale.set(1, 1.05, 1.1); bdy.position.set(-.08, .72, 0); sl.add(bdy);
+    const fur = k.torus(.17, .045, WHITE, 14); fur.rotation.x = Math.PI / 2; fur.position.set(-.08, .57, 0); sl.add(fur);
+    const blt = k.torus(.2, .028, COAL, 16); blt.rotation.x = Math.PI / 2; blt.position.set(-.08, .69, 0); sl.add(blt);
+    const bk = k.box(.03, .07, .09, GOLD, .01); bk.position.set(.12, .69, 0); sl.add(bk);
+    const fr = k.box(.025, .2, .06, WHITE, .01); fr.position.set(.115, .8, 0); sl.add(fr);
+    const col = k.torus(.12, .04, WHITE, 12); col.rotation.x = Math.PI / 2; col.position.set(-.08, .9, 0); sl.add(col);
+    const hd = k.sphere(.13, SKIN, 14); hd.position.set(-.06, 1.0, 0); sl.add(hd);
+    const brd = k.sphere(.13, WHITE, 12); brd.scale.set(.72, 1.0, 1.12); brd.position.set(.02, .91, 0); sl.add(brd);
+    const brd2 = k.sphere(.08, WHITE, 8); brd2.position.set(.05, .83, 0); sl.add(brd2);
+    [-1, 1].forEach(sd=>{
+      const mu = k.sphere(.05, WHITE, 8); mu.scale.set(.9, .6, 1.4); mu.position.set(.085, .96, .045 * sd); sl.add(mu);
+      const ey = k.sphere(.019, COAL, 6); ey.position.set(.1, 1.04, .048 * sd); sl.add(ey);
+      const ck = k.sphere(.026, 0xffa8b8, 6); ck.scale.set(.5, .7, 1); ck.position.set(.085, .99, .085 * sd); sl.add(ck);
+    });
+    const ns = k.sphere(.032, 0xffb09a, 8); ns.position.set(.115, 1.0, 0); sl.add(ns);
+    const hb = k.torus(.12, .042, WHITE, 14); hb.rotation.x = Math.PI / 2; hb.position.set(-.06, 1.09, 0); sl.add(hb);
+    const hp = new T.Group(); hp.position.set(-.06, 1.1, 0); hp.rotation.z = .6; sl.add(hp);
+    const hc = k.cone(.12, .28, RED, 12); hc.position.y = .14; hp.add(hc);
+    const pp = k.sphere(.048, WHITE, 8); pp.position.y = .29; hp.add(pp);
+    /* ถุงของขวัญด้านหลัง */
+    const sk = k.sphere(.24, 0xb0302c, 12); sk.scale.set(1, 1.12, 1.15); sk.position.set(-.4, .8, 0); sl.add(sk);
+    const tie = k.torus(.08, .025, GOLD, 8); tie.rotation.x = Math.PI / 2; tie.position.set(-.42, 1.04, 0); sl.add(tie);
+    gift(k, sl, .15, .13, .15, BLUE, GOLD, -.47, 1.0, -.09, .4);
+    gift(k, sl, .13, .16, .13, GRN3, RED, -.36, 1.0, .1, -.3);
+    /* -- กวาง 2 คู่ + รูดอล์ฟ -- */
+    const DEER = [[1.02, .66, .21, 0], [1.02, .66, -.21, 1.2], [1.74, .74, .21, 2.1], [1.74, .74, -.21, .6], [2.46, .82, 0, 3.0]];
+    const deer = DEER.map(([x, y, z, ph], i)=>{
+      const g = new T.Group();
+      const legs = flyDeer(k, g, i === 4);
+      return {g, legs, x, y, z, ph};
+    });
+    /* สายจูง: มือซานต้า → คู่หน้าเลื่อน · ระหว่างคู่ · คู่หลัง → รูดอล์ฟ */
+    [-1, 1].forEach(sd=>{
+      rod(k, sl, [.16, .66, .13 * sd], [.82, .78, .21 * sd], .011, 0x8a5a2b);
+      rod(k, sl, [.5, .4, .2 * sd], [.8, .62, .21 * sd], .016, HARN);
+      rod(k, sl, [1.22, .8, .21 * sd], [1.52, .86, .21 * sd], .016, HARN);
+      rod(k, sl, [1.94, .88, .21 * sd], [2.26, .94, .05 * sd], .016, HARN);
+    });
+    if(k.merge){ k.merge(sl); deer.forEach(d => k.merge(d.g)); }
+    team.add(sl);
+    deer.forEach(d => { d.g.position.set(d.x, d.y, d.z); team.add(d.g); });
+    /* แขนซานต้า 2 ข้าง (ขยับได้): ข้างที่หันเข้ากล้องโบกมือ อีกข้างถือสายจูง */
+    const arms = [-1, 1].map(sd=>{
+      const a = new T.Group();
+      const sv = k.cyl(.05, .045, .24, RED, 8); sv.position.y = -.12; a.add(sv);
+      const cf = k.torus(.045, .02, WHITE, 8); cf.rotation.x = Math.PI / 2; cf.position.y = -.24; a.add(cf);
+      const mt = k.sphere(.05, MITT, 8); mt.position.y = -.28; a.add(mt);
+      if(k.merge) k.merge(a);
+      a.position.set(-.06, .84, .17 * sd); sl.add(a);
+      return {g: a, sd};
+    });
+    /* จมูกรูดอล์ฟเรือง (แยกจากก้อนกวาง เพราะโปร่งแสง) */
+    const halo = new T.Mesh(new T.SphereGeometry(.12, 10, 8), new T.MeshBasicMaterial({color:0xff5050, transparent:true, opacity:.35,
+      blending:T.AdditiveBlending, depthWrite:false}));
+    halo.position.set(.53, .28, 0); deer[4].g.add(halo);
+    team.traverse(o => { if(o.isMesh) o.castShadow = false; });
+    team.scale.setScalar(1.3); root.add(team);
+    /* ขา 20 ข้าง = InstancedMesh ก้อนเดียว (คิดเมทริกซ์จากตัวกวางทุกเฟรม) */
+    const lg = new T.CylinderGeometry(.034, .024, .3, 6); lg.translate(0, -.15, 0);
+    const legs = new T.InstancedMesh(lg, k.mat(LEGC), 20); legs.frustumCulled = false; legs.visible = false;
+    legs.instanceMatrix.setUsage(T.DynamicDrawUsage); root.add(legs);
+    /* ประกายทองตามหลัง */
+    const NT = 90;
+    const tMat = new T.MeshBasicMaterial({map: glowTex(k), transparent:true, depthWrite:false, blending:T.AdditiveBlending});
+    const trail = new T.InstancedMesh(new T.PlaneGeometry(1, 1), tMat, NT); trail.frustumCulled = false; trail.renderOrder = 3;
+    trail.instanceMatrix.setUsage(T.DynamicDrawUsage); root.add(trail);
+    const TC = [0xffd23f, 0xffffff, 0xfff0a8, 0xc4ecff].map(c => new T.Color(c));
+    const Mz = new T.Matrix4().makeScale(0, 0, 0), M = new T.Matrix4(), M2 = new T.Matrix4(), V = new T.Vector3(), S = new T.Vector3(), C = new T.Color();
+    const Qc = new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 0, 1), new T.Vector3(CAMV.x, CAMV.y, CAMV.z));
+    const P = [];
+    for(let i = 0; i < NT; i++){ P.push({t:9, life:1}); trail.setMatrixAt(i, Mz); trail.setColorAt(i, TC[i % TC.length]); }
+    for(let i = 0; i < 20; i++) legs.setMatrixAt(i, Mz);
+    let flyT = -1, side = 1, ph = 0, emit = 0, pi = 0, night = null, live = 0;
+    const DUR = 12.5, fu = (SCR_U.x + SCR_U.z) * Math.SQRT1_2;
+    const at = (u, ctx, out) => {
+      const hh = ctx.halfH || 5.2, wd = hh * (ctx.aspect || 1.4) + 3.4;
+      const sx = side * (-wd + 2 * wd * u), sy = hh * (.5 + .08 * Math.sin(u * Math.PI * 2.2 + ph)), dF = 3.6;
+      const h = (sy - dF * fu) / SCR_U.y;
+      return out.set(ctx.cx + SCR_R.x * sx + dF * Math.SQRT1_2, h, ctx.cz + SCR_R.z * sx + dF * Math.SQRT1_2);
+    };
+    const A = new T.Vector3(), B = new T.Vector3();
+    return {
+      go(force){ if(flyT < 0 || force){ flyT = 0; side = R() < .5 ? 1 : -1; ph = R() * 6.28; } },
+      flying(){ return flyT >= 0; },
+      update(s, d, ctx){
+        const nt = typeof isNightMode === 'function' && isNightMode();
+        if(nt !== night){ night = nt; tMat.blending = nt ? T.AdditiveBlending : T.NormalBlending; tMat.needsUpdate = true; }
+        if(flyT >= 0){
+          flyT += d;
+          const u = flyT / DUR;
+          if(u >= 1){ flyT = -1; team.visible = legs.visible = false; }
+          else{
+            team.visible = legs.visible = true;
+            at(u, ctx, A); at(Math.min(1, u + .004), ctx, B);
+            const dx = B.x - A.x, dy = B.y - A.y, dz = B.z - A.z, hz = Math.hypot(dx, dz) || 1e-6;
+            team.position.copy(A);
+            team.position.y += Math.sin(s * 3.1) * .06;
+            team.rotation.set(-side * .13 * Math.cos(u * Math.PI * 2.2 + ph), Math.atan2(-dz, dx), Math.atan2(dy, hz) * .8);
+            team.updateMatrix();
+            /* กวางขยับขึ้นลงคนละจังหวะ + ขาวิ่งควบ (ขาหน้าพับไปหน้า ขาหลังเหยียดไปหลัง) */
+            let li = 0;
+            deer.forEach(dr=>{
+              dr.g.position.y = dr.y + Math.sin(s * 7 + dr.ph) * .035; dr.g.updateMatrix();
+              dr.legs.forEach(([lx, ly, lz, front])=>{
+                const a = front ? .75 + .5 * Math.sin(s * 9 + dr.ph) : -.8 + .5 * Math.sin(s * 9 + dr.ph + Math.PI);
+                M.copy(team.matrix).multiply(dr.g.matrix).multiply(M2.makeTranslation(lx, ly, lz)).multiply(M2.makeRotationZ(a));
+                legs.setMatrixAt(li++, M);
+              });
+            });
+            legs.instanceMatrix.needsUpdate = true;
+            /* โบกมือฝั่งที่หันเข้ากล้อง: ฝั่ง +z ของทีมหันเข้ากล้องเมื่อบินไปทางขวาของจอ */
+            arms.forEach(a=>{
+              if(a.sd === side){ a.g.rotation.set(-a.sd * (2.15 + .3 * Math.sin(s * 8)), 0, .25 * Math.sin(s * 8 + 1)); }
+              else a.g.rotation.set(0, 0, 1.15);
+            });
+            /* ปล่อยประกายจากท้ายเลื่อน */
+            emit += d * 42;
+            while(emit >= 1){
+              emit--;
+              const p = P[pi]; pi = (pi + 1) % NT;
+              V.set(-.62 + R() * .2, .15 + R() * .4, (R() - .5) * .45); team.localToWorld(V);
+              p.x = V.x; p.y = V.y; p.z = V.z; p.vx = (R() - .5) * .3; p.vy = -.25 - R() * .3; p.vz = (R() - .5) * .3;
+              p.t = 0; p.life = 1.1 + R() * .8; p.c = (R() * TC.length) | 0;
+            }
+          }
+        }
+        /* ประกายบินต่อ/จางหายแม้เลื่อนบินพ้นจอไปแล้ว */
+        live = 0;
+        for(let i = 0; i < NT; i++){
+          const p = P[i];
+          if(p.t >= p.life){ trail.setMatrixAt(i, Mz); continue; }
+          live++;
+          p.t += d; p.x += p.vx * d; p.y += p.vy * d; p.z += p.vz * d;
+          const f = Math.max(0, 1 - p.t / p.life);
+          V.set(p.x, p.y, p.z); S.setScalar(.2 * Math.pow(f, .6) + .02); M.compose(V, Qc, S); trail.setMatrixAt(i, M);
+          C.copy(TC[p.c]); if(night) C.multiplyScalar(.35 + .65 * f);
+          trail.setColorAt(i, C);
+        }
+        trail.visible = live > 0 || flyT >= 0;
+        if(trail.visible){ trail.instanceMatrix.needsUpdate = true; trail.instanceColor.needsUpdate = true; }
+      },
+    };
+  }
+
   /* ================= 🧑‍🎄 ผังของหมู่บ้านซานต้า (ทุ่งโล่งทางใต้ของบ้านหนู · พิกัดจากกริดจริง — ห้ามเดา) =================
      แถว z=40 (x19-27) เป็นช่องเดินได้ที่ฮาโลวีน/ลอยกระทงพิสูจน์แล้วว่าไม่ตัดทาง (แถว z=41 ยังโล่งตลอดแนว)
      ทุ่ง x11-21 / z42-46 ทางใต้ประตูรั้ว (19-20,38) = ลานต้นคริสต์มาสใหญ่ + ลานปาหิมะ
@@ -849,6 +1067,8 @@
        เด็กสลับธีมเองได้ แต่ไม่บันทึก (ระบบเดิมของเทศกาล) */
     night: NY,
     day: !NY,
+    /* 🌙 ปีใหม่: กลางคืนโทนน้ำเงินเข้มกว่าคืนปกติเล็กน้อย ⇒ ไฟประดับ/พลุเด่นขึ้น (เมืองยังเห็นชัด · สีพื้นเดิม ไม่ย้อม ไม่มีม่าน) */
+    light: NY ? {night: {hi:.47, di:.36, hc:0x8394dc, hg:0x2b3466, dc:0xaebef5}} : null,
     badge: BADGE,
     shopSign: {text: NY ? 'ของปีใหม่' : 'ของคริสต์มาส', bg:'#c62f2b', edge:'#f4c542', fg:'#ffffff'},
     /* 🧊 บ่อน้ำใหญ่กลายเป็นลานสเก็ตน้ำแข็ง (hook ทั่วไป `pondIce` ใน js/house.js — ไม่รู้จักชื่อเทศกาล)
@@ -1423,24 +1643,11 @@
       FX.burstNow = () => FW.queued();
       let nextAuto = 3.5;
 
-      /* ---- ⑤ เลื่อนซานต้าบินข้ามฟ้า ---- */
-      const fly = new T.Group();
-      sleigh(k, fly, .62);
-      [[.95, 0], [1.6, 0]].forEach(([x], i)=>{
-        const d = new T.Group(); d.position.set(x, .05, 0); d.rotation.y = Math.PI / 2; fly.add(d);
-        reindeer(k, d, i === 1 ? {nose:0xff3b3b} : {});
-        d.scale.setScalar(.7);
-      });
-      /* ซานต้านั่งบนเลื่อน (หัว + หมวก + ตัวแดง ทรงง่าย) */
-      const sb = k.box(.26, .3, .32, RED, .1); sb.position.set(-.05, .58, 0); fly.add(sb);
-      const shd = k.sphere(.14, 0xf7d3ae, 10); shd.position.set(-.05, .84, 0); fly.add(shd);
-      const sbd = k.sphere(.12, WHITE, 8); sbd.scale.set(1, .8, .9); sbd.position.set(.03, .78, 0); fly.add(sbd);
-      const shat = k.cone(.13, .22, RED, 10); shat.position.set(-.07, 1.0, 0); shat.rotation.z = .3; fly.add(shat);
-      if(k.merge) k.merge(fly);
-      fly.visible = false; root.add(fly);
-      let flyT = -1, nextFly = 25;
-      FX.sleigh = force => { if(flyT < 0 || force) flyT = 0; };
-      FX.flying = () => flyT >= 0;
+      /* ---- ⑤ เลื่อนซานต้าบินข้ามฟ้า (ดู makeFlyer) ---- */
+      const FLY = makeFlyer(k, root);
+      let nextFly = 25;
+      FX.sleigh = force => FLY.go(force);
+      FX.flying = () => FLY.flying();
 
       window.XmasFX = FX;
       /* ของที่ต้องอ่านจาก save ตอนสร้าง (ความคืบหน้าการประดับต้นไม้) — ไฟล์กิจกรรมจัดให้ */
@@ -1485,19 +1692,9 @@
           /* ④ พลุ — ช่วงปีใหม่ยิงเองเป็นระยะ (ทีละ 1-2 ลูก) */
           if(NY){ nextAuto -= d; if(nextAuto <= 0){ FW.fire(R() < .3 ? 2 : 1); nextAuto = 1.6 + R() * 2.0; } }
           FW.update(s, d, ctx);
-          /* ⑤ เลื่อนบิน — ช่วงคริสต์มาส/หน้าหนาวบินผ่านเองทุก ~90 วิ · ข้ามจากซ้ายล่างไปขวาบนของจอ (แกนจอ (1,0,−1)) */
-          if(!NY && flyT < 0){ nextFly -= d; if(nextFly <= 0){ flyT = 0; nextFly = 80 + R() * 30; } }
-          if(flyT >= 0){
-            flyT += d;
-            const u = flyT / 13;
-            if(u >= 1){ flyT = -1; fly.visible = false; }
-            else{
-              fly.visible = true;
-              const ax = -15, az = 15, bx = 15, bz = -15;
-              fly.position.set(cx + ax + (bx - ax) * u, 6.2 + u * 1.4 + Math.sin(s * 3) * .18, cz + az + (bz - az) * u);
-              fly.rotation.set(0, Math.atan2(bx - ax, bz - az) - Math.PI / 2, Math.sin(s * 2.2) * .06);
-            }
-          }
+          /* ⑤ เลื่อนบิน — ช่วงคริสต์มาส/หน้าหนาวบินผ่านเองทุก ~90 วิ (ปีใหม่: บินได้เมื่อหากวางครบ) */
+          if(!NY && !FLY.flying()){ nextFly -= d; if(nextFly <= 0){ FLY.go(); nextFly = 80 + R() * 30; } }
+          FLY.update(s, d, ctx);
         },
       };
     },
