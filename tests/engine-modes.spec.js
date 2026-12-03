@@ -360,6 +360,80 @@ test.describe('🔌 ต่อวงจรไฟฟ้า · วงจรไห�
   });
 });
 
+/* ============================================================ 📊 chart · ข้อความไหนจริง */
+test.describe('📊 แผนภูมิ · ข้อความไหนจริง/ไม่จริง (truth)', () => {
+  test('(ก) ทุกหมวดที่เปิด: ถูกข้อเดียว (คิดความจริงเองจากกราฟ) · "ไม่จริง" เริ่ม ป.3', async ({ page }) => {
+    const errors = await openApp(page, { grade: 'p6' });
+    const r = await page.evaluate(() => {
+      const bad = [], neg = {};
+      const truth = (s, d) => {
+        const v = n => d.find(x => x.n === n).v, all = d.map(x => x.v), sum = all.reduce((a, b) => a + b, 0);
+        switch (s.k) {
+          case 'max': return v(s.a) === Math.max(...all);
+          case 'min': return v(s.a) === Math.min(...all);
+          case 'more': return v(s.a) > v(s.b);
+          case 'diff': return v(s.a) - v(s.b) === s.v;
+          case 'sum': return v(s.a) + v(s.b) === s.v;
+          case 'total': return sum === s.v;
+          case 'times': return v(s.a) === s.v * v(s.b);
+          case 'avg': return sum === s.v * d.length;
+        }
+        throw new Error('ชนิดข้อความไม่รู้จัก ' + s.k);
+      };
+      CATS.filter(c => c.mode === 'chart' && c.modes2).forEach(c => {
+        startChartGame(c.id);
+        const g = chartGame, slots = emAltSlots(g.totalLevels);
+        for (let k = 0; k < 60; k++) {
+          g.level = slots[k % slots.length]; renderChartLevel();
+          const A = g.alt;
+          if (!A) { bad.push(c.id + ' สร้างด่านไม่ได้'); continue; }
+          if (A.neg) neg[c.id] = 1;
+          const want = !A.neg;
+          const hits = A.stmts.filter(s => truth(s, g.data) === want).length;
+          if (hits !== 1) bad.push(c.id + ' ถูก ' + hits + ' ข้อ');
+          if (truth(A.stmts[A.ansIdx], g.data) !== want) bad.push(c.id + ' ansIdx ผิด');
+          const txt = [...document.querySelectorAll('#chart-choices .em-choice')].map(b => b.textContent);
+          if (txt.length !== 4 || new Set(txt).size !== 4) bad.push(c.id + ' ตัวเลือกไม่ครบ/ซ้ำ');
+          if (emGradeNum(c.grade) <= 2 && A.stmts.some(s => ['sum', 'total', 'times', 'avg'].includes(s.k))) bad.push(c.id + ' เกินชั้น');
+          if (emGradeNum(c.grade) <= 4 && A.stmts.some(s => ['times', 'avg'].includes(s.k))) bad.push(c.id + ' คูณ/เฉลี่ยก่อน ป.5');
+        }
+      });
+      return { bad, neg };
+    });
+    expect(r.bad, r.bad.slice(0, 8).join('\n')).toEqual([]);
+    expect(r.neg['p1-chart'], 'ป.1-2 ห้ามถาม "ไม่จริง"').toBeFalsy();
+    expect(r.neg['p2-chart']).toBeFalsy();
+    expect(r.neg['p6-chart'], 'ป.3+ ต้องมีโจทย์ "ไม่จริง" บ้าง').toBeTruthy();
+    expect(errors.filter(IGNORE)).toEqual([]);
+  });
+  test('(ข) เล่นจนจบรอบ · ตอบผิดแล้วมีคำอธิบาย', async ({ page }) => {
+    const errors = await openApp(page, { grade: 'p4' });
+    await page.evaluate(() => { startChartGame('p4-chart'); chartGame.level = 6; renderChartLevel(); });
+    await page.evaluate(() => document.querySelectorAll('#chart-choices .em-choice')[(chartGame.alt.ansIdx + 1) % 4].click());
+    await expect(page.locator('#chart-view .em-explain')).toBeVisible();
+    await page.locator('#chart-view .em-next-btn').click();
+    const res = await playThrough(page, { stName: 'chartGame', solve: () => {
+      const g = chartGame;
+      if (g.alt) document.querySelectorAll('#chart-choices .em-choice')[g.alt.ansIdx].click();
+      else [...document.querySelectorAll('#chart-choices .chart-choice')].find(b => b.textContent === g.answer).click();
+    } });
+    expect(res.done).toBe(true);
+    expect(res.altSeen).toEqual(['truth']);
+    expect(errors.filter(IGNORE)).toEqual([]);
+  });
+  test('(ค) หมวดที่ไม่มี modes2 ไม่เจอด่านแบบใหม่', async ({ page }) => {
+    await openApp(page, { grade: 'p4' });
+    const r = await page.evaluate(() => {
+      const c = CATS.find(x => x.id === 'p4-chart'); const keep = c.modes2; delete c.modes2; const out = [];
+      try { startChartGame(c.id); for (let lv = 1; lv <= 10; lv++) { chartGame.level = lv; renderChartLevel();
+        out.push(!!chartGame.alt || document.getElementById('chart-choices').classList.contains('em-stmt') || !chartGame.answer); } }
+      finally { c.modes2 = keep; }
+      return out;
+    });
+    expect(r.filter(Boolean)).toEqual([]);
+  });
+});
+
 /* ============================================================ 🏠 mount ในการ์ดเควสต์โหมดบ้าน
    ทุกโหมด: เปิดการ์ดจริง → mount engine ด้วยหมวดที่เปิดโหมดใหม่ → บังคับด่านแบบใหม่
    ⇒ (1) ปุ่มคำตอบ/ปุ่มไปต่ออยู่ในกรอบการ์ด ไม่ตกขอบ (2) เล่นต่อจนจบ → การ์ดได้ผลกลับผ่าน onDone */
@@ -395,6 +469,10 @@ const MOUNTS = [
     solve: () => { const g = circuitGame;
       if (g.alt) document.querySelectorAll('#circuit-em-choices .em-choice')[g.alt.ansIdx].click();
       else { for (const k in g.cells) if (!g.cells[k].fixed) g.cells[k].rot = 0; document.getElementById('circuit-check').click(); } } },
+  { game: 'chart', cat: 'p5-chart', st: 'chartGame', render: 'renderChartLevel', mode: 'truth',
+    solve: () => { const g = chartGame;
+      if (g.alt) document.querySelectorAll('#chart-choices .em-choice')[g.alt.ansIdx].click();
+      else [...document.querySelectorAll('#chart-choices .chart-choice')].find(b => b.textContent === g.answer).click(); } },
   { game: 'code', cat: 'p3-code1', st: 'codeGame', render: 'renderCodeLevel', mode: 'bug',
     solve: () => { const g = codeGame;
       if (g.alt) document.querySelectorAll(g.alt.mode === 'bug' ? '#code-program .em-choice' : '#code-em-choices .em-choice')[g.alt.ansIdx].click();

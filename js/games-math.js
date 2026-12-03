@@ -1237,7 +1237,7 @@ function chartValuePool(hard){
 }
 function startChartGame(catId){
   const cat = beginSkillGame(catId, 'chart', chartView, 'chart-cat-label');
-  chartGame = { catId, level:1, mistakes:0, totalLevels:cat.levels, hard:(cat.hard||null), locked:false };
+  chartGame = emInit({ catId, level:1, mistakes:0, totalLevels:cat.levels, hard:(cat.hard||null), locked:false }, cat);
   renderChartLevel();
   endSkillGameStart();
 }
@@ -1266,6 +1266,14 @@ function renderChartLevel(){
       '<div class="chart-bar-label">'+d.e+'</div>'+
       '<div class="chart-bar-name">'+d.n+'</div>'+
     '</div>').join('');
+  emClearExplain(chartView);
+  $('chart-choices').classList.remove('em-stmt');
+  chartView.querySelector('.chart-board').classList.remove('em-alt-on');
+  g.alt = null;
+  if(emAltMode(g, g.level) === 'truth'){
+    const A = chartMakeTruth(g);
+    if(A){ renderChartTruth(A); return; }
+  }
   buildChartQuestion();
 }
 function buildChartQuestion(){
@@ -1335,6 +1343,145 @@ function chartAnswer(btn, choice){
     btn.classList.add('wrong');
     $('chart-hint').textContent = 'ยังไม่ใช่นะ ลองดูความสูงของแท่งอีกครั้ง';
     setTimeout(()=>btn.classList.remove('wrong'), 500);
+  }
+}
+/* ---- 🧠 ระลอก 4: "ข้อความไหนจริง/ไม่จริง" ของเกมแผนภูมิ ----
+   จากกราฟที่วาดอยู่ เลือกข้อความที่ "จริง" (หรือ "ไม่จริง" ป.3 ขึ้นไป) — ระดับ "ประเมิน" ที่เกมนี้ยังไม่มี
+   ทุกข้อความเก็บเป็นโครงสร้าง {k, a, b, v} แล้วคิดความจริงจากข้อมูลบนกราฟ (`chartStmtTrue`)
+   ⇒ เทสคิดซ้ำได้เองว่าถูกข้อเดียวจริง
+   ตัวลวงเป็น "เกือบจริง" ทั้งหมด (สลับมาก/น้อย · ผลต่าง/ผลรวมคลาดไป 1-3 · ชื่อแท่งที่สูงอันดับ 2) */
+function chartStmtTrue(s, d){
+  const by = n => d.find(x=>x.n===n);
+  const vals = d.map(x=>x.v), mx = Math.max(...vals), mn = Math.min(...vals);
+  const sum = vals.reduce((a,b)=>a+b,0);
+  if(s.k==='max') return by(s.a).v === mx;
+  if(s.k==='min') return by(s.a).v === mn;
+  if(s.k==='more') return by(s.a).v > by(s.b).v;
+  if(s.k==='diff') return by(s.a).v - by(s.b).v === s.v;
+  if(s.k==='sum') return by(s.a).v + by(s.b).v === s.v;
+  if(s.k==='total') return sum === s.v;
+  if(s.k==='times') return by(s.a).v === s.v * by(s.b).v;
+  if(s.k==='avg') return sum === s.v * d.length;
+  return false;
+}
+function chartStmtText(s, d, unit){
+  const nm = n => { const x = d.find(y=>y.n===n); return x.e+' '+x.n; };
+  if(s.k==='max') return nm(s.a)+' มีมากที่สุด';
+  if(s.k==='min') return nm(s.a)+' มีน้อยที่สุด';
+  if(s.k==='more') return nm(s.a)+' มากกว่า '+nm(s.b);
+  if(s.k==='diff') return nm(s.a)+' มากกว่า '+nm(s.b)+' อยู่ '+s.v+' '+unit;
+  if(s.k==='sum') return nm(s.a)+' กับ '+nm(s.b)+' รวมกัน '+s.v+' '+unit;
+  if(s.k==='total') return 'ทั้งหมดรวมกัน '+s.v+' '+unit;
+  if(s.k==='times') return nm(s.a)+' เป็น '+s.v+' เท่าของ '+nm(s.b);
+  if(s.k==='avg') return 'เฉลี่ยแล้วอย่างละ '+s.v+' '+unit;
+  return '';
+}
+/* สร้างข้อความ 1 ข้อของชนิด k ให้ "จริง" หรือ "ไม่จริง" ตามที่ขอ (คืน null ถ้าทำไม่ได้กับข้อมูลชุดนี้) */
+function chartStmtMake(k, want, d){
+  const S = d.slice().sort((a,b)=>b.v-a.v), pick2 = ()=>shuffleArray(d.slice()).slice(0,2);
+  const near = v => { let x; do { x = v + p2pick([-3,-2,-1,1,2,3]); } while(x<=0); return x; };
+  const sum = d.reduce((a,x)=>a+x.v,0);
+  let s = null;
+  if(k==='max') s = {k, a: want ? S[0].n : p2pick(S.slice(1)).n};
+  else if(k==='min') s = {k, a: want ? S[S.length-1].n : p2pick(S.slice(0,-1)).n};
+  else if(k==='more'){ const [x,y] = pick2(); const hi = x.v>y.v ? x : y, lo = hi===x ? y : x; s = want ? {k, a:hi.n, b:lo.n} : {k, a:lo.n, b:hi.n}; }
+  else if(k==='diff'){ const [x,y] = pick2(); const hi = x.v>y.v ? x : y, lo = hi===x ? y : x, v = hi.v-lo.v; s = {k, a:hi.n, b:lo.n, v: want ? v : near(v)}; }
+  else if(k==='sum'){ const [x,y] = pick2(); const v = x.v+y.v; s = {k, a:x.n, b:y.n, v: want ? v : near(v)}; }
+  else if(k==='total') s = {k, v: want ? sum : near(sum)};
+  else if(k==='avg'){ if(sum % d.length) return null; const v = sum/d.length; s = {k, v: want ? v : near(v)}; }
+  else if(k==='times'){
+    const pairs = [];
+    d.forEach(x=>d.forEach(y=>{ if(x!==y && x.v % y.v === 0 && x.v/y.v >= 2) pairs.push([x,y]); }));
+    if(!pairs.length) return null;
+    const [x,y] = p2pick(pairs), v = x.v/y.v;
+    s = {k, a:x.n, b:y.n, v: want ? v : v+p2pick([-1,1]) };
+    if(s.v < 2) s.v = v+1;
+  }
+  if(!s) return null;
+  return chartStmtTrue(s, d) === want ? s : null;
+}
+function chartTruthKinds(grade){
+  const gn = emGradeNum(grade);
+  if(gn <= 2) return ['max','min','more','diff'];
+  if(gn <= 4) return ['max','min','more','diff','sum','total'];
+  return ['more','diff','sum','total','times','avg'];
+}
+function chartMakeTruth(g){
+  const d = g.data, kinds = chartTruthKinds(g.grade);
+  const gn = emGradeNum(g.grade);
+  const wantFalse = gn >= 3 && Math.random() < 0.4;      /* "ข้อไหนไม่จริง" เริ่ม ป.3 (อ่านคำปฏิเสธได้แล้ว) */
+  for(let t=0; t<80; t++){
+    const stmts = [], seen = new Set();
+    const addOne = (want)=>{
+      for(let i=0;i<20;i++){
+        const s = chartStmtMake(p2pick(kinds), want, d);
+        if(!s) continue;
+        const txt = chartStmtText(s, d, g.unit);
+        if(seen.has(txt)) continue;
+        seen.add(txt); s.t = txt; stmts.push(s); return true;
+      }
+      return false;
+    };
+    if(!addOne(!wantFalse)) continue;
+    let ok = true;
+    for(let i=0;i<3 && ok;i++) ok = addOne(wantFalse);
+    if(!ok) continue;
+    /* ชนิดข้อความในชุดเดียวกันต้องหลากหลาย (อย่างน้อย 3 แบบ) */
+    if(new Set(stmts.map(s=>s.k)).size < Math.min(3, kinds.length)) continue;
+    const order = shuffleArray(stmts);
+    const ansIdx = order.findIndex(s=>chartStmtTrue(s, d) === !wantFalse);
+    return {mode:'truth', neg:wantFalse, stmts:order, ansIdx};
+  }
+  return null;
+}
+/* เหตุผลของข้อความ 1 ข้อ (ใช้ในคำอธิบายหลังตอบผิด) */
+function chartStmtWhy(s, d, unit){
+  const by = n => d.find(x=>x.n===n);
+  const vals = d.map(x=>x.v), sum = vals.reduce((a,b)=>a+b,0);
+  if(s.k==='max'){ const top = d.slice().sort((a,b)=>b.v-a.v)[0]; return 'แท่งที่สูงที่สุดคือ '+top.e+' '+top.n+' ('+top.v+' '+unit+')'; }
+  if(s.k==='min'){ const lo = d.slice().sort((a,b)=>a.v-b.v)[0]; return 'แท่งที่เตี้ยที่สุดคือ '+lo.e+' '+lo.n+' ('+lo.v+' '+unit+')'; }
+  const a = s.a ? by(s.a) : null, b = s.b ? by(s.b) : null;
+  if(s.k==='more') return a.e+' มี '+a.v+' · '+b.e+' มี '+b.v+' '+unit;
+  if(s.k==='diff') return a.v+' − '+b.v+' = '+(a.v-b.v)+' '+unit;
+  if(s.k==='sum') return a.v+' + '+b.v+' = '+(a.v+b.v)+' '+unit;
+  if(s.k==='total') return vals.join(' + ')+' = '+sum+' '+unit;
+  if(s.k==='times') return a.v+' ÷ '+b.v+' = '+(a.v/b.v)+' เท่า';
+  if(s.k==='avg') return 'รวม '+sum+' ÷ '+d.length+' = '+(sum/d.length)+' '+unit;
+  return '';
+}
+function renderChartTruth(A){
+  const g = chartGame;
+  g.alt = A;
+  $('chart-q').innerHTML = 'ข้อความไหน<b>'+(A.neg ? 'ไม่จริง' : 'จริง')+'</b>? ดูจากกราฟนะ';
+  $('chart-hint').textContent = 'อ่านทีละข้อแล้วเทียบกับความสูงของแท่ง';
+  const box = $('chart-choices');
+  box.classList.add('em-stmt');
+  chartView.querySelector('.chart-board').classList.add('em-alt-on');
+  emChoices(box, A.stmts.map(st=>({t:st.t})), 'chart-choice', i=>chartTruthPick(i));
+}
+function chartTruthNext(g){
+  if(chartGame !== g) return;
+  if(g.level>=g.totalLevels) finishP2Game(g.catId,g.mistakes,g.totalLevels,'อ่านแผนภูมิ');
+  else { g.level++; renderChartLevel(); }
+}
+function chartTruthPick(i){
+  const g = chartGame; if(!g || !g.alt || g.locked) return;
+  playClick();
+  g.locked = true;
+  const A = g.alt, box = $('chart-choices');
+  emMark(box, A.ansIdx, i);
+  $('chart-progress-fill').style.width = (g.level/g.totalLevels*100)+'%';
+  if(i === A.ansIdx){
+    playCorrect(); mascotHappy(); showOwlMsg('correct');
+    $('chart-hint').textContent = 'อ่านกราฟเก่งมาก! 🎉';
+    setTimeout(()=>chartTruthNext(g), 1300);
+  } else {
+    g.mistakes++; playWrong(); showOwlMsg('wrong');
+    $('chart-hint').textContent = 'ยังไม่ใช่นะ ดูวิธีคิดแล้วไปข้อต่อไป';
+    const s = A.stmts[A.ansIdx];
+    const how = 'ข้อที่'+(A.neg ? 'ไม่จริง' : 'จริง')+'คือ "<b>'+s.t+'</b>" เพราะ '+chartStmtWhy(s, g.data, g.unit)
+      + (A.neg ? '' : ' — ข้ออื่นเกือบถูกแต่ตัวเลขหรือการเทียบคลาดไป');
+    emExplain(box, how, ()=>chartTruthNext(g));
   }
 }
 $('chart-back').addEventListener('click', ()=>{ playClick(); p2GoHome(); });

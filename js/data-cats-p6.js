@@ -159,7 +159,7 @@ const CATS_P6 = [
   { id:'p6-memory', name:'จับคู่โดมิโน ป.6', emoji:'🧅', icon:'assets/icons/p6-memory.svg', color:'#E0764C', light:'#FBE3D4', type:'skill', mode:'memory', levels:3, memoryPairs:[12,14,16], handPlay:true, grade:'p6' },
   { id:'p6-timeline', name:'เส้นเวลารัตนโกสินทร์', emoji:'🕌', icon:'assets/icons/p6-timeline.svg', color:'#B07A2E', light:'#F5E7CE', type:'skill', mode:'timeline', timelineTag:'p6', levels:10, handPlay:true, grade:'p6' },
   { id:'p6-coord', name:'พิกัดแผนที่ประเทศไทย', emoji:'🚁', icon:'assets/icons/p6-coord.svg', color:'#C77D2E', light:'#F6E7CF', type:'skill', mode:'coord', hard:'p6', levels:10, handPlay:true, grade:'p6' },
-  { id:'p6-chart', name:'อ่านแผนภูมิและสถิติ ป.6', emoji:'🪛', icon:'assets/icons/p6-chart.svg', color:'#2F8FD6', light:'#D7ECFA', type:'skill', mode:'chart', hard:'p6', levels:10, handPlay:true, grade:'p6' },
+  { id:'p6-chart', name:'อ่านแผนภูมิและสถิติ ป.6', emoji:'🪛', icon:'assets/icons/p6-chart.svg', color:'#2F8FD6', light:'#D7ECFA', type:'skill', mode:'chart', modes2:['truth'], hard:'p6', levels:10, handPlay:true, grade:'p6' },
   { id:'p6-area', name:'พื้นที่และปริมาตร ป.6', emoji:'🧱', icon:'assets/icons/p6-area.svg', color:'#E0904C', light:'#FBE7D4', type:'skill', mode:'area', hard:'p6', levels:10, handPlay:true, grade:'p6' },
   { id:'p6-angle', name:'มุมภายในรูปหลายเหลี่ยม', emoji:'🛴', icon:'assets/icons/p6-angle.svg', color:'#8E5CD6', light:'#EBE1FA', type:'skill', mode:'angle', hard:'p6', levels:10, grade:'p6' },
   { id:'p6-code', name:'เขียนโปรแกรมมีเงื่อนไข ป.6', emoji:'🛠️', icon:'assets/icons/p6-code.svg', color:'#1B6E77', light:'#D3EBEE', type:'skill', mode:'code', modes2:['trace','bug'], codeSet:'p6a', codeLoop:true, codeCond:true, levels:10, handPlay:true, grade:'p6' },
@@ -180,17 +180,17 @@ const CATS_P6 = [
   /* ---------- mechanic ที่เติมให้ครบตามตัวชี้วัดของแต่ละชั้น (รีวิว ป.1-6) ---------- */
   /* ป.1: ค 2.1 บอกจำนวนเงิน · ค 3.1 อ่านแผนภูมิรูปภาพ · วันในสัปดาห์-เดือน · จัดหมวดหมู่ · ลำดับเหตุการณ์ */
   { id:'p1-money', name:'ร้านค้าเหรียญแรก ป.1', emoji:'🎟️', icon:'assets/icons/p1-money.svg', color:'#D98E2B', light:'#FBEBCB', type:'skill', mode:'money', levels:10, handPlay:true, grade:'p1' },
-  { id:'p1-chart', name:'อ่านแผนภูมิรูปภาพ ป.1', emoji:'🩹', icon:'assets/icons/p1-chart.svg', color:'#2F8FD6', light:'#D7ECFA', type:'skill', mode:'chart', levels:10, handPlay:true, grade:'p1' },
+  { id:'p1-chart', name:'อ่านแผนภูมิรูปภาพ ป.1', emoji:'🩹', icon:'assets/icons/p1-chart.svg', color:'#2F8FD6', light:'#D7ECFA', type:'skill', mode:'chart', modes2:['truth'], levels:10, handPlay:true, grade:'p1' },
   { id:'p1-calendar', name:'ปฏิทินของหนู ป.1', emoji:'🪀', icon:'assets/icons/p1-calendar.svg', color:'#E67E9C', light:'#FBE1EA', type:'skill', mode:'calendar', levels:10, handPlay:true, grade:'p1' },
   { id:'p1-sort', name:'แยกสัตว์ บก-น้ำ-ปีก ป.1', emoji:'🪤', icon:'assets/icons/p1-sort.svg', color:'#4E9A51', light:'#DCEFD9', type:'skill', mode:'sort', sortSet:'landsea', levels:10, handPlay:true, grade:'p1' },
   { id:'p1-timeline', name:'เรียงเรื่องราว ป.1', emoji:'🛷', icon:'assets/icons/p1-timeline.svg', color:'#B07A2E', light:'#F5E7CE', type:'skill', mode:'timeline', timelineMax:4, levels:10, handPlay:true, grade:'p1' },
   /* ป.2: ค 2.1 บอกเวลาเป็นนาที (ชั้นนี้ยังไม่มีเกมนาฬิกาเลย) · อ่านแผนภูมิรูปภาพ */
   { id:'p2-clock', name:'นาฬิกาบอกนาที ป.2', emoji:'💉', icon:'assets/icons/p2-clock.svg', color:'#4A9EDF', light:'#DCEEFB', type:'skill', mode:'clock', clockMode:2, levels:10, grade:'p2' },
-  { id:'p2-chart', name:'อ่านแผนภูมิรูปภาพ ป.2', emoji:'🫗', icon:'assets/icons/p2-chart.svg', color:'#2F8FD6', light:'#D7ECFA', type:'skill', mode:'chart', levels:10, handPlay:true, grade:'p2' },
+  { id:'p2-chart', name:'อ่านแผนภูมิรูปภาพ ป.2', emoji:'🫗', icon:'assets/icons/p2-chart.svg', color:'#2F8FD6', light:'#D7ECFA', type:'skill', mode:'chart', modes2:['truth'], levels:10, handPlay:true, grade:'p2' },
   /* ป.3: ค 2.1 บอกเวลาและระยะเวลา · ชั่งน้ำหนัก · อ่านตารางและแผนภูมิ */
   { id:'p3-clock', name:'นาฬิกาและระยะเวลา ป.3', emoji:'🪥', icon:'assets/icons/p3-clock.svg', color:'#E0813F', light:'#FBE9D9', type:'skill', mode:'clock', clockMode:3, levels:10, grade:'p3' },
   { id:'p3-balance', name:'ตาชั่งน้ำหนัก ป.3', emoji:'🪒', icon:'assets/icons/p3-balance.svg', color:'#7C8CFF', light:'#E4E8FF', type:'skill', mode:'balance', modes2:['subst'], levels:10, handPlay:true, grade:'p3' },
-  { id:'p3-chart', name:'อ่านแผนภูมิแท่ง ป.3', emoji:'🧸', icon:'assets/icons/p3-chart.svg', color:'#2F8FD6', light:'#D7ECFA', type:'skill', mode:'chart', levels:10, handPlay:true, grade:'p3' },
+  { id:'p3-chart', name:'อ่านแผนภูมิแท่ง ป.3', emoji:'🧸', icon:'assets/icons/p3-chart.svg', color:'#2F8FD6', light:'#D7ECFA', type:'skill', mode:'chart', modes2:['truth'], levels:10, handPlay:true, grade:'p3' },
   /* ป.4: ว 4.2 เขียนโปรแกรมอย่างง่าย (ชั้นนี้ยังไม่มีเกมเขียนโปรแกรมเลย) · เรียงลำดับจำนวน-เศษส่วน · ความสมมาตร */
   { id:'p4-code', name:'เขียนโปรแกรมพาหุ่นยนต์ ป.4', emoji:'🪃', icon:'assets/icons/p4-code.svg', color:'#1F7E88', light:'#D6EDF0', type:'skill', mode:'code', modes2:['trace','bug'], codeSet:'p3if', codeLoop:true, codeCond:true, levels:10, handPlay:true, grade:'p4' },
   { id:'p4-order', name:'เรียงลำดับวิเศษ ป.4', emoji:'🥁', icon:'assets/icons/p4-order.svg', color:'#4A9EDF', light:'#DCEEFB', type:'skill', mode:'order', orderTag:'p4', levels:10, grade:'p4' },
