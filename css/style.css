@@ -5763,3 +5763,25 @@ body.night-mode .sort-bin-mystery{background:#2E2A1E;}
 .sort-bin-mystery .sort-bin-q{color:#C27C0E; font-size:26px; line-height:1;}
 /* ของตัวอย่าง = จางลงนิดและมีขอบประ ให้รู้ว่า "วางไว้ให้ดู" ไม่ใช่ของที่ต้องจัด */
 .sort-chip-ex{cursor:default; border-style:dashed !important; opacity:.92;}
+
+/* ---- 🕐 นาฬิกา: เรือนไหนถูก/ผิด (นาฬิกาเล็กหลายเรือน) ---- */
+.clock-board.em-alt-on .clock-stage,
+.clock-board.em-alt-on .clock-bottom-row,
+.clock-board.em-alt-on .clock-msg-slot{display:none;}
+.em-clock-opt{
+  display:flex; flex-direction:column; align-items:center; gap:4px; padding:8px 8px 10px; border-radius:20px; cursor:pointer;
+  border:3px solid var(--cat-color,#4A9EDF); background:#FFFDF6; color:var(--ink); font-family:inherit;
+  box-shadow:0 4px 0 rgba(0,0,0,.12); transition:transform .12s, box-shadow .12s;
+}
+.em-clock-opt:not(:disabled):active{transform:translateY(4px); box-shadow:0 1px 0 rgba(0,0,0,.12);}
+.em-clock-svg{width:128px; height:128px; display:block;}
+.em-clock-lbl{font-size:16px; font-weight:800; line-height:1.3;}
+.em-clock-opt.correct{border-color:#3B9E5B; box-shadow:0 0 0 4px #3B9E5B;}
+.em-clock-opt.wrong{border-color:#E15B4C; box-shadow:0 0 0 4px #E15B4C;}
+body.night-mode .em-clock-opt{background:#FFFDF6; color:#3a3f47;}
+.clock-task-card .em-tip{max-width:none; font-size:15px; padding:8px 12px;}
+#clock-view.og-embedded .clock-board.em-alt-on{grid-template-columns:1fr; grid-template-areas:'task' 'ch' 'ex';}
+#clock-view.og-embedded .clock-board.em-alt-on .em-choices{grid-area:ch;}
+#clock-view.og-embedded .clock-board.em-alt-on > .em-explain{grid-area:ex;}
+#clock-view.og-embedded .em-clock-svg{width:112px; height:112px;}
+@media (max-width:480px){ .em-clock-svg{width:104px; height:104px;} }

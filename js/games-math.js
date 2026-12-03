@@ -2067,9 +2067,24 @@ function newClockLevel(){
      ที่ตั้งไว้ก่อนหน้ายังยิงตามมา ⇒ ต้องกันไว้ ไม่งั้นอ่าน property ของ null แล้วพัง */
   const g = clockGame;
   const stage = g.level;
+  clockAltReset();
+  const am = emAltMode(g, stage);
+  if((am==='pick' || am==='wrong') && renderClockPick(am)) return;
+  const back = am==='back';
+  if(back) g.alt = {mode:'back'};
   let target = null, start = {h:12,m:0}, offsetH = 0, offsetM = 0;
   for(let tries=0; tries<80; tries++){
-    if(g.mode===1){
+    if(back){
+      /* 🧠 ย้อนเวลา — ชั้นเตรียม/ป.1 ย้อนไม่ข้ามชั่วโมง · ป.3 ข้ามได้ (ยืม 1 ชั่วโมง = 60 นาที) */
+      const cross = emGradeNum(g.grade) >= 3;
+      const withMin = g.mode===4 || cross;
+      offsetH = randClockInt(1,3);
+      offsetM = withMin ? randClockInt(1,11)*5 : 0;
+      start = { h:randClockInt(1,12), m: cross ? randClockInt(0,11)*5 : (withMin ? randClockInt(offsetM/5, 11)*5 : (stage<=6 ? 0 : randClockInt(1,11)*5)) };
+      let tm = start.m - offsetM, th = start.h - offsetH;
+      if(tm < 0){ tm += 60; th -= 1; }
+      target = { h:((th-1)%12+12)%12+1, m:tm };
+    } else if(g.mode===1){
       target = { h:randClockInt(1,12), m: stage<=5 ? 0 : 30 };
     } else if(g.mode===2){
       target = { h:randClockInt(1,12), m: stage<=5 ? randClockInt(1,11)*5 : randClockInt(1,59) };
@@ -2080,7 +2095,7 @@ function newClockLevel(){
       const sumM = start.m + offsetM;
       target = { h:((start.h-1+offsetH+(sumM>=60?1:0))%12)+1, m:sumM%60 };
     }
-    const key = target.h+':'+target.m+(g.mode>=3?('@'+start.h+':'+start.m):'');
+    const key = (back?'b':'')+target.h+':'+target.m+((g.mode>=3||back)?('@'+start.h+':'+start.m):'');
     if(!g.used.has(key) && !(target.h===start.h && target.m===start.m)){ g.used.add(key); break; }
   }
   g.target = target; g.startTime = start; g.offsetH = offsetH; g.offsetM = offsetM;
@@ -2092,7 +2107,13 @@ function newClockLevel(){
   $('clock-msg').hidden = true;
   const svg = $('clock-svg');
   svg.classList.remove('happy','sad');
-  if(g.mode>=3){
+  if(back){
+    const offText = offsetH+' ชั่วโมง'+(offsetM ? ' '+offsetM+' นาที' : '');
+    $('clock-start-chip').hidden = false;
+    $('clock-start-chip').textContent = '🕐 ตอนนี้เวลา '+clockTimeText(start.h,start.m);
+    $('clock-task-text').innerHTML = 'ย้อนเวลา! เมื่อ <b>'+offText+'ที่แล้ว</b> เป็นกี่โมง? หมุนเข็มเลย!';
+    g.speakText = 'ตอนนี้เวลา '+clockTimeText(start.h,start.m)+' เมื่อ '+offText+'ที่แล้ว เป็นกี่โมง';
+  } else if(g.mode>=3){
     const offText = offsetH+' ชั่วโมง'+(g.mode===4 ? ' '+offsetM+' นาที' : '');
     $('clock-start-chip').hidden = false;
     $('clock-start-chip').textContent = '🕐 ตอนนี้เวลา '+clockTimeText(start.h,start.m);
@@ -2110,12 +2131,14 @@ function newClockLevel(){
 function checkClockAnswer(){
   const g = clockGame;
   if(!g || g.locked) return;
+  if(g.alt && g.alt.mode!=='back') return;     /* ด่าน "เรือนไหน" ไม่มีเข็มให้หมุน (ซ่อนอยู่) */
   const svg = $('clock-svg'), msg = $('clock-msg');
   if(g.h===g.target.h && g.m===g.target.m){
     g.locked = true;
     svg.classList.remove('sad'); svg.classList.add('happy');
     msg.hidden = false; msg.className = 'clock-msg ok';
     msg.textContent = '🎉 เก่งมาก! '+clockTimeText(g.target.h,g.target.m)+'พอดีเลย!';
+    emClearExplain(clockView.querySelector('.clock-board'));
     playCorrect(); mascotHappy();
     burstFromElement($('clock-frame'), 30);
     showOwlMsg('correct');
@@ -2132,14 +2155,149 @@ function checkClockAnswer(){
     setTimeout(()=>$('clock-frame').classList.remove('shake'), 500);
     playWrong(); mascotOops();
     showOwlMsg('wrong');
+    if(g.alt && g.alt.mode==='back'){
+      /* บอกวิธีคิด ไม่บอกคำตอบ — ด่านนี้ลองใหม่ได้เหมือนด่านเดิมของเกม */
+      emTip($('clock-task-text'), 'ย้อนเวลา = หมุนเข็ม<b>ถอยหลัง</b>: ถอยเข็มสั้นทีละชั่วโมงก่อน'
+        + (g.offsetM ? ' แล้วถอยเข็มยาวอีก '+g.offsetM+' นาที (นาทีไม่พอให้ยืม 1 ชั่วโมง = 60 นาที)' : ''));
+    }
     setTimeout(()=>{ svg.classList.remove('sad'); }, 1400);
   }
 }
 
+/* ---- 🧠 ระลอก 4: นาฬิกา — "เรือนไหนถูก/ผิด" + "ย้อนเวลา" ----
+   pick  = นาฬิกาเรือนไหนบอกเวลา X? (3 เรือน ชั้นเตรียม · 4 เรือน ป.1+) — ตัวลวงคือความเข้าใจผิดจริง:
+           เข็มสั้นไม่ขยับตามนาที (ชี้ตรงเลขเป๊ะตอนครึ่ง) · สลับเข็มสั้น-ยาว · ปัดชั่วโมงขึ้น · อ่านเข็มยาวเป็นเลขบนหน้าปัด
+   wrong = นาฬิกา 4 เรือนมีป้ายเวลา มีเรือนเดียวที่เข็ม "ไม่ตรง" กับป้าย → แตะเรือนที่ผิด (หาจุดผิด R7)
+   back  = ย้อนเวลา: ตอนนี้ X · เมื่อ N ชั่วโมง (M นาที) ที่แล้วเป็นกี่โมง? หมุนเข็มเลย (ใช้ลากเข็มชุดเดิม)
+           ชั้นเตรียม/ป.1 = ย้อนไม่ข้ามชั่วโมง (นาทีตั้งต้น ≥ นาทีที่ย้อน) · ป.3 = ข้ามชั่วโมงได้ (ระยะเวลา ป.3)
+   🔒 ทุกเรือนเทียบกันที่ "มุมเข็มจริง" (เข็มสั้น = ชั่วโมง×30 + นาที×0.5 · เข็มยาว = นาที×6) ⇒ ถูกเรือนเดียวเสมอ */
+function clockAngles(h, m){ return {hr:((h%12)*30 + m*0.5) % 360, mn:(m*6) % 360}; }
+function clockMiniSvg(hr, mn){
+  let s = '<svg viewBox="0 0 120 120" class="em-clock-svg" aria-hidden="true">';
+  s += '<circle cx="60" cy="60" r="56" fill="#fff" stroke="var(--cat-color,#4A9EDF)" stroke-width="5"/>';
+  for(let n=1;n<=12;n++){
+    const a = n*30*Math.PI/180;
+    s += '<text x="'+(60+42*Math.sin(a)).toFixed(1)+'" y="'+(60-42*Math.cos(a)+5).toFixed(1)+'" font-size="14" font-weight="700" text-anchor="middle" fill="'+CLOCK_NUM_COLORS[n-1]+'">'+n+'</text>';
+  }
+  const hand = (deg, len, w, col) => {
+    const a = deg*Math.PI/180;
+    return '<line x1="60" y1="60" x2="'+(60+len*Math.sin(a)).toFixed(1)+'" y2="'+(60-len*Math.cos(a)).toFixed(1)+'" stroke="'+col+'" stroke-width="'+w+'" stroke-linecap="round"/>';
+  };
+  s += hand(mn, 40, 5, '#4A9EDF') + hand(hr, 27, 7.5, '#E4574F');
+  s += '<circle cx="60" cy="60" r="5" fill="#3a3f47"/></svg>';
+  return s;
+}
+/* ความเข้าใจผิดเวลาอ่านนาฬิกา → มุมเข็มที่เด็กมักวาด/เลือกผิด */
+function clockMisreads(T){
+  const h = T.h, m = T.m, A = clockAngles(h, m), out = [];
+  const hrAt = n => (((n%12)+12)%12)*30;
+  if(m!==0) out.push({hr:hrAt(h), mn:A.mn, why:'stuck'});            /* เข็มสั้นไม่ขยับตามนาที */
+  if(m!==0) out.push({hr:hrAt(h+1), mn:A.mn, why:'next'});           /* ปัดชั่วโมงขึ้นก่อนถึง */
+  out.push({hr:A.mn, mn:A.hr, why:'swap'});                          /* สลับเข็มสั้น-ยาว */
+  if(m!==0 && m<=12 && m!==m/5) out.push({hr:A.hr, mn:hrAt(m), why:'num'});   /* อ่านเลขบนหน้าปัดเป็นนาทีตรงๆ */
+  out.push({hr:(A.hr+330)%360, mn:A.mn, why:'hour'});
+  out.push({hr:(A.hr+30)%360, mn:A.mn, why:'hour'});
+  out.push({hr:A.hr, mn:(A.mn+180)%360, why:'min'});
+  return out;
+}
+function clockAngKey(a){ return Math.round(a.hr*2)+':'+Math.round(a.mn*2); }
+function clockReadHow(T){
+  const h = T.h, m = T.m, nx = h%12+1;
+  return 'ตอน <b>'+clockTimeText(h,m)+'</b> เข็มยาวชี้เลข <b>'+(m===0 ? 12 : m/5)+'</b> และเข็มสั้น'
+    + (m===0 ? 'ชี้เลข '+h+' พอดี' : (m===30 ? 'อยู่กลางระหว่างเลข '+h+' กับ '+nx : 'เลยเลข '+h+' ไปนิดหน่อย (ยังไม่ถึง '+nx+')'));
+}
+function clockPickMake(g, mode){
+  const gn = emGradeNum(g.grade), nOpt = (mode==='pick' && gn===0) ? 3 : 4;
+  const randT = ()=>({h:randClockInt(1,12), m: g.mode===1 ? p2pick([0,30,30]) : randClockInt(1,11)*5});
+  for(let t=0; t<80; t++){
+    if(mode==='pick'){
+      const T = randT(), A0 = clockAngles(T.h, T.m), k0 = clockAngKey(A0);
+      const seen = new Set([k0]), wrong = [];
+      shuffleArray(clockMisreads(T)).sort((a,b)=>(a.why==='hour'||a.why==='min') - (b.why==='hour'||b.why==='min')).forEach(o=>{
+        const k = clockAngKey(o); if(seen.has(k) || wrong.length >= nOpt-1) return; seen.add(k); wrong.push(o);
+      });
+      if(wrong.length < nOpt-1) continue;
+      const opts = shuffleArray([Object.assign({ok:true}, A0)].concat(wrong.map(o=>Object.assign({ok:false}, o))));
+      return {mode, target:T, opts, ansIdx:opts.findIndex(o=>o.ok)};
+    }
+    /* wrong: 4 เรือนมีป้ายเวลา (เวลาไม่ซ้ำกัน) — มีเรือนเดียวที่เข็มไม่ตรงป้าย */
+    const times = [], tk = new Set();
+    let guard = 0;
+    while(times.length < 4 && guard++ < 40){ const T = randT(), k = T.h+':'+T.m; if(!tk.has(k)){ tk.add(k); times.push(T); } }
+    if(times.length < 4) continue;
+    const w = p2rand(0,3), Tw = times[w];
+    const mis = clockMisreads(Tw).filter(o=>o.why!=='hour' && o.why!=='min' && clockAngKey(o)!==clockAngKey(clockAngles(Tw.h,Tw.m)));
+    if(!mis.length) continue;
+    const bad = p2pick(mis);
+    const opts = times.map((T,i)=>{
+      const a = i===w ? bad : clockAngles(T.h, T.m);
+      return {hr:a.hr, mn:a.mn, h:T.h, m:T.m, label:clockTimeText(T.h,T.m), ok:i!==w, why:i===w ? bad.why : ''};
+    });
+    return {mode, opts, ansIdx:w};
+  }
+  return null;
+}
+const CLOCK_HINT_DEFAULT = ($('clock-hint') || {}).textContent || '';
+function clockAltReset(){
+  const g = clockGame, board = clockView.querySelector('.clock-board');
+  if($('clock-hint')) $('clock-hint').textContent = CLOCK_HINT_DEFAULT;
+  board.classList.remove('em-alt-on');
+  const box = $('clock-em-choices'); box.hidden = true; box.innerHTML = '';
+  emClearExplain(board);
+  if(g) g.alt = null;
+}
+function renderClockPick(mode){
+  const g = clockGame, A = clockPickMake(g, mode);
+  if(!A) return false;
+  g.alt = A; g.locked = false; g.drag = null;
+  clockView.querySelector('.clock-board').classList.add('em-alt-on');
+  $('clock-level-counter').textContent = g.level+'/'+g.totalLevels;
+  $('clock-progress-fill').style.width = ((g.level-1)/g.totalLevels*100)+'%';
+  $('clock-msg').hidden = true;
+  $('clock-nudge').hidden = true;
+  $('clock-start-chip').hidden = true;
+  $('clock-hint').textContent = 'ดูเข็มสั้น (สีแดง) กับเข็มยาว (สีฟ้า) ให้ดี แล้วแตะนาฬิกาที่ใช่นะ';
+  if(mode==='pick'){
+    $('clock-task-text').innerHTML = 'นาฬิกาเรือนไหนบอกเวลา <b>'+clockTimeText(A.target.h, A.target.m)+'</b>?';
+    g.speakText = 'นาฬิกาเรือนไหนบอกเวลา '+clockTimeText(A.target.h, A.target.m);
+  } else {
+    $('clock-task-text').innerHTML = 'นาฬิกาเรือนไหน<b>เข็มไม่ตรงกับป้าย</b>?';
+    g.speakText = 'นาฬิกาเรือนไหน เข็มไม่ตรงกับป้ายเวลา';
+  }
+  const box = $('clock-em-choices'); box.hidden = false;
+  emChoices(box, A.opts.map(o=>({html: clockMiniSvg(o.hr, o.mn) + (mode==='wrong' ? '<span class="em-clock-lbl">'+o.label+'</span>' : '')})),
+    'em-clock-opt', i=>clockPickAnswer(i));
+  setTimeout(()=>{ if(clockGame===g) speakClockText(g.speakText); }, 350);
+  return true;
+}
+function clockPickAnswer(i){
+  const g = clockGame; if(!g || !g.alt || g.locked) return;
+  playClick();
+  g.locked = true;
+  const A = g.alt, box = $('clock-em-choices');
+  emMark(box, A.ansIdx, i);
+  $('clock-progress-fill').style.width = (g.level/g.totalLevels*100)+'%';
+  const next = ()=>{ if(clockGame!==g) return; if(g.level >= g.totalLevels) finishClockGame(); else { g.level++; newClockLevel(); } };
+  if(i === A.ansIdx){
+    playCorrect(); mascotHappy(); showOwlMsg('correct');
+    setTimeout(next, 1400);
+  } else {
+    g.mistakes++; playWrong(); mascotOops(); showOwlMsg('wrong');
+    let how;
+    if(A.mode==='pick') how = clockReadHow(A.target);
+    else {
+      const o = A.opts[A.ansIdx], T = {h:o.h, m:o.m};
+      const why = {stuck:'เข็มสั้นชี้ตรงเลข '+o.h+' พอดี ทั้งที่ต้องเลยไปตามนาที', next:'เข็มสั้นชี้เลข '+(o.h%12+1)+' ทั้งที่ยังไม่ถึง',
+                   swap:'เข็มสั้นกับเข็มยาวสลับกัน', num:'เข็มยาวชี้เลข '+o.m+' ทั้งที่ '+o.m+' นาทีต้องชี้เลข '+(o.m/5)}[o.why] || 'เข็มชี้ไม่ตรงกับเวลา';
+      how = 'เรือนที่ผิดมีป้าย "<b>'+o.label+'</b>" แต่'+why+' — '+clockReadHow(T);
+    }
+    emExplain(box, how, next);
+  }
+}
 function startClockGame(catId){
   lastGameType = 'clock'; lastCatId = catId;
   const cat = catById(catId);
-  clockGame = { catId, mode:cat.clockMode, level:1, totalLevels:cat.levels, mistakes:0, h:12, m:0, target:null, startTime:null, offsetH:0, snap:5, used:new Set(), locked:false, drag:null, angles:{hour:0, minute:0} };
+  clockGame = emInit({ catId, mode:cat.clockMode, level:1, totalLevels:cat.levels, mistakes:0, h:12, m:0, target:null, startTime:null, offsetH:0, snap:5, used:new Set(), locked:false, drag:null, angles:{hour:0, minute:0} }, cat);
   showOnlyView(clockView);
   document.documentElement.style.setProperty('--cat-color', cat.color);
   clockView.querySelectorAll('.progress-fill').forEach(el=>el.style.setProperty('--cat-color', cat.color));

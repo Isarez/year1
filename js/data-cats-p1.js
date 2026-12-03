@@ -102,19 +102,19 @@ const CATS_P1 = [
   /* ---------- เกมฝึกทักษะ ป.1 (reuse engine เดิม: นาฬิกา/ทายเงา/จับคู่/เปียโน/ผสมสี — คลังร่วมกับระดับเตรียม ป.1) ---------- */
   {
     id:'p1-clock1', name:'นาฬิกา ป.1 · บอกเวลา', emoji:'🕓', icon:'assets/icons/p1-clock1.svg', color:'#4A9EDF', light:'#DCEEFB',
-    type:'skill', mode:'clock', clockMode:1, levels:10, grade:'p1'
+    type:'skill', mode:'clock', modes2:['pick','wrong'], clockMode:1, levels:10, grade:'p1'
   },
   {
     id:'p1-clock2', name:'นาฬิกา ป.1 · บอกนาที', emoji:'🕧', icon:'assets/icons/p1-clock2.svg', color:'#3A7FC0', light:'#DCEEFB',
-    type:'skill', mode:'clock', clockMode:2, levels:10, grade:'p1'
+    type:'skill', mode:'clock', modes2:['pick','wrong'], clockMode:2, levels:10, grade:'p1'
   },
   {
     id:'p1-clock3', name:'นาฬิกา ป.1 · อีกกี่ชั่วโมง', emoji:'⏱️', icon:'assets/icons/p1-clock3.svg', color:'#3576B5', light:'#DCEEFB',
-    type:'skill', mode:'clock', clockMode:3, levels:10, grade:'p1'
+    type:'skill', mode:'clock', modes2:['back'], clockMode:3, levels:10, grade:'p1'
   },
   {
     id:'p1-clock4', name:'นาฬิกา ป.1 · ชั่วโมงและนาที', emoji:'⌚', icon:'assets/icons/p1-clock4.svg', color:'#2F6BA8', light:'#DCEEFB',
-    type:'skill', mode:'clock', clockMode:4, levels:10, grade:'p1'
+    type:'skill', mode:'clock', modes2:['back'], clockMode:4, levels:10, grade:'p1'
   },
   {
     id:'p1-shadow', name:'ทายเงา ป.1', emoji:'🌑', icon:'assets/icons/p1-shadow.svg', color:'#5D6D9E', light:'#E4E8F6',

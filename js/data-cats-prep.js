@@ -425,19 +425,19 @@ const CATS_PREP = [
   },
   {
     id:'skill-clock1', name:'นาฬิกาวิเศษ 1', emoji:'🕐', icon:'assets/icons/clock-1.svg', color:'#4A9EDF', light:'#DCEEFB',
-    type:'skill', mode:'clock', clockMode:1, levels:10
+    type:'skill', mode:'clock', modes2:['pick'], clockMode:1, levels:10
   },
   {
     id:'skill-clock2', name:'นาฬิกาวิเศษ 2', emoji:'🕰️', icon:'assets/icons/clock-2.svg', color:'#E0813F', light:'#FBE9D9',
-    type:'skill', mode:'clock', clockMode:2, levels:10
+    type:'skill', mode:'clock', modes2:['pick'], clockMode:2, levels:10
   },
   {
     id:'skill-clock3', name:'นาฬิกาวิเศษ 3', emoji:'⏳', icon:'assets/icons/clock-3.svg', color:'#7E57C2', light:'#E9E1F7',
-    type:'skill', mode:'clock', clockMode:3, levels:10
+    type:'skill', mode:'clock', modes2:['back'], clockMode:3, levels:10
   },
   {
     id:'skill-clock4', name:'นาฬิกาวิเศษ 4', emoji:'⏰', icon:'assets/icons/clock-4.svg', color:'#D9536F', light:'#FBDDE4',
-    type:'skill', mode:'clock', clockMode:4, levels:10
+    type:'skill', mode:'clock', modes2:['back'], clockMode:4, levels:10
   },
   {
     id:'listen1', name:'ฟังคำศัพท์ 1', emoji:'🎧', icon:'assets/icons/listen-1.svg', color:'#6C5CE7', light:'#E6E1FB',

@@ -185,10 +185,10 @@ const CATS_P6 = [
   { id:'p1-sort', name:'แยกสัตว์ บก-น้ำ-ปีก ป.1', emoji:'🪤', icon:'assets/icons/p1-sort.svg', color:'#4E9A51', light:'#DCEFD9', type:'skill', mode:'sort', modes2:['rule'], sortSet:'landsea', levels:10, handPlay:true, grade:'p1' },
   { id:'p1-timeline', name:'เรียงเรื่องราว ป.1', emoji:'🛷', icon:'assets/icons/p1-timeline.svg', color:'#B07A2E', light:'#F5E7CE', type:'skill', mode:'timeline', timelineMax:4, levels:10, handPlay:true, grade:'p1' },
   /* ป.2: ค 2.1 บอกเวลาเป็นนาที (ชั้นนี้ยังไม่มีเกมนาฬิกาเลย) · อ่านแผนภูมิรูปภาพ */
-  { id:'p2-clock', name:'นาฬิกาบอกนาที ป.2', emoji:'💉', icon:'assets/icons/p2-clock.svg', color:'#4A9EDF', light:'#DCEEFB', type:'skill', mode:'clock', clockMode:2, levels:10, grade:'p2' },
+  { id:'p2-clock', name:'นาฬิกาบอกนาที ป.2', emoji:'💉', icon:'assets/icons/p2-clock.svg', color:'#4A9EDF', light:'#DCEEFB', type:'skill', mode:'clock', modes2:['wrong','pick'], clockMode:2, levels:10, grade:'p2' },
   { id:'p2-chart', name:'อ่านแผนภูมิรูปภาพ ป.2', emoji:'🫗', icon:'assets/icons/p2-chart.svg', color:'#2F8FD6', light:'#D7ECFA', type:'skill', mode:'chart', modes2:['truth'], levels:10, handPlay:true, grade:'p2' },
   /* ป.3: ค 2.1 บอกเวลาและระยะเวลา · ชั่งน้ำหนัก · อ่านตารางและแผนภูมิ */
-  { id:'p3-clock', name:'นาฬิกาและระยะเวลา ป.3', emoji:'🪥', icon:'assets/icons/p3-clock.svg', color:'#E0813F', light:'#FBE9D9', type:'skill', mode:'clock', clockMode:3, levels:10, grade:'p3' },
+  { id:'p3-clock', name:'นาฬิกาและระยะเวลา ป.3', emoji:'🪥', icon:'assets/icons/p3-clock.svg', color:'#E0813F', light:'#FBE9D9', type:'skill', mode:'clock', modes2:['back'], clockMode:3, levels:10, grade:'p3' },
   { id:'p3-balance', name:'ตาชั่งน้ำหนัก ป.3', emoji:'🪒', icon:'assets/icons/p3-balance.svg', color:'#7C8CFF', light:'#E4E8FF', type:'skill', mode:'balance', modes2:['subst'], levels:10, handPlay:true, grade:'p3' },
   { id:'p3-chart', name:'อ่านแผนภูมิแท่ง ป.3', emoji:'🧸', icon:'assets/icons/p3-chart.svg', color:'#2F8FD6', light:'#D7ECFA', type:'skill', mode:'chart', modes2:['truth'], levels:10, handPlay:true, grade:'p3' },
   /* ป.4: ว 4.2 เขียนโปรแกรมอย่างง่าย (ชั้นนี้ยังไม่มีเกมเขียนโปรแกรมเลย) · เรียงลำดับจำนวน-เศษส่วน · ความสมมาตร */

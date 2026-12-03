@@ -582,6 +582,88 @@ test.describe('🗂️ จัดหมวดหมู่ · ทายเกณ�
   });
 });
 
+/* ============================================================ 🕐 clock · เรือนไหนถูก/ผิด + ย้อนเวลา */
+test.describe('🕐 นาฬิกา · เรือนไหนถูก/ผิด (pick/wrong) + ย้อนเวลา (back)', () => {
+  test('(ก) ทุกหมวดที่เปิด: เรือนที่ถูก/ผิดมีเรือนเดียว (เทียบมุมเข็มเอง) · ย้อนเวลาไม่เกินชั้น', async ({ page }) => {
+    const errors = await openApp(page, { grade: 'p3' });
+    const r = await page.evaluate(() => {
+      const bad = [], seen = {};
+      const ang = (h, m) => [Math.round(((h % 12) * 30 + m * 0.5) % 360 * 2), Math.round((m * 6) % 360 * 2)].join(':');
+      const optAng = o => [Math.round(o.hr * 2), Math.round(o.mn * 2)].join(':');
+      CATS.filter(c => c.mode === 'clock' && c.modes2).forEach(c => {
+        startClockGame(c.id);
+        const g = clockGame, slots = emAltSlots(g.totalLevels);
+        seen[c.id] = {};
+        for (let k = 0; k < 40; k++) {
+          g.emSeed = k % c.modes2.length; g.level = slots[k % slots.length]; newClockLevel();
+          const A = g.alt;
+          if (!A) { bad.push(c.id + ' สร้างด่านไม่ได้'); continue; }
+          seen[c.id][A.mode] = 1;
+          const btns = document.querySelectorAll('#clock-em-choices .em-choice').length;
+          if (A.mode === 'pick') {
+            const hits = A.opts.filter(o => optAng(o) === ang(A.target.h, A.target.m)).length;
+            if (hits !== 1) bad.push(c.id + ' pick ถูก ' + hits + ' เรือน');
+            if (optAng(A.opts[A.ansIdx]) !== ang(A.target.h, A.target.m)) bad.push(c.id + ' pick ansIdx ผิด');
+            if (btns !== (c.grade ? 4 : 3)) bad.push(c.id + ' จำนวนเรือนไม่ตรงชั้น ' + btns);
+            if (c.clockMode === 1 && ![0, 30].includes(A.target.m)) bad.push(c.id + ' นาฬิกา 1 ต้องเป็นตรง/ครึ่ง');
+          } else if (A.mode === 'wrong') {
+            const mism = A.opts.filter(o => optAng(o) !== ang(o.h, o.m)).length;
+            if (mism !== 1) bad.push(c.id + ' wrong ผิด ' + mism + ' เรือน');
+            if (optAng(A.opts[A.ansIdx]) === ang(A.opts[A.ansIdx].h, A.opts[A.ansIdx].m)) bad.push(c.id + ' wrong ansIdx ผิด');
+            if (new Set(A.opts.map(o => o.label)).size !== 4) bad.push(c.id + ' ป้ายเวลาซ้ำ');
+          } else {
+            /* ย้อนเวลา: เป้าหมาย = เวลาตั้งต้น − ระยะ (คิดเองเป็นนาทีของวัน) */
+            const s = g.startTime, t = g.target;
+            const mins = ((s.h % 12) * 60 + s.m - g.offsetH * 60 - g.offsetM + 720 * 2) % 720;
+            if (((t.h % 12) * 60 + t.m) !== mins) bad.push(c.id + ' back คิดผิด');
+            if (emGradeNum(c.grade) < 3 && s.m < g.offsetM) bad.push(c.id + ' ย้อนข้ามชั่วโมงก่อน ป.3');
+            if (!document.getElementById('clock-em-choices').hidden) bad.push(c.id + ' back ต้องใช้เข็มเดิม');
+          }
+        }
+      });
+      return { bad, seen };
+    });
+    expect(r.bad, r.bad.slice(0, 8).join('\n')).toEqual([]);
+    expect(Object.keys(r.seen['skill-clock1'])).toEqual(['pick']);
+    expect(Object.keys(r.seen['p1-clock2']).sort()).toEqual(['pick', 'wrong']);
+    expect(Object.keys(r.seen['p3-clock'])).toEqual(['back']);
+    expect(errors.filter(IGNORE)).toEqual([]);
+  });
+  test('(ข) เล่นจนจบรอบ · ตอบผิดแล้วมีคำอธิบาย · ย้อนเวลาผิดแล้วบอกวิธีคิด', async ({ page }) => {
+    const errors = await openApp(page, { grade: 'p1' });
+    await page.evaluate(() => { startClockGame('p1-clock2'); clockGame.emSeed = 1; clockGame.level = 6; newClockLevel(); });
+    expect(await page.evaluate(() => clockGame.alt.mode)).toBe('wrong');
+    await page.evaluate(() => document.querySelectorAll('#clock-em-choices .em-choice')[(clockGame.alt.ansIdx + 1) % 4].click());
+    await expect(page.locator('#clock-view .em-explain')).toBeVisible();
+    await page.locator('#clock-view .em-next-btn').click();
+    const res = await playThrough(page, { stName: 'clockGame', solve: () => {
+      const g = clockGame;
+      if (g.alt && g.alt.mode !== 'back') document.querySelectorAll('#clock-em-choices .em-choice')[g.alt.ansIdx].click();
+      else { g.h = g.target.h; g.m = g.target.m; checkClockAnswer(); }
+    } });
+    expect(res.done).toBe(true);
+    /* ย้อนเวลา (หมวด ป.3) — ตอบผิดก่อน */
+    await page.evaluate(() => { startClockGame('p3-clock'); clockGame.level = 6; newClockLevel(); });
+    const r = await page.evaluate(() => {
+      const g = clockGame; g.h = g.target.h % 12 + 1; g.m = g.target.m; checkClockAnswer();
+      return { mode: g.alt.mode, m: g.mistakes, tip: !!document.querySelector('#clock-view .em-tip') };
+    });
+    expect(r).toEqual({ mode: 'back', m: 1, tip: true });
+    expect(errors.filter(IGNORE)).toEqual([]);
+  });
+  test('(ค) หมวดที่ไม่มี modes2 ไม่เจอด่านแบบใหม่', async ({ page }) => {
+    await openApp(page, { grade: 'p1' });
+    const r = await page.evaluate(() => {
+      const c = CATS.find(x => x.id === 'p1-clock2'); const keep = c.modes2; delete c.modes2; const out = [];
+      try { startClockGame(c.id); for (let lv = 1; lv <= 10; lv++) { clockGame.level = lv; newClockLevel();
+        out.push(!!clockGame.alt || !document.getElementById('clock-em-choices').hidden || !clockGame.target); } }
+      finally { c.modes2 = keep; }
+      return out;
+    });
+    expect(r.filter(Boolean)).toEqual([]);
+  });
+});
+
 /* ============================================================ 🏠 mount ในการ์ดเควสต์โหมดบ้าน
    ทุกโหมด: เปิดการ์ดจริง → mount engine ด้วยหมวดที่เปิดโหมดใหม่ → บังคับด่านแบบใหม่
    ⇒ (1) ปุ่มคำตอบ/ปุ่มไปต่ออยู่ในกรอบการ์ด ไม่ตกขอบ (2) เล่นต่อจนจบ → การ์ดได้ผลกลับผ่าน onDone */
@@ -628,6 +710,10 @@ const MOUNTS = [
       g.tray = out; renderMoneyTray(); document.getElementById('money-pay').click(); } },
   { game: 'sort', cat: 'p2-animalsort', st: 'sortGame', render: 'renderSortLevel', mode: 'rule', noChoice: true,
     solve: () => { const g = sortGame; g.items.forEach(it => { it.bin = it.k; }); maybeCheckSort(); } },
+  { game: 'clock', cat: 'p1-clock1', st: 'clockGame', render: 'newClockLevel', mode: 'pick',
+    solve: () => { const g = clockGame;
+      if (g.alt && g.alt.mode !== 'back') document.querySelectorAll('#clock-em-choices .em-choice')[g.alt.ansIdx].click();
+      else { g.h = g.target.h; g.m = g.target.m; checkClockAnswer(); } } },
   { game: 'code', cat: 'p3-code1', st: 'codeGame', render: 'renderCodeLevel', mode: 'bug',
     solve: () => { const g = codeGame;
       if (g.alt) document.querySelectorAll(g.alt.mode === 'bug' ? '#code-program .em-choice' : '#code-em-choices .em-choice')[g.alt.ansIdx].click();
