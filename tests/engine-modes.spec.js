@@ -727,6 +727,8 @@ const MOUNTS = [
 ];
 for (const M of MOUNTS) {
   test('🏠 ' + M.game + ' · ' + M.mode + ': mount ในการ์ดเควสต์ — พอดีการ์ด และเล่นจนจบได้ผลกลับ', async ({ page }, info) => {
+    /* เมือง 3D + เล่นจนจบรอบ (มีอนิเมชันแมวเดิน/เฉลยค้างจอ) ใช้ 20-35 วิ ⇒ เผื่อเวลาให้เครื่องที่โหลดหนัก */
+    test.setTimeout(120000);
     const errors = await openHouse(page);
     await page.evaluate(({ game, cat, st, render, mode }) => {
       window.__emDone = null;
