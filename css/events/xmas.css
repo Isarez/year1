@@ -251,7 +251,7 @@ body.fest-xmas .fw-g{width:4px; height:4px; margin:-2px 0 0 -2px; border-radius:
   100%  {transform:translate(var(--x), calc(var(--y) + var(--R) * 1.15)); opacity:0;}
 }
 
-/* ---------- 🎉 ป้าย "สวัสดีปีใหม่ <พ.ศ.>" — ริบบิ้นแดงขอบทอง **อยู่ในกระแสเอกสารเหนือการ์ด** ----------
+/* ---------- 🎉 ป้าย "สวัสดีปีใหม่ <ค.ศ.>" — ริบบิ้นแดงขอบทอง **อยู่ในกระแสเอกสารเหนือการ์ด** ----------
    🔒 ผู้ใช้แจ้ง: ของเดิมอยู่ชั้นฉากหลัง ⇒ ตัวเลขปีไปอยู่หลังการ์ด และจอแคบโดนแถบบนบัง
    ⇒ วางเป็นลูกคนแรกของ #child-select-view (เรียงเป็นคอลัมน์) ป้ายดันการ์ดลงเองตามความสูงจริง ไม่ทับกันทุกขนาดจอ */
 body.fest-xmas.fxm-ph-ny #child-select-view{flex-direction:column;}
@@ -286,16 +286,17 @@ body.fest-xmas .fd svg{width:100%; height:100%; display:block;}
 body.fest-xmas .brand{position:relative;}
 /* โลโก้แถบบน (นกฮูก 38×40) — เด้งจังหวะเดียวกับตัวนกฮูก (สั่งเริ่มพร้อมกันใน xmas-app.js) */
 /* ⚠ top อิงกึ่งกลางแถบ (นกฮูกจัดกลางแนวตั้งใน .brand ซึ่งสูงไม่เท่ากันตามขนาดตัวหนังสือชื่อแอป) ⇒ ปีกหมวกแตะยอดหัวพอดีทุกจอ */
-body.fest-xmas .brand > .fd-xmhat{width:47px; height:31px; left:-3px; top:calc(50% - 41px); animation:idleBounceBar 2.6s ease-in-out infinite;}
+body.fest-xmas .brand > .fd-xmhat{width:37px; height:24px; left:2px; top:calc(50% - 34px); animation:idleBounceBar 2.6s ease-in-out infinite;}
 /* หมวกยื่นเหนือหัวนกฮูก ~20px ⇒ เผื่อที่บนแถบ ไม่งั้นยอดหมวกหลุดขอบจอ (วิธีเดียวกับฮาโลวีน) */
 body.fest-xmas .app-header{padding-top:20px;}
 body.fest-xmas .cs-mascot,
 body.fest-xmas .hero-mascot,
 body.fest-xmas .mascot{position:relative;}
 body.fest-xmas .cs-mascot{z-index:3;}               /* หมวกต้องอยู่หน้าหิมะที่เกาะขอบการ์ด */
-body.fest-xmas .cs-mascot > .fd-xmhat{width:89px; height:58px; left:-5px; top:-39px;}
-body.fest-xmas .hero-mascot > .fd-xmhat{width:99px; height:65px; left:-6px; top:-44px;}
-body.fest-xmas .mascot > .fd-xmhat{width:79px; height:52px; left:-4px; top:-35px;}
+/* 📏 ย่อเหลือ ~3/4 (ผู้ใช้แจ้ง 2026-12-03 ว่าหมวกหน้าหลักใหญ่เกิน — ปีกขนฟูกว้างเกินหัว) · จุดกึ่งกลางและขอบล่างของหมวกคงเดิม */
+body.fest-xmas .cs-mascot > .fd-xmhat{width:67px; height:44px; left:6px; top:-25px;}
+body.fest-xmas .hero-mascot > .fd-xmhat{width:75px; height:49px; left:6px; top:-28px;}
+body.fest-xmas .mascot > .fd-xmhat{width:61px; height:40px; left:5px; top:-23px;}
 /* ฟองคำพูดของนกฮูกมุมขวาล่างยกขึ้นพ้นยอดหมวก (เดิมห่างหัวนกฮูก 10px ⇒ หมวกทับมุมฟอง) */
 body.fest-xmas .owl-speech{bottom:calc(100% + 32px);}
 
@@ -421,3 +422,6 @@ body.fest-soon-xmas:not(:has(#child-select-view:not([hidden]))) .fxm-tz-fly{disp
 @media (max-width:560px){
   body.fest-soon-xmas .fxm-tz-fly{width:250px; top:104px; left:-262px;}
 }
+
+/* ☁️ กลางคืนช่วงเทศกาล (ปีใหม่) ไม่มีเมฆ — ผู้ใช้สั่ง 2026-12-03 (เมฆสีเทาบังพลุ/ท้องฟ้าดาว) */
+body.fest-xmas.night-mode .bg-cloud{display:none;}

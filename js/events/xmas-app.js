@@ -508,14 +508,14 @@
       stick('#child-select-view .cs-inner', 'fd-xmholly', HOLLY);
       stick('#child-select-view .cs-inner', 'fd-xmpeek', PENGUIN);
       stick('#child-select-view .cs-inner', 'fd-xmgb', GINGER);
-      /* 🎆 ป้าย "สวัสดีปีใหม่ <พ.ศ.>" (ช่วงปีใหม่) — 🔒 **อยู่ในกระแสเอกสารเหนือการ์ด** ไม่ใช่ชั้นฉากหลัง
+      /* 🎆 ป้าย "สวัสดีปีใหม่ <ค.ศ.>" (ผู้ใช้สั่ง 2026-12-03: ใช้ ค.ศ. ทั้งระบบ) (ช่วงปีใหม่) — 🔒 **อยู่ในกระแสเอกสารเหนือการ์ด** ไม่ใช่ชั้นฉากหลัง
          ของเดิมอยู่ชั้นฉากหลัง (z 0) ⇒ ถูกการ์ด/แถบบนบัง (ผู้ใช้แจ้ง) · ตอนนี้ดันการ์ดลงเองตามความสูงป้ายจริงทุกขนาดจอ */
       if(NY){
         const view = document.getElementById('child-select-view');
         if(view && !view.querySelector(':scope > .fxm-nyb')){
           const b = document.createElement('div');
           b.className = 'fxm-nyb';
-          b.innerHTML = '<span class="fxm-nyb-in"><span class="fxm-nyb-t">สวัสดีปีใหม่</span> <span class="fxm-nyb-y">' + (NEWYEAR + 543) + '</span>'
+          b.innerHTML = '<span class="fxm-nyb-in"><span class="fxm-nyb-t">สวัสดีปีใหม่</span> <span class="fxm-nyb-y">' + NEWYEAR + '</span>'
             + '<span class="fxm-nyb-s fxm-nyb-s1" aria-hidden="true"><svg viewBox="-10 -10 20 20"><g fill="#ffe07a">' + SPARK(0, 0, 9) + '</g></svg></span>'
             + '<span class="fxm-nyb-s fxm-nyb-s2" aria-hidden="true"><svg viewBox="-10 -10 20 20"><g fill="#ffffff">' + SPARK(0, 0, 9) + '</g></svg></span>'
             + '<span class="fxm-nyb-s fxm-nyb-s3" aria-hidden="true"><svg viewBox="-10 -10 20 20"><g fill="#ffd1ec">' + SPARK(0, 0, 9) + '</g></svg></span></span>';
