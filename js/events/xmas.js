@@ -705,6 +705,7 @@
       const pal = FW_PAL[(R() * FW_PAL.length) | 0];
       o.c1 = new T.Color(o.type === 'willow' ? 0xffc531 : pal[0]); o.c2 = new T.Color(o.type === 'willow' ? 0xfff2b0 : pal[1]);
       o.R = o.type === 'peony' ? 1.45 + R() * .4 : o.type === 'willow' ? 1.55 : 1.35 + R() * .2;
+      o.R *= Math.min(1, wd / 5.5);                   /* จอแคบ (แท็บเล็ตแนวตั้ง) ดอกเล็กลงตามความกว้างจอ ไม่ทับกันเต็มจอ */
       o.life = o.type === 'willow' ? 2.8 : 2.1;
       o.g = o.type === 'willow' ? .42 : .2;
       o.crack = R() < .45;
