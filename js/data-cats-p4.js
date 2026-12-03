@@ -141,19 +141,19 @@ const CATS_P4 = [
 
   /* ---------- เกมฝึกทักษะ ป.4 (reuse engine เดิม — เปิดโหมดเล่นด้วยมือหน้ากล้องทุกเกมที่เป็นกลไกแตะ) ---------- */
   { id:'p4-fraction', name:'เศษส่วน-ทศนิยม ป.4', emoji:'🍰', icon:'assets/icons/p4-fraction.svg', color:'#E1503A', light:'#FBDBD4', type:'skill', mode:'fraction', levels:10, handPlay:true, grade:'p4' },
-  { id:'p4-money', name:'ร้านค้าใหญ่ ป.4', emoji:'💵', icon:'assets/icons/p4-money.svg', color:'#D98E2B', light:'#FBEBCB', type:'skill', mode:'money', levels:10, handPlay:true, grade:'p4' },
-  { id:'p4-balance', name:'ตาชั่งมวลและน้ำหนัก', emoji:'⚙️', icon:'assets/icons/p4-balance.svg', color:'#7C8CFF', light:'#E4E8FF', type:'skill', mode:'balance', levels:10, handPlay:true, grade:'p4' },
+  { id:'p4-money', name:'ร้านค้าใหญ่ ป.4', emoji:'💵', icon:'assets/icons/p4-money.svg', color:'#D98E2B', light:'#FBEBCB', type:'skill', mode:'money', modes2:['fewest','afford'], levels:10, handPlay:true, grade:'p4' },
+  { id:'p4-balance', name:'ตาชั่งมวลและน้ำหนัก', emoji:'⚙️', icon:'assets/icons/p4-balance.svg', color:'#7C8CFF', light:'#E4E8FF', type:'skill', mode:'balance', modes2:['subst'], levels:10, handPlay:true, grade:'p4' },
   { id:'p4-memory', name:'จับคู่โดมิโน ป.4', emoji:'🎴', icon:'assets/icons/p4-memory.svg', color:'#E0764C', light:'#FBE3D4', type:'skill', mode:'memory', levels:3, memoryPairs:[8,12,16], handPlay:true, grade:'p4' },
   { id:'p4-timeline', name:'เส้นเวลาประวัติศาสตร์ไทย', emoji:'⌛', icon:'assets/icons/p4-timeline.svg', color:'#B07A2E', light:'#F5E7CE', type:'skill', mode:'timeline', levels:10, handPlay:true, grade:'p4' },
   { id:'p4-coord', name:'อ่านพิกัดแผนที่ ป.4', emoji:'🗼', icon:'assets/icons/p4-coord.svg', color:'#C77D2E', light:'#F6E7CF', type:'skill', mode:'coord', levels:10, handPlay:true, grade:'p4' },
   { id:'p4-world', name:'โลกหมุนและฤดูกาล', emoji:'🌏', icon:'assets/icons/p4-world.svg', color:'#2E86C1', light:'#D6EAF8', type:'skill', mode:'world', levels:10, handPlay:true, grade:'p4' },
   { id:'p4-ef', name:'เชาวน์ ป.4 · นกฮูกสั่ง', emoji:'🦚', icon:'assets/icons/p4-ef.svg', color:'#17A65B', light:'#D6F3E4', type:'skill', mode:'ef', levels:10, handPlay:true, grade:'p4' },
-  { id:'p4-vertsort', name:'แยกสัตว์มี-ไม่มีกระดูกสันหลัง', emoji:'🦴', icon:'assets/icons/p4-vertsort.svg', color:'#2FA36B', light:'#D9F2E4', type:'skill', mode:'sort', sortSet:'vertebrate', levels:10, handPlay:true, grade:'p4' },
-  { id:'p4-wordsort', name:'แยกชนิดของคำไทย', emoji:'📒', icon:'assets/icons/p4-wordsort.svg', color:'#E14E9A', light:'#FCE0EF', type:'skill', mode:'sort', sortSet:'thaiword', levels:10, handPlay:true, grade:'p4' },
-  { id:'p4-anglesort', name:'แยกชนิดของมุม', emoji:'📏', icon:'assets/icons/p4-anglesort.svg', color:'#6A4FE0', light:'#E7E2FC', type:'skill', mode:'sort', sortSet:'angletype', levels:10, handPlay:true, grade:'p4' },
+  { id:'p4-vertsort', name:'แยกสัตว์มี-ไม่มีกระดูกสันหลัง', emoji:'🦴', icon:'assets/icons/p4-vertsort.svg', color:'#2FA36B', light:'#D9F2E4', type:'skill', mode:'sort', modes2:['rule'], sortSet:'vertebrate', levels:10, handPlay:true, grade:'p4' },
+  { id:'p4-wordsort', name:'แยกชนิดของคำไทย', emoji:'📒', icon:'assets/icons/p4-wordsort.svg', color:'#E14E9A', light:'#FCE0EF', type:'skill', mode:'sort', modes2:['rule'], sortSet:'thaiword', levels:10, handPlay:true, grade:'p4' },
+  { id:'p4-anglesort', name:'แยกชนิดของมุม', emoji:'📏', icon:'assets/icons/p4-anglesort.svg', color:'#6A4FE0', light:'#E7E2FC', type:'skill', mode:'sort', modes2:['rule'], sortSet:'angletype', levels:10, handPlay:true, grade:'p4' },
 
   /* ---------- mechanic ใหม่ของ ป.4 (engine ใหม่ 3 แบบ ตรงตัวชี้วัด ค 2.1 / ค 3.1) ---------- */
-  { id:'p4-chart', name:'อ่านแผนภูมิแท่ง', emoji:'📊', icon:'assets/icons/p4-chart.svg', color:'#2F8FD6', light:'#D7ECFA', type:'skill', mode:'chart', levels:10, handPlay:true, grade:'p4' },
+  { id:'p4-chart', name:'อ่านแผนภูมิแท่ง', emoji:'📊', icon:'assets/icons/p4-chart.svg', color:'#2F8FD6', light:'#D7ECFA', type:'skill', mode:'chart', modes2:['truth'], levels:10, handPlay:true, grade:'p4' },
   { id:'p4-area', name:'พื้นที่ตารางหน่วย', emoji:'🔶', icon:'assets/icons/p4-area.svg', color:'#E0904C', light:'#FBE7D4', type:'skill', mode:'area', levels:10, handPlay:true, grade:'p4' },
   { id:'p4-angle', name:'มุมมหัศจรรย์', emoji:'🈷️', icon:'assets/icons/p4-angle.svg', color:'#8E5CD6', light:'#EBE1FA', type:'skill', mode:'angle', levels:10, grade:'p4' },
   /* ---------- 🔌🧩 ต่อวงจรไฟฟ้า + แท็งแกรม — **เปิดให้เล่นตั้งแต่ ป.1** (ผู้ใช้สั่ง 2026-08-17) ----------
@@ -161,7 +161,7 @@ const CATS_P4 = [
      จึงไม่เคยถูกแจกเป็นเควสต์ (ห้ามแก้ด้วยการผ่อนกฎให้ข้ามชั้น — กติกาที่ล็อกไว้)
      ⚠ ชั้นเล็กได้เนื้อหาที่ง่ายกว่าผ่าน `circuitMax` (ขนาดกระดาน) และ `tangramMax` (จำนวนชิ้น)
      ⚠ ใช้ไอคอนร่วมกับรุ่น ป.5-6 โดยตั้งใจ — เป็นเกมเดียวกัน คนละระดับความยาก */
-  { id:'p4-circuit', name:'ต่อวงจรไฟฟ้า ป.4', emoji:'🔌', icon:'assets/icons/p6-circuit.svg', color:'#2E86C1', light:'#D6EAF8', type:'skill', mode:'circuit', circuitMax:4, levels:10, grade:'p4' },
+  { id:'p4-circuit', name:'ต่อวงจรไฟฟ้า ป.4', emoji:'🔌', icon:'assets/icons/p6-circuit.svg', color:'#2E86C1', light:'#D6EAF8', type:'skill', mode:'circuit', modes2:['lit'], circuitMax:4, levels:10, grade:'p4' },
   { id:'p4-tangram', name:'ต่อรูปทรง ป.4', emoji:'🔻', icon:'assets/icons/p6-tangram.svg', color:'#8E5CD6', light:'#EBE1FA', type:'skill', mode:'tangram', tangramMax:4, levels:10, grade:'p4' },
   /* ---------- กลไกเกมใหม่ (2026-09-21) — ใช้ engine quiz เดิม จึงเล่นได้ทั้งหน้าทำโจทย์และโหมดบ้าน ---------- */
   { id:'p4-spell', name:'หาคำสะกดผิด ป.4', emoji:'☑️', icon:'assets/icons/p4-spell.svg', color:'#DB2777', light:'#FCE1EC', grade:'p4', poolPick:10, isNew:true, questions:[] },

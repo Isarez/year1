@@ -17,6 +17,80 @@ function p2GoHome(){
   showOnlyView(homeView);
   renderHome(); window.scrollTo({top:0, behavior:'smooth'});
 }
+
+/* ============================= 🧠 ระลอก 4 "หลายวิธีคิด" — โหมดที่ 2-3 ของ engine =============================
+   ที่มา: research/วิธีคิด/รายงาน.md ข้อ 2.6 + 4.6 — เกม engine สร้างด่านจากโค้ดจึง "สลับตัวเลข" อยู่แล้ว
+   แต่ทุกเกมฝึก **วิธีคิดเดียว** ⇒ เพิ่มด่านแบบใหม่ "แทรก" เข้าไปในรอบเดิม (ไม่เปิดหมวด/การ์ดใหม่)
+
+   🔑 สวิตช์คือฟิลด์ของหมวด `modes2:[...]` (ไม่มีฟิลด์นี้ = เล่นเหมือนเดิมเป๊ะทุกด่าน)
+      ด่านที่ถูกแทนคือ "ด่านท้ายๆ" ตาม `emAltSlots()` (10 ด่าน → ด่าน 6·8·10 · 8 ด่าน → ด่าน 5·7)
+      มีหลายโหมด = สลับกันไปตามช่อง โดยสุ่มจุดเริ่มต่อรอบ (`g.emSeed`) ให้แต่ละรอบไม่เหมือนกัน
+   🔒 กติกาเหล็กของแอปยังอยู่ครบ: **ไม่จับเวลา** · ตอบผิด = นับพลาด + เฉลย + อธิบายวิธีคิด 1 ประโยค
+      แล้วเด็กกด "ไปข้อต่อไป" เอง (ไม่เด้งไปเองระหว่างที่ยังอ่านไม่จบ)
+   ⚠ ข้อความโจทย์ของด่านแบบใหม่ต้องอยู่ **ในกระดาน** เสมอ — แถบบน (`.quiz-top` ที่มี `*-hint`) ถูกซ่อน
+     ตอนเกมถูกยืมไปเล่นในการ์ดเควสต์ (`.og-embedded`) */
+function emAltSlots(total){
+  if(total >= 10) return [total-4, total-2, total];
+  if(total >= 6) return [total-3, total-1];
+  return [total];
+}
+function emAltMode(g, level){
+  if(!g || !g.modes2 || !g.modes2.length) return null;
+  const i = emAltSlots(g.totalLevels).indexOf(level);
+  if(i < 0) return null;
+  return g.modes2[(i + (g.emSeed || 0)) % g.modes2.length];
+}
+/* ค่าตั้งต้นของทุก engine ที่รองรับโหมดใหม่ — เรียกตอนสร้าง state ของเกม */
+function emInit(g, cat){
+  g.modes2 = (cat && Array.isArray(cat.modes2) && cat.modes2.length) ? cat.modes2.slice() : null;
+  g.emSeed = g.modes2 ? Math.floor(Math.random() * g.modes2.length) : 0;
+  g.grade = g.grade || (cat && cat.grade) || 'prep-p1';
+  return g;
+}
+const EM_BULB_SVG = '<svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path d="M16 3.5c-5.6 0-9.6 4.2-9.6 9.3 0 3.4 1.8 5.6 3.4 7.2 1 1 1.6 2.1 1.6 3.4v.9h9.2v-.9c0-1.3.6-2.4 1.6-3.4 1.6-1.6 3.4-3.8 3.4-7.2 0-5.1-4-9.3-9.6-9.3z" fill="#FFD54F" stroke="#E0A526" stroke-width="2" stroke-linejoin="round"/><rect x="11.4" y="25.6" width="9.2" height="3.2" rx="1.6" fill="#B0BEC5" stroke="#78909C" stroke-width="1.4"/><path d="M12.6 12.4c.6-2.2 2.1-3.6 4.2-4" fill="none" stroke="#FFF6D5" stroke-width="2.2" stroke-linecap="round"/></svg>';
+/* วาดปุ่มตัวเลือก — ใช้คลาสปุ่มคำตอบเดิมของ engine นั้นเสมอ (ขนาด/สีเข้าชุดกับเกม)
+   items = [{t:'ข้อความ'} | {html:'...'}] · onPick(i, btn) */
+function emChoices(box, items, cls, onPick){
+  box.innerHTML = '';
+  items.forEach((it, i)=>{
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = cls + ' em-choice';
+    if(it.html != null) b.innerHTML = it.html; else b.textContent = it.t;
+    b.addEventListener('click', ()=>onPick(i, b));
+    box.appendChild(b);
+  });
+}
+/* ไฮไลต์เฉลย (ถูก = เขียว · ที่เด็กแตะผิด = แดง) */
+function emMark(box, ans, pick){
+  const btns = box.querySelectorAll('.em-choice');
+  if(btns[ans]) btns[ans].classList.add('correct');
+  if(pick !== ans && btns[pick]) btns[pick].classList.add('wrong');
+  btns.forEach(b=>{ b.disabled = true; });
+}
+/* กล่องอธิบายวิธีคิด + ปุ่มไปต่อ (วางต่อจาก `after` ในกระดานเดียวกัน) */
+function emExplain(after, html, onNext){
+  emClearExplain(after.parentNode);
+  const box = document.createElement('div');
+  box.className = 'em-explain';
+  box.innerHTML = '<span class="em-ex-ico">'+EM_BULB_SVG+'</span><span class="em-ex-txt">'+html+'</span>';
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'em-next-btn'; b.textContent = 'ไปข้อต่อไป ➜';
+  b.addEventListener('click', ()=>{ playClick(); box.remove(); onNext(); });
+  box.appendChild(b);
+  after.insertAdjacentElement('afterend', box);
+  return box;
+}
+function emClearExplain(root){ if(root) root.querySelectorAll('.em-explain').forEach(x=>x.remove()); }
+/* ตัวลวงตัวเลข: เอาจาก "ความเข้าใจผิดจริง" ก่อน (`miss`) แล้วค่อยเติมตัวเลขใกล้เคียง */
+function emNumChoices(ans, miss, n){
+  const set = [ans];
+  (miss||[]).forEach(v=>{ if(v>0 && set.indexOf(v)<0 && set.length<n) set.push(v); });
+  let guard = 0;
+  while(set.length<n && guard++<60){ const v = ans + p2rand(-3,3); if(v>0 && set.indexOf(v)<0) set.push(v); }
+  return shuffleArray(set);
+}
+function emGradeNum(gr){ const i = ['prep-p1','p1','p2','p3','p4','p5','p6'].indexOf(gr || 'prep-p1'); return i < 0 ? 0 : i; }
 /* result/ดาว ร่วมกัน (pattern เดียวกับ finishScienceGame) */
 function finishP2Game(catId, mistakes, totalLevels, doneWord){
   /* ⭐ ตะเข็บเดียวของ "สัญญา Mount" — engine ทุกตัวจบเกมผ่านฟังก์ชันนี้ (25 จุดเรียก)
@@ -138,7 +212,7 @@ function moneyUnitsFor(cfg, target){
 function startMoneyGame(catId){
   const cat = beginSkillGame(catId, 'money', moneyView, 'money-cat-label');
   /* `grade` คือตัวคุมความยากหลักของเกมนี้ (ดู moneyLevelConfig) — การ์ดทุกใบของ mode:'money' มีค่านี้ */
-  moneyGame = { catId, level:1, mistakes:0, totalLevels:cat.levels, hard:(cat.hard||null), grade:(cat.grade||null), tray:[], locked:false };
+  moneyGame = emInit({ catId, level:1, mistakes:0, totalLevels:cat.levels, hard:(cat.hard||null), grade:(cat.grade||null), tray:[], locked:false }, cat);
   renderMoneyLevel();
   endSkillGameStart();
 }
@@ -147,7 +221,12 @@ function renderMoneyLevel(){
   /* 🛟 การ์ดเควสต์ถูกปิดกลางคัน = `stop()` ล้าง state ทิ้งไปแล้ว แต่ setTimeout เลื่อนด่าน
      ที่ตั้งไว้ก่อนหน้ายังยิงตามมา ⇒ ต้องกันไว้ ไม่งั้นอ่าน property ของ null แล้วพัง
      (บั๊กจริงที่จับได้ตอนรีวิว 2026-08-17: ตอบข้อแล้วปิดการ์ดทันที เกมทายเงา throw) */
-  const g = moneyGame; const cfg = moneyLevelConfig(g.level, g.hard, g.grade);
+  const g = moneyGame;
+  moneyAltReset();
+  const am = emAltMode(g, g.level);
+  if(am==='fewest'){ renderMoneyFewest(); return; }
+  if(am==='afford' && renderMoneyAfford()) return;
+  const cfg = moneyLevelConfig(g.level, g.hard, g.grade);
   const item = p2pick(MONEY_ITEMS), cust = p2pick(MONEY_CUSTOMERS);
   let price = p2rand(cfg.priceMin, cfg.priceMax), given=0, target;
   if(cfg.step) price = Math.max(cfg.step, Math.round(price/cfg.step)*cfg.step);
@@ -248,11 +327,13 @@ function renderMoneyTray(){
     c.addEventListener('click', ()=>{ if(g.locked) return; playClick(); g.tray.splice(i,1); renderMoneyTray(); });
     tray.appendChild(c);
   });
-  $('money-total').textContent = 'รวม '+moneyTotal()+' บาท';
+  $('money-total').textContent = 'รวม '+moneyTotal()+' บาท' + (g.fewest ? ' · ใช้ '+g.tray.length+' ชิ้น' : '');
 }
 function moneyPay(){
-  const g = moneyGame; if(g.locked) return;
+  const g = moneyGame; if(!g || g.locked) return;
+  if(g.alt && g.alt.mode==='afford') return;      /* ด่าน "ซื้ออะไรได้" ไม่มีถาด/ปุ่มจ่าย (ซ่อนอยู่) */
   const total = moneyTotal();
+  if(g.fewest){ moneyFewestPay(total); return; }
   if(total===g.target){
     g.locked=true; playCorrect(); mascotHappy(); showOwlMsg('correct');
     $('money-hint').textContent = 'เยี่ยม! พอดีเป๊ะเลย 🎉';
@@ -266,6 +347,170 @@ function moneyPay(){
        แล้วเดาเติมทีละเหรียญไปเรื่อยๆ (ขาด/เกินเท่าไหร่คือตัวเลขที่เขาต้องคิดให้ได้พอดี) */
     const diff = Math.abs(total - g.target);
     showToast('🪙', (total>g.target ? 'เกินไป ' : 'ขาดอีก ') + diff + ' บาท · ต้องการ '+g.target+' บาท');
+  }
+}
+/* ---- 🧠 ระลอก 4: ร้านค้า — "เงินน้อยชิ้นที่สุด" + "มีเงินเท่านี้ซื้ออะไรได้" ----
+   fewest = จ่ายให้พอดี **และใช้เงินน้อยชิ้นที่สุด** (หาค่าที่ดีที่สุด) — ใช้ถาด/เหรียญ/ปุ่มจ่ายเงินชุดเดิมทั้งหมด
+            ระบบเงินไทย 1·2·5·10·20·50·100 เป็นชุด "หยิบใบใหญ่ก่อนแล้วได้น้อยชิ้นที่สุดเสมอ" ⇒ คำตอบที่ดีที่สุดคิดได้ตรงๆ
+            ตอบผิดเล่นต่อได้แบบเกมเดิม (นับพลาด) + บอกวิธีคิดในฟองคำพูด (ไม่บอกคำตอบ)
+   afford = เลือกของ (ป.1 ชิ้นเดียว · ป.2-3 คู่ที่เงินพอ · ป.4-6 คู่ที่ได้เงินทอนตามที่บอก) — ถูกข้อเดียวเสมอ */
+function moneyMinPieces(target, units){
+  const us = units.slice().sort((a,b)=>b-a);
+  let left = target, n = 0;
+  us.forEach(u=>{ while(left >= u){ left -= u; n++; } });
+  return left === 0 ? n : Infinity;
+}
+function moneyFewestMake(g){
+  const gn = emGradeNum(g.grade);
+  const rng = gn <= 1 ? [8,19] : (gn === 2 ? [16,60] : (gn === 3 ? [28,99] : [56,190]));
+  for(let t=0; t<40; t++){
+    const target = p2rand(rng[0], rng[1]);
+    const units = moneyUnitsFor({coins:[1,2,5,10], mode:'pay'}, target);
+    const best = moneyMinPieces(target, units);
+    /* ต้องมีทางจ่ายที่ใช้ชิ้น "มากกว่า" อย่างเห็นได้ชัด (ไม่งั้นข้อนี้ไม่ได้ฝึกอะไร) และไม่เกิน ~7 ชิ้น */
+    if(best < 2 || best > 7) continue;
+    return {target, units, best};
+  }
+  return {target:17, units:[1,2,5,10], best:3};
+}
+function moneyAffordMake(g){
+  const gn = emGradeNum(g.grade);
+  const items = shuffleArray(MONEY_ITEMS.slice());
+  if(gn <= 1){
+    /* ป.1: มีเงิน (กองเหรียญจริง) ซื้อของชิ้นไหนได้ — มีชิ้นเดียวที่ราคาไม่เกินเงินที่มี */
+    const budget = p2rand(9, 20);
+    const okP = p2rand(Math.max(2, budget-5), budget);
+    const over = shuffleArray([1,2,3,4,5,6].map(d=>budget+d)).slice(0,3);
+    const opts = [{its:[items[0]], ps:[okP]}].concat(over.map((p,i)=>({its:[items[i+1]], ps:[p]})));
+    const order = shuffleArray(opts);
+    return {mode:'afford', kind:'one', budget, opts:order, ansIdx:order.findIndex(o=>o.ps[0]<=budget)};
+  }
+  /* ป.2 ขึ้นไป: ซื้อของ 2 อย่างเป็นคู่ */
+  const changeMode = gn >= 4;
+  const budget = gn === 2 ? p2pick([20,30,40,50]) : (gn === 3 ? p2pick([50,60,80,100]) : p2pick([100,150,200]));
+  for(let t=0; t<100; t++){
+    const lo = Math.round(budget*0.15), hi = Math.round(budget*0.55);
+    const ps = items.slice(0,8).map(()=>p2rand(lo, hi));
+    /* คู่คำตอบ */
+    const a = 0, b = 1;
+    const sumAB = ps[a] + ps[b];
+    let change = 0;
+    if(changeMode){ if(sumAB >= budget) continue; change = budget - sumAB; }
+    else if(sumAB > budget) continue;
+    const opts = [{its:[items[a],items[b]], ps:[ps[a],ps[b]], ok:true}];
+    const used = new Set([a+'-'+b]);
+    let guard = 0;
+    while(opts.length < 4 && guard++ < 80){
+      const i = p2rand(0,7), j = p2rand(0,7);
+      if(i===j || used.has(Math.min(i,j)+'-'+Math.max(i,j))) continue;
+      const s = ps[i] + ps[j];
+      const bad = changeMode ? (s < budget && budget - s !== change && Math.abs(budget - s - change) <= 12) : (s > budget && s - budget <= 12);
+      if(!bad) continue;
+      used.add(Math.min(i,j)+'-'+Math.max(i,j));
+      opts.push({its:[items[i],items[j]], ps:[ps[i],ps[j]], ok:false});
+    }
+    if(opts.length < 4) continue;
+    const order = shuffleArray(opts);
+    return {mode:'afford', kind: changeMode ? 'change' : 'pair', budget, change, opts:order, ansIdx:order.findIndex(o=>o.ok)};
+  }
+  return null;
+}
+function moneyAltReset(){
+  const g = moneyGame;
+  const board = moneyView.querySelector('.money-board');
+  board.classList.remove('em-alt-on');
+  const box = $('money-em-choices'); box.hidden = true; box.innerHTML = '';
+  emClearExplain(board);
+  if(g){ g.alt = null; g.fewest = null; }
+}
+/* กล่องบอกวิธีคิดแบบไม่มีปุ่มไปต่อ (เกมที่ตอบผิดแล้วลองใหม่ได้ เช่น ร้านค้า/จัดหมวดหมู่) */
+function emTip(after, html){
+  emClearExplain(after.parentNode);
+  const box = document.createElement('div');
+  box.className = 'em-explain em-tip';
+  box.innerHTML = '<span class="em-ex-ico">'+EM_BULB_SVG+'</span><span class="em-ex-txt">'+html+'</span>';
+  after.insertAdjacentElement('afterend', box);
+  return box;
+}
+function renderMoneyFewest(){
+  const g = moneyGame, F = moneyFewestMake(g);
+  const item = p2pick(MONEY_ITEMS), cust = p2pick(MONEY_CUSTOMERS);
+  g.fewest = F; g.alt = {mode:'fewest'};
+  g.cfg = {coins:[1,2,5,10], mode:'pay'}; g.item = item; g.price = F.target; g.target = F.target;
+  g.given = 0; g.mode = 'pay'; g.disc = 0; g.full = F.target; g.tray = []; g.locked = false; g.units = F.units;
+  $('money-level-counter').textContent = g.level+'/'+g.totalLevels;
+  $('money-progress-fill').style.width = ((g.level-1)/g.totalLevels*100)+'%';
+  $('money-customer').innerHTML = '<div class="money-cust-face">'+cust+'</div>'
+    + '<div class="money-bubble">อยากได้ '+item.e+' ราคา <b>'+F.target+' บาท</b>'
+    + '<br><span class="money-em-ask">จ่ายให้พอดี โดยใช้เงิน<b>น้อยชิ้นที่สุด</b></span></div>';
+  $('money-hint').textContent = 'หยิบเงินให้ครบราคา โดยใช้จำนวนชิ้นน้อยที่สุด แล้วกดจ่ายเงิน!';
+  renderMoneyCoins(); renderMoneyTray();
+}
+function moneyFewestPay(total){
+  const g = moneyGame, F = g.fewest, n = g.tray.length;
+  if(total===g.target && n===F.best){
+    g.locked = true; playCorrect(); mascotHappy(); showOwlMsg('correct');
+    $('money-hint').textContent = 'เยี่ยม! ใช้แค่ '+n+' ชิ้น น้อยที่สุดแล้ว 🎉';
+    emClearExplain(moneyView.querySelector('.money-board'));
+    $('money-progress-fill').style.width = (g.level/g.totalLevels*100)+'%';
+    setTimeout(()=>{ if(moneyGame!==g) return; if(g.level>=g.totalLevels) finishP2Game(g.catId,g.mistakes,g.totalLevels,'ขายของ'); else { g.level++; renderMoneyLevel(); } }, 1300);
+    return;
+  }
+  /* ผิด = นับพลาดแล้วลองใหม่ได้ (กติกาเดิมของร้านค้า) + บอก "วิธีคิด" ไม่บอกคำตอบ */
+  g.mistakes++; playWrong(); showOwlMsg('wrong');
+  if(total!==g.target){
+    const diff = Math.abs(total - g.target);
+    showToast('🪙', (total>g.target ? 'เกินไป ' : 'ขาดอีก ') + diff + ' บาท · ต้องการ '+g.target+' บาท');
+    $('money-hint').textContent = total>g.target ? 'เยอะไปนิดนะ ลองเอาเงินออกบ้าง' : 'ยังไม่พอนะ เติมเงินอีกหน่อย';
+  } else {
+    showToast('🪙', 'ครบ '+total+' บาทแล้ว แต่ใช้ '+n+' ชิ้น — ใช้น้อยกว่านี้ได้อีกนะ');
+    $('money-hint').textContent = 'ครบราคาแล้ว แต่ยังใช้น้อยชิ้นกว่านี้ได้อีก';
+  }
+  emTip($('money-customer'), 'เริ่มจาก<b>เงินชิ้นที่ใหญ่ที่สุดที่ไม่เกินราคา</b>ก่อน แล้วค่อยเติมชิ้นที่เล็กลงมา — ชิ้นใหญ่ 1 ชิ้นแทนชิ้นเล็กหลายชิ้นได้');
+}
+function renderMoneyAfford(){
+  const g = moneyGame, A = moneyAffordMake(g);
+  if(!A) return false;
+  const cust = p2pick(MONEY_CUSTOMERS);
+  g.alt = A; g.locked = false; g.tray = [];
+  moneyView.querySelector('.money-board').classList.add('em-alt-on');
+  $('money-level-counter').textContent = g.level+'/'+g.totalLevels;
+  $('money-progress-fill').style.width = ((g.level-1)/g.totalLevels*100)+'%';
+  const have = A.kind==='one'
+    ? 'หนูมีเงินเท่านี้ '+moneyStack(A.budget)
+    : 'หนูมีเงิน '+moneyStack(A.budget)+' <b>'+A.budget+' บาท</b>';
+  const ask = A.kind==='one' ? 'ซื้อของ<b>ชิ้นไหน</b>ได้บ้าง?'
+    : (A.kind==='pair' ? 'อยากซื้อของ 2 อย่าง คู่ไหน<b>ซื้อได้ เงินพอ</b>?' : 'ซื้อของ 2 อย่าง คู่ไหนแล้วได้<b>เงินทอน '+A.change+' บาท</b>?');
+  $('money-customer').innerHTML = '<div class="money-cust-face">'+cust+'</div><div class="money-bubble">'+have+'<br><span class="money-em-ask">'+ask+'</span></div>';
+  $('money-hint').textContent = A.kind==='one' ? 'นับเงินที่มีก่อน แล้วดูราคาของแต่ละชิ้น' : 'บวกราคาของ 2 อย่างแล้วเทียบกับเงินที่มี';
+  const box = $('money-em-choices'); box.hidden = false;
+  emChoices(box, A.opts.map(o=>({html:o.its.map((it,k)=>'<span class="em-it">'+it.e+'</span> '+o.ps[k]+' บาท').join(' <span class="em-plus">+</span> ')})),
+    'em-opt-btn', i=>moneyAffordPick(i));
+  return true;
+}
+function moneyAffordPick(i){
+  const g = moneyGame; if(!g || !g.alt || g.locked) return;
+  playClick();
+  g.locked = true;
+  const A = g.alt, box = $('money-em-choices');
+  emMark(box, A.ansIdx, i);
+  $('money-progress-fill').style.width = (g.level/g.totalLevels*100)+'%';
+  const next = ()=>{ if(moneyGame!==g) return; if(g.level>=g.totalLevels) finishP2Game(g.catId,g.mistakes,g.totalLevels,'ขายของ'); else { g.level++; renderMoneyLevel(); } };
+  if(i === A.ansIdx){
+    playCorrect(); mascotHappy(); showOwlMsg('correct');
+    $('money-hint').textContent = 'คิดเงินเก่งมาก! 🎉';
+    setTimeout(next, 1300);
+  } else {
+    g.mistakes++; playWrong(); showOwlMsg('wrong');
+    $('money-hint').textContent = 'ยังไม่ใช่นะ ดูวิธีคิดแล้วไปข้อต่อไป';
+    const o = A.opts[A.ansIdx], sum = o.ps.reduce((a,b)=>a+b,0);
+    const its = o.its.map((it,k)=>it.e+' '+o.ps[k]).join(' + ');
+    const how = A.kind==='one'
+      ? 'เงินที่มีรวม <b>'+A.budget+' บาท</b> ซื้อได้เฉพาะของที่ราคาไม่เกินนี้ คือ '+its+' บาท ส่วนชิ้นอื่นแพงกว่าเงินที่มี'
+      : (A.kind==='pair'
+        ? its+' = <b>'+sum+' บาท</b> ไม่เกิน '+A.budget+' บาท ส่วนคู่อื่นรวมแล้วเกินเงินที่มี'
+        : A.budget+' − ('+its+') = '+A.budget+' − '+sum+' = <b>'+A.change+' บาท</b>');
+    emExplain(box, how, next);
   }
 }
 $('money-pay').addEventListener('click', ()=>{ playClick(); moneyPay(); });
@@ -389,7 +634,7 @@ $('fraction-back').addEventListener('click', ()=>{ playClick(); p2GoHome(); });
 let balanceGame = null;
 function startBalanceGame(catId){
   const cat = beginSkillGame(catId, 'balance', balanceView, 'balance-cat-label');
-  balanceGame = { catId, level:1, mistakes:0, totalLevels:cat.levels, hard:(cat.hard||null), locked:false };
+  balanceGame = emInit({ catId, level:1, mistakes:0, totalLevels:cat.levels, hard:(cat.hard||null), locked:false }, cat);
   renderBalanceLevel();
   endSkillGameStart();
 }
@@ -460,7 +705,13 @@ function renderBalanceLevel(){
   /* 🛟 การ์ดเควสต์ถูกปิดกลางคัน = `stop()` ล้าง state ทิ้งไปแล้ว แต่ setTimeout เลื่อนด่าน
      ที่ตั้งไว้ก่อนหน้ายังยิงตามมา ⇒ ต้องกันไว้ ไม่งั้นอ่าน property ของ null แล้วพัง
      (บั๊กจริงที่จับได้ตอนรีวิว 2026-08-17: ตอบข้อแล้วปิดการ์ดทันที เกมทายเงา throw) */
-  const g = balanceGame; const Q = balanceMakeQuestion(g.level, g.hard);
+  const g = balanceGame;
+  emClearExplain(balanceView);
+  g.alt = null;
+  $('balance-scene').classList.remove('bal-subst');
+  balanceView.querySelector('.balance-board').classList.remove('bal-subst-on');
+  if(emAltMode(g, g.level) === 'subst'){ renderBalanceSubst(); return; }
+  const Q = balanceMakeQuestion(g.level, g.hard);
   g.q = Q; g.locked=false;
   $('balance-level-counter').textContent = g.level+'/'+g.totalLevels;
   $('balance-progress-fill').style.width = ((g.level-1)/g.totalLevels*100)+'%';
@@ -509,6 +760,116 @@ function balanceAnswer(i){
     g.mistakes++; playWrong(); showOwlMsg('wrong');
     $('balance-hint').textContent = 'ยังไม่ถูกนะ ดูเฉลยแล้วลองข้อต่อไป!';
     setTimeout(()=>{ if(g.level>=g.totalLevels) finishP2Game(g.catId,g.mistakes,g.totalLevels,'ชั่งน้ำหนัก'); else { g.level++; renderBalanceLevel(); } }, 1700);
+  }
+}
+/* ---- 🧠 โหมด "แทนค่า" (subst · ระลอก 4 ข้อ 1) ----
+   🍎 = 🍊🍊 · 🍊 = 🍋🍋🍋 → 🍎 = ? 🍋 — ข้อสอบเข้า ป.1/Kangaroo ชอบมาก (วิธีคิด R4 ถ่ายทอด + A10 แทนหน่วย)
+   วาดด้วยตาชั่งชุดเดิม: ตาชั่งเล็ก = "ข้อมูลที่รู้" (สมดุลทุกอัน) · ตาชั่งใหญ่ = คำถาม
+   ไล่ความยากตามชั้น (เปิดเฉพาะหมวดตาชั่ง ป.2-6 — ป.2 เริ่มคูณ จึงยังให้นับแทนทีละลูกได้)
+     ป.2  ทอด 2 ขั้น ผลคูณ ≤ 6 (นับแทนได้)      ป.3  ผลคูณ ≤ 12
+     ป.4  ถามหลายลูก (🍎🍎 = ? 🍋)              ป.5  ข้อมูลแรกเป็นกลุ่ม (🍎🍎 = 🍊×6 ⇒ ต้องหารก่อน)
+     ป.6  ทอด 3 ขั้น หรือกลุ่ม + หลายลูก
+   🔒 ทุกกองบนจานไม่เกิน 6 ลูก (จานเล็ก) · ผลไม้ใช้ emoji พื้นฐานที่มีทุกเครื่อง และ "โจทย์-คำตอบ" เป็น emoji ทั้งคู่ */
+const BAL_SUBST_FRUITS = ['🍎','🍊','🍋','🍓','🍐','🍑','🥝','🍒'];
+function balanceSubstMake(grade){
+  const gn = emGradeNum(grade);
+  const F = shuffleArray(BAL_SUBST_FRUITS.slice()).slice(0,4);
+  let clues, ask, ans, miss, how;
+  const ckey = (a,b)=>a+' × '+b;
+  if(gn <= 3){
+    /* ป.2 (และต่ำกว่า): ผลคูณ ≤ 6 · ป.3: ≤ 12 */
+    const pairs = gn <= 2 ? [[2,2],[2,3],[3,2]] : [[2,3],[3,2],[3,3],[2,4],[4,2],[3,4],[4,3],[2,5],[5,2],[2,6],[6,2]];
+    const pr = p2pick(pairs), a = pr[0], b = pr[1];
+    clues = [{le:F[0], ln:1, re:F[1], rn:a}, {le:F[1], ln:1, re:F[2], rn:b}];
+    ask = {e:F[0], n:1, unit:F[2]};
+    ans = a*b; miss = [a+b, b, a, a*b+1];
+    how = 'แทน '+F[1]+' แต่ละลูกด้วย '+F[2]+' '+b+' ลูก ⇒ '+F[1]+' '+a+' ลูก = '+F[2]+' '+Array(a).fill(b).join(' + ')+' = <b>'+ans+'</b> ลูก';
+  } else if(gn === 4){
+    /* ป.4: ถามหลายลูก ⇒ ต้องคิด 2 ชั้น (หาค่า 1 ลูกก่อน แล้วคูณจำนวนลูก) */
+    const a = p2rand(2,3), b = p2rand(2,4), k = p2rand(2,3);
+    clues = [{le:F[0], ln:1, re:F[1], rn:a}, {le:F[1], ln:1, re:F[2], rn:b}];
+    ask = {e:F[0], n:k, unit:F[2]};
+    ans = k*a*b; miss = [a*b, k*(a+b), k*a*b+k, (k+1)*a*b];
+    how = F[0]+' 1 ลูก = '+F[2]+' '+ckey(a,b)+' = '+(a*b)+' ลูก ⇒ '+F[0]+' '+k+' ลูก = '+ckey(k,a*b)+' = <b>'+ans+'</b> ลูก';
+  } else if(gn === 5 || Math.random() < 0.5){
+    /* ป.5 (และครึ่งหนึ่งของ ป.6): ข้อมูลแรกเป็นกลุ่ม ⇒ ต้อง "หาร" ก่อนแทน */
+    const m = p2rand(2,3), a = m===2 ? p2rand(2,3) : 2, b = p2rand(2,4);
+    const k = gn >= 6 ? p2rand(2,3) : 1;
+    clues = [{le:F[0], ln:m, re:F[1], rn:m*a}, {le:F[1], ln:1, re:F[2], rn:b}];
+    ask = {e:F[0], n:k, unit:F[2]};
+    ans = k*a*b; miss = [k*m*a*b, k*(a+b), k*a*b+b, k*a];
+    how = F[0]+' '+m+' ลูก = '+F[1]+' '+(m*a)+' ลูก ⇒ '+F[0]+' 1 ลูก = '+F[1]+' '+a+' ลูก = '+F[2]+' '+ckey(a,b)+' = '+(a*b)+' ลูก'
+        + (k>1 ? ' ⇒ '+k+' ลูก = <b>'+ans+'</b> ลูก' : ' = <b>'+ans+'</b> ลูก');
+  } else {
+    /* ป.6: ทอด 3 ขั้น */
+    const a = p2rand(2,3), b = p2rand(2,3), c = p2rand(2,3);
+    clues = [{le:F[0], ln:1, re:F[1], rn:a}, {le:F[1], ln:1, re:F[2], rn:b}, {le:F[2], ln:1, re:F[3], rn:c}];
+    ask = {e:F[0], n:1, unit:F[3]};
+    ans = a*b*c; miss = [a+b+c, a*b, b*c, a*b*c+1];
+    how = 'แทนทีละชั้น: '+F[0]+' = '+F[1]+' '+a+' = '+F[2]+' '+ckey(a,b)+' = '+F[3]+' '+ckey(a*b,c)+' = <b>'+ans+'</b> ลูก';
+  }
+  const nums = emNumChoices(ans, miss, 4);
+  return { type:'subst', mode:'subst', clues, ask, ans, nums, ansIdx: nums.indexOf(ans), how,
+           q: ask.e+' '+ask.n+' ลูก หนักเท่ากับ '+ask.unit+' กี่ลูก?' };
+}
+/* ค่าของผลไม้แต่ละชนิดเทียบเป็น "หน่วย" (ผลไม้ตัวสุดท้าย) — ใช้ทั้งตรวจคำตอบในเทสและเฉลยบนจาน */
+function balanceSubstSolve(Q){
+  const val = {}; val[Q.ask.unit] = 1;
+  for(let pass=0; pass<4; pass++) Q.clues.forEach(c=>{ if(val[c.re]!=null && val[c.le]==null) val[c.le] = c.rn*val[c.re]/c.ln; });
+  return Q.ask.n * val[Q.ask.e];
+}
+function balanceMiniHtml(c){
+  return '<div class="bal-mini-wrap"><div class="bal-scale bal-mini bal-level"><div class="bal-beam">'+
+    '<div class="bal-arm bal-arm-l"><div class="bal-string"></div><div class="bal-pan">'+balancePanHtml(c.le.repeat(c.ln))+'</div></div>'+
+    '<div class="bal-arm bal-arm-r"><div class="bal-string"></div><div class="bal-pan">'+balancePanHtml(c.re.repeat(c.rn))+'</div></div>'+
+    '</div><div class="bal-post"></div><div class="bal-base"></div></div><div class="bal-mini-cap">หนักเท่ากัน</div></div>';
+}
+function renderBalanceSubst(){
+  const g = balanceGame, Q = balanceSubstMake(g.grade);
+  g.q = Q; g.alt = Q; g.locked = false;
+  $('balance-level-counter').textContent = g.level+'/'+g.totalLevels;
+  $('balance-progress-fill').style.width = ((g.level-1)/g.totalLevels*100)+'%';
+  $('balance-q').textContent = Q.q;
+  $('balance-hint').textContent = 'ดูตาชั่งที่สมดุลก่อน แล้วแทนค่าทีละขั้นนะ';
+  const scene = $('balance-scene');
+  scene.classList.add('bal-subst');
+  balanceView.querySelector('.balance-board').classList.add('bal-subst-on');
+  scene.innerHTML = '<div class="bal-clues">'+Q.clues.map(balanceMiniHtml).join('')+'</div><div class="bal-main" id="bal-main"></div>';
+  balanceSubstMain(null);
+  emChoices($('balance-choices'), Q.nums.map(v=>({t:v+' '+Q.ask.unit})), 'bal-choice-btn', (i)=>{ if(!g.locked){ playClick(); balanceSubstAnswer(i); } });
+}
+/* ตาชั่งใหญ่ = คำถาม (จานขวาเป็น ? จนกว่าจะตอบ แล้วโชว์คำตอบจริงให้เห็นว่าสมดุล) */
+function balanceSubstMain(showAns){
+  const Q = balanceGame.q, host = $('bal-main'); if(!host) return;
+  const left = Q.ask.e.repeat(Q.ask.n);
+  const right = showAns == null ? '<span class="bal-num">?</span>'+Q.ask.unit
+    : (showAns <= 6 ? Q.ask.unit.repeat(showAns) : '<span class="bal-num">'+showAns+'</span>'+Q.ask.unit);
+  host.innerHTML = '<div class="bal-scale bal-level"><div class="bal-beam">'+
+    '<div class="bal-arm bal-arm-l"><div class="bal-string"></div><div class="bal-pan">'+balancePanHtml(left)+'</div></div>'+
+    '<div class="bal-arm bal-arm-r"><div class="bal-string"></div><div class="bal-pan">'+balancePanHtml(right)+'</div></div>'+
+    '</div><div class="bal-post"></div><div class="bal-base"></div></div>';
+}
+function balanceNext(g){
+  if(balanceGame !== g) return;
+  if(g.level>=g.totalLevels) finishP2Game(g.catId,g.mistakes,g.totalLevels,'ชั่งน้ำหนัก');
+  else { g.level++; renderBalanceLevel(); }
+}
+function balanceSubstAnswer(i){
+  const g = balanceGame, Q = g.q; if(g.locked) return;
+  g.locked = true;
+  const box = $('balance-choices');
+  emMark(box, Q.ansIdx, i);
+  balanceSubstMain(Q.ans);
+  if(i === Q.ansIdx){
+    playCorrect(); mascotHappy(); showOwlMsg('correct');
+    $('balance-hint').textContent = 'แทนค่าเก่งมาก! 🎉';
+    $('balance-progress-fill').style.width = (g.level/g.totalLevels*100)+'%';
+    setTimeout(()=>balanceNext(g), 1400);
+  } else {
+    g.mistakes++; playWrong(); showOwlMsg('wrong');
+    $('balance-hint').textContent = 'ยังไม่ถูกนะ ดูวิธีคิดแล้วไปข้อต่อไป';
+    $('balance-progress-fill').style.width = (g.level/g.totalLevels*100)+'%';
+    emExplain(box, Q.how, ()=>balanceNext(g));
   }
 }
 $('balance-back').addEventListener('click', ()=>{ playClick(); p2GoHome(); });
@@ -789,7 +1150,7 @@ let sortGame = null;
 function sortItemCount(level){ return level<=3 ? 4 : (level<=7 ? 5 : 6); }
 function startSortGame(catId){
   const cat = beginSkillGame(catId, 'sort', sortView, 'sort-cat-label');
-  sortGame = { catId, level:1, mistakes:0, totalLevels:cat.levels, pool:SORT_POOLS[cat.sortSet], sel:null, locked:false };
+  sortGame = emInit({ catId, level:1, mistakes:0, totalLevels:cat.levels, pool:SORT_POOLS[cat.sortSet], sel:null, locked:false }, cat);
   renderSortLevel();
   endSkillGameStart();
 }
@@ -799,6 +1160,9 @@ function renderSortLevel(){
      ที่ตั้งไว้ก่อนหน้ายังยิงตามมา ⇒ ต้องกันไว้ ไม่งั้นอ่าน property ของ null แล้วพัง
      (บั๊กจริงที่จับได้ตอนรีวิว 2026-08-17: ตอบข้อแล้วปิดการ์ดทันที เกมทายเงา throw) */
   const g = sortGame, pool = g.pool, n = sortItemCount(g.level), bins = pool.bins;
+  emClearExplain(sortView);
+  g.alt = null;
+  if(emAltMode(g, g.level) === 'rule'){ renderSortRule(); return; }
   const byBin = {}; bins.forEach(b=>byBin[b.k] = shuffleArray(pool.items.filter(it=>it.k===b.k)));
   const chosen = [];
   bins.forEach(b=>{ if(chosen.length<n && byBin[b.k].length) chosen.push(byBin[b.k].shift()); }); /* คุมให้ครบทุกตะกร้าก่อน */
@@ -817,14 +1181,17 @@ function sortChipInner(it){ return it.e ? '<span class="sort-e">'+it.e+'</span>'
 function renderSortBoard(){
   const g = sortGame;
   const binsWrap = $('sort-bins'); binsWrap.innerHTML=''; binsWrap.style.setProperty('--bin-count', g.bins.length);
-  g.bins.forEach(bin=>{
-    const el = document.createElement('div'); el.className='sort-bin';
-    el.innerHTML = '<div class="sort-bin-label">'+bin.l+'</div>';
+  const hideLbl = g.alt && g.alt.mode==='rule' && !g.alt.revealed;
+  g.bins.forEach((bin, bi)=>{
+    const el = document.createElement('div'); el.className='sort-bin' + (hideLbl ? ' sort-bin-mystery' : '');
+    /* 🧠 ด่านทายเกณฑ์: ป้ายตะกร้าถูกซ่อน (เด็กต้องทายจากของตัวอย่าง) · ตอบครบแล้วค่อยเฉลย */
+    el.innerHTML = hideLbl ? '<div class="sort-bin-label sort-bin-q">?</div>' : '<div class="sort-bin-label">'+bin.l+'</div>';
     const itemsBox = document.createElement('div'); itemsBox.className='sort-bin-items';
     g.items.filter(it=>it.bin===bin.k).forEach(it=>{
-      const c = document.createElement('button'); c.className='sort-chip sort-chip-placed'+(it._wrong?' sort-wrong':'');
+      const c = document.createElement('button'); c.className='sort-chip sort-chip-placed'+(it._wrong?' sort-wrong':'')+(it._ex?' sort-chip-ex':'');
       c.innerHTML = sortChipInner(it);
-      c.addEventListener('click', (e)=>{ if(g.locked) return; e.stopPropagation(); playClick(); it.bin=null; g.sel=null; renderSortBoard(); });
+      /* ของตัวอย่าง (ด่านทายเกณฑ์) ห้ามหยิบออก — แตะแล้วไม่เกิดอะไร (ส่งต่อให้ตะกร้าเหมือนแตะพื้นตะกร้า) */
+      if(!it._ex) c.addEventListener('click', (e)=>{ if(g.locked) return; e.stopPropagation(); playClick(); it.bin=null; g.sel=null; renderSortBoard(); });
       itemsBox.appendChild(c);
     });
     el.appendChild(itemsBox);
@@ -846,18 +1213,55 @@ function maybeCheckSort(){
   if(g.items.some(it=>it.bin===null)) return;
   g.locked = true;
   const wrong = g.items.filter(it=>it.bin!==it.k);
+  const rule = g.alt && g.alt.mode==='rule';
   if(wrong.length===0){
     playCorrect(); mascotHappy(); showOwlMsg('correct');
+    if(rule){
+      /* เฉลยเกณฑ์: เปิดป้ายตะกร้าให้เห็นว่าแบ่งตามอะไร */
+      g.alt.revealed = true; emClearExplain(sortView); renderSortBoard();
+      $('sort-prompt').innerHTML = 'ทายเกณฑ์ถูก! ตะกร้าแบ่งตาม: <b>'+g.bins.map(b=>b.l).join(' · ')+'</b>';
+    }
     $('sort-bins').querySelectorAll('.sort-bin').forEach(el=>el.classList.add('sort-bin-correct'));
     $('sort-hint').textContent = 'จัดถูกหมดเลย! 🎉';
     $('sort-progress-fill').style.width = (g.level/g.totalLevels*100)+'%';
-    setTimeout(()=>{ if(g.level>=g.totalLevels) finishP2Game(g.catId,g.mistakes,g.totalLevels,'จัดหมวดหมู่'); else { g.level++; renderSortLevel(); } }, 1400);
+    setTimeout(()=>{ if(sortGame!==g) return; if(g.level>=g.totalLevels) finishP2Game(g.catId,g.mistakes,g.totalLevels,'จัดหมวดหมู่'); else { g.level++; renderSortLevel(); } }, rule ? 2400 : 1400);
   } else {
     g.mistakes++; playWrong(); showOwlMsg('wrong');
     wrong.forEach(it=>it._wrong=true); renderSortBoard();
+    if(rule) emTip($('sort-prompt'), 'ดูของตัวอย่างในตะกร้าก่อนนะ — ของที่อยู่ตะกร้าเดียวกัน<b>มีอะไรเหมือนกัน</b>? แล้วถามว่าของใหม่เหมือนตะกร้าไหน');
     $('sort-hint').textContent = 'มีบางชิ้นผิดตะกร้านะ ลองใหม่อีกครั้ง!';
     setTimeout(()=>{ wrong.forEach(it=>{ it.bin=null; it._wrong=false; }); g.sel=null; g.locked=false; renderSortBoard(); }, 1500);
   }
+}
+/* ---- 🧠 ระลอก 4: จัดหมวดหมู่ — "ทายเกณฑ์" (rule) ----
+   ตะกร้า **ไม่มีป้าย** แต่มีของตัวอย่างวางไว้แล้วตะกร้าละ 2 ชิ้น ⇒ เด็กต้องดูว่าของในตะกร้าเดียวกัน
+   "เหมือนกันตรงไหน" (อุปนัย · วิธีคิด R3 หาเกณฑ์) แล้วจัดของใหม่ 3 ชิ้นตามเกณฑ์ที่ทายได้
+   จัดถูกหมด = เฉลยป้ายตะกร้า (เกณฑ์จริง) ให้เห็น · ผิด = ของชิ้นที่ผิดเด้งกลับถาด (กติกาเดิมของเกม) + บอกวิธีคิด
+   🔒 ของใหม่แต่ละชิ้นมีตะกร้าที่ถูกได้ตะกร้าเดียว (ตามข้อมูล `k` ในคลัง) ⇒ คำตอบไม่กำกวม
+   ⚠ ใช้กลไก แตะของ → แตะตะกร้า และการตรวจของเกมเดิมทั้งหมด (`maybeCheckSort`) */
+function sortRuleMake(g){
+  const pool = g.pool, bins = pool.bins;
+  const byBin = {}; bins.forEach(b=>byBin[b.k] = shuffleArray(pool.items.filter(it=>it.k===b.k)));
+  const ex = [], fresh = [];
+  bins.forEach(b=>{ ex.push(...byBin[b.k].splice(0,2)); });
+  /* ของใหม่ 3 ชิ้น — กระจายไปคนละตะกร้าก่อน แล้วค่อยเติม */
+  bins.forEach(b=>{ if(fresh.length<3 && byBin[b.k].length) fresh.push(byBin[b.k].shift()); });
+  const rest = shuffleArray(bins.flatMap(b=>byBin[b.k]));
+  while(fresh.length<3 && rest.length) fresh.push(rest.shift());
+  return {ex, fresh};
+}
+function renderSortRule(){
+  const g = sortGame, R = sortRuleMake(g);
+  g.bins = g.pool.bins;
+  g.alt = {mode:'rule', revealed:false};
+  g.items = R.ex.map(it=>Object.assign({ bin:it.k, _wrong:false, _ex:true }, it))
+    .concat(shuffleArray(R.fresh).map(it=>Object.assign({ bin:null, _wrong:false }, it)));
+  g.sel = null; g.locked = false;
+  $('sort-level-counter').textContent = g.level+'/'+g.totalLevels;
+  $('sort-progress-fill').style.width = ((g.level-1)/g.totalLevels*100)+'%';
+  $('sort-prompt').innerHTML = 'ตะกร้า<b>ไม่มีป้าย</b>! ดูของในแต่ละตะกร้าว่าเหมือนกันตรงไหน แล้วจัดของใหม่ให้ถูกตะกร้า';
+  $('sort-hint').textContent = 'ทายเกณฑ์จากของตัวอย่าง แล้วแตะของใหม่ → แตะตะกร้า';
+  renderSortBoard();
 }
 $('sort-back').addEventListener('click', ()=>{ playClick(); p2GoHome(); });
 
@@ -1047,7 +1451,7 @@ function chartValuePool(hard){
 }
 function startChartGame(catId){
   const cat = beginSkillGame(catId, 'chart', chartView, 'chart-cat-label');
-  chartGame = { catId, level:1, mistakes:0, totalLevels:cat.levels, hard:(cat.hard||null), locked:false };
+  chartGame = emInit({ catId, level:1, mistakes:0, totalLevels:cat.levels, hard:(cat.hard||null), locked:false }, cat);
   renderChartLevel();
   endSkillGameStart();
 }
@@ -1076,6 +1480,14 @@ function renderChartLevel(){
       '<div class="chart-bar-label">'+d.e+'</div>'+
       '<div class="chart-bar-name">'+d.n+'</div>'+
     '</div>').join('');
+  emClearExplain(chartView);
+  $('chart-choices').classList.remove('em-stmt');
+  chartView.querySelector('.chart-board').classList.remove('em-alt-on');
+  g.alt = null;
+  if(emAltMode(g, g.level) === 'truth'){
+    const A = chartMakeTruth(g);
+    if(A){ renderChartTruth(A); return; }
+  }
   buildChartQuestion();
 }
 function buildChartQuestion(){
@@ -1145,6 +1557,145 @@ function chartAnswer(btn, choice){
     btn.classList.add('wrong');
     $('chart-hint').textContent = 'ยังไม่ใช่นะ ลองดูความสูงของแท่งอีกครั้ง';
     setTimeout(()=>btn.classList.remove('wrong'), 500);
+  }
+}
+/* ---- 🧠 ระลอก 4: "ข้อความไหนจริง/ไม่จริง" ของเกมแผนภูมิ ----
+   จากกราฟที่วาดอยู่ เลือกข้อความที่ "จริง" (หรือ "ไม่จริง" ป.3 ขึ้นไป) — ระดับ "ประเมิน" ที่เกมนี้ยังไม่มี
+   ทุกข้อความเก็บเป็นโครงสร้าง {k, a, b, v} แล้วคิดความจริงจากข้อมูลบนกราฟ (`chartStmtTrue`)
+   ⇒ เทสคิดซ้ำได้เองว่าถูกข้อเดียวจริง
+   ตัวลวงเป็น "เกือบจริง" ทั้งหมด (สลับมาก/น้อย · ผลต่าง/ผลรวมคลาดไป 1-3 · ชื่อแท่งที่สูงอันดับ 2) */
+function chartStmtTrue(s, d){
+  const by = n => d.find(x=>x.n===n);
+  const vals = d.map(x=>x.v), mx = Math.max(...vals), mn = Math.min(...vals);
+  const sum = vals.reduce((a,b)=>a+b,0);
+  if(s.k==='max') return by(s.a).v === mx;
+  if(s.k==='min') return by(s.a).v === mn;
+  if(s.k==='more') return by(s.a).v > by(s.b).v;
+  if(s.k==='diff') return by(s.a).v - by(s.b).v === s.v;
+  if(s.k==='sum') return by(s.a).v + by(s.b).v === s.v;
+  if(s.k==='total') return sum === s.v;
+  if(s.k==='times') return by(s.a).v === s.v * by(s.b).v;
+  if(s.k==='avg') return sum === s.v * d.length;
+  return false;
+}
+function chartStmtText(s, d, unit){
+  const nm = n => { const x = d.find(y=>y.n===n); return x.e+' '+x.n; };
+  if(s.k==='max') return nm(s.a)+' มีมากที่สุด';
+  if(s.k==='min') return nm(s.a)+' มีน้อยที่สุด';
+  if(s.k==='more') return nm(s.a)+' มากกว่า '+nm(s.b);
+  if(s.k==='diff') return nm(s.a)+' มากกว่า '+nm(s.b)+' อยู่ '+s.v+' '+unit;
+  if(s.k==='sum') return nm(s.a)+' กับ '+nm(s.b)+' รวมกัน '+s.v+' '+unit;
+  if(s.k==='total') return 'ทั้งหมดรวมกัน '+s.v+' '+unit;
+  if(s.k==='times') return nm(s.a)+' เป็น '+s.v+' เท่าของ '+nm(s.b);
+  if(s.k==='avg') return 'เฉลี่ยแล้วอย่างละ '+s.v+' '+unit;
+  return '';
+}
+/* สร้างข้อความ 1 ข้อของชนิด k ให้ "จริง" หรือ "ไม่จริง" ตามที่ขอ (คืน null ถ้าทำไม่ได้กับข้อมูลชุดนี้) */
+function chartStmtMake(k, want, d){
+  const S = d.slice().sort((a,b)=>b.v-a.v), pick2 = ()=>shuffleArray(d.slice()).slice(0,2);
+  const near = v => { let x; do { x = v + p2pick([-3,-2,-1,1,2,3]); } while(x<=0); return x; };
+  const sum = d.reduce((a,x)=>a+x.v,0);
+  let s = null;
+  if(k==='max') s = {k, a: want ? S[0].n : p2pick(S.slice(1)).n};
+  else if(k==='min') s = {k, a: want ? S[S.length-1].n : p2pick(S.slice(0,-1)).n};
+  else if(k==='more'){ const [x,y] = pick2(); const hi = x.v>y.v ? x : y, lo = hi===x ? y : x; s = want ? {k, a:hi.n, b:lo.n} : {k, a:lo.n, b:hi.n}; }
+  else if(k==='diff'){ const [x,y] = pick2(); const hi = x.v>y.v ? x : y, lo = hi===x ? y : x, v = hi.v-lo.v; s = {k, a:hi.n, b:lo.n, v: want ? v : near(v)}; }
+  else if(k==='sum'){ const [x,y] = pick2(); const v = x.v+y.v; s = {k, a:x.n, b:y.n, v: want ? v : near(v)}; }
+  else if(k==='total') s = {k, v: want ? sum : near(sum)};
+  else if(k==='avg'){ if(sum % d.length) return null; const v = sum/d.length; s = {k, v: want ? v : near(v)}; }
+  else if(k==='times'){
+    const pairs = [];
+    d.forEach(x=>d.forEach(y=>{ if(x!==y && x.v % y.v === 0 && x.v/y.v >= 2) pairs.push([x,y]); }));
+    if(!pairs.length) return null;
+    const [x,y] = p2pick(pairs), v = x.v/y.v;
+    s = {k, a:x.n, b:y.n, v: want ? v : v+p2pick([-1,1]) };
+    if(s.v < 2) s.v = v+1;
+  }
+  if(!s) return null;
+  return chartStmtTrue(s, d) === want ? s : null;
+}
+function chartTruthKinds(grade){
+  const gn = emGradeNum(grade);
+  if(gn <= 2) return ['max','min','more','diff'];
+  if(gn <= 4) return ['max','min','more','diff','sum','total'];
+  return ['more','diff','sum','total','times','avg'];
+}
+function chartMakeTruth(g){
+  const d = g.data, kinds = chartTruthKinds(g.grade);
+  const gn = emGradeNum(g.grade);
+  const wantFalse = gn >= 3 && Math.random() < 0.4;      /* "ข้อไหนไม่จริง" เริ่ม ป.3 (อ่านคำปฏิเสธได้แล้ว) */
+  for(let t=0; t<80; t++){
+    const stmts = [], seen = new Set();
+    const addOne = (want)=>{
+      for(let i=0;i<20;i++){
+        const s = chartStmtMake(p2pick(kinds), want, d);
+        if(!s) continue;
+        const txt = chartStmtText(s, d, g.unit);
+        if(seen.has(txt)) continue;
+        seen.add(txt); s.t = txt; stmts.push(s); return true;
+      }
+      return false;
+    };
+    if(!addOne(!wantFalse)) continue;
+    let ok = true;
+    for(let i=0;i<3 && ok;i++) ok = addOne(wantFalse);
+    if(!ok) continue;
+    /* ชนิดข้อความในชุดเดียวกันต้องหลากหลาย (อย่างน้อย 3 แบบ) */
+    if(new Set(stmts.map(s=>s.k)).size < Math.min(3, kinds.length)) continue;
+    const order = shuffleArray(stmts);
+    const ansIdx = order.findIndex(s=>chartStmtTrue(s, d) === !wantFalse);
+    return {mode:'truth', neg:wantFalse, stmts:order, ansIdx};
+  }
+  return null;
+}
+/* เหตุผลของข้อความ 1 ข้อ (ใช้ในคำอธิบายหลังตอบผิด) */
+function chartStmtWhy(s, d, unit){
+  const by = n => d.find(x=>x.n===n);
+  const vals = d.map(x=>x.v), sum = vals.reduce((a,b)=>a+b,0);
+  if(s.k==='max'){ const top = d.slice().sort((a,b)=>b.v-a.v)[0]; return 'แท่งที่สูงที่สุดคือ '+top.e+' '+top.n+' ('+top.v+' '+unit+')'; }
+  if(s.k==='min'){ const lo = d.slice().sort((a,b)=>a.v-b.v)[0]; return 'แท่งที่เตี้ยที่สุดคือ '+lo.e+' '+lo.n+' ('+lo.v+' '+unit+')'; }
+  const a = s.a ? by(s.a) : null, b = s.b ? by(s.b) : null;
+  if(s.k==='more') return a.e+' มี '+a.v+' · '+b.e+' มี '+b.v+' '+unit;
+  if(s.k==='diff') return a.v+' − '+b.v+' = '+(a.v-b.v)+' '+unit;
+  if(s.k==='sum') return a.v+' + '+b.v+' = '+(a.v+b.v)+' '+unit;
+  if(s.k==='total') return vals.join(' + ')+' = '+sum+' '+unit;
+  if(s.k==='times') return a.v+' ÷ '+b.v+' = '+(a.v/b.v)+' เท่า';
+  if(s.k==='avg') return 'รวม '+sum+' ÷ '+d.length+' = '+(sum/d.length)+' '+unit;
+  return '';
+}
+function renderChartTruth(A){
+  const g = chartGame;
+  g.alt = A;
+  $('chart-q').innerHTML = 'ข้อความไหน<b>'+(A.neg ? 'ไม่จริง' : 'จริง')+'</b>? ดูจากกราฟนะ';
+  $('chart-hint').textContent = 'อ่านทีละข้อแล้วเทียบกับความสูงของแท่ง';
+  const box = $('chart-choices');
+  box.classList.add('em-stmt');
+  chartView.querySelector('.chart-board').classList.add('em-alt-on');
+  emChoices(box, A.stmts.map(st=>({t:st.t})), 'chart-choice', i=>chartTruthPick(i));
+}
+function chartTruthNext(g){
+  if(chartGame !== g) return;
+  if(g.level>=g.totalLevels) finishP2Game(g.catId,g.mistakes,g.totalLevels,'อ่านแผนภูมิ');
+  else { g.level++; renderChartLevel(); }
+}
+function chartTruthPick(i){
+  const g = chartGame; if(!g || !g.alt || g.locked) return;
+  playClick();
+  g.locked = true;
+  const A = g.alt, box = $('chart-choices');
+  emMark(box, A.ansIdx, i);
+  $('chart-progress-fill').style.width = (g.level/g.totalLevels*100)+'%';
+  if(i === A.ansIdx){
+    playCorrect(); mascotHappy(); showOwlMsg('correct');
+    $('chart-hint').textContent = 'อ่านกราฟเก่งมาก! 🎉';
+    setTimeout(()=>chartTruthNext(g), 1300);
+  } else {
+    g.mistakes++; playWrong(); showOwlMsg('wrong');
+    $('chart-hint').textContent = 'ยังไม่ใช่นะ ดูวิธีคิดแล้วไปข้อต่อไป';
+    const s = A.stmts[A.ansIdx];
+    const how = 'ข้อที่'+(A.neg ? 'ไม่จริง' : 'จริง')+'คือ "<b>'+s.t+'</b>" เพราะ '+chartStmtWhy(s, g.data, g.unit)
+      + (A.neg ? '' : ' — ข้ออื่นเกือบถูกแต่ตัวเลขหรือการเทียบคลาดไป');
+    emExplain(box, how, ()=>chartTruthNext(g));
   }
 }
 $('chart-back').addEventListener('click', ()=>{ playClick(); p2GoHome(); });
@@ -1516,9 +2067,24 @@ function newClockLevel(){
      ที่ตั้งไว้ก่อนหน้ายังยิงตามมา ⇒ ต้องกันไว้ ไม่งั้นอ่าน property ของ null แล้วพัง */
   const g = clockGame;
   const stage = g.level;
+  clockAltReset();
+  const am = emAltMode(g, stage);
+  if((am==='pick' || am==='wrong') && renderClockPick(am)) return;
+  const back = am==='back';
+  if(back) g.alt = {mode:'back'};
   let target = null, start = {h:12,m:0}, offsetH = 0, offsetM = 0;
   for(let tries=0; tries<80; tries++){
-    if(g.mode===1){
+    if(back){
+      /* 🧠 ย้อนเวลา — ชั้นเตรียม/ป.1 ย้อนไม่ข้ามชั่วโมง · ป.3 ข้ามได้ (ยืม 1 ชั่วโมง = 60 นาที) */
+      const cross = emGradeNum(g.grade) >= 3;
+      const withMin = g.mode===4 || cross;
+      offsetH = randClockInt(1,3);
+      offsetM = withMin ? randClockInt(1,11)*5 : 0;
+      start = { h:randClockInt(1,12), m: cross ? randClockInt(0,11)*5 : (withMin ? randClockInt(offsetM/5, 11)*5 : (stage<=6 ? 0 : randClockInt(1,11)*5)) };
+      let tm = start.m - offsetM, th = start.h - offsetH;
+      if(tm < 0){ tm += 60; th -= 1; }
+      target = { h:((th-1)%12+12)%12+1, m:tm };
+    } else if(g.mode===1){
       target = { h:randClockInt(1,12), m: stage<=5 ? 0 : 30 };
     } else if(g.mode===2){
       target = { h:randClockInt(1,12), m: stage<=5 ? randClockInt(1,11)*5 : randClockInt(1,59) };
@@ -1529,7 +2095,7 @@ function newClockLevel(){
       const sumM = start.m + offsetM;
       target = { h:((start.h-1+offsetH+(sumM>=60?1:0))%12)+1, m:sumM%60 };
     }
-    const key = target.h+':'+target.m+(g.mode>=3?('@'+start.h+':'+start.m):'');
+    const key = (back?'b':'')+target.h+':'+target.m+((g.mode>=3||back)?('@'+start.h+':'+start.m):'');
     if(!g.used.has(key) && !(target.h===start.h && target.m===start.m)){ g.used.add(key); break; }
   }
   g.target = target; g.startTime = start; g.offsetH = offsetH; g.offsetM = offsetM;
@@ -1541,7 +2107,13 @@ function newClockLevel(){
   $('clock-msg').hidden = true;
   const svg = $('clock-svg');
   svg.classList.remove('happy','sad');
-  if(g.mode>=3){
+  if(back){
+    const offText = offsetH+' ชั่วโมง'+(offsetM ? ' '+offsetM+' นาที' : '');
+    $('clock-start-chip').hidden = false;
+    $('clock-start-chip').textContent = '🕐 ตอนนี้เวลา '+clockTimeText(start.h,start.m);
+    $('clock-task-text').innerHTML = 'ย้อนเวลา! เมื่อ <b>'+offText+'ที่แล้ว</b> เป็นกี่โมง? หมุนเข็มเลย!';
+    g.speakText = 'ตอนนี้เวลา '+clockTimeText(start.h,start.m)+' เมื่อ '+offText+'ที่แล้ว เป็นกี่โมง';
+  } else if(g.mode>=3){
     const offText = offsetH+' ชั่วโมง'+(g.mode===4 ? ' '+offsetM+' นาที' : '');
     $('clock-start-chip').hidden = false;
     $('clock-start-chip').textContent = '🕐 ตอนนี้เวลา '+clockTimeText(start.h,start.m);
@@ -1559,12 +2131,14 @@ function newClockLevel(){
 function checkClockAnswer(){
   const g = clockGame;
   if(!g || g.locked) return;
+  if(g.alt && g.alt.mode!=='back') return;     /* ด่าน "เรือนไหน" ไม่มีเข็มให้หมุน (ซ่อนอยู่) */
   const svg = $('clock-svg'), msg = $('clock-msg');
   if(g.h===g.target.h && g.m===g.target.m){
     g.locked = true;
     svg.classList.remove('sad'); svg.classList.add('happy');
     msg.hidden = false; msg.className = 'clock-msg ok';
     msg.textContent = '🎉 เก่งมาก! '+clockTimeText(g.target.h,g.target.m)+'พอดีเลย!';
+    emClearExplain(clockView.querySelector('.clock-board'));
     playCorrect(); mascotHappy();
     burstFromElement($('clock-frame'), 30);
     showOwlMsg('correct');
@@ -1581,14 +2155,149 @@ function checkClockAnswer(){
     setTimeout(()=>$('clock-frame').classList.remove('shake'), 500);
     playWrong(); mascotOops();
     showOwlMsg('wrong');
+    if(g.alt && g.alt.mode==='back'){
+      /* บอกวิธีคิด ไม่บอกคำตอบ — ด่านนี้ลองใหม่ได้เหมือนด่านเดิมของเกม */
+      emTip($('clock-task-text'), 'ย้อนเวลา = หมุนเข็ม<b>ถอยหลัง</b>: ถอยเข็มสั้นทีละชั่วโมงก่อน'
+        + (g.offsetM ? ' แล้วถอยเข็มยาวอีก '+g.offsetM+' นาที (นาทีไม่พอให้ยืม 1 ชั่วโมง = 60 นาที)' : ''));
+    }
     setTimeout(()=>{ svg.classList.remove('sad'); }, 1400);
   }
 }
 
+/* ---- 🧠 ระลอก 4: นาฬิกา — "เรือนไหนถูก/ผิด" + "ย้อนเวลา" ----
+   pick  = นาฬิกาเรือนไหนบอกเวลา X? (3 เรือน ชั้นเตรียม · 4 เรือน ป.1+) — ตัวลวงคือความเข้าใจผิดจริง:
+           เข็มสั้นไม่ขยับตามนาที (ชี้ตรงเลขเป๊ะตอนครึ่ง) · สลับเข็มสั้น-ยาว · ปัดชั่วโมงขึ้น · อ่านเข็มยาวเป็นเลขบนหน้าปัด
+   wrong = นาฬิกา 4 เรือนมีป้ายเวลา มีเรือนเดียวที่เข็ม "ไม่ตรง" กับป้าย → แตะเรือนที่ผิด (หาจุดผิด R7)
+   back  = ย้อนเวลา: ตอนนี้ X · เมื่อ N ชั่วโมง (M นาที) ที่แล้วเป็นกี่โมง? หมุนเข็มเลย (ใช้ลากเข็มชุดเดิม)
+           ชั้นเตรียม/ป.1 = ย้อนไม่ข้ามชั่วโมง (นาทีตั้งต้น ≥ นาทีที่ย้อน) · ป.3 = ข้ามชั่วโมงได้ (ระยะเวลา ป.3)
+   🔒 ทุกเรือนเทียบกันที่ "มุมเข็มจริง" (เข็มสั้น = ชั่วโมง×30 + นาที×0.5 · เข็มยาว = นาที×6) ⇒ ถูกเรือนเดียวเสมอ */
+function clockAngles(h, m){ return {hr:((h%12)*30 + m*0.5) % 360, mn:(m*6) % 360}; }
+function clockMiniSvg(hr, mn){
+  let s = '<svg viewBox="0 0 120 120" class="em-clock-svg" aria-hidden="true">';
+  s += '<circle cx="60" cy="60" r="56" fill="#fff" stroke="var(--cat-color,#4A9EDF)" stroke-width="5"/>';
+  for(let n=1;n<=12;n++){
+    const a = n*30*Math.PI/180;
+    s += '<text x="'+(60+42*Math.sin(a)).toFixed(1)+'" y="'+(60-42*Math.cos(a)+5).toFixed(1)+'" font-size="14" font-weight="700" text-anchor="middle" fill="'+CLOCK_NUM_COLORS[n-1]+'">'+n+'</text>';
+  }
+  const hand = (deg, len, w, col) => {
+    const a = deg*Math.PI/180;
+    return '<line x1="60" y1="60" x2="'+(60+len*Math.sin(a)).toFixed(1)+'" y2="'+(60-len*Math.cos(a)).toFixed(1)+'" stroke="'+col+'" stroke-width="'+w+'" stroke-linecap="round"/>';
+  };
+  s += hand(mn, 40, 5, '#4A9EDF') + hand(hr, 27, 7.5, '#E4574F');
+  s += '<circle cx="60" cy="60" r="5" fill="#3a3f47"/></svg>';
+  return s;
+}
+/* ความเข้าใจผิดเวลาอ่านนาฬิกา → มุมเข็มที่เด็กมักวาด/เลือกผิด */
+function clockMisreads(T){
+  const h = T.h, m = T.m, A = clockAngles(h, m), out = [];
+  const hrAt = n => (((n%12)+12)%12)*30;
+  if(m!==0) out.push({hr:hrAt(h), mn:A.mn, why:'stuck'});            /* เข็มสั้นไม่ขยับตามนาที */
+  if(m!==0) out.push({hr:hrAt(h+1), mn:A.mn, why:'next'});           /* ปัดชั่วโมงขึ้นก่อนถึง */
+  out.push({hr:A.mn, mn:A.hr, why:'swap'});                          /* สลับเข็มสั้น-ยาว */
+  if(m!==0 && m<=12 && m!==m/5) out.push({hr:A.hr, mn:hrAt(m), why:'num'});   /* อ่านเลขบนหน้าปัดเป็นนาทีตรงๆ */
+  out.push({hr:(A.hr+330)%360, mn:A.mn, why:'hour'});
+  out.push({hr:(A.hr+30)%360, mn:A.mn, why:'hour'});
+  out.push({hr:A.hr, mn:(A.mn+180)%360, why:'min'});
+  return out;
+}
+function clockAngKey(a){ return Math.round(a.hr*2)+':'+Math.round(a.mn*2); }
+function clockReadHow(T){
+  const h = T.h, m = T.m, nx = h%12+1;
+  return 'ตอน <b>'+clockTimeText(h,m)+'</b> เข็มยาวชี้เลข <b>'+(m===0 ? 12 : m/5)+'</b> และเข็มสั้น'
+    + (m===0 ? 'ชี้เลข '+h+' พอดี' : (m===30 ? 'อยู่กลางระหว่างเลข '+h+' กับ '+nx : 'เลยเลข '+h+' ไปนิดหน่อย (ยังไม่ถึง '+nx+')'));
+}
+function clockPickMake(g, mode){
+  const gn = emGradeNum(g.grade), nOpt = (mode==='pick' && gn===0) ? 3 : 4;
+  const randT = ()=>({h:randClockInt(1,12), m: g.mode===1 ? p2pick([0,30,30]) : randClockInt(1,11)*5});
+  for(let t=0; t<80; t++){
+    if(mode==='pick'){
+      const T = randT(), A0 = clockAngles(T.h, T.m), k0 = clockAngKey(A0);
+      const seen = new Set([k0]), wrong = [];
+      shuffleArray(clockMisreads(T)).sort((a,b)=>(a.why==='hour'||a.why==='min') - (b.why==='hour'||b.why==='min')).forEach(o=>{
+        const k = clockAngKey(o); if(seen.has(k) || wrong.length >= nOpt-1) return; seen.add(k); wrong.push(o);
+      });
+      if(wrong.length < nOpt-1) continue;
+      const opts = shuffleArray([Object.assign({ok:true}, A0)].concat(wrong.map(o=>Object.assign({ok:false}, o))));
+      return {mode, target:T, opts, ansIdx:opts.findIndex(o=>o.ok)};
+    }
+    /* wrong: 4 เรือนมีป้ายเวลา (เวลาไม่ซ้ำกัน) — มีเรือนเดียวที่เข็มไม่ตรงป้าย */
+    const times = [], tk = new Set();
+    let guard = 0;
+    while(times.length < 4 && guard++ < 40){ const T = randT(), k = T.h+':'+T.m; if(!tk.has(k)){ tk.add(k); times.push(T); } }
+    if(times.length < 4) continue;
+    const w = p2rand(0,3), Tw = times[w];
+    const mis = clockMisreads(Tw).filter(o=>o.why!=='hour' && o.why!=='min' && clockAngKey(o)!==clockAngKey(clockAngles(Tw.h,Tw.m)));
+    if(!mis.length) continue;
+    const bad = p2pick(mis);
+    const opts = times.map((T,i)=>{
+      const a = i===w ? bad : clockAngles(T.h, T.m);
+      return {hr:a.hr, mn:a.mn, h:T.h, m:T.m, label:clockTimeText(T.h,T.m), ok:i!==w, why:i===w ? bad.why : ''};
+    });
+    return {mode, opts, ansIdx:w};
+  }
+  return null;
+}
+const CLOCK_HINT_DEFAULT = ($('clock-hint') || {}).textContent || '';
+function clockAltReset(){
+  const g = clockGame, board = clockView.querySelector('.clock-board');
+  if($('clock-hint')) $('clock-hint').textContent = CLOCK_HINT_DEFAULT;
+  board.classList.remove('em-alt-on');
+  const box = $('clock-em-choices'); box.hidden = true; box.innerHTML = '';
+  emClearExplain(board);
+  if(g) g.alt = null;
+}
+function renderClockPick(mode){
+  const g = clockGame, A = clockPickMake(g, mode);
+  if(!A) return false;
+  g.alt = A; g.locked = false; g.drag = null;
+  clockView.querySelector('.clock-board').classList.add('em-alt-on');
+  $('clock-level-counter').textContent = g.level+'/'+g.totalLevels;
+  $('clock-progress-fill').style.width = ((g.level-1)/g.totalLevels*100)+'%';
+  $('clock-msg').hidden = true;
+  $('clock-nudge').hidden = true;
+  $('clock-start-chip').hidden = true;
+  $('clock-hint').textContent = 'ดูเข็มสั้น (สีแดง) กับเข็มยาว (สีฟ้า) ให้ดี แล้วแตะนาฬิกาที่ใช่นะ';
+  if(mode==='pick'){
+    $('clock-task-text').innerHTML = 'นาฬิกาเรือนไหนบอกเวลา <b>'+clockTimeText(A.target.h, A.target.m)+'</b>?';
+    g.speakText = 'นาฬิกาเรือนไหนบอกเวลา '+clockTimeText(A.target.h, A.target.m);
+  } else {
+    $('clock-task-text').innerHTML = 'นาฬิกาเรือนไหน<b>เข็มไม่ตรงกับป้าย</b>?';
+    g.speakText = 'นาฬิกาเรือนไหน เข็มไม่ตรงกับป้ายเวลา';
+  }
+  const box = $('clock-em-choices'); box.hidden = false;
+  emChoices(box, A.opts.map(o=>({html: clockMiniSvg(o.hr, o.mn) + (mode==='wrong' ? '<span class="em-clock-lbl">'+o.label+'</span>' : '')})),
+    'em-clock-opt', i=>clockPickAnswer(i));
+  setTimeout(()=>{ if(clockGame===g) speakClockText(g.speakText); }, 350);
+  return true;
+}
+function clockPickAnswer(i){
+  const g = clockGame; if(!g || !g.alt || g.locked) return;
+  playClick();
+  g.locked = true;
+  const A = g.alt, box = $('clock-em-choices');
+  emMark(box, A.ansIdx, i);
+  $('clock-progress-fill').style.width = (g.level/g.totalLevels*100)+'%';
+  const next = ()=>{ if(clockGame!==g) return; if(g.level >= g.totalLevels) finishClockGame(); else { g.level++; newClockLevel(); } };
+  if(i === A.ansIdx){
+    playCorrect(); mascotHappy(); showOwlMsg('correct');
+    setTimeout(next, 1400);
+  } else {
+    g.mistakes++; playWrong(); mascotOops(); showOwlMsg('wrong');
+    let how;
+    if(A.mode==='pick') how = clockReadHow(A.target);
+    else {
+      const o = A.opts[A.ansIdx], T = {h:o.h, m:o.m};
+      const why = {stuck:'เข็มสั้นชี้ตรงเลข '+o.h+' พอดี ทั้งที่ต้องเลยไปตามนาที', next:'เข็มสั้นชี้เลข '+(o.h%12+1)+' ทั้งที่ยังไม่ถึง',
+                   swap:'เข็มสั้นกับเข็มยาวสลับกัน', num:'เข็มยาวชี้เลข '+o.m+' ทั้งที่ '+o.m+' นาทีต้องชี้เลข '+(o.m/5)}[o.why] || 'เข็มชี้ไม่ตรงกับเวลา';
+      how = 'เรือนที่ผิดมีป้าย "<b>'+o.label+'</b>" แต่'+why+' — '+clockReadHow(T);
+    }
+    emExplain(box, how, next);
+  }
+}
 function startClockGame(catId){
   lastGameType = 'clock'; lastCatId = catId;
   const cat = catById(catId);
-  clockGame = { catId, mode:cat.clockMode, level:1, totalLevels:cat.levels, mistakes:0, h:12, m:0, target:null, startTime:null, offsetH:0, snap:5, used:new Set(), locked:false, drag:null, angles:{hour:0, minute:0} };
+  clockGame = emInit({ catId, mode:cat.clockMode, level:1, totalLevels:cat.levels, mistakes:0, h:12, m:0, target:null, startTime:null, offsetH:0, snap:5, used:new Set(), locked:false, drag:null, angles:{hour:0, minute:0} }, cat);
   showOnlyView(clockView);
   document.documentElement.style.setProperty('--cat-color', cat.color);
   clockView.querySelectorAll('.progress-fill').forEach(el=>el.style.setProperty('--cat-color', cat.color));
@@ -1686,7 +2395,7 @@ function circuitMaskTo(from, to){ /* บิตของทิศจาก from �
 }
 function startCircuitGame(catId){
   const cat = beginSkillGame(catId, 'circuit', circuitView, 'circuit-cat-label');
-  circuitGame = { catId, level:1, mistakes:0, totalLevels:cat.levels, used:new Set(), locked:false, maxSize:(cat.circuitMax||0) };
+  circuitGame = emInit({ catId, level:1, mistakes:0, totalLevels:cat.levels, used:new Set(), locked:false, maxSize:(cat.circuitMax||0) }, cat);
   renderCircuitLevel();
   endSkillGameStart();
 }
@@ -1708,6 +2417,9 @@ function renderCircuitLevel(){
      ที่ตั้งไว้ก่อนหน้ายังยิงตามมา ⇒ ต้องกันไว้ ไม่งั้นอ่าน property ของ null แล้วพัง
      (บั๊กจริงที่จับได้ตอนรีวิว 2026-08-17: ตอบข้อแล้วปิดการ์ดทันที เกมทายเงา throw) */
   const g = circuitGame;
+  circuitAltReset();
+  const am = emAltMode(g, g.level);
+  if(am && renderCircuitAlt(am)) return;
   const lv = pickCircuitLevel(g.used);
   const size = lv.size, path = lv.path;
   const cells = {};
@@ -1790,7 +2502,7 @@ function renderCircuitGrid(){
 }
 function checkCircuit(){
   const g = circuitGame;
-  if(g.locked) return;
+  if(!g || g.locked || g.alt) return;      /* ด่านแบบใหม่ไม่มีปุ่มเปิดไฟ (ซ่อนอยู่) — กันถูกเรียกค้าง */
   const live = circuitLiveSet();
   const bulb = Object.values(g.cells).find(c=>c.node==='bulb');
   const ok = bulb && live.has(bulb.r+','+bulb.c);
@@ -1805,6 +2517,223 @@ function checkCircuit(){
     g.mistakes++; playWrong(); showOwlMsg('wrong');
     $('circuit-hint').textContent = 'สายไฟยังขาดอยู่ ลองหมุนชิ้นที่ยังไม่ต่อกันดูนะ';
     renderCircuitGrid();
+  }
+}
+/* ---- 🧠 ระลอก 4: "ทำนาย" ของเกมต่อวงจรไฟฟ้า ----
+   lit    = วงจรไหนไฟติด? — วงจรหน้าตาเดียวกัน 3-4 แบบ มีแบบเดียวที่สายต่อครบถึงหลอด (ทุกชั้นที่มีเกมนี้)
+            ⚠ ใช้กติกาเดียวกับเกมหลัก (ไฟวิ่งจากถ่านถึงหลอดผ่านชิ้นที่ "เปิดหากัน" ทั้งสองฝั่ง)
+   remove = ถอดหลอดนี้ หลอดที่เหลือเป็นอย่างไร? — วงจรอนุกรม/ขนาน 3 หลอด (ตัวชี้วัด ว ป.6 เท่านั้น)
+            ตัวเลือก 4 ข้อ = ทุกกรณีของหลอดที่เหลือ 2 ดวง (ดับหมด · ติดดวง x · ติดดวง y · ติดทั้งคู่) ⇒ ถูกข้อเดียวเสมอ */
+/* BFS แบบไม่ผูกกับ state ของเกม (ใช้กับวงจรตัวเลือกหลายวง) */
+function circuitLiveOf(cells){
+  const live = new Set();
+  const start = Object.values(cells).find(c=>c.node==='battery');
+  if(!start) return live;
+  const key = c => c.r+','+c.c;
+  const q = [start]; live.add(key(start));
+  while(q.length){
+    const cur = q.shift();
+    const curMask = circuitRot(cur.sol, cur.rot);
+    CIRCUIT_DIRS.forEach(([dr,dc,bit])=>{
+      if(!(curMask & bit)) return;
+      const nb = cells[(cur.r+dr)+','+(cur.c+dc)];
+      if(!nb || live.has(key(nb))) return;
+      const back = circuitMaskTo([nb.r,nb.c], [cur.r,cur.c]);
+      if(!(circuitRot(nb.sol, nb.rot) & back)) return;
+      live.add(key(nb)); q.push(nb);
+    });
+  }
+  return live;
+}
+function circuitCellsOf(lv){
+  const cells = {}, path = lv.path;
+  path.forEach((p, i)=>{
+    let mask = 0;
+    if(i>0) mask |= circuitMaskTo(p, path[i-1]);
+    if(i<path.length-1) mask |= circuitMaskTo(p, path[i+1]);
+    const node = i===0 ? 'battery' : (i===path.length-1 ? 'bulb' : null);
+    cells[p[0]+','+p[1]] = { r:p[0], c:p[1], sol:mask, node, rot:0, fixed:!!node, onPath:true };
+  });
+  (lv.decoys||[]).forEach(d=>{
+    const key = d[0]+','+d[1];
+    if(!cells[key]) cells[key] = { r:d[0], c:d[1], sol:(d[2]||10), node:null, rot:0, fixed:false, onPath:false };
+  });
+  return cells;
+}
+function circuitBulbLit(cells){
+  const b = Object.values(cells).find(c=>c.node==='bulb');
+  return !!b && circuitLiveOf(cells).has(b.r+','+b.c);
+}
+function circuitCloneCells(cells){ const o = {}; Object.keys(cells).forEach(k=>{ o[k] = Object.assign({}, cells[k]); }); return o; }
+function circuitMakeLit(g){
+  const cap = g.maxSize || 99;
+  const nOpt = emGradeNum(g.grade) >= 4 ? 4 : 3;
+  for(let t=0; t<80; t++){
+    const lv = p2pick(CIRCUIT_LEVELS.filter(l=>l.size <= cap && l.size <= 5));
+    const base = circuitCellsOf(lv);
+    Object.values(base).forEach(c=>{ if(!c.onPath && !c.fixed) c.rot = p2rand(0,3); });
+    if(!circuitBulbLit(base)) continue;
+    const path = Object.values(base).filter(c=>c.onPath && !c.fixed);
+    if(path.length < 2) continue;
+    const opts = [{cells:base, ok:true}], sig = new Set([circuitSig(base)]);
+    let guard = 0;
+    while(opts.length < nOpt && guard++ < 60){
+      const cl = circuitCloneCells(base);
+      const pc = shuffleArray(Object.values(cl).filter(c=>c.onPath && !c.fixed)).slice(0, p2rand(1,2));
+      pc.forEach(c=>{ c.rot = p2rand(1,3); });
+      if(circuitBulbLit(cl)) continue;
+      const s = circuitSig(cl); if(sig.has(s)) continue;
+      sig.add(s); opts.push({cells:cl, ok:false});
+    }
+    if(opts.length < nOpt) continue;
+    const order = shuffleArray(opts);
+    return {mode:'lit', size:lv.size, opts:order, ansIdx:order.findIndex(o=>o.ok)};
+  }
+  return null;
+}
+/* หน้าตาของวงจร (มุมจริงของทุกชิ้น) — กันตัวเลือก 2 วงหน้าตาเหมือนกันเป๊ะ */
+function circuitSig(cells){ return Object.keys(cells).sort().map(k=>k+':'+circuitRot(cells[k].sol, cells[k].rot)).join('|'); }
+
+/* ===== วงจรอนุกรม/ขนาน 3 หลอด (ป.6) =====
+   กราฟ: P = ขั้วบวกถ่าน · N = ขั้วลบ · x = จุดต่อ — หลอดแต่ละดวงคือ "เส้น" ระหว่าง 2 จุด
+   หลอดติด ⇔ อยู่บนเส้นทางเดินไฟสักเส้นจาก P ไป N (ไม่ซ้ำจุด) หลังถอดหลอดที่ถูกถอดออกแล้ว */
+const CIRCUIT_TOPOS = {
+  series:  { name:'อนุกรม', edges:[['P','x'],['x','y'],['y','N']],
+             pos:[[72,26],[118,26],[164,26]], wires:'M30 26 H200 V126 H30 Z' },
+  parallel:{ name:'ขนาน',  edges:[['P','N'],['P','N'],['P','N']],
+             pos:[[92,76],[146,76],[200,76]], wires:'M30 26 H200 V126 H30 Z M92 26 V126 M146 26 V126' },
+  serpar:  { name:'อนุกรมแล้วแยกขนาน', edges:[['P','x'],['x','N'],['x','N']],
+             pos:[[74,26],[140,76],[200,76]], wires:'M30 26 H200 V126 H30 Z M140 26 V126' },
+  parser:  { name:'ขนาน 2 ทาง (ทางหนึ่งมี 2 หลอด)', edges:[['P','x'],['x','N'],['P','N']],
+             pos:[[128,52],[128,102],[200,76]], wires:'M30 26 H200 V126 H30 Z M128 26 V126' },
+};
+function circuitLitBulbs(edges, removed){
+  const lit = new Set();
+  const live = edges.map((e,i)=>i).filter(i=>i!==removed);
+  /* ไล่ทุกเส้นทาง P→N แบบไม่ซ้ำจุด (กราฟเล็กมาก ไล่ได้หมด) */
+  (function walk(node, seen, used){
+    if(node==='N'){ used.forEach(i=>lit.add(i)); return; }
+    live.forEach(i=>{
+      if(used.includes(i)) return;
+      const [a,b] = edges[i];
+      const nx = a===node ? b : (b===node ? a : null);
+      if(nx==null || seen.has(nx)) return;
+      walk(nx, new Set([...seen, nx]), used.concat([i]));
+    });
+  })('P', new Set(['P']), []);
+  return lit;
+}
+function circuitMakeRemove(){
+  const key = p2pick(Object.keys(CIRCUIT_TOPOS)), T = CIRCUIT_TOPOS[key];
+  const removed = p2rand(0,2);
+  const lit = circuitLitBulbs(T.edges, removed);
+  const rest = [0,1,2].filter(i=>i!==removed);
+  const opts = [[], [rest[0]], [rest[1]], [rest[0], rest[1]]];
+  const label = o => o.length===0 ? 'ดับหมดทุกดวง' : (o.length===2 ? 'หลอด '+(o[0]+1)+' และ '+(o[1]+1)+' ยังติด' : 'หลอด '+(o[0]+1)+' ติดดวงเดียว');
+  const order = shuffleArray(opts.slice());
+  const ansIdx = order.findIndex(o=>o.length===lit.size && o.every(i=>lit.has(i)));
+  return {mode:'remove', topo:key, removed, lit:[...lit], opts:order, labels:order.map(label), ansIdx};
+}
+
+function circuitMiniHtml(cells, size, showLive){
+  const live = showLive ? circuitLiveOf(cells) : new Set();
+  const cc = size>=5 ? 22 : (size===4 ? 28 : 34);
+  let h = '<span class="em-mini-grid" style="grid-template-columns:repeat('+size+','+cc+'px);--mc:'+cc+'px">';
+  for(let r=0;r<size;r++) for(let c=0;c<size;c++){
+    const k = r+','+c, cell = cells[k];
+    if(!cell){ h += '<span class="em-mc em-mc-empty"></span>'; continue; }
+    if(cell.node) h += '<span class="em-mc em-mc-node">'+(cell.node==='battery' ? '🔋' : (live.has(k) ? '💡' : '🔅'))+'</span>';
+    else h += '<span class="em-mc">'+circuitPieceSvg(circuitRot(cell.sol, cell.rot), live.has(k))+'</span>';
+  }
+  return h+'</span>';
+}
+/* วาดวงจรอนุกรม/ขนาน (ถ่านซ้าย · หลอดมีเลข 1-3) — lit = null ก่อนตอบ (ยังไม่บอกว่าดวงไหนติด) */
+function circuitTopoSvg(A, reveal){
+  const T = CIRCUIT_TOPOS[A.topo];
+  let s = '<svg viewBox="0 0 232 152" class="em-sch-svg" role="img" aria-label="วงจรไฟฟ้า 3 หลอด">';
+  s += '<path d="'+T.wires+'" fill="none" stroke="#5A6B7D" stroke-width="4" stroke-linejoin="round"/>';
+  /* ถ่านไฟฉาย (ขั้วบวกด้านบน) */
+  s += '<rect x="16" y="54" width="28" height="46" rx="7" fill="#7CC36E" stroke="#3F7F35" stroke-width="3"/>'+
+       '<rect x="24" y="47" width="12" height="8" rx="2" fill="#B0BEC5" stroke="#78909C" stroke-width="2"/>'+
+       '<text x="30" y="74" font-size="15" font-weight="800" text-anchor="middle" fill="#fff">+</text>'+
+       '<text x="30" y="93" font-size="15" font-weight="800" text-anchor="middle" fill="#fff">−</text>';
+  T.pos.forEach((p, i)=>{
+    const [x, y] = p;
+    if(reveal && i===A.removed){
+      s += '<circle cx="'+x+'" cy="'+y+'" r="15" fill="#fff" stroke="#E15B4C" stroke-width="3" stroke-dasharray="5 4"/>'+
+           '<path d="M'+(x-7)+' '+(y-7)+' L'+(x+7)+' '+(y+7)+' M'+(x+7)+' '+(y-7)+' L'+(x-7)+' '+(y+7)+'" stroke="#E15B4C" stroke-width="3" stroke-linecap="round"/>';
+      return;
+    }
+    const on = reveal && A.lit.indexOf(i) >= 0;
+    if(on) s += '<circle cx="'+x+'" cy="'+y+'" r="22" fill="#FFE066" opacity="0.55"/>';
+    const ring = (!reveal && i===A.removed) ? '<circle cx="'+x+'" cy="'+y+'" r="20" fill="none" stroke="#E15B4C" stroke-width="3" stroke-dasharray="6 4"/>' : '';
+    s += ring + '<circle cx="'+x+'" cy="'+y+'" r="15" fill="'+(on ? '#FFD54F' : (reveal ? '#CFD6E0' : '#FFF6D0'))+'" stroke="'+(on ? '#E0A526' : '#8A93A6')+'" stroke-width="3"/>'+
+         '<text x="'+x+'" y="'+(y+6)+'" font-size="17" font-weight="800" text-anchor="middle" fill="#3a3f47">'+(i+1)+'</text>';
+  });
+  return s + '</svg>';
+}
+function circuitAltReset(){
+  const board = circuitView.querySelector('.circuit-board');
+  board.classList.remove('em-alt-on');
+  ['circuit-em-q','circuit-em-fig','circuit-em-choices'].forEach(id=>{ $(id).hidden = true; $(id).innerHTML = ''; });
+  emClearExplain(board);
+  if(circuitGame) circuitGame.alt = null;
+}
+function renderCircuitAlt(mode){
+  const g = circuitGame;
+  const A = mode==='remove' ? circuitMakeRemove() : circuitMakeLit(g);
+  if(!A) return false;
+  g.alt = A; g.locked = false;
+  circuitView.querySelector('.circuit-board').classList.add('em-alt-on');
+  $('circuit-level-counter').textContent = g.level+'/'+g.totalLevels;
+  $('circuit-progress-fill').style.width = ((g.level-1)/g.totalLevels*100)+'%';
+  const q = $('circuit-em-q'), box = $('circuit-em-choices');
+  q.hidden = false; box.hidden = false;
+  if(A.mode==='lit'){
+    q.innerHTML = 'วงจรไหน <b>หลอดไฟติด</b>? แตะวงจรนั้นเลย';
+    $('circuit-hint').textContent = 'ดูว่าสายไฟต่อกันครบตั้งแต่ถ่านไปถึงหลอดไหม';
+    emChoices(box, A.opts.map(o=>({html:circuitMiniHtml(o.cells, A.size, false)})), 'em-circ-opt', i=>circuitAltPick(i));
+  } else {
+    q.innerHTML = 'ถ้าถอด<b>หลอด '+(A.removed+1)+'</b> ออก หลอดที่เหลือจะเป็นอย่างไร?';
+    $('circuit-hint').textContent = 'ไล่ดูทางเดินไฟจากถ่านผ่านหลอดแต่ละดวงแล้วกลับมาที่ถ่าน';
+    const fig = $('circuit-em-fig'); fig.hidden = false; fig.innerHTML = circuitTopoSvg(A, false);
+    emChoices(box, A.labels.map(t=>({t})), 'em-opt-btn', i=>circuitAltPick(i));
+  }
+  return true;
+}
+function circuitAltNext(g){
+  if(circuitGame !== g) return;
+  if(g.level>=g.totalLevels) finishP2Game(g.catId,g.mistakes,g.totalLevels,'ต่อวงจรไฟฟ้า');
+  else { g.level++; renderCircuitLevel(); }
+}
+function circuitAltPick(i){
+  const g = circuitGame; if(!g || !g.alt || g.locked) return;
+  playClick();
+  g.locked = true;
+  const A = g.alt, box = $('circuit-em-choices'), ok = i === A.ansIdx;
+  emMark(box, A.ansIdx, i);
+  /* เฉลยด้วยภาพ: วงจรทุกวงโชว์ทางไฟที่วิ่งถึงจริง (สีส้ม) · วงจรหลายหลอดโชว์ดวงที่ติด/ดับหลังถอด */
+  if(A.mode==='lit') box.querySelectorAll('.em-choice').forEach((b, k)=>{ b.innerHTML = circuitMiniHtml(A.opts[k].cells, A.size, true); });
+  else $('circuit-em-fig').innerHTML = circuitTopoSvg(A, true);
+  $('circuit-progress-fill').style.width = (g.level/g.totalLevels*100)+'%';
+  if(ok){
+    playCorrect(); mascotHappy(); showOwlMsg('correct');
+    $('circuit-hint').textContent = 'ทายถูก! 💡';
+    setTimeout(()=>circuitAltNext(g), 1500);
+  } else {
+    g.mistakes++; playWrong(); showOwlMsg('wrong');
+    $('circuit-hint').textContent = 'ยังไม่ถูกนะ ดูวิธีคิดแล้วไปข้อต่อไป';
+    let how;
+    if(A.mode==='lit') how = 'หลอดจะติดเมื่อสายไฟต่อกันครบ <b>ตั้งแต่ถ่านไปถึงหลอด</b> — วงจรอื่นสายขาดตรงชิ้นที่หันผิด (ดูเส้นสีส้มว่าไฟวิ่งไปถึงไหน)';
+    else if(A.topo==='series') how = 'ต่อแบบ<b>อนุกรม</b> ไฟมีทางเดินทางเดียว ถอดหลอดไหนทางไฟก็ขาด หลอดที่เหลือ<b>ดับหมด</b>';
+    else if(A.topo==='parallel') how = 'ต่อแบบ<b>ขนาน</b> แต่ละหลอดมีทางไฟของตัวเอง ถอดหลอดหนึ่ง หลอดอื่น<b>ยังติด</b>';
+    else {
+      const rest = [0,1,2].filter(k=>k!==A.removed);
+      const on = rest.filter(k=>A.lit.indexOf(k)>=0).map(k=>k+1), off = rest.filter(k=>A.lit.indexOf(k)<0).map(k=>k+1);
+      how = 'ถอดหลอด '+(A.removed+1)+' แล้ว'+(on.length ? ' ไฟยังมีทางวิ่งผ่าน<b>หลอด '+on.join(' และ ')+'</b> กลับถึงถ่านได้' : ' ไม่เหลือทางไฟเลย')
+          + (off.length ? (on.length ? ' ส่วน' : ' ')+'<b>หลอด '+off.join(' และ ')+'</b> ดับเพราะทางไฟของมันต้องผ่านหลอดที่ถอดออก' : '');
+    }
+    emExplain(box, how, ()=>circuitAltNext(g));
   }
 }
 $('circuit-check').addEventListener('click', ()=>{ playClick(); checkCircuit(); });
