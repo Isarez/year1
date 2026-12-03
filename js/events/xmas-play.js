@@ -131,7 +131,7 @@
       w.bigCount(null); countT = null;
       if(window.XmasFX && window.XmasFX.fireworks) window.XmasFX.fireworks(14);
       if(typeof playCongrats === 'function') playCongrats();
-      toast(A.FIREWORK_SVG || '🎆', 'สวัสดีปีใหม่ ' + ((A.NEWYEAR || new Date().getFullYear()) + 543) + '! ขอให้หนูมีความสุขมากๆ นะ');
+      toast(A.FIREWORK_SVG || '🎆', 'สวัสดีปีใหม่ ' + (A.NEWYEAR || new Date().getFullYear()) + '! ขอให้หนูมีความสุขมากๆ นะ');
     };
     tick();
   }
