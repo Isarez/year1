@@ -5,6 +5,9 @@ const { defineConfig, devices } = require('@playwright/test');
    แอปเป็น static ล้วน (ไม่มี build step) จึงเสิร์ฟด้วย python http.server แล้วยิงเทสใส่
    จุดประสงค์หลัก: เป็นตะแกรงกันพลาดเวลา refactor (แยกไฟล์ JS / ยุบสแคฟโฟลด์ engine)
    ไม่ได้ตั้งใจทดสอบ UI ละเอียดทุกพิกเซล */
+/* 🔌 พอร์ตเซิร์ฟเวอร์เทส — ปกติ 8899 · ตั้ง `PW_PORT=8912` เมื่อรันจาก git worktree อื่นพร้อมกัน
+   ⚠ `reuseExistingServer:true` ⇒ ถ้าพอร์ตชนกัน เทสจะไปยิงเซิร์ฟเวอร์ของ worktree อื่น (เสิร์ฟไฟล์คนละชุด) แบบเงียบๆ */
+const PORT = Number(process.env.PW_PORT) || 8899;
 module.exports = defineConfig({
   testDir: './tests',
   /* ⚠ ไฟล์ที่ขึ้นต้นด้วย `_` = **สคริปต์เครื่องมือ** (ถ่ายแผ่นไอคอน/โมเดล 3D ไว้รีวิวด้วยตา)
@@ -27,7 +30,7 @@ module.exports = defineConfig({
   workers: Number(process.env.PW_WORKERS) || 1,
   reporter: [['list']],
   use: {
-    baseURL: 'http://127.0.0.1:8899',
+    baseURL: 'http://127.0.0.1:' + PORT,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     viewport: { width: 1280, height: 900 },
@@ -39,8 +42,8 @@ module.exports = defineConfig({
     { name: 'tablet', use: { ...devices['Desktop Chrome'], viewport: { width: 820, height: 1180 }, isMobile: false, hasTouch: true } },
   ],
   webServer: {
-    command: 'python3 -m http.server 8899',
-    url: 'http://127.0.0.1:8899/version',
+    command: 'python3 -m http.server ' + PORT,
+    url: 'http://127.0.0.1:' + PORT + '/version',
     reuseExistingServer: true,
     timeout: 30_000,
   },
