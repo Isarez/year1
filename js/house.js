@@ -4858,6 +4858,11 @@ function buildStaticScenery(){
   festSigns = [];
   VILLAGE_LOTS.forEach(lot=>{
     const bg = buildLotBuilding(lot);
+    /* 🎉 hook ทั่วไป `dress` ชนิด 'lot' — แต่งตัวตึกก่อน merge (หิมะบนหลังคา/ไฟประดับ ข้อ 60) · ไม่ขยับตึก ไม่บล็อกช่องเพิ่ม
+       door = พิกัดโลกของช่องหน้าประตู (ของแขวนประตูหาผิวหน้าตึกเอง) · ไม่มีเทศกาล = ไม่มีอะไร */
+    { const dt = lotDoorTile(lot);
+      festCall('dress', null, 'lot', bg, {id: lot.id, kind: lot.kind, shopKind: lot.shopKind || '', x0: lot.x0, x1: lot.x1, z0: lot.z0, z1: lot.z1,
+                                         door: {x: outWX(dt.x), z: outWZ(dt.z)}}); }
     /* 🎉 ป้าย "มีของเทศกาลขาย" ลอยเหนือร้าน — คำนวณจากของที่ขายจริง (HouseShop.festShops) ไม่ฮาร์ดโค้ดร้าน */
     if(festShopIds().indexOf(lot.id) >= 0){
       const top = new THREE.Box3().setFromObject(bg).max.y;
@@ -5094,6 +5099,7 @@ function buildStaticScenery(){
     const ct = buildCart(kind);
     ct.position.set(outWX(x), 0, outWZ(z));
     ct.rotation.y = (rot||0) * Math.PI/2;
+    festCall('dress', null, 'cart', ct, {x, z, rot: rot||0, kind});   /* 🎉 hook ทั่วไป — แต่งรถเข็น (หิมะบนหลังคา/ไฟ) ก่อน merge */
     mergeCollectFx(ct, parts, chunkKeyOf(x, z));
   });
   /* ---------- ตลาดรถเข็นหน้าโรงเรียน: ป้ายตลาด + เสาธงราวขึงข้ามทางเดินกลาง ---------- */
@@ -5579,6 +5585,9 @@ function buildWorld(){
   const winf = box(.74,.74,.06,0xffffff); winf.position.set(-.8,.95,1.3); house.add(winf);
   const win2 = box(.1,.62,.62,0xaadcf5); win2.position.set(1.72,.95,0); house.add(win2);
   house.position.set(outWX((HOUSE_FOOT.x0+HOUSE_FOOT.x1)/2), 0, outWZ((HOUSE_FOOT.z0+HOUSE_FOOT.z1)/2));
+  /* 🎉 hook ทั่วไป `dress` ชนิด 'house' — แต่งบ้านหนู (ไฟล์เทศกาลต้อง merge ของตัวเองให้เหลือไม่กี่ก้อน: บ้านไม่ถูก merge ตาม chunk)
+     ⚠ ก่อนเก็บ houseClickables ⇒ แตะของแต่งบนบ้าน = แตะบ้าน (เดินเข้าบ้าน) เหมือนแตะหลังคา */
+  festCall('dress', null, 'house', house, {id: 'home', door: {x: house.position.x + .5, z: house.position.z + 2.0}});
   house.userData.hHouse = true;
   worldGroup.add(house);
   houseClickables = [];
@@ -5624,7 +5633,9 @@ function festAmbientBuild(){
 }
 function updateFestAmbient(t, dt){
   if(!festAmb || hScene !== 'out' || typeof festAmb.update !== 'function') return;
-  try{ festAmb.update(t, dt, {cx: charGroup ? charGroup.position.x : 0, cz: charGroup ? charGroup.position.z : 0}); }
+  /* ctx.halfH/aspect = ครึ่งความสูงกรอบกล้อง (หน่วยโลก) + สัดส่วนจอ — ของที่ต้องอยู่ "ในจอ" (เลื่อนบิน/พลุ) คำนวณตามซูมได้ */
+  try{ festAmb.update(t, dt, {cx: charGroup ? charGroup.position.x : 0, cz: charGroup ? charGroup.position.z : 0,
+         halfH: 5.2 / hZoom, aspect: window.innerWidth / Math.max(1, window.innerHeight)}); }
   catch(e){ console.warn('[festival] ambient', e); festAmb = null; }
 }
 
@@ -16135,6 +16146,18 @@ if(DEV_API_ENABLED){
   exit: ()=> stopHouseGame(),
   /* 🪷 ชั้นบรรยากาศที่ขยับได้ของเทศกาล (ชุดเทส LK7 นับ draw call) — ไม่มีเทศกาล = null */
   festAmbient: ()=> festAmb ? festAmb.group : null,
+  /* ⚡ draw call + สามเหลี่ยมของเฟรมล่าสุด (สคริปต์วัดประสิทธิภาพเก็บหลายเฟรมแล้วหา median เอง) */
+  renderInfo: ()=> renderer ? {calls: renderer.info.render.calls, tri: renderer.info.render.triangles} : null,
+  /* 🔍 ตั้งซูมกล้อง (สคริปต์ถ่ายภาพระยะใกล้ · ช่วงเดียวกับนิ้วหยิก .85-1.8) */
+  zoomTo: z => { setZoom(z); return hZoom; },
+  /* 📷 กล้องกระโดดไปที่ตัวเด็กทันที (หลัง tp — เครื่องเทสวาดช้า กล้องตามไม่ทันก่อนถ่ายภาพ) */
+  camSnap: ()=>{ if(charGroup){ camTarget.copy(charGroup.position); applyCamera(); } return true; },
+  /* 🎉 สั่งชั้นบรรยากาศเทศกาลให้เดินเวลาเอง (สคริปต์ถ่ายภาพ: เครื่องเทสวาด ~3 fps — กรอไปจังหวะที่อยากเห็น) */
+  festAmbientStep: (sec, step)=>{ if(!festAmb || typeof festAmb.update !== 'function') return false;
+    const st = step || .05, now = performance.now();
+    for(let t = 0; t < sec; t += st) festAmb.update(now + t*1000, st, {cx: charGroup.position.x, cz: charGroup.position.z, halfH: 5.2/hZoom,
+      aspect: window.innerWidth / Math.max(1, window.innerHeight)});
+    return true; },
   /* 🤲 ถือของด้วย 2 มือ (ข้อ 59) + จุดต่ำสุดของของถือจากหน้าแต่งตัวเทียบพื้น (ห้ามลากพื้น) */
   carryInfo: ()=>{
     const u = charGroup && charGroup.userData; if(!u || !u.arms) return null;
