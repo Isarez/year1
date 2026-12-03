@@ -131,7 +131,7 @@
       w.bigCount(null); countT = null;
       if(window.XmasFX && window.XmasFX.fireworks) window.XmasFX.fireworks(14);
       if(typeof playCongrats === 'function') playCongrats();
-      toast(A.FIREWORK_SVG || '🎆', 'สวัสดีปีใหม่ ' + ((A.NEWYEAR || new Date().getFullYear()) + 543) + '! ขอให้หนูมีความสุขมากๆ นะ');
+      toast(A.FIREWORK_SVG || '🎆', 'สวัสดีปีใหม่ ' + (A.NEWYEAR || new Date().getFullYear()) + '! ขอให้หนูมีความสุขมากๆ นะ');
     };
     tick();
   }
@@ -527,7 +527,12 @@
         {icon: A.TREE_SVG ? A.TREE_SVG('') : '🎄', title:'ต้นคริสต์มาสกลางทุ่ง',
          sub: 'ลูกบอลบนต้น ' + (st.tree.n | 0) + '/' + ORN_N + (st.tree.day === day() ? ' · วันนี้ช่วยแล้ว' : ' · วันนี้ยังไม่ได้ช่วยพี่เอลฟ์'),
          btns: st.tree.day === day() ? [] : [{label:'พาไปหาพี่เอลฟ์', ico:'ui-compass', fn: ()=> goTo('elf')}]},
-        {icon: A.SKATE_SVG, title:'ลานสเก็ตน้ำแข็ง', sub:'บ่อน้ำใหญ่กลายเป็นน้ำแข็งแล้ว เดินขึ้นไปแล้วหนูจะไถลสเก็ต · ตกปลาได้ที่ริมทะเลนะ',
+        /* 🧊 น้ำทั้งเมืองเป็นน้ำแข็ง + ปิดตกปลา (ข้อ 60.10) ⇒ ห้ามชวน "ตกปลาที่ริมทะเล" (ไปแล้วไม่มีจุดตก = ทางตัน) */
+        {icon: A.SKATE_SVG, title:'ลานสเก็ตน้ำแข็ง',
+         sub: (window.HouseEvent && window.HouseEvent.get('waterIce', false)
+               ? 'บ่อ แม่น้ำ และทะเลกลายเป็นน้ำแข็งหมดแล้ว เดินขึ้นไปตรงไหนก็ได้ หนูจะไถลสเก็ต'
+               : 'บ่อน้ำใหญ่กลายเป็นน้ำแข็งแล้ว เดินขึ้นไปแล้วหนูจะไถลสเก็ต')
+             + ((W() && W().fishingOn && !W().fishingOn()) ? ' · ช่วงนี้ปลาไปนอนใต้น้ำแข็ง ยังตกปลาไม่ได้นะ' : ' · ตกปลาได้ที่ริมทะเลนะ'),
          btns:[{label:'พาไปลานสเก็ต', ico:'ui-compass', fn: ()=> goTo('ice')}]},
       ];
     },

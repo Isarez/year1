@@ -25,7 +25,9 @@ test('xm perf', async ({ page }) => {
   await clickEnterHouse(page);
   await page.waitForFunction(() => window.__houseDbg && window.__houseDbg.ready(), null, {timeout: 120000});
   await page.waitForTimeout(4000);
-  const pts = [[40, 44, 'plaza'], [14, 58, 'market'], [3, 48, 'mall'], [22, 42, 'santa']];
+  /* XM_PTS='[[x,z,"ชื่อ"],…]' = วัดจุดอื่น (เช่น ริมทะเล/แม่น้ำ/บ่อ ของข้อ 60.10) */
+  const pts = process.env.XM_PTS ? JSON.parse(process.env.XM_PTS)
+    : [[40, 44, 'plaza'], [14, 58, 'market'], [3, 48, 'mall'], [22, 42, 'santa']];
   const res = {};
   for (const [x, z, name] of pts) {
     await page.evaluate(([x, z]) => window.__houseDbg.tp(x, z), [x, z]);

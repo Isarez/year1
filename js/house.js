@@ -357,10 +357,76 @@ var FEST_NPC_TILES = [];
     if(!d.roam && !d.route) FEST_NPC_TILES.push([d.x, d.z]);     /* ⚠ ไม่ใช่ NPC_TILES — ดูเหตุผลที่ buildOutGrid · คนเดินเล่นไม่บล็อกช่อง */
   });
 })();
+/* 🙈 ชาวบ้านที่ "พักงาน" ช่วงเทศกาล (hook ทั่วไป `hideNpcs:[id, …]` · ข้อ 60.10) — เช่นลุงตกปลาตอนบ่อเป็นน้ำแข็ง
+   ตัดออกจากผังตั้งแต่ตอนโหลด (ก่อนสร้างเอนจินเควสต์) ⇒ ไม่โผล่ในเมือง · ไม่ถูกแจกงาน/เป็นปลายทางส่งของ/ทายว่าใคร
+   รายชื่องานค้างใน save ถูกกรองทิ้งเองตอนโหลด (กลไกเดียวกับคนเทศกาลที่หายไปตอนเทศกาลปิด)
+   🔒 **ไม่แตะ NPC_STAND/NPC_TILES** (ป่าจะขยับ · ช่องยืนเดิมยังจองไว้เหมือนเดิม) · เทศกาลปิด = กลับมาเหมือนเดิมทุกอย่าง
+   ⚠ ห้ามซ่อนคนที่ดูแลร้าน (`shop`) — ร้านนั้นจะเปิดไม่ได้ (ยังเปิดได้จากแตะตัวอาคาร แต่บทสอนบอกว่าแตะพี่คนขายได้) */
+(function festHideNpcs(){
+  const ids = HEV ? HEV.get('hideNpcs', []) : [];
+  if(!Array.isArray(ids) || !ids.length) return;
+  ids.forEach(id=>{
+    const i = NPC_DEFS.findIndex(n => n.id === id);
+    if(i < 0 || NPC_DEFS[i].shop) return;
+    NPC_DEFS.splice(i, 1);
+    const j = NPCS.findIndex(n => n.id === id);
+    if(j >= 0 && NPCS !== NPC_DEFS) NPCS.splice(j, 1);
+  });
+})();
 function festCall(key, fb){ return HEV ? HEV.call.apply(HEV, arguments) : fb; }
 /* 🧊 บ่อน้ำใหญ่กลายเป็นลานน้ำแข็ง (hook ทั่วไป `pondIce` · ข้อ 60) — เดินบนบ่อได้ + ท่าไถลสเก็ต
    ปิดตกปลาในบ่อ · ไม่มีใบบัว/เป็ด/วงคลื่นในบ่อ · ⚠ กระทบเฉพาะกริดเดินจริง (`!noWild`) ป่าไม่ขยับ */
-function pondIced(){ return !!festGet('pondIce', false); }
+function pondIced(){ return !!festGet('pondIce', false) || waterIced(); }
+/* 🧊 น้ำทั้งเมืองเป็นน้ำแข็ง (hook ทั่วไป `waterIce` · ข้อ 60.10) — บ่อ + แม่น้ำ + คลองส่งน้ำ + ทะเล
+   ทำงานเหมือน `pondIce` ทุกจุด (ครอบ pondIce ด้วย) แต่ครอบน้ำทุกผืน:
+   เดินได้/สเก็ตได้ · ไม่ปูหญ้าทับ · ไม่มีวงคลื่น/ฟองคลื่น/เป็ด/ปลาโผล่ · เรือแช่แข็งนิ่งกลางทะเล (บล็อกช่อง)
+   🔒 สะพาน/ท่าไม้ยังเป็นของเดิม · **ห้ามเดินลงน้ำแข็งจากข้างสะพาน** (สะพานมีราว — ดู `iceStepBlocked`)
+   🔒 กระทบเฉพาะกริดเดินจริง (`!noWild`) — กริดฐานของป่าห้ามเปลี่ยน (FS14)
+   🔒 ชาวบ้านไม่เดินลงน้ำแข็ง (ใช้เส้นทางเดิมเหมือนตอนเป็นน้ำ) — เด็ก/สัตว์เลี้ยงเท่านั้นที่ไปเล่นบนน้ำแข็ง */
+function waterIced(){ return !!festGet('waterIce', false); }
+/* ช่องนี้ "เป็นผิวน้ำที่กลายเป็นน้ำแข็ง" ไหม — คิดจากผังล้วน (ไม่พึ่ง outGrid ⇒ เรียกได้ก่อนสร้างฉาก)
+   = ช่องที่กริดฐานเป็นน้ำ (ค่า 1 · ไม่ใช่สะพาน/ท่าไม้/ตัวตึก) และอยู่ในผืนที่ถูกแช่แข็ง */
+let _iceMask = null;
+function isIceTile(x, z){
+  if(!pondIced()) return false;
+  if(!_iceMask){
+    const all = waterIced();
+    _iceMask = [];
+    for(let zz = 0; zz < OUT_D; zz++){
+      const row = [];
+      for(let xx = 0; xx < OUT_W; xx++) row.push(baseOutTile(xx, zz) === 1 && (all || isPondTile(xx, zz)));
+      _iceMask.push(row);
+    }
+  }
+  return !!(_iceMask[z] && _iceMask[z][x]);
+}
+/* 🚧 ก้าวระหว่าง "สะพานที่มีราว" กับน้ำแข็ง = ห้าม (ก่อนเทศกาลข้างสะพานเป็นน้ำ เดินลงไม่ได้อยู่แล้ว)
+   ท่าไม้ในบ่อไม่มีราว ⇒ ก้าวลงน้ำแข็งได้ตามปกติ · ใช้ใน findPath เฉพาะกริดนอกบ้าน */
+function iceStepBlocked(grid, ax, az, bx, bz){
+  const rail = (x, z) => grid[z][x] === 2 && !isPierTile(x, z);
+  return (rail(ax, az) && isIceTile(bx, bz)) || (rail(bx, bz) && isIceTile(ax, az));
+}
+/* 🎣 ปิดตกปลาทั้งเมือง (hook ทั่วไป `noFishing` · ข้อ 60.10) + น้ำที่แข็งแล้วตกปลาไม่ได้
+   จุดตกปลาที่ยังใช้ได้จริง = ไม่ปิด และ "ช่องทุ่น" ยังเป็นน้ำ ⇒ ว่าง = ตกปลาไม่ได้ทั้งเมือง
+   ⚠ ทุกทางที่พาไปตกปลา (แผงกิจกรรม · เควสต์ fishcatch · บทสอนตกปลา · ซูมท่าน้ำ) ถามจากที่นี่ที่เดียว */
+function fishSpotList(){
+  if(festGet('noFishing', false)) return [];
+  return POND_FISH_SPOTS.concat(seaFishSpots()).filter(s => !isIceTile(s.water.x, s.water.z));
+}
+function fishingOn(){ return fishSpotList().length > 0; }
+/* แหล่งน้ำที่ยังตกปลาได้ ('pond'/'sea') — เควสต์ตกปลาสั่งได้เฉพาะแหล่งนี้ */
+function fishWaters(){
+  const out = [];
+  fishSpotList().forEach(s => { const w = isSeaTile(s.water.x, s.water.z) ? 'sea' : 'pond'; if(out.indexOf(w) < 0) out.push(w); });
+  return out;
+}
+/* ข้อความบอกเด็กว่าทำไมวันนี้ตกปลาไม่ได้ — ไฟล์เทศกาลให้มาเองได้ (`fishOffText`) · โทนเป็นมิตร ห้ามดุ */
+function fishOffText(){
+  const t = festGet('fishOffText', '');
+  if(typeof t === 'string' && t) return t;
+  return waterIced() ? 'น้ำทั้งเมืองเป็นน้ำแข็งหมดเลย ปลาไปนอนอุ่นๆ ใต้น้ำแข็งแล้ว ไว้หลังเทศกาลค่อยมาตกปลากันนะ'
+                     : 'ช่วงนี้ปลาไปพักผ่อนกันหมดเลย ไว้หลังเทศกาลค่อยมาตกปลากันนะ';
+}
 function festShows(ev, kind, key){ return HEV ? HEV.shows(ev, kind, key) : !ev; }
 
 /* ของเล่นสัตว์เลี้ยงเฟส 12.1 (js/house-pet-toys.js โหลดก่อนไฟล์นี้) — โมเดล + ท่าเล่นประจำชิ้น
@@ -438,6 +504,8 @@ const QUESTS = (typeof window.HOUSE_QUESTS === 'function')
                                      voice:it.voice || 'piano'})),
       hasInstrument: ()=> hasInstrument(),
       routineCats: ()=> routineCats(),   /* 🕰️ หมวดของในบ้านที่เด็กวางไว้จริง (เควสต์กิจวัตรใช้) */
+      /* 🎣 แหล่งน้ำที่ยังตกปลาได้ — ว่าง = ปิดตกปลา (`noFishing`/น้ำทั้งเมืองเป็นน้ำแข็ง) ⇒ ไม่แจกงานตกปลาไปส่ง */
+      fishWaters: ()=> fishWaters(),
       /* 👋 เฟส 18 — งานที่เด็กถนัดกับคนคนนี้ (เพิ่มโอกาสเจอ ไม่ล็อก)
          ⚠ NEIGH ประกาศ**ใต้**บล็อกนี้ ⇒ ต้องเรียกแบบ lazy กัน TDZ (แพทเทิร์นเดียวกับ petTypes) */
       favMech: (npcId)=> NEIGH ? NEIGH.favMech(npcId) : '',
@@ -4213,6 +4281,31 @@ function buildBoat(kind){
   return g;
 }
 
+/* เรือในทะเลที่วางได้จริง (ตำแหน่ง/ทิศเดียวกับตอนวาด) — ใช้ร่วมระหว่างตัววาดกับกริดน้ำแข็ง */
+function seaBoats(){
+  const out = [];
+  BOAT_SPOTS.forEach(([x, off, kind])=>{
+    const z = seaEdgeZ(x) - off;
+    if(z < 0 || !isSeaTile(x, z)) return;
+    out.push({x, z, kind, rot: ((x*7 + z*5) % 4) * Math.PI/2 + .35});
+  });
+  return out;
+}
+/* 🧊 ช่องที่เรือแช่แข็งทับอยู่ (`waterIce`) — ลำเรือยาว ~1.9 ⇒ กลางลำ + หัว + ท้าย (+ด้านอวนของเรือประมง)
+   ⚠ หมุนรอบแกน Y ด้วย rot เดียวกับตอนวาด: x' = x·cos + z·sin · z' = −x·sin + z·cos */
+function frozenBoatTiles(){
+  if(!waterIced()) return [];
+  const out = [], seen = {};
+  seaBoats().forEach(b=>{
+    const c = Math.cos(b.rot), s = Math.sin(b.rot);
+    const pts = [[0, 0], [.9, 0], [-.9, 0]].concat(b.kind === 'net' ? [[.1, .85]] : []);
+    pts.forEach(([lx, lz])=>{
+      const x = Math.round(b.x + lx*c + lz*s), z = Math.round(b.z - lx*s + lz*c), k = x + ',' + z;
+      if(!seen[k]){ seen[k] = 1; out.push([x, z]); }
+    });
+  });
+  return out;
+}
 /* ราวตากปลา: เสาไม้ 2 ต้น + ราวขวาง + ปลาแขวนเรียงกัน (ฉากบ้านชาวประมง) */
 function buildFishRack(twoBars){
   const g = new THREE.Group();
@@ -4911,12 +5004,21 @@ function buildStaticScenery(){
     mergeCollectFx(pr, parts, chunkKeyOf(x, z));
   });
   /* เรือในทะเล (ลอยบนผิวน้ำ จมลงไปเล็กน้อยให้เห็นแนวน้ำที่กราบเรือ) + เรือจอดเกยหาด */
-  BOAT_SPOTS.forEach(([x,off,kind])=>{
-    const z = seaEdgeZ(x) - off;
-    if(z < 0 || !isSeaTile(x, z)) return;
+  seaBoats().forEach(({x, z, kind, rot})=>{
     const bt = buildBoat(kind);
+    bt.rotation.y = rot;
+    /* 🧊 ทะเลเป็นน้ำแข็ง (`waterIce`): เรือติดอยู่ในน้ำแข็ง นิ่งสนิท (ไม่โคลง) จมลงนิดให้เห็นว่าติดแน่น
+       (ผิวน้ำแข็งสูงกว่าผิวน้ำปกติ .16 ⇒ ยกเรือตามไปด้วย ไม่งั้นลำเรือจมหายใต้น้ำแข็งเหลือแต่เสากระโดง)
+       ⇒ ของนิ่ง ไม่ต้องลงทะเบียนอนิเมชัน · ช่องที่ลำเรือทับถูกบล็อกในกริดแล้ว (`frozenBoatTiles`) เด็กสเก็ตทะลุเรือไม่ได้
+       ⚠ **ห้ามรวมเข้าก้อน chunk ของฉาก** — กล่องครอบของ chunk จะยืดออกไปกลางทะเล แล้วก้อนนั้น (บ้านชาวประมง/หาด)
+         ถูกวาดทั้งก้อนทุกครั้งที่กล้องเห็นทะเล (วัดจริงที่ท่าน้ำทะเล: +18 draw call · +110K สามเหลี่ยม)
+         ⇒ แยกเป็นก้อนของเรือแต่ละลำ (กล่องครอบเล็ก ถูกตัดทิ้งเองเมื่ออยู่นอกจอ) เท่ากับเรือที่โคลงเดิม */
+    if(waterIced()){
+      bt.position.set(outWX(x), -.05, outWZ(z));
+      mergeCollectFx(bt, parts, 'iceboat' + x + '_' + z);
+      return;
+    }
     bt.position.set(outWX(x), -.18, outWZ(z));
-    bt.rotation.y = ((x*7 + z*5) % 4) * Math.PI/2 + .35;
     addFxProp(bt, 'boat');                        /* โคลงตามคลื่น */
   });
   /* (เรือเกยหาดเอาออกแล้ว — ดูหมายเหตุที่ BEACH_RACKS ใน js/house-map.js) */
@@ -5201,28 +5303,31 @@ function buildStaticScenery(){
   refreshStreetLamps(true);      /* เข้าฉากครั้งแรก: ตั้งไฟเสาให้ตรงธีมทันที ไม่ต้อง fade */
 }
 
+/* ชนิดช่อง "ตามผัง" ก่อนวางของฉากใดๆ (0 เดินได้ · 1 น้ำ · 2 สะพาน/ท่าไม้ · 3 ตึก/ร่องพืช)
+   ⚠ ตัวเดียวกับที่ buildOutGrid ใช้ — `isIceTile()` ก็อ่านจากที่นี่ ⇒ น้ำแข็งตรงกับผิวน้ำจริงเป๊ะ */
+function baseOutTile(x, z){
+  let t = 0;
+  if(isPondTile(x, z) || isSeaTile(x, z)) t = 1;                  /* บ่อน้ำเหนือ + ทะเลใต้-ตะวันออก */
+  /* พื้นไม้ของท่าเดินได้ (ค่า 2 เหมือนสะพาน — ระบบเดิน/หาเส้นทางรู้จักค่านี้อยู่แล้ว)
+     ⚠ ต้องมาหลังบรรทัดน้ำเสมอ ไม่งั้นถูกทับกลับเป็นน้ำ */
+  if(isPierTile(x, z)) t = 2;
+  /* สันทรายยื่นลงทะเล — เดินได้เหมือนหาด (ค่า 0) ⇒ ตัววาดพื้นจะปูทรายให้เองตาม isSandTile */
+  /* ⚠ **ทะเลไม่มีสันทรายแล้ว** (ผู้ใช้สั่งลบทิ้งแล้วเริ่มใหม่ 2026-08-14)
+     เหลือแค่พื้นไม้ที่ปูบนน้ำช่วง x51-52 / z12-15 ซึ่ง "เดินได้" เหมือนพื้นปกติ */
+  if(isSeaDeckTile(x, z)) t = 0;
+  if(isCanalTile(x, z)) t = isCanalBridgeTile(x, z) ? 2 : 1;      /* คลองส่งน้ำ + สะพานเล็ก */
+  if(RIVER_X.includes(x)) t = isBridgeZ(z) ? 2 : 1;
+  if(isCropTile(x, z)) t = 3;                                     /* ร่องต้นพืชในแปลงผัก */
+  if(x>=HOUSE_FOOT.x0 && x<=HOUSE_FOOT.x1 && z>=HOUSE_FOOT.z0 && z<=HOUSE_FOOT.z1) t = 3;
+  if(lotAt(x, z) || inBox(FOUNTAIN, x, z)) t = 3;   /* อาคารในชุมชน + น้ำพุกลางลาน */
+  return t;
+}
 /* noWild=true → กริดฐานที่ยังไม่รวมของฉากป่า ใช้ตอน relieveWildPinch คำนวณคอขวด (กัน recursion) */
 function buildOutGrid(noWild){
   const grid = [];
   for(let z=0; z<OUT_D; z++){
     const row = [];
-    for(let x=0; x<OUT_W; x++){
-      let t = 0;
-      if(isPondTile(x, z) || isSeaTile(x, z)) t = 1;                  /* บ่อน้ำเหนือ + ทะเลใต้-ตะวันออก */
-      /* พื้นไม้ของท่าเดินได้ (ค่า 2 เหมือนสะพาน — ระบบเดิน/หาเส้นทางรู้จักค่านี้อยู่แล้ว)
-         ⚠ ต้องมาหลังบรรทัดน้ำเสมอ ไม่งั้นถูกทับกลับเป็นน้ำ */
-      if(isPierTile(x, z)) t = 2;
-      /* สันทรายยื่นลงทะเล — เดินได้เหมือนหาด (ค่า 0) ⇒ ตัววาดพื้นจะปูทรายให้เองตาม isSandTile */
-      /* ⚠ **ทะเลไม่มีสันทรายแล้ว** (ผู้ใช้สั่งลบทิ้งแล้วเริ่มใหม่ 2026-08-14)
-         เหลือแค่พื้นไม้ที่ปูบนน้ำช่วง x51-52 / z12-15 ซึ่ง "เดินได้" เหมือนพื้นปกติ */
-      if(isSeaDeckTile(x, z)) t = 0;
-      if(isCanalTile(x, z)) t = isCanalBridgeTile(x, z) ? 2 : 1;      /* คลองส่งน้ำ + สะพานเล็ก */
-      if(RIVER_X.includes(x)) t = isBridgeZ(z) ? 2 : 1;
-      if(isCropTile(x, z)) t = 3;                                     /* ร่องต้นพืชในแปลงผัก */
-      if(x>=HOUSE_FOOT.x0 && x<=HOUSE_FOOT.x1 && z>=HOUSE_FOOT.z0 && z<=HOUSE_FOOT.z1) t = 3;
-      if(lotAt(x, z) || inBox(FOUNTAIN, x, z)) t = 3;   /* อาคารในชุมชน + น้ำพุกลางลาน */
-      row.push(t);
-    }
+    for(let x=0; x<OUT_W; x++) row.push(baseOutTile(x, z));
     grid.push(row);
   }
   /* เฟส 3: ต้นไม้/รั้ว/บ้านสัตว์เลี้ยง ย้ายไปเป็น decor ที่ย้าย/ลบได้ (seed ครั้งแรก) —
@@ -5258,8 +5363,6 @@ function buildOutGrid(noWild){
   if(!noWild){
     festProps().forEach(rec=>{ if(rec.b && grid[rec.z] && grid[rec.z][rec.x]===0) grid[rec.z][rec.x] = 3; });
     FEST_NPC_TILES.forEach(([x,z])=>{ if(grid[z] && grid[z][x]===0) grid[z][x] = 3; });
-    if(pondIced()) for(let z=0; z<OUT_D; z++) for(let x=0; x<OUT_W; x++)
-      if(grid[z][x] === 1 && isPondTile(x, z)) grid[z][x] = 0;        /* 🧊 ผิวน้ำแข็งเดินได้ */
   }
   FARM_PROPS.concat(BANNER_POLES, BENCH_SPOTS, CART_SPOTS, CARPENTER_PROPS, POOL_PROPS, PET_PEN_PROPS, POT_SPOTS)
     .forEach(([x,z])=>{ if(grid[z] && grid[z][x]===0) grid[z][x] = 3; });
@@ -5287,6 +5390,15 @@ function buildOutGrid(noWild){
   if(!noWild){
     fieldPlanCache = fieldFlowerPlan(grid);
     fieldPlanCache.forEach(f=>{ if((f.kind==='field' || f.kind==='sun') && grid[f.z][f.x]===0) grid[f.z][f.x] = 3; });
+  }
+  /* 🧊 ผิวน้ำแข็งเดินได้ (`pondIce` บ่อ · `waterIce` น้ำทั้งเมือง) — **เฉพาะกริดเดินจริง (`!noWild`)**
+     ⚠ ทำ **หลัง** ขั้นวางของฉากทุกชนิด (เสาไฟ/ดอกไม้/คนยืน ฯลฯ ที่เช็ค `=== 0`) ⇒ ของพวกนั้นได้ตำแหน่งเดิมเป๊ะ
+       เหมือนตอนเป็นน้ำ · ต่างจากเมืองปกติแค่ช่องน้ำ (+ช่องเรือที่ติดน้ำแข็ง)
+     ⚠ ทำ **ก่อน** ขั้นปิดซอกตันข้างล่าง ⇒ ซอกที่เกิดจากเรือล้อมจะถูกปิดให้เอง */
+  if(!noWild && pondIced()){
+    for(let z=0; z<OUT_D; z++) for(let x=0; x<OUT_W; x++)
+      if(grid[z][x] === 1 && isIceTile(x, z)) grid[z][x] = 0;
+    frozenBoatTiles().forEach(([x, z])=>{ if(grid[z] && grid[z][x] === 0 && isIceTile(x, z)) grid[z][x] = 3; });
   }
   /* ปิดช่องหญ้าที่ถูกต้นไม้ล้อมจนเดินเข้าไม่ได้ (เกิดเองได้จากการสุ่มป่า)
      ถ้าปล่อยไว้ เด็กแตะช่องนั้นแล้วตัวละครจะยืนนิ่งเพราะหาทางไม่เจอ
@@ -5330,8 +5442,9 @@ function buildWorld(){
      ตัวกรองเดิมข้ามแค่ `!== 1` ⇒ ปูบล็อกหญ้าลงไปเต็มๆ ทั้งกลางบ่อและกลางทะเล
      ผลคือแผ่นไม้ดู "วางบนสนามหญ้า" และทะเลมีลิ้นหญ้าเขียวยื่นออกไป — นี่คือต้นเหตุจริง
      ⇒ ใช้ isWaterDeckTile ตัวเดียวกับตอนวาดแผ่นไม้ (ดู js/house-map.js) ทั้ง 2 ลูปด้านล่าง */
-  /* 🧊 บ่อที่เป็นลานน้ำแข็ง (`pondIce`) เดินได้ (กริด 0) แต่ยังเป็น "ผิวน้ำ" — ห้ามปูหญ้าทับ ไม่งั้นบ่อหายเป็นสนามหญ้า */
-  const noGround = (x,z) => outGrid[z][x]===1 || isWaterDeckTile(x,z) || (pondIced() && isPondTile(x,z));
+  /* 🧊 ผิวน้ำที่เป็นลานน้ำแข็ง (`pondIce`/`waterIce`) เดินได้ (กริด 0) แต่ยังเป็น "ผิวน้ำ" — ห้ามปูหญ้าทับ ไม่งั้นบ่อ/ทะเลหายเป็นสนามหญ้า
+     ⚠ ช่องเรือที่ติดน้ำแข็งกริดเป็น 3 ⇒ ต้องเช็คจาก `isIceTile` (ผัง) ไม่ใช่ค่ากริด */
+  const noGround = (x,z) => outGrid[z][x]===1 || isWaterDeckTile(x,z) || isIceTile(x,z);
   for(let z=0; z<OUT_D; z++) for(let x=0; x<OUT_W; x++){
     if(!noGround(x,z)) counts[tileKind(x,z)]++;
   }
@@ -5364,13 +5477,47 @@ function buildWorld(){
   /* น้ำเป็นผืนเดียวยาวตลอดคลอง (เดิมเป็นบล็อกต่อช่อง เห็นรอยต่อเป็นตารางไม่เหมือนน้ำ) */
   /* ทึบแสง — เดิมโปร่ง .9 พอผืนน้ำ 2 ผืนซ้อนกันตรงรอยต่อ (คลองส่งน้ำ×แม่น้ำ×บ่อ) สีจะเข้มกว่าที่อื่นเป็นแถบ */
   const waterMat = new THREE.MeshToonMaterial({color:(festGround && typeof festGround.water === 'number') ? festGround.water : 0x6cc6e8, gradientMap});
-  const waterMesh = new THREE.Mesh(new THREE.BoxGeometry(RIVER_X.length, .14, OUT_D), waterMat);
-  waterMesh.position.set(outWX((RIVER_X[0]+RIVER_X[RIVER_X.length-1])/2), -.25, 0);
+  /* 🧊 น้ำแข็ง (`pondIce` บ่อ · `waterIce` น้ำทั้งเมือง · ข้อ 60 / 60.10)
+     ผืนน้ำแข็งเป็นกล่องหนา ICE_H ผิวบนที่ −.02 (เกือบเสมอพื้นหญ้า 0 — เด็กเดินบนนั้นต้องไม่ลอย)
+     ⚠ ต้องหนาลงไปซ้อนฐานดิน (ผิวบน −.24) — ไม่งั้นที่ขอบแผนที่ (ทะเล/ปลายแม่น้ำ) เห็นร่องว่างใต้น้ำแข็ง
+     ⚠ วัสดุคนละตัวกับ waterMat (แคชรวมน้ำทั้งเมือง) · ทุกผืนใช้วัสดุเดียวกัน ⇒ ตรงรอยซ้อนสีเท่ากันเป๊ะ ไม่กะพริบ
+     🎨 สีให้ไฟล์เทศกาลเปลี่ยนได้ทาง `ground.ice` (ไม่ใส่ = ฟ้าขาว 0x9fd6f2 — สีอ่อนกว่านี้ใต้แสง toon จะกลายเป็นลานหิมะ ข้อ 60.7) */
+  const allIce = waterIced(), iced = pondIced();
+  const ICE_H = .3, ICE_Y = -.02 - ICE_H/2;
+  const iceMat = iced ? toonMat((festGround && typeof festGround.ice === 'number') ? festGround.ice : 0x9fd6f2) : null;
+  const iceSurf = m => { m.receiveShadow = hShadows; return m; };   /* เงาเด็กบนลานสเก็ต — ไม่งั้นดูลอย */
+  /* รอยเส้นสเก็ต/ฝุ่นหิมะบนน้ำแข็ง — **ทึบ ก้อนเดียวทั้งเมือง** (merge) ⇒ 1 draw call ไม่ว่าจะมีกี่รอย
+     ⚠ ห้ามทำโปร่งแสง — mergeDecorGroup ไม่รวมวัสดุโปร่ง (ของเดิมบ่อมี 4 วง = 4 draw call) */
+  const iceMarks = iced ? new THREE.Group() : null;
+  const markMat = iced ? toonMat(0xe3f4fc) : null;
+  const addArc = (wx, wz, r, rot, arc) => {
+    const ring = new THREE.Mesh(new THREE.RingGeometry(r, r + .05, 28, 1, 0, arc), markMat);
+    ring.rotation.set(-Math.PI/2, 0, rot);
+    ring.position.set(wx, -.014, wz);
+    iceMarks.add(ring);
+  };
+  /* ฝุ่นหิมะบนน้ำแข็ง = วงกลม 3 วงซ้อนกันเหลื่อมๆ (ทรงก้อนเมฆแบน) — วงรีวงเดียวดูเป็นจานวางพื้น */
+  const DUST_GEO = iced ? new THREE.CircleGeometry(1, 12) : null;
+  const addDust = (wx, wz, r, rot) => {
+    [[0, 0, 1], [.85, .25, .72], [-.7, .35, .62]].forEach(([ox, oz, k])=>{
+      const d = new THREE.Mesh(DUST_GEO, markMat);
+      d.rotation.x = -Math.PI/2;
+      d.scale.set(r * k, r * k * .8, 1);
+      d.position.set(wx + (ox * Math.cos(rot) - oz * Math.sin(rot)) * r, -.016, wz + (ox * Math.sin(rot) + oz * Math.cos(rot)) * r);
+      iceMarks.add(d);
+    });
+  };
+  /* แม่น้ำ */
+  const waterMesh = allIce
+    ? iceSurf(new THREE.Mesh(new THREE.BoxGeometry(RIVER_X.length, ICE_H, OUT_D), iceMat))
+    : new THREE.Mesh(new THREE.BoxGeometry(RIVER_X.length, .14, OUT_D), waterMat);
+  waterMesh.position.set(outWX((RIVER_X[0]+RIVER_X[RIVER_X.length-1])/2), allIce ? ICE_Y : -.25, 0);
   worldGroup.add(waterMesh);
   /* วงคลื่นในแม่น้ำ — แม่น้ำ/บ่อไม่ขยับผิวน้ำแล้ว (ยกทั้งผืนแล้วเห็นรอยต่อกับตลิ่ง) ใช้วงคลื่นแทน
      แม่น้ำยาวตลอดแผนที่ (68 ช่อง) จึงวางถี่ทุก ~5 ช่องตลอดเส้น เว้นช่วงที่มีสะพานคร่อมอยู่
-     สลับซ้าย-ขวาของร่องน้ำและเหลื่อมจังหวะกัน ทั้งสายจะได้กระเพื่อมไม่พร้อมกัน */
-  {
+     สลับซ้าย-ขวาของร่องน้ำและเหลื่อมจังหวะกัน ทั้งสายจะได้กระเพื่อมไม่พร้อมกัน
+     🧊 แม่น้ำเป็นน้ำแข็ง = ไม่มีวงคลื่น (มีรอยสเก็ต/ฝุ่นหิมะแทน — ดู iceMarks ข้างล่าง) */
+  if(!allIce){
     const onBridge = z => BRIDGES.some(bz => z >= bz[0]-1 && z <= bz[bz.length-1]+1);
     let n = 0;
     for(let z=3; z<OUT_D-2; z+=5){
@@ -5385,22 +5532,17 @@ function buildWorld(){
     }
   }
   /* บ่อน้ำใหญ่ทิศเหนือ: วงรีแผ่นเดียว (ทำใหญ่กว่าขอบช่องน้ำเล็กน้อย ให้บล็อกหญ้าริมบ่อบังขอบเนียนๆ) */
-  const pondGeo = new THREE.CylinderGeometry(1, 1, .14, 40);
+  const pondGeo = new THREE.CylinderGeometry(1, 1, iced ? ICE_H : .14, 40);
   pondGeo.scale(POND.rx + .8, 1, POND.rz + .8);
-  /* 🧊 ลานน้ำแข็ง (`pondIce` · ข้อ 60): ผิวยกขึ้นมาเกือบเสมอพื้น (เด็กเดินบนนั้นต้องไม่ลอย) + สีน้ำแข็งฟ้าขาว
-     ⚠ วัสดุต้องสร้างใหม่ ห้ามแก้ waterMat (แคชรวมแม่น้ำ/ทะเลทั้งเมือง) */
-  const iced = pondIced();
-  const pond = new THREE.Mesh(pondGeo, iced ? toonMat(0x9fd6f2) : waterMat);
-  pond.position.set(outWX(POND.cx), iced ? -.09 : -.25, outWZ(POND.cz));
+  /* 🧊 ลานน้ำแข็ง (`pondIce` · ข้อ 60): ผิวยกขึ้นมาเกือบเสมอพื้น (เด็กเดินบนนั้นต้องไม่ลอย) + สีน้ำแข็งฟ้าขาว */
+  const pond = new THREE.Mesh(pondGeo, iced ? iceMat : waterMat);
+  pond.position.set(outWX(POND.cx), iced ? ICE_Y : -.25, outWZ(POND.cz));
+  if(iced) iceSurf(pond);
   worldGroup.add(pond);
   if(iced){
-    /* รอยเส้นสเก็ต + ประกายน้ำแข็ง (โปร่งจางๆ ไม่เขียน depth) */
-    const sheen = new THREE.MeshBasicMaterial({color:0xf2fbff, transparent:true, opacity:.75, depthWrite:false});
+    /* รอยเส้นสเก็ตบนบ่อ (ชุดเดิม 4 วง — ย้ายมารวมก้อนเดียวกับรอยทั้งเมือง) */
     [[-1.6, -1.2, 1.4, .3], [1.2, .8, 1.9, -.5], [-.4, 2.2, 1.1, 1.1], [1.6, -2.4, 1.3, .8]].forEach(([dx, dz, r, rot])=>{
-      const ring = new THREE.Mesh(new THREE.RingGeometry(r, r + .05, 32, 1, 0, Math.PI * 1.2), sheen);
-      ring.rotation.set(-Math.PI/2, 0, rot);
-      ring.position.set(outWX(POND.cx) + dx, -.015, outWZ(POND.cz) + dz);
-      worldGroup.add(ring);
+      addArc(outWX(POND.cx) + dx, outWZ(POND.cz) + dz, r, rot, Math.PI * 1.2);
     });
   }
   /* วงคลื่นบนบ่อน้ำ 3 วง ขยายออกแล้วจางหาย ให้ผิวน้ำดูไม่นิ่งสนิท */
@@ -5413,15 +5555,18 @@ function buildWorld(){
     fxTag(rp, 'ripple', {ph:i/3}); registerFx(rp);
   }
   /* คลองส่งน้ำจากบ่อ → คลองหลัก (ยืดปลายทั้งสองข้างให้ซ้อนบ่อ/คลองหลัก ไม่เห็นรอยต่อ) */
-  const canal = new THREE.Mesh(new THREE.BoxGeometry(CANAL_X1 - CANAL_X0 + 4, .14, CANAL_Z.length), waterMat);
-  /* ต่ำกว่าผืนอื่นนิดเดียว กันผิวน้ำซ้อนกันแล้วกะพริบ (z-fighting) ตรงรอยต่อบ่อ/คลองหลัก */
-  canal.position.set(outWX((CANAL_X0 + CANAL_X1)/2), -.254, outWZ((CANAL_Z[0] + CANAL_Z[CANAL_Z.length-1])/2));
+  const canal = allIce
+    ? iceSurf(new THREE.Mesh(new THREE.BoxGeometry(CANAL_X1 - CANAL_X0 + 4, ICE_H, CANAL_Z.length), iceMat))
+    : new THREE.Mesh(new THREE.BoxGeometry(CANAL_X1 - CANAL_X0 + 4, .14, CANAL_Z.length), waterMat);
+  /* ต่ำกว่าผืนอื่นนิดเดียว กันผิวน้ำซ้อนกันแล้วกะพริบ (z-fighting) ตรงรอยต่อบ่อ/คลองหลัก
+     (น้ำแข็งใช้วัสดุเดียวกันทุกผืน ซ้อนกันสีก็เท่ากัน จึงวางระดับเดียวกันได้) */
+  canal.position.set(outWX((CANAL_X0 + CANAL_X1)/2), allIce ? ICE_Y : -.254, outWZ((CANAL_Z[0] + CANAL_Z[CANAL_Z.length-1])/2));
   worldGroup.add(canal);
   /* วงคลื่นในคลองส่งน้ำ (เหมือนแม่น้ำกับบ่อ — ผิวน้ำไม่ขยับ ใช้วงคลื่นแทน)
      คลองยาวราว 19 ช่อง วางให้ทั่วทั้งเส้นเกือบทุก 2 ช่อง สลับซ้าย-ขวาของร่องน้ำ
      เหลื่อมจังหวะกันทุกวง คลองทั้งเส้นจะได้มีคลื่นกระเพื่อมตลอดเวลา */
-  const canalN = 7;                        /* คลองสั้นกว่าแม่น้ำมาก 7 วงกำลังพอดี ไม่แน่นจนดูรก */
-  const canalStep = (CANAL_X1 - CANAL_X0 - 2) / (canalN - 1);
+  const canalN = allIce ? 0 : 7;           /* คลองสั้นกว่าแม่น้ำมาก 7 วงกำลังพอดี ไม่แน่นจนดูรก · 🧊 น้ำแข็ง = ไม่มี */
+  const canalStep = (CANAL_X1 - CANAL_X0 - 2) / 6;
   for(let i=0; i<canalN; i++){
     const rc = new THREE.Mesh(new THREE.RingGeometry(.3, .41, 22),
       new THREE.MeshBasicMaterial({color:0xdff5ff, transparent:true, opacity:.3, depthWrite:false}));
@@ -5434,12 +5579,14 @@ function buildWorld(){
   /* ทะเลมุมตะวันออกเฉียงใต้: ผืนสี่เหลี่ยมใหญ่ใต้ระดับหญ้า — ชายฝั่งจริงเกิดจากบล็อกทราย/หญ้าที่บังไว้ */
   /* กว้าง/ลึกพอดีขอบแผนที่เป๊ะ (ล้นออกไปจะเห็นผืนน้ำลอยพ้นขอบเกาะ) */
   const seaW = OUT_W - VILLAGE_X0, seaD = SEA_MAX_Z + 1;
-  const sea = new THREE.Mesh(new THREE.BoxGeometry(seaW, .14, seaD), waterMat);
-  sea.position.set(outWX(VILLAGE_X0 - .5 + seaW/2), -.25, outWZ(SEA_MAX_Z + .5 - seaD/2));
+  const sea = allIce
+    ? iceSurf(new THREE.Mesh(new THREE.BoxGeometry(seaW, ICE_H, seaD), iceMat))
+    : new THREE.Mesh(new THREE.BoxGeometry(seaW, .14, seaD), waterMat);
+  sea.position.set(outWX(VILLAGE_X0 - .5 + seaW/2), allIce ? ICE_Y : -.25, outWZ(SEA_MAX_Z + .5 - seaD/2));
   worldGroup.add(sea);
-  fxTag(sea, 'water', {ph:1.1}); registerFx(sea);
-  /* ฟองคลื่นซัดริมหาด: แถบขาวบางๆ วิ่งเข้าหาฝั่งแล้วจางหาย (วางตามแนวชายฝั่งจริงทีละช่วง) */
-  for(let x = VILLAGE_X0 + 2; x < OUT_W - 2; x += 5){
+  if(!allIce){ fxTag(sea, 'water', {ph:1.1}); registerFx(sea); }   /* 🧊 น้ำแข็งไม่ขึ้นลงตามคลื่น */
+  /* ฟองคลื่นซัดริมหาด: แถบขาวบางๆ วิ่งเข้าหาฝั่งแล้วจางหาย (วางตามแนวชายฝั่งจริงทีละช่วง) · 🧊 น้ำแข็ง = ไม่มีคลื่น */
+  for(let x = VILLAGE_X0 + 2; !allIce && x < OUT_W - 2; x += 5){
     const ez = seaEdgeZ(x);
     if(ez < 1) continue;
     const foam = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 1.1),
@@ -5449,13 +5596,33 @@ function buildWorld(){
     worldGroup.add(foam);
     fxTag(foam, 'foam', {ph:(x % 5)/5, z0:foam.position.z}); registerFx(foam);
   }
+  /* 🧊 รอยสเก็ต + ฝุ่นหิมะทั่วผืนน้ำแข็ง (แม่น้ำ/คลอง/ทะเล) — ผืนใหญ่สีเดียวเรียบๆ ดูเป็นพลาสติก
+     สุ่มแบบคงที่จากพิกัด (แฮช) ⇒ เข้าเมืองกี่ครั้งก็ได้ลายเดิม · ช่องที่ติดฝั่งไม่วาง (รอยจะมุดใต้บล็อกหญ้าครึ่งวง) */
+  if(allIce){
+    const hh = (x, z) => { let h = (Math.imul(x, 374761393) + Math.imul(z, 668265263)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return (h ^ (h >>> 16)) >>> 0; };
+    const open = (x, z, r) => { for(let dz = -r; dz <= r; dz++) for(let dx = -r; dx <= r; dx++) if(!isIceTile(x + dx, z + dz)) return false; return true; };
+    for(let z = 0; z < OUT_D; z++) for(let x = 0; x < OUT_W; x++){
+      if(!isIceTile(x, z) || isPondTile(x, z)) continue;
+      const h = hh(x, z), k = h % 97;
+      if(k < 5 && open(x, z, 1)) addArc(outWX(x) + ((h >>> 8) % 7 - 3) * .08, outWZ(z) + ((h >>> 11) % 7 - 3) * .08,
+                                       .55 + ((h >>> 14) % 5) * .14, ((h >>> 17) % 63) * .1, Math.PI * (.9 + ((h >>> 20) % 5) * .12));
+      else if(k < 8) addDust(outWX(x) + ((h >>> 8) % 5 - 2) * .1, outWZ(z) + ((h >>> 11) % 5 - 2) * .1,
+                             .14 + ((h >>> 14) % 4) * .04, ((h >>> 20) % 31) * .1);
+    }
+  }
+  if(iceMarks && iceMarks.children.length){
+    mergeDecorGroup(iceMarks);
+    /* รอยแบนติดผิวน้ำแข็ง ทิ้งเงาไม่ได้อะไร — ไม่ต้องวาดซ้ำลง shadow map (ก้อนนี้กว้างทั้งเมือง ไม่ถูกตัดทิ้ง) */
+    iceMarks.traverse(o => { if(o.isMesh){ o.castShadow = false; o.receiveShadow = hShadows; } });
+    worldGroup.add(iceMarks);
+  }
   const dirtBase = new THREE.Mesh(roundedBoxGeo(OUT_W,.6,OUT_D,.1), toonMat(0x9c6b45));
   dirtBase.position.y = -.54; worldGroup.add(dirtBase);
 
   /* ถนนหินในชุมชน + ลานกลางชุมชน (แผ่นเดียวต่อช่อง instanced — เดินผ่านได้ ไม่บล็อก) */
   const roadTiles = [], plazaTiles = [], soilTiles = [];
   for(let z=0; z<OUT_D; z++) for(let x=0; x<OUT_W; x++){
-    if(outGrid[z][x]===1 || outGrid[z][x]===2 || (pondIced() && isPondTile(x,z))) continue;   /* ไม่ปูพื้นทับผิวน้ำ/สะพาน/ลานน้ำแข็ง */
+    if(outGrid[z][x]===1 || outGrid[z][x]===2 || isIceTile(x,z)) continue;   /* ไม่ปูพื้นทับผิวน้ำ/สะพาน/ลานน้ำแข็ง */
     if(farmPlotAt(x,z) || isPenSoilTile(x,z)) soilTiles.push([x,z]);
     /* ลานตลาดปูพื้นชุดเดียวกับถนน (คำขอผู้ใช้ 2026-08-03) — ถนนใหญ่ z57-58 ที่พาดผ่านกลางตลาด
        จึงต่อเนื่องเป็นผืนเดียวกับลาน ไม่เห็นรอยต่อโซน (เดิมปูอิฐโทนส้ม ห้ามใส่กลับโดยไม่ถาม) */
@@ -5631,9 +5798,10 @@ function festAmbientBuild(){
     OUT_W, OUT_D, wx: outWX, wz: outWZ, waterY: WATER_Y,
     isWater: (x, z) => !!(outGrid && outGrid[z] && outGrid[z][x] === 1),
     /* ชนิดช่องดิบ (0 เดินได้ · 1 น้ำ · 2 สะพาน/ท่า · 3 บล็อก · -1 นอกแผนที่) — ของประดับที่ต้องรู้ขอบทาง (กองหิมะ ข้อ 60) */
-    cell: (x, z) => (outGrid && outGrid[z] && outGrid[z][x] != null) ? outGrid[z][x] : -1,
+    /* 🧊 ช่องน้ำแข็งรายงานเป็น 1 (ผิวน้ำ) เหมือนเดิม ⇒ ของประดับวางตามตลิ่งได้เหมือนตอนเป็นน้ำ ไม่ลงไปกองกลางลานสเก็ต */
+    cell: (x, z) => (outGrid && outGrid[z] && outGrid[z][x] != null) ? (isIceTile(x, z) ? 1 : outGrid[z][x]) : -1,
     homeZone: (x, z) => inHomeZone(x, z),
-    ice: (x, z) => pondIced() && isPondTile(x, z),
+    ice: (x, z) => isIceTile(x, z),
   });
   if(!r || !r.group || !r.group.isObject3D) return;
   worldGroup.add(r.group);
@@ -5767,11 +5935,14 @@ function findPath(grid, W, D, from, to, avoid){
   if(from.x===to.x && from.z===to.z) return [];
   const prev = new Map(); const seen = new Set([from.z*W+from.x]);
   const q = [from];
+  /* 🧊 น้ำแข็ง: ห้ามก้าวลงจากข้างสะพาน (ราว) — เฉพาะกริดนอกบ้าน (พิกัดในบ้านคนละระบบ) */
+  const iceRule = grid === outGrid && pondIced();
   while(q.length){
     const c = q.shift();
     for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){
       const nx=c.x+dx, nz=c.z+dz, k=nz*W+nx;
       if(!isWalk(grid,W,D,nx,nz) || seen.has(k)) continue;
+      if(iceRule && iceStepBlocked(grid, c.x, c.z, nx, nz)) continue;
       /* avoid = ช่องที่ห้ามเดินผ่าน — ส่งเป็นช่องเดียว {x,z} หรือฟังก์ชัน (x,z)=>bool ก็ได้
          (ชาวบ้านส่งฟังก์ชันมากันไม่ให้เดินเข้าบริเวณบ้านเด็ก ดู npcNoHome) */
       if(avoid && (typeof avoid === 'function' ? avoid(nx, nz) : (nx===avoid.x && nz===avoid.z))) continue;
@@ -6246,7 +6417,7 @@ let fishZoomWant = 0;                 /* ระยะที่กำลังไ
 let fishZoomOff = false;
 function nearFishStand(){
   const t = hChar && hChar.tile; if(!t || hScene !== 'out') return false;
-  const list = POND_FISH_SPOTS.concat(seaFishSpots()).filter(s => !(pondIced() && isPondTile(s.water.x, s.water.z)));
+  const list = fishSpotList();             /* 🧊/🎣 ปิดตกปลา/น้ำแข็ง = ไม่มีจุดให้ซูม */
   for(let i = 0; i < list.length; i++){
     const st = list[i].stand;
     if(Math.abs(st.x - t.x) <= 1 && Math.abs(st.z - t.z) <= 1) return true;
@@ -9456,13 +9627,15 @@ let outEdgeTiles = null;
 
 function collectEdgeTiles(){
   outEdgeTiles = [];
+  /* 🧊 ขอบแผนที่ที่เป็นน้ำแข็ง (ขอบทะเล/ปลายแม่น้ำ) ไม่ใช่ทางเข้าของสัตว์บก — กระต่ายโผล่จากกลางทะเลดูแปลก */
+  const ok = (x, z) => isWalk(outGrid,OUT_W,OUT_D,x,z) && !isIceTile(x, z);
   for(let x=0; x<OUT_W; x++){
-    if(isWalk(outGrid,OUT_W,OUT_D,x,0)) outEdgeTiles.push({x, z:0});
-    if(isWalk(outGrid,OUT_W,OUT_D,x,OUT_D-1)) outEdgeTiles.push({x, z:OUT_D-1});
+    if(ok(x, 0)) outEdgeTiles.push({x, z:0});
+    if(ok(x, OUT_D-1)) outEdgeTiles.push({x, z:OUT_D-1});
   }
   for(let z=0; z<OUT_D; z++){
-    if(isWalk(outGrid,OUT_W,OUT_D,0,z)) outEdgeTiles.push({x:0, z});
-    if(isWalk(outGrid,OUT_W,OUT_D,OUT_W-1,z)) outEdgeTiles.push({x:OUT_W-1, z});
+    if(ok(0, z)) outEdgeTiles.push({x:0, z});
+    if(ok(OUT_W-1, z)) outEdgeTiles.push({x:OUT_W-1, z});
   }
 }
 function edgeOutwardDir(t){
@@ -9635,7 +9808,9 @@ function spawnCritter(){
   if(!outEdgeTiles || !outEdgeTiles.length) return;
   /* ถ่วงน้ำหนักให้ นก/เป็ด/ปลา ออกบ่อยกว่าสัตว์บก (ผู้ใช้บอกว่าเจอน้อยเกินไป) */
   const types = ['bird','bird','bird','duck','duck','duck','fish','fish','fish',
-                 'rabbit','squirrel','chicken','cat'];
+                 'rabbit','squirrel','chicken','cat']
+    /* 🧊 น้ำทั้งเมืองเป็นน้ำแข็ง (`waterIce`) = ไม่มีเป็ดว่าย/ปลากระโดดพ้นน้ำ (ไม่มีน้ำให้โผล่) */
+    .filter(t => !(waterIced() && CRITTER_DOMAIN[t] === 'water'));
   const type = types[(Math.random()*types.length)|0];
   const domain = CRITTER_DOMAIN[type];
   const g = buildCritter(type);
@@ -9941,7 +10116,7 @@ function spawnNpcs(){
       const x0 = full ? 0 : d.roam.x0, x1 = full ? OUT_W-1 : d.roam.x1;
       for(let z=z0; z<=z1; z++) for(let x=x0; x<=x1; x++)
         if(isWalk(outGrid, OUT_W, OUT_D, x, z)
-           && !inHomeZone(x, z)                                /* ห้ามเข้าบริเวณบ้านเด็ก (ดู npcNoHome) */
+           && !npcNoHome(x, z)                                 /* ห้ามเข้าบริเวณบ้านเด็ก/ลงน้ำแข็ง (ดู npcNoHome) */
            && !(d.roam.nearShop && isVillageRoadTile(x, z))    /* แม่ค้าเดินอยู่หน้าร้าน ไม่ลงไปกลางถนน */
            && !(d.roam.town && !isVillageRoadTile(x, z) && !isPlazaTile(x, z)))
           n.tiles.push({x, z});
@@ -10129,7 +10304,7 @@ function npcNudge(n, dx, dz){
   }
   const gx = Math.round(x + (OUT_W-1)/2), gz = Math.round(z + (OUT_D-1)/2);
   if(!isWalk(outGrid, OUT_W, OUT_D, gx, gz)) return false;
-  if(inHomeZone(gx, gz)) return false;                       /* ห้ามถูกดันเข้าไปในบริเวณบ้านเด็ก */
+  if(npcNoHome(gx, gz)) return false;                        /* ห้ามถูกดันเข้าไปในบริเวณบ้านเด็ก/ลงน้ำแข็ง */
   n.g.position.x = x; n.g.position.z = z;
   return true;
 }
@@ -10166,9 +10341,12 @@ function separateNpcs(dt){
    กันไว้ 4 จุดให้ครบ ไม่งั้นยังหลุดเข้าไปได้ทางใดทางหนึ่ง: กรอบเดินเล่น (n.tiles) · ปลายทาง (npcWalkTile)
    · เส้นทางที่เดินผ่าน (findPath avoid) · การถูกดันตอนเบียดกัน (npcNudge)
    เช็คจาก inHomeZone อย่างเดียว จึงเลื่อนตามกรอบบ้านเองอัตโนมัติถ้าวันหลังย่อ/ขยายกรอบอีก */
-const npcNoHome = (x, z) => inHomeZone(x, z);
+/* 🧊 ชาวบ้านไม่ลงไปเดินบนน้ำแข็ง (`pondIce`/`waterIce`) — ใช้ทางเดิมเหมือนตอนเป็นน้ำ (ข้ามสะพาน)
+   ไม่งั้นทุกคนตัดลัดข้ามแม่น้ำ/เดินกลางทะเล ดูแปลกและไปรุมกันบนลานสเก็ตของเด็ก
+   ⚠ กันไว้ครบ 4 จุดเดียวกับบริเวณบ้าน (กรอบเดินเล่น · ปลายทาง · เส้นทาง · การถูกดัน) */
+const npcNoHome = (x, z) => inHomeZone(x, z) || isIceTile(x, z);
 function npcWalkTile(x, z, r){
-  const ok = (px, pz) => isWalk(outGrid, OUT_W, OUT_D, px, pz) && !inHomeZone(px, pz);
+  const ok = (px, pz) => isWalk(outGrid, OUT_W, OUT_D, px, pz) && !npcNoHome(px, pz);
   if(ok(x, z)) return {x, z};
   const R = r || 3;
   for(let d=1; d<=R; d++)
@@ -14527,8 +14705,8 @@ function frame(t){
       hChar.getUpT0 = 0;
       const from = hChar.segFrom || hChar.tile;
       const to = hChar.path[hChar.seg];
-      /* 🧊 ลานน้ำแข็ง: ไถลเร็วกว่าเดินปกตินิดหน่อย (ข้อ 60) */
-      const iceSeg = !!(pondIced() && to && (isPondTile(from.x, from.z) || isPondTile(to.x, to.z)));
+      /* 🧊 ลานน้ำแข็ง: ไถลเร็วกว่าเดินปกตินิดหน่อย (ข้อ 60 · บ่อ/แม่น้ำ/คลอง/ทะเล ตาม `isIceTile`) */
+      const iceSeg = !!(to && (isIceTile(from.x, from.z) || isIceTile(to.x, to.z)));
       hChar.segT += dt*WALK_SPEED*(iceSeg ? 1.35 : 1);
       /* เดินอยู่ = ยกเลิกท่ากิจกรรมที่ค้าง ⚠ ต้องล้างข้อต่อด้วย ไม่ใช่แค่ทิ้ง charAct
          (สาขาเดินเขียนทับแค่ rotation.x ของแขน/ขา ตัวจะเอียงค้างตามท่าเดิม)
@@ -15921,8 +16099,7 @@ window.HouseWorld = {
   },
   /* จุดตกปลาที่ผังประกาศไว้จริง — ⚠ **ห้ามเดาพิกัดเอง** (กติกาเดียวกับตอนแก้ผังเมือง) */
   pondPier: () => ({x: POND_PIER.x, z: POND_PIER.z, len: POND_PIER.len, rot: POND_PIER.rot}),
-  pondFishSpots: () => POND_FISH_SPOTS.concat(seaFishSpots())
-    .filter(s => !(pondIced() && isPondTile(s.water.x, s.water.z)))     /* 🧊 บ่อเป็นน้ำแข็ง = ตกได้แต่ริมทะเล */
+  pondFishSpots: () => fishSpotList()          /* 🧊 น้ำแข็ง/🎣 ปิดตกปลา = เหลือเฉพาะจุดที่ยังเป็นน้ำ (หรือไม่เหลือเลย) */
     .map(s => ({stand:{x:s.stand.x, z:s.stand.z}, water:{x:s.water.x, z:s.water.z},
                 /* ⚠ ธงนี้ตัดสินว่าจะได้ปลาน้ำจืดหรือปลาทะเล — ดูจากผืนน้ำจริงในกริด ไม่ใช่เดาจากชื่อ */
                 name:s.name, sea: isSeaTile(s.water.x, s.water.z)})),
@@ -15932,8 +16109,11 @@ window.HouseWorld = {
   isSea:  (x, z) => isSeaTile(x, z),
   isSand: (x, z) => isSandTile(x, z),
   isPond: (x, z) => isPondTile(x, z),
-  /* 🧊 ช่องนี้เป็นลานน้ำแข็งของเทศกาลไหม (ข้อ 60) */
-  isIce: (x, z) => pondIced() && isPondTile(x, z),
+  /* 🧊 ช่องนี้เป็นลานน้ำแข็งของเทศกาลไหม (ข้อ 60 · 60.10 น้ำทั้งเมือง) — มินิเกมใช้เลี่ยงวางของกลางน้ำแข็ง */
+  isIce: (x, z) => isIceTile(x, z),
+  /* 🎣 วันนี้ตกปลาได้ไหม (`noFishing` / น้ำแข็งทั้งเมือง) + ข้อความบอกเด็กแบบเป็นมิตร — แผงกิจกรรม/บทสอนใช้ */
+  fishingOn: () => fishingOn(),
+  fishOffText: () => fishOffText(),
   homeZone: () => ({x0:HOME_ZONE.x0, x1:HOME_ZONE.x1, z0:HOME_ZONE.z0, z1:HOME_ZONE.z1}),
   /* ตำแหน่งแปลงผัก = อ่านจาก decor ที่วางจริง ⇒ **เด็กย้ายแปลงในโหมดตกแต่งแล้วเกมตามไปเอง**
      (ไม่ได้เก็บพิกัดซ้ำใน play state — ถ้าเก็บซ้ำจะเพี้ยนทันทีที่ย้าย) */
@@ -16156,6 +16336,18 @@ if(DEV_API_ENABLED){
   festAmbient: ()=> festAmb ? festAmb.group : null,
   /* ⚡ draw call + สามเหลี่ยมของเฟรมล่าสุด (สคริปต์วัดประสิทธิภาพเก็บหลายเฟรมแล้วหา median เอง) */
   renderInfo: ()=> renderer ? {calls: renderer.info.render.calls, tri: renderer.info.render.triangles} : null,
+  /* 🧊 น้ำแข็งทั้งเมือง (ชุดเทส XM10+ · ข้อ 60.10) — ชื่อ grep แล้วไม่ซ้ำ
+     npcOnIce = ชาวบ้านที่ยืน/มีกรอบเดินเล่นบนน้ำแข็ง (ต้องว่างเสมอ) · skating = เด็กกำลังไถลสเก็ตอยู่
+     spawnCritters(n) = เกิดสัตว์ป่า n ตัวผ่านทางเดินโค้ดจริง (ดูว่ามีเป็ด/ปลาโผล่บนน้ำแข็งไหม) */
+  iceInfo: ()=>{
+    const g = (n)=>({x: Math.round(n.g.position.x + (OUT_W-1)/2), z: Math.round(n.g.position.z + (OUT_D-1)/2)});
+    return {water: waterIced(), pond: pondIced(), fishing: fishingOn(), waters: fishWaters(),
+      boats: frozenBoatTiles(), skating: !!(hChar && hChar.skating),
+      npcOnIce: npcs.filter(n => { const t = g(n); return isIceTile(t.x, t.z) || (n.tiles || []).some(tl => isIceTile(tl.x, tl.z)); })
+                    .map(n => n.def.id)};
+  },
+  spawnCritters: n => { for(let i = 0; i < (n | 0); i++) spawnCritter(); return critters.map(c => c.type); },
+  stepBlocked: (ax, az, bx, bz) => iceStepBlocked(outGrid, ax, az, bx, bz),
   /* 🔍 ตั้งซูมกล้อง (สคริปต์ถ่ายภาพระยะใกล้ · ช่วงเดียวกับนิ้วหยิก .85-1.8) */
   zoomTo: z => { setZoom(z); return hZoom; },
   /* 📷 กล้องกระโดดไปที่ตัวเด็กทันที (หลัง tp — เครื่องเทสวาดช้า กล้องตามไม่ทันก่อนถ่ายภาพ) */
