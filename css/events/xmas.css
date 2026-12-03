@@ -255,7 +255,7 @@ body.fest-xmas .fw-g{width:4px; height:4px; margin:-2px 0 0 -2px; border-radius:
    🔒 ผู้ใช้แจ้ง: ของเดิมอยู่ชั้นฉากหลัง ⇒ ตัวเลขปีไปอยู่หลังการ์ด และจอแคบโดนแถบบนบัง
    ⇒ วางเป็นลูกคนแรกของ #child-select-view (เรียงเป็นคอลัมน์) ป้ายดันการ์ดลงเองตามความสูงจริง ไม่ทับกันทุกขนาดจอ */
 body.fest-xmas.fxm-ph-ny #child-select-view{flex-direction:column;}
-body.fest-xmas .fxm-nyb{position:relative; z-index:2; display:flex; justify-content:center; width:100%; margin:4px 0 28px; pointer-events:none;}
+body.fest-xmas .fxm-nyb{position:relative; z-index:2; display:flex; justify-content:center; width:100%; margin:4px 0 32px; pointer-events:none;}
 body.fest-xmas .fxm-nyb-in{position:relative; display:inline-flex; align-items:baseline; gap:.32em; padding:.12em .95em .16em;
   font-size:clamp(21px,4.2vw,30px); font-weight:800; line-height:1.6; color:#ffffff; white-space:nowrap;
   background:linear-gradient(180deg, #f0524a 0%, #c8282c 100%); border:3px solid #f6c945; border-radius:16px;
@@ -331,6 +331,8 @@ body.fest-xmas footer > .fd-xmfoot{position:relative; display:inline-block; widt
   body.fest-xmas .cs-inner > .fd-xmpeek{right:-12px; width:50px; height:57px; top:-44px;}
   body.fest-xmas .cs-inner > .fd-xmgb{left:-18px; width:42px; height:53px;}
   body.fest-xmas .cs-inner > .fd-xmholly{left:-12px;}
+  /* จอแคบริบบิ้นปีใหม่กว้างเกือบเต็มจอ ⇒ เว้นที่ให้เพนกวิน/ฮอลลี่ที่โผล่เหนือมุมการ์ด ไม่ซ้อนปลายริบบิ้น */
+  body.fest-xmas .fxm-nyb{margin-bottom:50px;}
 }
 
 /* ---------- 🎉 หน้าจอเทศกาลในโหมดบ้าน (popup/รายละเอียด/แลกของ) — แดง-เขียวคริสต์มาส ---------- */
