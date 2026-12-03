@@ -154,7 +154,7 @@ const CATS_P5 = [
   /* ---------- เกมฝึกทักษะ ป.5 (reuse engine เดิม + คลังข้อมูลใหม่ของ ป.5) ---------- */
   { id:'p5-fraction', name:'เศษส่วน-ทศนิยม ป.5', emoji:'🥮', icon:'assets/icons/p5-fraction.svg', color:'#E1503A', light:'#FBDBD4', type:'skill', mode:'fraction', hard:'p5', levels:10, handPlay:true, grade:'p5' },
   { id:'p5-money', name:'ธนาคารของหนู ป.5', emoji:'🏧', icon:'assets/icons/p5-money.svg', color:'#D98E2B', light:'#FBEBCB', type:'skill', mode:'money', hard:'p5', levels:10, handPlay:true, grade:'p5' },
-  { id:'p5-balance', name:'ตาชั่งแรงและมวล ป.5', emoji:'⚓', icon:'assets/icons/p5-balance.svg', color:'#7C8CFF', light:'#E4E8FF', type:'skill', mode:'balance', hard:'p5', levels:10, handPlay:true, grade:'p5' },
+  { id:'p5-balance', name:'ตาชั่งแรงและมวล ป.5', emoji:'⚓', icon:'assets/icons/p5-balance.svg', color:'#7C8CFF', light:'#E4E8FF', type:'skill', mode:'balance', modes2:['subst'], hard:'p5', levels:10, handPlay:true, grade:'p5' },
   { id:'p5-memory', name:'จับคู่โดมิโน ป.5', emoji:'🎫', icon:'assets/icons/p5-memory.svg', color:'#E0764C', light:'#FBE3D4', type:'skill', mode:'memory', levels:3, memoryPairs:[12,14,16], handPlay:true, grade:'p5' },
   { id:'p5-timeline', name:'เส้นเวลาอยุธยา-ธนบุรี', emoji:'🏰', icon:'assets/icons/p5-timeline.svg', color:'#B07A2E', light:'#F5E7CE', type:'skill', mode:'timeline', timelineTag:'p5', levels:10, handPlay:true, grade:'p5' },
   { id:'p5-coord', name:'พิกัดภูมิศาสตร์ ป.5', emoji:'🗾', icon:'assets/icons/p5-coord.svg', color:'#C77D2E', light:'#F6E7CF', type:'skill', mode:'coord', hard:'p5', levels:10, handPlay:true, grade:'p5' },

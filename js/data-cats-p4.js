@@ -142,7 +142,7 @@ const CATS_P4 = [
   /* ---------- เกมฝึกทักษะ ป.4 (reuse engine เดิม — เปิดโหมดเล่นด้วยมือหน้ากล้องทุกเกมที่เป็นกลไกแตะ) ---------- */
   { id:'p4-fraction', name:'เศษส่วน-ทศนิยม ป.4', emoji:'🍰', icon:'assets/icons/p4-fraction.svg', color:'#E1503A', light:'#FBDBD4', type:'skill', mode:'fraction', levels:10, handPlay:true, grade:'p4' },
   { id:'p4-money', name:'ร้านค้าใหญ่ ป.4', emoji:'💵', icon:'assets/icons/p4-money.svg', color:'#D98E2B', light:'#FBEBCB', type:'skill', mode:'money', levels:10, handPlay:true, grade:'p4' },
-  { id:'p4-balance', name:'ตาชั่งมวลและน้ำหนัก', emoji:'⚙️', icon:'assets/icons/p4-balance.svg', color:'#7C8CFF', light:'#E4E8FF', type:'skill', mode:'balance', levels:10, handPlay:true, grade:'p4' },
+  { id:'p4-balance', name:'ตาชั่งมวลและน้ำหนัก', emoji:'⚙️', icon:'assets/icons/p4-balance.svg', color:'#7C8CFF', light:'#E4E8FF', type:'skill', mode:'balance', modes2:['subst'], levels:10, handPlay:true, grade:'p4' },
   { id:'p4-memory', name:'จับคู่โดมิโน ป.4', emoji:'🎴', icon:'assets/icons/p4-memory.svg', color:'#E0764C', light:'#FBE3D4', type:'skill', mode:'memory', levels:3, memoryPairs:[8,12,16], handPlay:true, grade:'p4' },
   { id:'p4-timeline', name:'เส้นเวลาประวัติศาสตร์ไทย', emoji:'⌛', icon:'assets/icons/p4-timeline.svg', color:'#B07A2E', light:'#F5E7CE', type:'skill', mode:'timeline', levels:10, handPlay:true, grade:'p4' },
   { id:'p4-coord', name:'อ่านพิกัดแผนที่ ป.4', emoji:'🗼', icon:'assets/icons/p4-coord.svg', color:'#C77D2E', light:'#F6E7CF', type:'skill', mode:'coord', levels:10, handPlay:true, grade:'p4' },

@@ -17,6 +17,80 @@ function p2GoHome(){
   showOnlyView(homeView);
   renderHome(); window.scrollTo({top:0, behavior:'smooth'});
 }
+
+/* ============================= 🧠 ระลอก 4 "หลายวิธีคิด" — โหมดที่ 2-3 ของ engine =============================
+   ที่มา: research/วิธีคิด/รายงาน.md ข้อ 2.6 + 4.6 — เกม engine สร้างด่านจากโค้ดจึง "สลับตัวเลข" อยู่แล้ว
+   แต่ทุกเกมฝึก **วิธีคิดเดียว** ⇒ เพิ่มด่านแบบใหม่ "แทรก" เข้าไปในรอบเดิม (ไม่เปิดหมวด/การ์ดใหม่)
+
+   🔑 สวิตช์คือฟิลด์ของหมวด `modes2:[...]` (ไม่มีฟิลด์นี้ = เล่นเหมือนเดิมเป๊ะทุกด่าน)
+      ด่านที่ถูกแทนคือ "ด่านท้ายๆ" ตาม `emAltSlots()` (10 ด่าน → ด่าน 6·8·10 · 8 ด่าน → ด่าน 5·7)
+      มีหลายโหมด = สลับกันไปตามช่อง โดยสุ่มจุดเริ่มต่อรอบ (`g.emSeed`) ให้แต่ละรอบไม่เหมือนกัน
+   🔒 กติกาเหล็กของแอปยังอยู่ครบ: **ไม่จับเวลา** · ตอบผิด = นับพลาด + เฉลย + อธิบายวิธีคิด 1 ประโยค
+      แล้วเด็กกด "ไปข้อต่อไป" เอง (ไม่เด้งไปเองระหว่างที่ยังอ่านไม่จบ)
+   ⚠ ข้อความโจทย์ของด่านแบบใหม่ต้องอยู่ **ในกระดาน** เสมอ — แถบบน (`.quiz-top` ที่มี `*-hint`) ถูกซ่อน
+     ตอนเกมถูกยืมไปเล่นในการ์ดเควสต์ (`.og-embedded`) */
+function emAltSlots(total){
+  if(total >= 10) return [total-4, total-2, total];
+  if(total >= 6) return [total-3, total-1];
+  return [total];
+}
+function emAltMode(g, level){
+  if(!g || !g.modes2 || !g.modes2.length) return null;
+  const i = emAltSlots(g.totalLevels).indexOf(level);
+  if(i < 0) return null;
+  return g.modes2[(i + (g.emSeed || 0)) % g.modes2.length];
+}
+/* ค่าตั้งต้นของทุก engine ที่รองรับโหมดใหม่ — เรียกตอนสร้าง state ของเกม */
+function emInit(g, cat){
+  g.modes2 = (cat && Array.isArray(cat.modes2) && cat.modes2.length) ? cat.modes2.slice() : null;
+  g.emSeed = g.modes2 ? Math.floor(Math.random() * g.modes2.length) : 0;
+  g.grade = g.grade || (cat && cat.grade) || 'prep-p1';
+  return g;
+}
+const EM_BULB_SVG = '<svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path d="M16 3.5c-5.6 0-9.6 4.2-9.6 9.3 0 3.4 1.8 5.6 3.4 7.2 1 1 1.6 2.1 1.6 3.4v.9h9.2v-.9c0-1.3.6-2.4 1.6-3.4 1.6-1.6 3.4-3.8 3.4-7.2 0-5.1-4-9.3-9.6-9.3z" fill="#FFD54F" stroke="#E0A526" stroke-width="2" stroke-linejoin="round"/><rect x="11.4" y="25.6" width="9.2" height="3.2" rx="1.6" fill="#B0BEC5" stroke="#78909C" stroke-width="1.4"/><path d="M12.6 12.4c.6-2.2 2.1-3.6 4.2-4" fill="none" stroke="#FFF6D5" stroke-width="2.2" stroke-linecap="round"/></svg>';
+/* วาดปุ่มตัวเลือก — ใช้คลาสปุ่มคำตอบเดิมของ engine นั้นเสมอ (ขนาด/สีเข้าชุดกับเกม)
+   items = [{t:'ข้อความ'} | {html:'...'}] · onPick(i, btn) */
+function emChoices(box, items, cls, onPick){
+  box.innerHTML = '';
+  items.forEach((it, i)=>{
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = cls + ' em-choice';
+    if(it.html != null) b.innerHTML = it.html; else b.textContent = it.t;
+    b.addEventListener('click', ()=>onPick(i, b));
+    box.appendChild(b);
+  });
+}
+/* ไฮไลต์เฉลย (ถูก = เขียว · ที่เด็กแตะผิด = แดง) */
+function emMark(box, ans, pick){
+  const btns = box.querySelectorAll('.em-choice');
+  if(btns[ans]) btns[ans].classList.add('correct');
+  if(pick !== ans && btns[pick]) btns[pick].classList.add('wrong');
+  btns.forEach(b=>{ b.disabled = true; });
+}
+/* กล่องอธิบายวิธีคิด + ปุ่มไปต่อ (วางต่อจาก `after` ในกระดานเดียวกัน) */
+function emExplain(after, html, onNext){
+  emClearExplain(after.parentNode);
+  const box = document.createElement('div');
+  box.className = 'em-explain';
+  box.innerHTML = '<span class="em-ex-ico">'+EM_BULB_SVG+'</span><span class="em-ex-txt">'+html+'</span>';
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'em-next-btn'; b.textContent = 'ไปข้อต่อไป ➜';
+  b.addEventListener('click', ()=>{ playClick(); box.remove(); onNext(); });
+  box.appendChild(b);
+  after.insertAdjacentElement('afterend', box);
+  return box;
+}
+function emClearExplain(root){ if(root) root.querySelectorAll('.em-explain').forEach(x=>x.remove()); }
+/* ตัวลวงตัวเลข: เอาจาก "ความเข้าใจผิดจริง" ก่อน (`miss`) แล้วค่อยเติมตัวเลขใกล้เคียง */
+function emNumChoices(ans, miss, n){
+  const set = [ans];
+  (miss||[]).forEach(v=>{ if(v>0 && set.indexOf(v)<0 && set.length<n) set.push(v); });
+  let guard = 0;
+  while(set.length<n && guard++<60){ const v = ans + p2rand(-3,3); if(v>0 && set.indexOf(v)<0) set.push(v); }
+  return shuffleArray(set);
+}
+function emGradeNum(gr){ const i = ['prep-p1','p1','p2','p3','p4','p5','p6'].indexOf(gr || 'prep-p1'); return i < 0 ? 0 : i; }
 /* result/ดาว ร่วมกัน (pattern เดียวกับ finishScienceGame) */
 function finishP2Game(catId, mistakes, totalLevels, doneWord){
   /* ⭐ ตะเข็บเดียวของ "สัญญา Mount" — engine ทุกตัวจบเกมผ่านฟังก์ชันนี้ (25 จุดเรียก)
@@ -389,7 +463,7 @@ $('fraction-back').addEventListener('click', ()=>{ playClick(); p2GoHome(); });
 let balanceGame = null;
 function startBalanceGame(catId){
   const cat = beginSkillGame(catId, 'balance', balanceView, 'balance-cat-label');
-  balanceGame = { catId, level:1, mistakes:0, totalLevels:cat.levels, hard:(cat.hard||null), locked:false };
+  balanceGame = emInit({ catId, level:1, mistakes:0, totalLevels:cat.levels, hard:(cat.hard||null), locked:false }, cat);
   renderBalanceLevel();
   endSkillGameStart();
 }
@@ -460,7 +534,12 @@ function renderBalanceLevel(){
   /* 🛟 การ์ดเควสต์ถูกปิดกลางคัน = `stop()` ล้าง state ทิ้งไปแล้ว แต่ setTimeout เลื่อนด่าน
      ที่ตั้งไว้ก่อนหน้ายังยิงตามมา ⇒ ต้องกันไว้ ไม่งั้นอ่าน property ของ null แล้วพัง
      (บั๊กจริงที่จับได้ตอนรีวิว 2026-08-17: ตอบข้อแล้วปิดการ์ดทันที เกมทายเงา throw) */
-  const g = balanceGame; const Q = balanceMakeQuestion(g.level, g.hard);
+  const g = balanceGame;
+  emClearExplain(balanceView);
+  $('balance-scene').classList.remove('bal-subst');
+  balanceView.querySelector('.balance-board').classList.remove('bal-subst-on');
+  if(emAltMode(g, g.level) === 'subst'){ renderBalanceSubst(); return; }
+  const Q = balanceMakeQuestion(g.level, g.hard);
   g.q = Q; g.locked=false;
   $('balance-level-counter').textContent = g.level+'/'+g.totalLevels;
   $('balance-progress-fill').style.width = ((g.level-1)/g.totalLevels*100)+'%';
@@ -509,6 +588,116 @@ function balanceAnswer(i){
     g.mistakes++; playWrong(); showOwlMsg('wrong');
     $('balance-hint').textContent = 'ยังไม่ถูกนะ ดูเฉลยแล้วลองข้อต่อไป!';
     setTimeout(()=>{ if(g.level>=g.totalLevels) finishP2Game(g.catId,g.mistakes,g.totalLevels,'ชั่งน้ำหนัก'); else { g.level++; renderBalanceLevel(); } }, 1700);
+  }
+}
+/* ---- 🧠 โหมด "แทนค่า" (subst · ระลอก 4 ข้อ 1) ----
+   🍎 = 🍊🍊 · 🍊 = 🍋🍋🍋 → 🍎 = ? 🍋 — ข้อสอบเข้า ป.1/Kangaroo ชอบมาก (วิธีคิด R4 ถ่ายทอด + A10 แทนหน่วย)
+   วาดด้วยตาชั่งชุดเดิม: ตาชั่งเล็ก = "ข้อมูลที่รู้" (สมดุลทุกอัน) · ตาชั่งใหญ่ = คำถาม
+   ไล่ความยากตามชั้น (เปิดเฉพาะหมวดตาชั่ง ป.2-6 — ป.2 เริ่มคูณ จึงยังให้นับแทนทีละลูกได้)
+     ป.2  ทอด 2 ขั้น ผลคูณ ≤ 6 (นับแทนได้)      ป.3  ผลคูณ ≤ 12
+     ป.4  ถามหลายลูก (🍎🍎 = ? 🍋)              ป.5  ข้อมูลแรกเป็นกลุ่ม (🍎🍎 = 🍊×6 ⇒ ต้องหารก่อน)
+     ป.6  ทอด 3 ขั้น หรือกลุ่ม + หลายลูก
+   🔒 ทุกกองบนจานไม่เกิน 6 ลูก (จานเล็ก) · ผลไม้ใช้ emoji พื้นฐานที่มีทุกเครื่อง และ "โจทย์-คำตอบ" เป็น emoji ทั้งคู่ */
+const BAL_SUBST_FRUITS = ['🍎','🍊','🍋','🍓','🍐','🍑','🥝','🍒'];
+function balanceSubstMake(grade){
+  const gn = emGradeNum(grade);
+  const F = shuffleArray(BAL_SUBST_FRUITS.slice()).slice(0,4);
+  let clues, ask, ans, miss, how;
+  const ckey = (a,b)=>a+' × '+b;
+  if(gn <= 3){
+    /* ป.2 (และต่ำกว่า): ผลคูณ ≤ 6 · ป.3: ≤ 12 */
+    const pairs = gn <= 2 ? [[2,2],[2,3],[3,2]] : [[2,3],[3,2],[3,3],[2,4],[4,2],[3,4],[4,3],[2,5],[5,2],[2,6],[6,2]];
+    const pr = p2pick(pairs), a = pr[0], b = pr[1];
+    clues = [{le:F[0], ln:1, re:F[1], rn:a}, {le:F[1], ln:1, re:F[2], rn:b}];
+    ask = {e:F[0], n:1, unit:F[2]};
+    ans = a*b; miss = [a+b, b, a, a*b+1];
+    how = 'แทน '+F[1]+' แต่ละลูกด้วย '+F[2]+' '+b+' ลูก ⇒ '+F[1]+' '+a+' ลูก = '+F[2]+' '+Array(a).fill(b).join(' + ')+' = <b>'+ans+'</b> ลูก';
+  } else if(gn === 4){
+    /* ป.4: ถามหลายลูก ⇒ ต้องคิด 2 ชั้น (หาค่า 1 ลูกก่อน แล้วคูณจำนวนลูก) */
+    const a = p2rand(2,3), b = p2rand(2,4), k = p2rand(2,3);
+    clues = [{le:F[0], ln:1, re:F[1], rn:a}, {le:F[1], ln:1, re:F[2], rn:b}];
+    ask = {e:F[0], n:k, unit:F[2]};
+    ans = k*a*b; miss = [a*b, k*(a+b), k*a*b+k, (k+1)*a*b];
+    how = F[0]+' 1 ลูก = '+F[2]+' '+ckey(a,b)+' = '+(a*b)+' ลูก ⇒ '+F[0]+' '+k+' ลูก = '+ckey(k,a*b)+' = <b>'+ans+'</b> ลูก';
+  } else if(gn === 5 || Math.random() < 0.5){
+    /* ป.5 (และครึ่งหนึ่งของ ป.6): ข้อมูลแรกเป็นกลุ่ม ⇒ ต้อง "หาร" ก่อนแทน */
+    const m = p2rand(2,3), a = m===2 ? p2rand(2,3) : 2, b = p2rand(2,4);
+    const k = gn >= 6 ? p2rand(2,3) : 1;
+    clues = [{le:F[0], ln:m, re:F[1], rn:m*a}, {le:F[1], ln:1, re:F[2], rn:b}];
+    ask = {e:F[0], n:k, unit:F[2]};
+    ans = k*a*b; miss = [k*m*a*b, k*(a+b), k*a*b+b, k*a];
+    how = F[0]+' '+m+' ลูก = '+F[1]+' '+(m*a)+' ลูก ⇒ '+F[0]+' 1 ลูก = '+F[1]+' '+a+' ลูก = '+F[2]+' '+ckey(a,b)+' = '+(a*b)+' ลูก'
+        + (k>1 ? ' ⇒ '+k+' ลูก = <b>'+ans+'</b> ลูก' : ' = <b>'+ans+'</b> ลูก');
+  } else {
+    /* ป.6: ทอด 3 ขั้น */
+    const a = p2rand(2,3), b = p2rand(2,3), c = p2rand(2,3);
+    clues = [{le:F[0], ln:1, re:F[1], rn:a}, {le:F[1], ln:1, re:F[2], rn:b}, {le:F[2], ln:1, re:F[3], rn:c}];
+    ask = {e:F[0], n:1, unit:F[3]};
+    ans = a*b*c; miss = [a+b+c, a*b, b*c, a*b*c+1];
+    how = 'แทนทีละชั้น: '+F[0]+' = '+F[1]+' '+a+' = '+F[2]+' '+ckey(a,b)+' = '+F[3]+' '+ckey(a*b,c)+' = <b>'+ans+'</b> ลูก';
+  }
+  const nums = emNumChoices(ans, miss, 4);
+  return { type:'subst', clues, ask, ans, nums, ansIdx: nums.indexOf(ans), how,
+           q: ask.e+' '+ask.n+' ลูก หนักเท่ากับ '+ask.unit+' กี่ลูก?' };
+}
+/* ค่าของผลไม้แต่ละชนิดเทียบเป็น "หน่วย" (ผลไม้ตัวสุดท้าย) — ใช้ทั้งตรวจคำตอบในเทสและเฉลยบนจาน */
+function balanceSubstSolve(Q){
+  const val = {}; val[Q.ask.unit] = 1;
+  for(let pass=0; pass<4; pass++) Q.clues.forEach(c=>{ if(val[c.re]!=null && val[c.le]==null) val[c.le] = c.rn*val[c.re]/c.ln; });
+  return Q.ask.n * val[Q.ask.e];
+}
+function balanceMiniHtml(c){
+  return '<div class="bal-mini-wrap"><div class="bal-scale bal-mini bal-level"><div class="bal-beam">'+
+    '<div class="bal-arm bal-arm-l"><div class="bal-string"></div><div class="bal-pan">'+balancePanHtml(c.le.repeat(c.ln))+'</div></div>'+
+    '<div class="bal-arm bal-arm-r"><div class="bal-string"></div><div class="bal-pan">'+balancePanHtml(c.re.repeat(c.rn))+'</div></div>'+
+    '</div><div class="bal-post"></div><div class="bal-base"></div></div><div class="bal-mini-cap">หนักเท่ากัน</div></div>';
+}
+function renderBalanceSubst(){
+  const g = balanceGame, Q = balanceSubstMake(g.grade);
+  g.q = Q; g.locked = false;
+  $('balance-level-counter').textContent = g.level+'/'+g.totalLevels;
+  $('balance-progress-fill').style.width = ((g.level-1)/g.totalLevels*100)+'%';
+  $('balance-q').textContent = Q.q;
+  $('balance-hint').textContent = 'ดูตาชั่งที่สมดุลก่อน แล้วแทนค่าทีละขั้นนะ';
+  const scene = $('balance-scene');
+  scene.classList.add('bal-subst');
+  balanceView.querySelector('.balance-board').classList.add('bal-subst-on');
+  scene.innerHTML = '<div class="bal-clues">'+Q.clues.map(balanceMiniHtml).join('')+'</div><div class="bal-main" id="bal-main"></div>';
+  balanceSubstMain(null);
+  emChoices($('balance-choices'), Q.nums.map(v=>({t:v+' '+Q.ask.unit})), 'bal-choice-btn', (i)=>{ if(!g.locked){ playClick(); balanceSubstAnswer(i); } });
+}
+/* ตาชั่งใหญ่ = คำถาม (จานขวาเป็น ? จนกว่าจะตอบ แล้วโชว์คำตอบจริงให้เห็นว่าสมดุล) */
+function balanceSubstMain(showAns){
+  const Q = balanceGame.q, host = $('bal-main'); if(!host) return;
+  const left = Q.ask.e.repeat(Q.ask.n);
+  const right = showAns == null ? '<span class="bal-num">?</span>'+Q.ask.unit
+    : (showAns <= 6 ? Q.ask.unit.repeat(showAns) : '<span class="bal-num">'+showAns+'</span>'+Q.ask.unit);
+  host.innerHTML = '<div class="bal-scale bal-level"><div class="bal-beam">'+
+    '<div class="bal-arm bal-arm-l"><div class="bal-string"></div><div class="bal-pan">'+balancePanHtml(left)+'</div></div>'+
+    '<div class="bal-arm bal-arm-r"><div class="bal-string"></div><div class="bal-pan">'+balancePanHtml(right)+'</div></div>'+
+    '</div><div class="bal-post"></div><div class="bal-base"></div></div>';
+}
+function balanceNext(g){
+  if(balanceGame !== g) return;
+  if(g.level>=g.totalLevels) finishP2Game(g.catId,g.mistakes,g.totalLevels,'ชั่งน้ำหนัก');
+  else { g.level++; renderBalanceLevel(); }
+}
+function balanceSubstAnswer(i){
+  const g = balanceGame, Q = g.q; if(g.locked) return;
+  g.locked = true;
+  const box = $('balance-choices');
+  emMark(box, Q.ansIdx, i);
+  balanceSubstMain(Q.ans);
+  if(i === Q.ansIdx){
+    playCorrect(); mascotHappy(); showOwlMsg('correct');
+    $('balance-hint').textContent = 'แทนค่าเก่งมาก! 🎉';
+    $('balance-progress-fill').style.width = (g.level/g.totalLevels*100)+'%';
+    setTimeout(()=>balanceNext(g), 1400);
+  } else {
+    g.mistakes++; playWrong(); showOwlMsg('wrong');
+    $('balance-hint').textContent = 'ยังไม่ถูกนะ ดูวิธีคิดแล้วไปข้อต่อไป';
+    $('balance-progress-fill').style.width = (g.level/g.totalLevels*100)+'%';
+    emExplain(box, Q.how, ()=>balanceNext(g));
   }
 }
 $('balance-back').addEventListener('click', ()=>{ playClick(); p2GoHome(); });
