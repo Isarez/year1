@@ -105,6 +105,12 @@ fs.readdirSync('js/qbank').filter(f=>f.endsWith('.js')).forEach(f=>{
         if(seen.has(sig)){ console.log('❌ โจทย์ซ้ำทั้งชุดในหมวด ' + where); bad++; }
         seen.add(sig);
       });
+      /* 🌟 โจทย์ท้าทาย (tier 5) ต้องอยู่ท้ายหมวดเป็นก้อนเดียว — โหมดบ้านอ่านลำดับในคลังเป็นลำดับความยาก
+         (ไล่ง่าย→ยาก) ข้อ tier 5 ที่ค้างกลางหมวดจะโผล่กลางเควสต์ก่อนข้อ tier 3 (เจอจริง 4 หมวดใน ป.5 ตอนรวมงาน) */
+      const t5 = arr.map((q, i) => q && q.tier === 5 ? i : -1).filter(i => i >= 0);
+      if(t5.length && t5[0] !== arr.length - t5.length){
+        console.log('❌ ข้อ tier 5 ต้องอยู่ท้ายหมวดทั้งหมด ' + f.replace('.js','') + '/' + id + ' (ข้อที่ ' + t5.map(i => i + 1).join(',') + ' จาก ' + arr.length + ')'); bad++;
+      }
     });
   }}};
   new Function('window', fs.readFileSync('js/qbank/' + f, 'utf8'))(global.window);
