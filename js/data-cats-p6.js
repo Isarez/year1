@@ -162,7 +162,7 @@ const CATS_P6 = [
   { id:'p6-chart', name:'อ่านแผนภูมิและสถิติ ป.6', emoji:'🪛', icon:'assets/icons/p6-chart.svg', color:'#2F8FD6', light:'#D7ECFA', type:'skill', mode:'chart', hard:'p6', levels:10, handPlay:true, grade:'p6' },
   { id:'p6-area', name:'พื้นที่และปริมาตร ป.6', emoji:'🧱', icon:'assets/icons/p6-area.svg', color:'#E0904C', light:'#FBE7D4', type:'skill', mode:'area', hard:'p6', levels:10, handPlay:true, grade:'p6' },
   { id:'p6-angle', name:'มุมภายในรูปหลายเหลี่ยม', emoji:'🛴', icon:'assets/icons/p6-angle.svg', color:'#8E5CD6', light:'#EBE1FA', type:'skill', mode:'angle', hard:'p6', levels:10, grade:'p6' },
-  { id:'p6-code', name:'เขียนโปรแกรมมีเงื่อนไข ป.6', emoji:'🛠️', icon:'assets/icons/p6-code.svg', color:'#1B6E77', light:'#D3EBEE', type:'skill', mode:'code', codeSet:'p6a', codeLoop:true, codeCond:true, levels:10, handPlay:true, grade:'p6' },
+  { id:'p6-code', name:'เขียนโปรแกรมมีเงื่อนไข ป.6', emoji:'🛠️', icon:'assets/icons/p6-code.svg', color:'#1B6E77', light:'#D3EBEE', type:'skill', mode:'code', modes2:['trace','bug'], codeSet:'p6a', codeLoop:true, codeCond:true, levels:10, handPlay:true, grade:'p6' },
   { id:'p6-sci', name:'แม่เหล็กแยกสารได้ไหม?', emoji:'🧴', icon:'assets/icons/p6-sci.svg', color:'#3FA9C9', light:'#D9F0F8', type:'skill', mode:'science', sciSet:'p6magnet', levels:10, handPlay:true, grade:'p6' },
   { id:'p6-foodsort', name:'แยกสารอาหารให้พลังงาน', emoji:'🫒', icon:'assets/icons/p6-foodsort.svg', color:'#2FA36B', light:'#D9F2E4', type:'skill', mode:'sort', sortSet:'nutrient', levels:10, handPlay:true, grade:'p6' },
   { id:'p6-trisort', name:'จำแนกรูปสามเหลี่ยม', emoji:'🕳️', icon:'assets/icons/p6-trisort.svg', color:'#6A4FE0', light:'#E7E2FC', type:'skill', mode:'sort', sortSet:'triangle', levels:10, handPlay:true, grade:'p6' },
@@ -192,7 +192,7 @@ const CATS_P6 = [
   { id:'p3-balance', name:'ตาชั่งน้ำหนัก ป.3', emoji:'🪒', icon:'assets/icons/p3-balance.svg', color:'#7C8CFF', light:'#E4E8FF', type:'skill', mode:'balance', modes2:['subst'], levels:10, handPlay:true, grade:'p3' },
   { id:'p3-chart', name:'อ่านแผนภูมิแท่ง ป.3', emoji:'🧸', icon:'assets/icons/p3-chart.svg', color:'#2F8FD6', light:'#D7ECFA', type:'skill', mode:'chart', levels:10, handPlay:true, grade:'p3' },
   /* ป.4: ว 4.2 เขียนโปรแกรมอย่างง่าย (ชั้นนี้ยังไม่มีเกมเขียนโปรแกรมเลย) · เรียงลำดับจำนวน-เศษส่วน · ความสมมาตร */
-  { id:'p4-code', name:'เขียนโปรแกรมพาหุ่นยนต์ ป.4', emoji:'🪃', icon:'assets/icons/p4-code.svg', color:'#1F7E88', light:'#D6EDF0', type:'skill', mode:'code', codeSet:'p3if', codeLoop:true, codeCond:true, levels:10, handPlay:true, grade:'p4' },
+  { id:'p4-code', name:'เขียนโปรแกรมพาหุ่นยนต์ ป.4', emoji:'🪃', icon:'assets/icons/p4-code.svg', color:'#1F7E88', light:'#D6EDF0', type:'skill', mode:'code', modes2:['trace','bug'], codeSet:'p3if', codeLoop:true, codeCond:true, levels:10, handPlay:true, grade:'p4' },
   { id:'p4-order', name:'เรียงลำดับวิเศษ ป.4', emoji:'🥁', icon:'assets/icons/p4-order.svg', color:'#4A9EDF', light:'#DCEEFB', type:'skill', mode:'order', orderTag:'p4', levels:10, grade:'p4' },
   { id:'p4-mirror', name:'กระจกวิเศษ ป.4', emoji:'🪕', icon:'assets/icons/p4-mirror.svg', color:'#C94FB6', light:'#F7DFF3', type:'skill', mode:'mirror', levels:10, grade:'p4' },
   /* ป.5: ค 2.2 จำแนกรูปสี่เหลี่ยมและปริซึม — เพิ่มแท็งแกรมให้ฝึกมองรูปทรง */

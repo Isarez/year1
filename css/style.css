@@ -5656,3 +5656,35 @@ body.night-mode .em-q{background:#222B45; color:#EAF0FF;}
 body.night-mode .bal-mini-cap{background:#2E3560; color:#C9D1FF;}
 .bal-main .bal-pan-content{font-size:18px;}
 .bal-main .bal-num{font-size:26px;}
+
+/* ---- 🧠 ปุ่มตัวเลือกแบบ "ภาพ/emoji" ของด่านแบบใหม่ (ใช้หลายเกม) — แตะง่าย ≥ 64px ---- */
+.em-choices{display:flex; flex-wrap:wrap; gap:12px; justify-content:center; width:100%;}
+.em-pick-btn{
+  min-width:66px; min-height:66px; padding:6px 14px; border-radius:20px; cursor:pointer;
+  border:3px solid var(--cat-color,#2BB3A3); background:#fff; color:var(--ink);
+  font-family:inherit; font-size:34px; line-height:1; box-shadow:0 4px 0 rgba(0,0,0,.12);
+  transition:transform .12s, box-shadow .12s;
+}
+.em-pick-btn:not(:disabled):active{transform:translateY(4px); box-shadow:0 1px 0 rgba(0,0,0,.12);}
+body.night-mode .em-pick-btn{background:#222B45; color:#EAF0FF;}
+.em-pick-btn.correct{background:#3B9E5B; border-color:#2b7a44;}
+.em-pick-btn.wrong{background:#E15B4C; border-color:#b53f32;}
+
+/* ---- 🤖 พาแมวกลับบ้าน: ไล่โปรแกรม / หาบัตรที่ผิด ---- */
+.code-board.em-alt-on .code-palette,
+.code-board.em-alt-on .code-actions{display:none;}
+.code-board.em-alt-on .code-prog-card:disabled{cursor:default;}
+.code-board.em-bug-on .code-program{justify-content:center;}
+/* บัตรเป็น "ปุ่มคำตอบ" ในโหมดหาบัตรที่ผิด ⇒ ใหญ่พอให้นิ้วเด็กแตะโดน (≥ 56px) */
+.code-board.em-bug-on .code-prog-card{width:58px; height:58px; border-radius:14px;}
+.code-board.em-bug-on .code-prog-card .cpc-ico svg{width:36px; height:36px;}
+.code-board.em-bug-on .code-prog-card .cpc-num{width:20px; height:20px; font-size:12px; top:-8px; left:-6px;}
+.code-prog-card.correct{box-shadow:0 0 0 4px #fff, 0 0 0 8px #3B9E5B;}
+.code-prog-card.wrong{background:#E15B4C;}
+/* ⚠ เปลี่ยนผังเฉพาะตอนเป็นด่านแบบใหม่ — ด่านปกติต้องได้ผังเดิมเป๊ะ (แถวว่างใน grid ยังกินช่องไฟ) */
+#code-view.og-embedded .code-board.em-alt-on{
+  grid-template-areas:'stage q' 'stage lbl' 'stage prog' 'stage rep' 'stage ch' 'stage ex';
+}
+#code-view.og-embedded .em-q{grid-area:q;}
+#code-view.og-embedded .em-choices{grid-area:ch;}
+#code-view.og-embedded .em-explain{grid-area:ex;}

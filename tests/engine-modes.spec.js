@@ -134,6 +134,133 @@ test.describe('⚖️ ตาชั่ง · แทนค่า (subst)', () => {
   });
 });
 
+/* ============================================================ 🤖 code · ไล่โปรแกรม + หาบัตรที่ผิด */
+/* ตัวจำลองของเทสเอง (ไม่ใช้ codeSimulate ของ engine) — กติกาเดียวกับ applyCodeCommand */
+const SIM_SRC = `(function(A, prog, rep, stopAtGoal){
+  const D = [[-1,0],[0,1],[1,0],[0,-1]];
+  const walls = new Set(A.lv.walls.map(w => w[0] + ',' + w[1]));
+  const free = (r, c) => r >= 0 && c >= 0 && r < A.lv.size && c < A.lv.size && !walls.has(r + ',' + c);
+  const p = { r: A.start.r, c: A.start.c, d: A.start.dir }; let bumps = 0, reached = false, n = 0;
+  for (let k = 0; k < rep && !reached; k++) for (let i = 0; i < prog.length; i++) {
+    const cmd = prog[i]; n++;
+    if (cmd === 'left') p.d = (p.d + 3) % 4; else if (cmd === 'right') p.d = (p.d + 1) % 4;
+    else { const nr = p.r + D[p.d][0], nc = p.c + D[p.d][1];
+      if (free(nr, nc)) { p.r = nr; p.c = nc; } else if (cmd === 'forward') bumps++; else p.d = (p.d + 1) % 4; }
+    if (stopAtGoal && A.lv.goal && p.r === A.lv.goal.r && p.c === A.lv.goal.c) { reached = true; break; }
+  }
+  return { r: p.r, c: p.c, bumps, reached, n };
+})`;
+test.describe('🤖 พาแมวกลับบ้าน · ไล่โปรแกรม (trace) + หาบัตรที่ผิด (bug)', () => {
+  test('(ก) ทุกหมวดที่เปิด: คำตอบถูกข้อเดียว (จำลองการเดินเอง)', async ({ page }) => {
+    test.setTimeout(120000);
+    const errors = await openApp(page, { grade: 'p6' });
+    const r = await page.evaluate(SIM => {
+      const sim = eval(SIM);
+      const bad = [], seen = {};
+      const cats = CATS.filter(c => c.mode === 'code' && c.modes2);
+      cats.forEach(c => {
+        startCodeGame(c.id);
+        const g = codeGame, slots = emAltSlots(g.totalLevels);
+        seen[c.id] = {};
+        for (let k = 0; k < 36; k++) {
+          g.emSeed = k % c.modes2.length;
+          g.level = slots[k % slots.length];
+          renderCodeLevel();
+          const A = g.alt, mode = emAltMode(g, g.level);
+          if (!A) { bad.push(c.id + ' สร้างด่าน ' + mode + ' ไม่ได้'); continue; }
+          seen[c.id][A.mode] = (seen[c.id][A.mode] || 0) + 1;
+          if (A.mode !== mode) bad.push(c.id + ' โหมดไม่ตรง');
+          const cmds = c.codeCond ? ['forward', 'left', 'right', 'ifwall'] : ['forward', 'left', 'right'];
+          if (!c.codeLoop && A.rep !== 1) bad.push(c.id + ' ป.1 ต้องไม่มีทำซ้ำ');
+          if (!c.codeCond && A.body.includes('ifwall')) bad.push(c.id + ' หมวดไม่มีเงื่อนไขแต่มีบัตรเงื่อนไข');
+          if (A.mode === 'trace') {
+            const end = sim(A, A.body, A.rep, false);
+            if (end.bumps) bad.push(c.id + ' trace มีการชน');
+            const hit = A.marks.filter(m => m.r === end.r && m.c === end.c).length;
+            if (hit !== 1) bad.push(c.id + ' trace คำตอบถูก ' + hit + ' ช่อง');
+            if (!(A.marks[A.ansIdx].r === end.r && A.marks[A.ansIdx].c === end.c)) bad.push(c.id + ' trace ansIdx ผิด');
+            const keys = new Set(A.marks.map(m => m.r + ',' + m.c));
+            if (keys.size !== 4) bad.push(c.id + ' ช่องตัวเลือกซ้ำ');
+            if (keys.has(A.start.r + ',' + A.start.c)) bad.push(c.id + ' ตัวเลือกทับจุดเริ่ม');
+            A.marks.forEach(m => { if (A.lv.walls.some(w => w[0] === m.r && w[1] === m.c)) bad.push(c.id + ' ตัวเลือกทับพุ่มไม้'); });
+            const btn = [...document.querySelectorAll('#code-em-choices .em-choice')].map(b => b.textContent);
+            if (btn.join('') !== A.marks.map(m => m.e).join('')) bad.push(c.id + ' ปุ่มไม่ตรงของบนกระดาน');
+          } else {
+            const ok = sim(A, A.body, A.rep, true);
+            if (!ok.reached || ok.n !== A.body.length * A.rep) bad.push(c.id + ' bug โปรแกรมที่ถูกไม่ถึงบ้านพอดี');
+            if (sim(A, A.buggy, A.rep, true).reached) bad.push(c.id + ' bug โปรแกรมผิดยังถึงบ้าน');
+            const fixAt = new Set();
+            A.buggy.forEach((c0, q) => cmds.forEach(c2 => {
+              if (c2 === c0) return;
+              const t = A.buggy.slice(); t[q] = c2;
+              if (sim(A, t, A.rep, true).reached) fixAt.add(q);
+            }));
+            if (fixAt.size !== 1 || !fixAt.has(A.ansIdx)) bad.push(c.id + ' bug แก้ได้หลายตำแหน่ง ' + [...fixAt].join(','));
+            const cards = document.querySelectorAll('#code-program .code-prog-card.em-choice').length;
+            if (cards !== A.buggy.length || cards < 3) bad.push(c.id + ' bug บัตรให้เลือกไม่ครบ ' + cards);
+          }
+        }
+      });
+      return { bad, seen, n: cats.length };
+    }, SIM_SRC);
+    expect(r.bad, r.bad.slice(0, 10).join('\n')).toEqual([]);
+    expect(r.n).toBeGreaterThanOrEqual(13);
+    /* ป.1 ได้แค่ไล่โปรแกรม · ป.2 ขึ้นไปได้ทั้ง 2 แบบ */
+    expect(Object.keys(r.seen['p1-code'])).toEqual(['trace']);
+    expect(Object.keys(r.seen['p2-code1']).sort()).toEqual(['bug', 'trace']);
+    expect(Object.keys(r.seen['p6-code']).sort()).toEqual(['bug', 'trace']);
+    expect(errors.filter(IGNORE)).toEqual([]);
+  });
+
+  test('(ข) เล่นจนจบรอบในหน้าหลัก · ตอบผิดแล้วแมวเดินให้ดู + คำอธิบาย', async ({ page }) => {
+    test.setTimeout(120000);
+    const errors = await openApp(page, { grade: 'p2' });
+    await page.evaluate(() => { startCodeGame('p2-code1'); codeGame.emSeed = 0; codeGame.level = 6; renderCodeLevel(); });
+    expect(await page.evaluate(() => codeGame.alt && codeGame.alt.mode)).toBe('trace');
+    await page.evaluate(() => {
+      const g = codeGame; document.querySelectorAll('#code-em-choices .em-choice')[(g.alt.ansIdx + 1) % 4].click();
+    });
+    await expect(page.locator('#code-view .em-explain')).toBeVisible({ timeout: 15000 });
+    const st = await page.evaluate(() => ({ m: codeGame.mistakes, lv: codeGame.level,
+      at: [codeGame.robot.r, codeGame.robot.c], end: [codeGame.alt.end.r, codeGame.alt.end.c] }));
+    expect(st.m).toBe(1);
+    expect(st.lv).toBe(6);
+    expect(st.at, 'แมวต้องเดินไปหยุดที่คำตอบจริงให้เห็น').toEqual(st.end);
+    await page.locator('#code-view .em-next-btn').click();
+    const res = await playThrough(page, {
+      stName: 'codeGame',
+      solve: () => {
+        const g = codeGame;
+        if (g.alt) {
+          const sel = g.alt.mode === 'bug' ? '#code-program .em-choice' : '#code-em-choices .em-choice';
+          document.querySelectorAll(sel)[g.alt.ansIdx].click();
+        } else { g.robot = { r: g.lv.goal.r, c: g.lv.goal.c, dir: 0 }; codeCheckResult(); }
+      },
+    });
+    expect(res.done).toBe(true);
+    expect(res.altSeen.sort()).toEqual(['bug', 'trace']);   /* emSeed 0 ⇒ ด่าน 8 = bug · ด่าน 10 = trace */
+    expect(errors.filter(IGNORE)).toEqual([]);
+  });
+
+  test('(ค) หมวดที่ไม่มี modes2 ไม่เจอด่านแบบใหม่', async ({ page }) => {
+    await openApp(page, { grade: 'p2' });
+    const r = await page.evaluate(() => {
+      const c = CATS.find(x => x.id === 'p2-code1'); const keep = c.modes2; delete c.modes2;
+      const out = [];
+      try {
+        startCodeGame(c.id);
+        for (let lv = 1; lv <= codeGame.totalLevels; lv++) {
+          codeGame.level = lv; renderCodeLevel();
+          out.push(!!codeGame.alt || !document.getElementById('code-em-q').hidden
+            || codeGame.lv !== codeGame.set[(lv - 1) % codeGame.set.length]);
+        }
+      } finally { c.modes2 = keep; }
+      return out;
+    });
+    expect(r.filter(Boolean)).toEqual([]);
+  });
+});
+
 /* ============================================================ 🏠 mount ในการ์ดเควสต์โหมดบ้าน
    ทุกโหมด: เปิดการ์ดจริง → mount engine ด้วยหมวดที่เปิดโหมดใหม่ → บังคับด่านแบบใหม่
    ⇒ (1) ปุ่มคำตอบ/ปุ่มไปต่ออยู่ในกรอบการ์ด ไม่ตกขอบ (2) เล่นต่อจนจบ → การ์ดได้ผลกลับผ่าน onDone */
@@ -161,6 +288,14 @@ async function openHouse(page) {
 }
 /* [game, หมวด, ตัวแปร state, ฟังก์ชันวาดด่าน, โหมด, ตัวแก้ด่าน (ทั้งปกติและแบบใหม่)] */
 const MOUNTS = [
+  { game: 'code', cat: 'p3-code1', st: 'codeGame', render: 'renderCodeLevel', mode: 'bug',
+    solve: () => { const g = codeGame;
+      if (g.alt) document.querySelectorAll(g.alt.mode === 'bug' ? '#code-program .em-choice' : '#code-em-choices .em-choice')[g.alt.ansIdx].click();
+      else { g.robot = { r: g.lv.goal.r, c: g.lv.goal.c, dir: 0 }; codeCheckResult(); } } },
+  { game: 'code', cat: 'p1-code', st: 'codeGame', render: 'renderCodeLevel', mode: 'trace',
+    solve: () => { const g = codeGame;
+      if (g.alt) document.querySelectorAll('#code-em-choices .em-choice')[g.alt.ansIdx].click();
+      else { g.robot = { r: g.lv.goal.r, c: g.lv.goal.c, dir: 0 }; codeCheckResult(); } } },
   { game: 'balance', cat: 'p3-balance', st: 'balanceGame', render: 'renderBalanceLevel', mode: 'subst',
     solve: () => { const g = balanceGame; document.querySelectorAll('#balance-choices button')[g.q.type === 'subst' ? g.q.ansIdx : g.q.ans].click(); } },
 ];
@@ -190,7 +325,7 @@ for (const M of MOUNTS) {
       });
       return { out, n: document.querySelectorAll('.og-embedded .em-choice').length, qz: Math.round(qz.top) + '-' + Math.round(qz.bottom) };
     });
-    expect(fit.n, 'ด่านแบบใหม่ต้องมีปุ่มคำตอบ').toBeGreaterThan(0);
+    if (!M.noChoice) expect(fit.n, 'ด่านแบบใหม่ต้องมีปุ่มคำตอบ').toBeGreaterThan(0);
     expect(fit.out, 'ปุ่มต้องไม่ตกขอบการ์ด ' + fit.qz).toEqual([]);
     const res = await playThrough(page, { stName: M.st, solve: M.solve, mounted: true });
     expect(res.done, 'ต้องจบรอบแล้วส่งผลกลับการ์ด').toBe(true);

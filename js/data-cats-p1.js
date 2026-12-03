@@ -156,15 +156,15 @@ const CATS_P1 = [
     /* Phase 1.3 — coding mechanic ใหม่ "เรียงคำสั่งหุ่นยนต์": เรียงบัตรคำสั่ง (เดินหน้า/เลี้ยวซ้าย-ขวา) ให้หุ่นยนต์ไปถึงเป้าบนกริด
        ดู startCodeGame ใน app.js (คลังด่าน ROBOT_LEVELS) — ออกแบบ engine เผื่อ loop/เงื่อนไข (ป.2-6) ในอนาคต */
     id:'p1-code', name:'พาแมวกลับบ้าน 1', emoji:'🤖', icon:'assets/icons/p1-code.svg', color:'#2BB3A3', light:'#D6F5F1',
-    type:'skill', mode:'code', codeSet:'code1', levels:10, grade:'p1'
+    type:'skill', mode:'code', modes2:['trace'], codeSet:'code1', levels:10, grade:'p1'
   },
   {
     id:'p1-code2', name:'พาแมวกลับบ้าน 2', emoji:'🦾', icon:'assets/icons/p1-code2.svg', color:'#2596A0', light:'#D6F1F5',
-    type:'skill', mode:'code', codeSet:'code2', levels:8, grade:'p1'
+    type:'skill', mode:'code', modes2:['trace'], codeSet:'code2', levels:8, grade:'p1'
   },
   {
     id:'p1-code3', name:'พาแมวกลับบ้าน 3', emoji:'🕹️', icon:'assets/icons/p1-code3.svg', color:'#1F7E88', light:'#D6EDF0',
-    type:'skill', mode:'code', codeSet:'code3', levels:8, grade:'p1'
+    type:'skill', mode:'code', modes2:['trace'], codeSet:'code3', levels:8, grade:'p1'
   },
   {
     /* Phase 1.4 — predict-check mechanic ใหม่ "นักวิทย์ทายผล": ทายก่อนว่าจะเกิดอะไร แล้วดูผลจริง + เหตุผล
