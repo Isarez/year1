@@ -212,7 +212,7 @@ function moneyUnitsFor(cfg, target){
 function startMoneyGame(catId){
   const cat = beginSkillGame(catId, 'money', moneyView, 'money-cat-label');
   /* `grade` คือตัวคุมความยากหลักของเกมนี้ (ดู moneyLevelConfig) — การ์ดทุกใบของ mode:'money' มีค่านี้ */
-  moneyGame = { catId, level:1, mistakes:0, totalLevels:cat.levels, hard:(cat.hard||null), grade:(cat.grade||null), tray:[], locked:false };
+  moneyGame = emInit({ catId, level:1, mistakes:0, totalLevels:cat.levels, hard:(cat.hard||null), grade:(cat.grade||null), tray:[], locked:false }, cat);
   renderMoneyLevel();
   endSkillGameStart();
 }
@@ -221,7 +221,12 @@ function renderMoneyLevel(){
   /* 🛟 การ์ดเควสต์ถูกปิดกลางคัน = `stop()` ล้าง state ทิ้งไปแล้ว แต่ setTimeout เลื่อนด่าน
      ที่ตั้งไว้ก่อนหน้ายังยิงตามมา ⇒ ต้องกันไว้ ไม่งั้นอ่าน property ของ null แล้วพัง
      (บั๊กจริงที่จับได้ตอนรีวิว 2026-08-17: ตอบข้อแล้วปิดการ์ดทันที เกมทายเงา throw) */
-  const g = moneyGame; const cfg = moneyLevelConfig(g.level, g.hard, g.grade);
+  const g = moneyGame;
+  moneyAltReset();
+  const am = emAltMode(g, g.level);
+  if(am==='fewest'){ renderMoneyFewest(); return; }
+  if(am==='afford' && renderMoneyAfford()) return;
+  const cfg = moneyLevelConfig(g.level, g.hard, g.grade);
   const item = p2pick(MONEY_ITEMS), cust = p2pick(MONEY_CUSTOMERS);
   let price = p2rand(cfg.priceMin, cfg.priceMax), given=0, target;
   if(cfg.step) price = Math.max(cfg.step, Math.round(price/cfg.step)*cfg.step);
@@ -322,11 +327,13 @@ function renderMoneyTray(){
     c.addEventListener('click', ()=>{ if(g.locked) return; playClick(); g.tray.splice(i,1); renderMoneyTray(); });
     tray.appendChild(c);
   });
-  $('money-total').textContent = 'รวม '+moneyTotal()+' บาท';
+  $('money-total').textContent = 'รวม '+moneyTotal()+' บาท' + (g.fewest ? ' · ใช้ '+g.tray.length+' ชิ้น' : '');
 }
 function moneyPay(){
-  const g = moneyGame; if(g.locked) return;
+  const g = moneyGame; if(!g || g.locked) return;
+  if(g.alt && g.alt.mode==='afford') return;      /* ด่าน "ซื้ออะไรได้" ไม่มีถาด/ปุ่มจ่าย (ซ่อนอยู่) */
   const total = moneyTotal();
+  if(g.fewest){ moneyFewestPay(total); return; }
   if(total===g.target){
     g.locked=true; playCorrect(); mascotHappy(); showOwlMsg('correct');
     $('money-hint').textContent = 'เยี่ยม! พอดีเป๊ะเลย 🎉';
@@ -340,6 +347,170 @@ function moneyPay(){
        แล้วเดาเติมทีละเหรียญไปเรื่อยๆ (ขาด/เกินเท่าไหร่คือตัวเลขที่เขาต้องคิดให้ได้พอดี) */
     const diff = Math.abs(total - g.target);
     showToast('🪙', (total>g.target ? 'เกินไป ' : 'ขาดอีก ') + diff + ' บาท · ต้องการ '+g.target+' บาท');
+  }
+}
+/* ---- 🧠 ระลอก 4: ร้านค้า — "เงินน้อยชิ้นที่สุด" + "มีเงินเท่านี้ซื้ออะไรได้" ----
+   fewest = จ่ายให้พอดี **และใช้เงินน้อยชิ้นที่สุด** (หาค่าที่ดีที่สุด) — ใช้ถาด/เหรียญ/ปุ่มจ่ายเงินชุดเดิมทั้งหมด
+            ระบบเงินไทย 1·2·5·10·20·50·100 เป็นชุด "หยิบใบใหญ่ก่อนแล้วได้น้อยชิ้นที่สุดเสมอ" ⇒ คำตอบที่ดีที่สุดคิดได้ตรงๆ
+            ตอบผิดเล่นต่อได้แบบเกมเดิม (นับพลาด) + บอกวิธีคิดในฟองคำพูด (ไม่บอกคำตอบ)
+   afford = เลือกของ (ป.1 ชิ้นเดียว · ป.2-3 คู่ที่เงินพอ · ป.4-6 คู่ที่ได้เงินทอนตามที่บอก) — ถูกข้อเดียวเสมอ */
+function moneyMinPieces(target, units){
+  const us = units.slice().sort((a,b)=>b-a);
+  let left = target, n = 0;
+  us.forEach(u=>{ while(left >= u){ left -= u; n++; } });
+  return left === 0 ? n : Infinity;
+}
+function moneyFewestMake(g){
+  const gn = emGradeNum(g.grade);
+  const rng = gn <= 1 ? [8,19] : (gn === 2 ? [16,60] : (gn === 3 ? [28,99] : [56,190]));
+  for(let t=0; t<40; t++){
+    const target = p2rand(rng[0], rng[1]);
+    const units = moneyUnitsFor({coins:[1,2,5,10], mode:'pay'}, target);
+    const best = moneyMinPieces(target, units);
+    /* ต้องมีทางจ่ายที่ใช้ชิ้น "มากกว่า" อย่างเห็นได้ชัด (ไม่งั้นข้อนี้ไม่ได้ฝึกอะไร) และไม่เกิน ~7 ชิ้น */
+    if(best < 2 || best > 7) continue;
+    return {target, units, best};
+  }
+  return {target:17, units:[1,2,5,10], best:3};
+}
+function moneyAffordMake(g){
+  const gn = emGradeNum(g.grade);
+  const items = shuffleArray(MONEY_ITEMS.slice());
+  if(gn <= 1){
+    /* ป.1: มีเงิน (กองเหรียญจริง) ซื้อของชิ้นไหนได้ — มีชิ้นเดียวที่ราคาไม่เกินเงินที่มี */
+    const budget = p2rand(9, 20);
+    const okP = p2rand(Math.max(2, budget-5), budget);
+    const over = shuffleArray([1,2,3,4,5,6].map(d=>budget+d)).slice(0,3);
+    const opts = [{its:[items[0]], ps:[okP]}].concat(over.map((p,i)=>({its:[items[i+1]], ps:[p]})));
+    const order = shuffleArray(opts);
+    return {mode:'afford', kind:'one', budget, opts:order, ansIdx:order.findIndex(o=>o.ps[0]<=budget)};
+  }
+  /* ป.2 ขึ้นไป: ซื้อของ 2 อย่างเป็นคู่ */
+  const changeMode = gn >= 4;
+  const budget = gn === 2 ? p2pick([20,30,40,50]) : (gn === 3 ? p2pick([50,60,80,100]) : p2pick([100,150,200]));
+  for(let t=0; t<100; t++){
+    const lo = Math.round(budget*0.15), hi = Math.round(budget*0.55);
+    const ps = items.slice(0,8).map(()=>p2rand(lo, hi));
+    /* คู่คำตอบ */
+    const a = 0, b = 1;
+    const sumAB = ps[a] + ps[b];
+    let change = 0;
+    if(changeMode){ if(sumAB >= budget) continue; change = budget - sumAB; }
+    else if(sumAB > budget) continue;
+    const opts = [{its:[items[a],items[b]], ps:[ps[a],ps[b]], ok:true}];
+    const used = new Set([a+'-'+b]);
+    let guard = 0;
+    while(opts.length < 4 && guard++ < 80){
+      const i = p2rand(0,7), j = p2rand(0,7);
+      if(i===j || used.has(Math.min(i,j)+'-'+Math.max(i,j))) continue;
+      const s = ps[i] + ps[j];
+      const bad = changeMode ? (s < budget && budget - s !== change && Math.abs(budget - s - change) <= 12) : (s > budget && s - budget <= 12);
+      if(!bad) continue;
+      used.add(Math.min(i,j)+'-'+Math.max(i,j));
+      opts.push({its:[items[i],items[j]], ps:[ps[i],ps[j]], ok:false});
+    }
+    if(opts.length < 4) continue;
+    const order = shuffleArray(opts);
+    return {mode:'afford', kind: changeMode ? 'change' : 'pair', budget, change, opts:order, ansIdx:order.findIndex(o=>o.ok)};
+  }
+  return null;
+}
+function moneyAltReset(){
+  const g = moneyGame;
+  const board = moneyView.querySelector('.money-board');
+  board.classList.remove('em-alt-on');
+  const box = $('money-em-choices'); box.hidden = true; box.innerHTML = '';
+  emClearExplain(board);
+  if(g){ g.alt = null; g.fewest = null; }
+}
+/* กล่องบอกวิธีคิดแบบไม่มีปุ่มไปต่อ (เกมที่ตอบผิดแล้วลองใหม่ได้ เช่น ร้านค้า/จัดหมวดหมู่) */
+function emTip(after, html){
+  emClearExplain(after.parentNode);
+  const box = document.createElement('div');
+  box.className = 'em-explain em-tip';
+  box.innerHTML = '<span class="em-ex-ico">'+EM_BULB_SVG+'</span><span class="em-ex-txt">'+html+'</span>';
+  after.insertAdjacentElement('afterend', box);
+  return box;
+}
+function renderMoneyFewest(){
+  const g = moneyGame, F = moneyFewestMake(g);
+  const item = p2pick(MONEY_ITEMS), cust = p2pick(MONEY_CUSTOMERS);
+  g.fewest = F; g.alt = {mode:'fewest'};
+  g.cfg = {coins:[1,2,5,10], mode:'pay'}; g.item = item; g.price = F.target; g.target = F.target;
+  g.given = 0; g.mode = 'pay'; g.disc = 0; g.full = F.target; g.tray = []; g.locked = false; g.units = F.units;
+  $('money-level-counter').textContent = g.level+'/'+g.totalLevels;
+  $('money-progress-fill').style.width = ((g.level-1)/g.totalLevels*100)+'%';
+  $('money-customer').innerHTML = '<div class="money-cust-face">'+cust+'</div>'
+    + '<div class="money-bubble">อยากได้ '+item.e+' ราคา <b>'+F.target+' บาท</b>'
+    + '<br><span class="money-em-ask">จ่ายให้พอดี โดยใช้เงิน<b>น้อยชิ้นที่สุด</b></span></div>';
+  $('money-hint').textContent = 'หยิบเงินให้ครบราคา โดยใช้จำนวนชิ้นน้อยที่สุด แล้วกดจ่ายเงิน!';
+  renderMoneyCoins(); renderMoneyTray();
+}
+function moneyFewestPay(total){
+  const g = moneyGame, F = g.fewest, n = g.tray.length;
+  if(total===g.target && n===F.best){
+    g.locked = true; playCorrect(); mascotHappy(); showOwlMsg('correct');
+    $('money-hint').textContent = 'เยี่ยม! ใช้แค่ '+n+' ชิ้น น้อยที่สุดแล้ว 🎉';
+    emClearExplain(moneyView.querySelector('.money-board'));
+    $('money-progress-fill').style.width = (g.level/g.totalLevels*100)+'%';
+    setTimeout(()=>{ if(moneyGame!==g) return; if(g.level>=g.totalLevels) finishP2Game(g.catId,g.mistakes,g.totalLevels,'ขายของ'); else { g.level++; renderMoneyLevel(); } }, 1300);
+    return;
+  }
+  /* ผิด = นับพลาดแล้วลองใหม่ได้ (กติกาเดิมของร้านค้า) + บอก "วิธีคิด" ไม่บอกคำตอบ */
+  g.mistakes++; playWrong(); showOwlMsg('wrong');
+  if(total!==g.target){
+    const diff = Math.abs(total - g.target);
+    showToast('🪙', (total>g.target ? 'เกินไป ' : 'ขาดอีก ') + diff + ' บาท · ต้องการ '+g.target+' บาท');
+    $('money-hint').textContent = total>g.target ? 'เยอะไปนิดนะ ลองเอาเงินออกบ้าง' : 'ยังไม่พอนะ เติมเงินอีกหน่อย';
+  } else {
+    showToast('🪙', 'ครบ '+total+' บาทแล้ว แต่ใช้ '+n+' ชิ้น — ใช้น้อยกว่านี้ได้อีกนะ');
+    $('money-hint').textContent = 'ครบราคาแล้ว แต่ยังใช้น้อยชิ้นกว่านี้ได้อีก';
+  }
+  emTip($('money-customer'), 'เริ่มจาก<b>เงินชิ้นที่ใหญ่ที่สุดที่ไม่เกินราคา</b>ก่อน แล้วค่อยเติมชิ้นที่เล็กลงมา — ชิ้นใหญ่ 1 ชิ้นแทนชิ้นเล็กหลายชิ้นได้');
+}
+function renderMoneyAfford(){
+  const g = moneyGame, A = moneyAffordMake(g);
+  if(!A) return false;
+  const cust = p2pick(MONEY_CUSTOMERS);
+  g.alt = A; g.locked = false; g.tray = [];
+  moneyView.querySelector('.money-board').classList.add('em-alt-on');
+  $('money-level-counter').textContent = g.level+'/'+g.totalLevels;
+  $('money-progress-fill').style.width = ((g.level-1)/g.totalLevels*100)+'%';
+  const have = A.kind==='one'
+    ? 'หนูมีเงินเท่านี้ '+moneyStack(A.budget)
+    : 'หนูมีเงิน '+moneyStack(A.budget)+' <b>'+A.budget+' บาท</b>';
+  const ask = A.kind==='one' ? 'ซื้อของ<b>ชิ้นไหน</b>ได้บ้าง?'
+    : (A.kind==='pair' ? 'อยากซื้อของ 2 อย่าง คู่ไหน<b>ซื้อได้ เงินพอ</b>?' : 'ซื้อของ 2 อย่าง คู่ไหนแล้วได้<b>เงินทอน '+A.change+' บาท</b>?');
+  $('money-customer').innerHTML = '<div class="money-cust-face">'+cust+'</div><div class="money-bubble">'+have+'<br><span class="money-em-ask">'+ask+'</span></div>';
+  $('money-hint').textContent = A.kind==='one' ? 'นับเงินที่มีก่อน แล้วดูราคาของแต่ละชิ้น' : 'บวกราคาของ 2 อย่างแล้วเทียบกับเงินที่มี';
+  const box = $('money-em-choices'); box.hidden = false;
+  emChoices(box, A.opts.map(o=>({html:o.its.map((it,k)=>'<span class="em-it">'+it.e+'</span> '+o.ps[k]+' บาท').join(' <span class="em-plus">+</span> ')})),
+    'em-opt-btn', i=>moneyAffordPick(i));
+  return true;
+}
+function moneyAffordPick(i){
+  const g = moneyGame; if(!g || !g.alt || g.locked) return;
+  playClick();
+  g.locked = true;
+  const A = g.alt, box = $('money-em-choices');
+  emMark(box, A.ansIdx, i);
+  $('money-progress-fill').style.width = (g.level/g.totalLevels*100)+'%';
+  const next = ()=>{ if(moneyGame!==g) return; if(g.level>=g.totalLevels) finishP2Game(g.catId,g.mistakes,g.totalLevels,'ขายของ'); else { g.level++; renderMoneyLevel(); } };
+  if(i === A.ansIdx){
+    playCorrect(); mascotHappy(); showOwlMsg('correct');
+    $('money-hint').textContent = 'คิดเงินเก่งมาก! 🎉';
+    setTimeout(next, 1300);
+  } else {
+    g.mistakes++; playWrong(); showOwlMsg('wrong');
+    $('money-hint').textContent = 'ยังไม่ใช่นะ ดูวิธีคิดแล้วไปข้อต่อไป';
+    const o = A.opts[A.ansIdx], sum = o.ps.reduce((a,b)=>a+b,0);
+    const its = o.its.map((it,k)=>it.e+' '+o.ps[k]).join(' + ');
+    const how = A.kind==='one'
+      ? 'เงินที่มีรวม <b>'+A.budget+' บาท</b> ซื้อได้เฉพาะของที่ราคาไม่เกินนี้ คือ '+its+' บาท ส่วนชิ้นอื่นแพงกว่าเงินที่มี'
+      : (A.kind==='pair'
+        ? its+' = <b>'+sum+' บาท</b> ไม่เกิน '+A.budget+' บาท ส่วนคู่อื่นรวมแล้วเกินเงินที่มี'
+        : A.budget+' − ('+its+') = '+A.budget+' − '+sum+' = <b>'+A.change+' บาท</b>');
+    emExplain(box, how, next);
   }
 }
 $('money-pay').addEventListener('click', ()=>{ playClick(); moneyPay(); });

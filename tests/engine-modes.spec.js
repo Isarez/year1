@@ -434,6 +434,83 @@ test.describe('📊 แผนภูมิ · ข้อความไหนจ�
   });
 });
 
+/* ============================================================ 🪙 money · น้อยชิ้นที่สุด + ซื้ออะไรได้ */
+test.describe('🪙 ร้านค้า · ใช้เงินน้อยชิ้นที่สุด (fewest) + ซื้ออะไรได้ (afford)', () => {
+  test('(ก) ทุกหมวดที่เปิด: จำนวนชิ้นน้อยสุดคำนวณตรง · ซื้อได้ถูกข้อเดียว', async ({ page }) => {
+    const errors = await openApp(page, { grade: 'p6' });
+    const r = await page.evaluate(() => {
+      const bad = [], seen = {};
+      /* หาจำนวนชิ้นน้อยสุดแบบไล่ทุกทาง (DP) — ไม่เชื่อสูตร "ใบใหญ่ก่อน" ของ engine */
+      const minPieces = (t, units) => { const dp = Array(t + 1).fill(Infinity); dp[0] = 0;
+        for (let x = 1; x <= t; x++) units.forEach(u => { if (u <= x && dp[x - u] + 1 < dp[x]) dp[x] = dp[x - u] + 1; });
+        return dp[t]; };
+      CATS.filter(c => c.mode === 'money' && c.modes2).forEach(c => {
+        startMoneyGame(c.id);
+        const g = moneyGame, slots = emAltSlots(g.totalLevels);
+        seen[c.id] = {};
+        for (let k = 0; k < 40; k++) {
+          g.emSeed = k % c.modes2.length; g.level = slots[k % slots.length]; renderMoneyLevel();
+          const A = g.alt;
+          if (!A) { bad.push(c.id + ' สร้างด่านไม่ได้'); continue; }
+          seen[c.id][A.mode] = 1;
+          if (A.mode === 'fewest') {
+            const units = [...document.querySelectorAll('#money-coins .money-coin-btn')].map(b => parseInt(b.textContent, 10));
+            const best = minPieces(g.target, units);
+            if (best !== g.fewest.best) bad.push(c.id + ' น้อยสุดไม่ตรง ' + g.target + ': ' + best + ' vs ' + g.fewest.best);
+            if (best > 8) bad.push(c.id + ' ต้องหยิบเกิน 8 ชิ้น');
+          } else {
+            const ok = o => { const s = o.ps.reduce((a, b) => a + b, 0);
+              return A.kind === 'change' ? A.budget - s === A.change : s <= A.budget; };
+            const hits = A.opts.filter(ok).length;
+            if (hits !== 1) bad.push(c.id + ' afford ถูก ' + hits + ' ข้อ (' + A.kind + ')');
+            if (!ok(A.opts[A.ansIdx])) bad.push(c.id + ' ansIdx ผิด');
+            if (document.querySelectorAll('#money-em-choices .em-choice').length !== 4) bad.push(c.id + ' ตัวเลือกไม่ครบ 4');
+            if (c.grade === 'p1' && A.kind !== 'one') bad.push('ป.1 ต้องเป็นของชิ้นเดียว');
+          }
+        }
+      });
+      return { bad, seen };
+    });
+    expect(r.bad, r.bad.slice(0, 8).join('\n')).toEqual([]);
+    Object.values(r.seen).forEach(s => expect(Object.keys(s).sort()).toEqual(['afford', 'fewest']));
+    expect(errors.filter(IGNORE)).toEqual([]);
+  });
+  test('(ข) น้อยชิ้นที่สุด: ครบราคาแต่ชิ้นเยอะ = พลาด · เล่นจนจบรอบ', async ({ page }) => {
+    const errors = await openApp(page, { grade: 'p2' });
+    await page.evaluate(() => { startMoneyGame('p2-money'); moneyGame.emSeed = 0; moneyGame.level = 6; renderMoneyLevel(); });
+    const r = await page.evaluate(() => {
+      const g = moneyGame;
+      g.tray = Array(g.target).fill(1); renderMoneyTray();         /* ครบราคาแต่ใช้เหรียญ 1 บาทล้วน */
+      document.getElementById('money-pay').click();
+      return { m: g.mistakes, lv: g.level, tip: !!document.querySelector('#money-view .em-tip') };
+    });
+    expect(r.m).toBe(1);
+    expect(r.lv).toBe(6);
+    expect(r.tip, 'ต้องบอกวิธีคิด').toBe(true);
+    const res = await playThrough(page, { stName: 'moneyGame', solve: () => {
+      const g = moneyGame;
+      if (g.alt && g.alt.mode === 'afford') { document.querySelectorAll('#money-em-choices .em-choice')[g.alt.ansIdx].click(); return; }
+      const out = []; let left = g.target;
+      g.units.slice().sort((a, b) => b - a).forEach(u => { while (left >= u) { out.push(u); left -= u; } });
+      g.tray = out; renderMoneyTray(); document.getElementById('money-pay').click();
+    } });
+    expect(res.done).toBe(true);
+    expect(res.altSeen.sort()).toEqual(['afford', 'fewest']);
+    expect(errors.filter(IGNORE)).toEqual([]);
+  });
+  test('(ค) หมวดที่ไม่มี modes2 ไม่เจอด่านแบบใหม่', async ({ page }) => {
+    await openApp(page, { grade: 'p2' });
+    const r = await page.evaluate(() => {
+      const c = CATS.find(x => x.id === 'p2-money'); const keep = c.modes2; delete c.modes2; const out = [];
+      try { startMoneyGame(c.id); for (let lv = 1; lv <= 10; lv++) { moneyGame.level = lv; renderMoneyLevel();
+        out.push(!!moneyGame.alt || !!moneyGame.fewest || !document.getElementById('money-em-choices').hidden); } }
+      finally { c.modes2 = keep; }
+      return out;
+    });
+    expect(r.filter(Boolean)).toEqual([]);
+  });
+});
+
 /* ============================================================ 🏠 mount ในการ์ดเควสต์โหมดบ้าน
    ทุกโหมด: เปิดการ์ดจริง → mount engine ด้วยหมวดที่เปิดโหมดใหม่ → บังคับด่านแบบใหม่
    ⇒ (1) ปุ่มคำตอบ/ปุ่มไปต่ออยู่ในกรอบการ์ด ไม่ตกขอบ (2) เล่นต่อจนจบ → การ์ดได้ผลกลับผ่าน onDone */
@@ -473,6 +550,11 @@ const MOUNTS = [
     solve: () => { const g = chartGame;
       if (g.alt) document.querySelectorAll('#chart-choices .em-choice')[g.alt.ansIdx].click();
       else [...document.querySelectorAll('#chart-choices .chart-choice')].find(b => b.textContent === g.answer).click(); } },
+  { game: 'money', cat: 'p3-money', st: 'moneyGame', render: 'renderMoneyLevel', mode: 'afford',
+    solve: () => { const g = moneyGame;
+      if (g.alt && g.alt.mode === 'afford') { document.querySelectorAll('#money-em-choices .em-choice')[g.alt.ansIdx].click(); return; }
+      const out = []; let left = g.target; g.units.slice().sort((a, b) => b - a).forEach(u => { while (left >= u) { out.push(u); left -= u; } });
+      g.tray = out; renderMoneyTray(); document.getElementById('money-pay').click(); } },
   { game: 'code', cat: 'p3-code1', st: 'codeGame', render: 'renderCodeLevel', mode: 'bug',
     solve: () => { const g = codeGame;
       if (g.alt) document.querySelectorAll(g.alt.mode === 'bug' ? '#code-program .em-choice' : '#code-em-choices .em-choice')[g.alt.ansIdx].click();

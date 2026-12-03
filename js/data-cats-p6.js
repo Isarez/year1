@@ -154,7 +154,7 @@ const CATS_P6 = [
 
   /* ---------- เกมฝึกทักษะ ป.6 (reuse engine เดิม + คลังใหม่ของ ป.6) ---------- */
   { id:'p6-fraction', name:'เศษส่วน-อัตราส่วน ป.6', emoji:'🥥', icon:'assets/icons/p6-fraction.svg', color:'#E1503A', light:'#FBDBD4', type:'skill', mode:'fraction', hard:'p6', levels:10, handPlay:true, grade:'p6' },
-  { id:'p6-money', name:'ร้านค้าและส่วนลด ป.6', emoji:'🫘', icon:'assets/icons/p6-money.svg', color:'#D98E2B', light:'#FBEBCB', type:'skill', mode:'money', hard:'p6', levels:10, handPlay:true, grade:'p6' },
+  { id:'p6-money', name:'ร้านค้าและส่วนลด ป.6', emoji:'🫘', icon:'assets/icons/p6-money.svg', color:'#D98E2B', light:'#FBEBCB', type:'skill', mode:'money', modes2:['fewest','afford'], hard:'p6', levels:10, handPlay:true, grade:'p6' },
   { id:'p6-balance', name:'ตาชั่งสมดุล ป.6', emoji:'🔧', icon:'assets/icons/p6-balance.svg', color:'#7C8CFF', light:'#E4E8FF', type:'skill', mode:'balance', modes2:['subst'], hard:'p6', levels:10, handPlay:true, grade:'p6' },
   { id:'p6-memory', name:'จับคู่โดมิโน ป.6', emoji:'🧅', icon:'assets/icons/p6-memory.svg', color:'#E0764C', light:'#FBE3D4', type:'skill', mode:'memory', levels:3, memoryPairs:[12,14,16], handPlay:true, grade:'p6' },
   { id:'p6-timeline', name:'เส้นเวลารัตนโกสินทร์', emoji:'🕌', icon:'assets/icons/p6-timeline.svg', color:'#B07A2E', light:'#F5E7CE', type:'skill', mode:'timeline', timelineTag:'p6', levels:10, handPlay:true, grade:'p6' },
@@ -179,7 +179,7 @@ const CATS_P6 = [
 
   /* ---------- mechanic ที่เติมให้ครบตามตัวชี้วัดของแต่ละชั้น (รีวิว ป.1-6) ---------- */
   /* ป.1: ค 2.1 บอกจำนวนเงิน · ค 3.1 อ่านแผนภูมิรูปภาพ · วันในสัปดาห์-เดือน · จัดหมวดหมู่ · ลำดับเหตุการณ์ */
-  { id:'p1-money', name:'ร้านค้าเหรียญแรก ป.1', emoji:'🎟️', icon:'assets/icons/p1-money.svg', color:'#D98E2B', light:'#FBEBCB', type:'skill', mode:'money', levels:10, handPlay:true, grade:'p1' },
+  { id:'p1-money', name:'ร้านค้าเหรียญแรก ป.1', emoji:'🎟️', icon:'assets/icons/p1-money.svg', color:'#D98E2B', light:'#FBEBCB', type:'skill', mode:'money', modes2:['fewest','afford'], levels:10, handPlay:true, grade:'p1' },
   { id:'p1-chart', name:'อ่านแผนภูมิรูปภาพ ป.1', emoji:'🩹', icon:'assets/icons/p1-chart.svg', color:'#2F8FD6', light:'#D7ECFA', type:'skill', mode:'chart', modes2:['truth'], levels:10, handPlay:true, grade:'p1' },
   { id:'p1-calendar', name:'ปฏิทินของหนู ป.1', emoji:'🪀', icon:'assets/icons/p1-calendar.svg', color:'#E67E9C', light:'#FBE1EA', type:'skill', mode:'calendar', levels:10, handPlay:true, grade:'p1' },
   { id:'p1-sort', name:'แยกสัตว์ บก-น้ำ-ปีก ป.1', emoji:'🪤', icon:'assets/icons/p1-sort.svg', color:'#4E9A51', light:'#DCEFD9', type:'skill', mode:'sort', sortSet:'landsea', levels:10, handPlay:true, grade:'p1' },

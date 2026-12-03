@@ -5743,3 +5743,16 @@ body.night-mode .em-sch-svg{background:#F4F6FB;}
   #chart-view.og-embedded .chart-board.em-alt-on .em-explain{grid-area:ex; font-size:16px;}
   #chart-view.og-embedded .chart-board.em-alt-on .chart-choices.em-stmt .chart-choice{min-height:52px; padding:8px 14px; font-size:17px;}
 }
+
+/* ---- 🪙 ร้านค้า: ใช้เงินน้อยชิ้นที่สุด / มีเงินเท่านี้ซื้ออะไรได้ ---- */
+.money-board.em-alt-on .money-tray-wrap,
+.money-board.em-alt-on .money-coins,
+.money-board.em-alt-on .money-pay-btn{display:none;}
+.money-em-ask{font-size:17px; color:var(--ink);}
+.money-em-ask b{font-size:19px;}
+body.night-mode .money-em-ask{color:#EAF0FF;}
+#money-em-choices{display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:10px;}
+#money-em-choices .em-opt-btn{font-size:19px;}
+.em-it{font-size:26px; vertical-align:middle;}
+.em-plus{color:var(--ink-soft); font-weight:800;}
+.em-tip{justify-content:flex-start;}
