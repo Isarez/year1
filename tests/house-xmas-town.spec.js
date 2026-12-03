@@ -118,6 +118,10 @@ test.describe('🎄 เมืองช่วงคริสต์มาส ร�
       });
       out.ground = H.get('ground', null);
       out.grid = window.__houseDbg.grid().map(r => r.slice());
+      out.nearIce = {};
+      out.grid.forEach((row, z) => row.forEach((v, x) => {
+        if ([[1,0],[-1,0],[0,1],[0,-1]].some(([dx, dz]) => window.HouseWorld.isIce(x + dx, z + dz))) out.nearIce[x + ',' + z] = 1;
+      }));
       return out;
     });
     ['pine', 'tree', 'round', 'bush', 'mush', 'hedge', 'pot', 'bed', 'field', 'sprig', 'flower', 'sun', 'path'].forEach(n => {
@@ -131,8 +135,11 @@ test.describe('🎄 เมืองช่วงคริสต์มาส ร�
     Object.keys(LIM).forEach(n => expect(r[n].w, n + ' ล้นช่อง').toBeLessThan(LIM[n]));
     expect(r.ground && typeof r.ground.g1 === 'number' && typeof r.ground.g2 === 'number').toBe(true);
     expect(r.ground.water, 'สีน้ำเป็นงานของอีก branch — ห้ามตั้งที่นี่').toBeUndefined();
+    /* ⚠ ช่องที่ปกติเป็น 3 เพราะ "ซอกตันถูกน้ำล้อม" (ขั้นปิดซอกตันใน buildOutGrid) จะเดินถึงได้เมื่อน้ำเป็นน้ำแข็ง (`waterIce` · ข้อ 60.10)
+       ⇒ กลายเป็น 0 ได้โดยไม่มีต้นไม้ย้าย (เจอจริงที่ 30,18 ตอนรวม branch) — ยกเว้นเฉพาะช่องที่ติดน้ำแข็ง ช่องอื่นยังห้ามเปลี่ยน */
+    const nearIce = r.nearIce || {};
     const moved = [];
-    base.forEach((row, z) => row.forEach((v, x) => { if (v === 3 && r.grid[z][x] !== 3) moved.push(x + ',' + z); }));
+    base.forEach((row, z) => row.forEach((v, x) => { if (v === 3 && r.grid[z][x] !== 3 && !nearIce[x + ',' + z]) moved.push(x + ',' + z); }));
     expect(moved, 'เทศกาลห้ามทำให้ต้นไม้/ของฉากเดิมย้ายที่').toEqual([]);
     expect(errs).toEqual([]);
   });
