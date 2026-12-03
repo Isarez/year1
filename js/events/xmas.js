@@ -653,6 +653,116 @@
     g.add(out);
   }
 
+  /* ================= 🎆 พลุ (ambient ④) =================
+     ภาพจริงเดิม: **พลุขาวล้วน** — instanceColor ถูกสร้างตอนยิงลูกแรก (หลังวาดเฟรมแรกไปแล้ว) shader จึงไม่รู้จักสีรายชิ้น
+       ⇒ ตั้งสีให้ครบทุกชิ้น **ตั้งแต่ตอนสร้าง** (ก่อนเฟรมแรก) เสมอ
+     ดอกพลุ 5 แบบ: ทรงกลม · วงแหวน · หัวใจ · ดาว · หลิวทอง (ร่วงยาว) — วงแหวน/หัวใจ/ดาววางบน "ระนาบจอ" ⇒ เด็กเห็นรูปชัดทุกลูก
+     ประกายแต่ละเม็ด = แผ่นแสงนุ่มหันเข้ากล้อง + หางจาง 3 ช่วง · ขาวแวบตอนแตกแล้วค่อยเป็นสีจริง · บางลูกระยิบตอนใกล้ดับ
+     กลางคืน = Additive (เรืองแสง) · กลางวัน = ผสมสีปกติ (Additive บนพื้นสว่างจะซีดเป็นขาว)
+     🔒 ไม่มี PointLight · InstancedMesh 2 ก้อน · ไม่สร้าง object ระหว่างเล่น */
+  const FW_PAL = [[0xff4d5e, 0xffd23f], [0x3fd16b, 0xfff07a], [0xffc531, 0xffffff], [0x4fb8ff, 0xc8f0ff], [0xff7ad0, 0xffd6f0],
+                  [0xb47fe2, 0x7ee3ff], [0xff8a2a, 0xffe08a], [0xff4d5e, 0x3fd16b]];
+  function makeFireworks(k, root){
+    const T = k.THREE, NF = 8, NP = 48, TR = 3, PER = NP * (1 + TR), R = Math.random;
+    const mat = new T.MeshBasicMaterial({map: glowTex(k), transparent:true, depthWrite:false, blending:T.AdditiveBlending});
+    const geo = new T.PlaneGeometry(1, 1);
+    const mk = n => { const m = new T.InstancedMesh(geo, mat, n); m.frustumCulled = false; m.renderOrder = 3;
+      m.instanceMatrix.setUsage(T.DynamicDrawUsage); root.add(m); return m; };
+    const fw = mk(NF * PER), rk = mk(NF * 6);
+    const M = new T.Matrix4(), V = new T.Vector3(), S = new T.Vector3(), C = new T.Color(), W = new T.Color(0xffffff);
+    const Qc = new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 0, 1), new T.Vector3(CAMV.x, CAMV.y, CAMV.z));
+    const zero = new T.Matrix4().makeScale(0, 0, 0);
+    for(let i = 0; i < fw.count; i++){ fw.setMatrixAt(i, zero); fw.setColorAt(i, W); }
+    for(let i = 0; i < rk.count; i++){ rk.setMatrixAt(i, zero); rk.setColorAt(i, W); }
+    /* ทิศของดอกแต่ละแบบ (NP ทิศ) — 3 มิติ (ทรงกลม/หลิว) หรือบนระนาบจอ (วงแหวน/หัวใจ/ดาว) */
+    const scr = (x, y) => [SCR_R.x * x + SCR_U.x * y, SCR_R.y * x + SCR_U.y * y, SCR_R.z * x + SCR_U.z * y];
+    const SHAPE = {
+      peony: Array.from({length:NP}, (_, i) => { const y = 1 - (i + .5) / NP * 2, r = Math.sqrt(1 - y * y), a = i * 2.39996;
+        return [Math.cos(a) * r, y, Math.sin(a) * r]; }),
+      ring: Array.from({length:NP}, (_, i) => { const a = i / NP * Math.PI * 2; return scr(Math.cos(a), Math.sin(a)); }),
+      heart: Array.from({length:NP}, (_, i) => { const t = i / NP * Math.PI * 2;
+        const x = 16 * Math.pow(Math.sin(t), 3), y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+        return scr(x / 16, y / 16 + .15); }),
+      star: Array.from({length:NP}, (_, i) => { const f = i / NP * 10, k0 = Math.floor(f), u = f - k0;
+        const p = j => { const a = Math.PI / 2 + j * Math.PI / 5, r = j % 2 ? .45 : 1; return [Math.cos(a) * r, Math.sin(a) * r]; };
+        const A = p(k0), B = p(k0 + 1); return scr(A[0] + (B[0] - A[0]) * u, A[1] + (B[1] - A[1]) * u); }),
+    };
+    SHAPE.willow = SHAPE.peony;
+    const TYPES = ['peony', 'peony', 'ring', 'heart', 'star', 'willow'];
+    const sh = []; for(let i = 0; i < NF; i++) sh.push({st:0});
+    let queue = 0, night = null;
+    const fu = (SCR_U.x + SCR_U.z) * Math.SQRT1_2;          /* ขึ้นของจอต่อการเลื่อนเข้าหากล้อง 1 หน่วย (ค่าติดลบ) */
+    const launch = (o, ctx) => {
+      /* วางบน "จอ" ก่อนแล้วค่อยแปลงเป็นพิกัดโลก: ซ้าย-ขวาตามแกนจอ · ค่อนมาทางกล้องนิด · แตกในครึ่งบนของจอ (ทุกซูม)
+         ⚠ บทเรียน 60.7: ยิงสูงเกิน/ถอยหลังมาก = หลุดขอบบนจอ มองไม่เห็นเลย */
+      const hh = ctx.halfH || 5.2, wd = hh * (ctx.aspect || 1.4);
+      const sx = (R() * 2 - 1) * wd * .6, dF = .5 + R() * 2.2, sy = hh * (.36 + R() * .28);
+      o.x = ctx.cx + SCR_R.x * sx + dF * Math.SQRT1_2;
+      o.z = ctx.cz + SCR_R.z * sx + dF * Math.SQRT1_2;
+      o.h = Math.max(2.4, (sy - dF * fu) / SCR_U.y);
+      o.st = 1; o.t = 0; o.dur = .85 + R() * .35;
+      o.type = TYPES[(R() * TYPES.length) | 0];
+      const pal = FW_PAL[(R() * FW_PAL.length) | 0];
+      o.c1 = new T.Color(o.type === 'willow' ? 0xffc531 : pal[0]); o.c2 = new T.Color(o.type === 'willow' ? 0xfff2b0 : pal[1]);
+      o.R = o.type === 'peony' ? 1.45 + R() * .4 : o.type === 'willow' ? 1.55 : 1.35 + R() * .2;
+      o.life = o.type === 'willow' ? 2.8 : 2.1;
+      o.g = o.type === 'willow' ? .42 : .2;
+      o.crack = R() < .45;
+    };
+    /* ตำแหน่งประกายที่เวลา t หลังแตก: พุ่งออกแล้วชะลอ (1−e^−kt) + ร่วงตามแรงโน้มถ่วง */
+    const ppos = (o, dir, t) => {
+      const r = o.R * (1 - Math.exp(-3.4 * Math.max(0, t)));
+      return V.set(o.x + dir[0] * r, o.h + dir[1] * r - o.g * t * t, o.z + dir[2] * r);
+    };
+    return {
+      fire(n){ queue += Math.max(1, n | 0); },
+      queued(){ return queue; },
+      update(s, d, ctx){
+        const nt = typeof isNightMode === 'function' && isNightMode();
+        if(nt !== night){ night = nt; mat.blending = nt ? T.AdditiveBlending : T.NormalBlending; mat.needsUpdate = true; }
+        if(queue > 0){ const free = sh.filter(o => o.st === 0)[0]; if(free){ launch(free, ctx); queue--; } }
+        let any = false;
+        for(let i = 0; i < NF; i++){
+          const o = sh[i];
+          if(o.st === 0) continue;
+          any = true; o.t += d;
+          if(o.st === 1){
+            /* จรวดพุ่งขึ้น (หัวขาว) + ประกายหาง 5 เม็ดสีของลูกนั้น */
+            const u = Math.min(1, o.t / o.dur);
+            for(let j = 0; j < 6; j++){
+              const uj = Math.max(0, u - j * .045), e = 1 - (1 - uj) * (1 - uj);
+              V.set(o.x + Math.sin(uj * 9 + i) * .04, .3 + (o.h - .3) * e, o.z);
+              S.setScalar(j ? .13 - j * .017 : .22); M.compose(V, Qc, S); rk.setMatrixAt(i * 6 + j, M);
+              C.copy(j ? o.c2 : W); if(night) C.multiplyScalar(1 - j * .14); rk.setColorAt(i * 6 + j, C);
+            }
+            if(u >= 1){ o.st = 2; o.t = 0; for(let j = 0; j < 6; j++) rk.setMatrixAt(i * 6 + j, zero); }
+            continue;
+          }
+          const L = o.life, t = o.t, dirs = SHAPE[o.type];
+          if(t >= L){ o.st = 0; for(let j = 0; j < PER; j++) fw.setMatrixAt(i * PER + j, zero); continue; }
+          const life = 1 - t / L;
+          for(let j = 0; j < NP; j++){
+            const base = i * PER + j * (1 + TR), dir = dirs[j], col = (j % 3 === 2) ? o.c2 : o.c1;
+            const off = o.crack && life < .35 && ((j * 13 + Math.floor(s * 22)) % 3 === 0);    /* ระยิบตอนใกล้ดับ */
+            for(let q = 0; q <= TR; q++){
+              const tq = t - q * .075;
+              if(tq < 0 || off){ fw.setMatrixAt(base + q, zero); continue; }
+              ppos(o, dir, tq);
+              const sz = (q ? .19 - q * .038 : .28) * (.35 + .65 * Math.sqrt(life)) * (o.type === 'willow' ? .85 : 1);
+              S.setScalar(sz); M.compose(V, Qc, S); fw.setMatrixAt(base + q, M);
+              C.copy(col).lerp(W, Math.max(0, 1 - tq / .16) * .85);            /* ขาวแวบตอนแตก */
+              if(night) C.multiplyScalar((1 - q * .24) * (.45 + .55 * life));
+              fw.setColorAt(base + q, C);
+            }
+          }
+        }
+        if(any){ fw.instanceMatrix.needsUpdate = true; rk.instanceMatrix.needsUpdate = true;
+                 fw.instanceColor.needsUpdate = true; rk.instanceColor.needsUpdate = true; }
+        fw.visible = rk.visible = any;                   /* ไม่มีพลุ = ไม่วาด (0 draw call) */
+      },
+    };
+  }
+
   /* ================= 🧑‍🎄 ผังของหมู่บ้านซานต้า (ทุ่งโล่งทางใต้ของบ้านหนู · พิกัดจากกริดจริง — ห้ามเดา) =================
      แถว z=40 (x19-27) เป็นช่องเดินได้ที่ฮาโลวีน/ลอยกระทงพิสูจน์แล้วว่าไม่ตัดทาง (แถว z=41 ยังโล่งตลอดแนว)
      ทุ่ง x11-21 / z42-46 ทางใต้ประตูรั้ว (19-20,38) = ลานต้นคริสต์มาสใหญ่ + ลานปาหิมะ
@@ -1212,7 +1322,6 @@
       const Q0 = new T.Quaternion();
       const inst = (geo, mat, n) => { const m = new T.InstancedMesh(geo, mat, Math.max(1, n)); m.frustumCulled = false;
         m.instanceMatrix.setUsage(T.DynamicDrawUsage); root.add(m); return m; };
-      const hide = (m, i) => { M.makeScale(0, 0, 0); m.setMatrixAt(i, M); };
       const R = Math.random;
       const FX = {};
 
@@ -1308,33 +1417,11 @@
       FX.star = on => { st.visible = stHalo.visible = !!on; };
       FX.treePos = () => ({x: TREE.x, z: TREE.z});
 
-      /* ---- ④ พลุ ---- */
-      const NF = 7, NP = 42;
-      const pMat = new T.MeshBasicMaterial({color:0xffffff, transparent:true, opacity:1, blending:T.AdditiveBlending, depthWrite:false});
-      const fw = inst(new T.IcosahedronGeometry(.075, 0), pMat, NF * NP);
-      const rk = inst(new T.IcosahedronGeometry(.09, 0), pMat, NF);
-      const DIR = [];
-      for(let i = 0; i < NP; i++){                       /* ทิศกระจายสม่ำเสมอรอบทรงกลม (fibonacci) */
-        const y = 1 - (i + .5) / NP * 2, r = Math.sqrt(1 - y * y), a = i * 2.39996;
-        DIR.push([Math.cos(a) * r, y, Math.sin(a) * r]);
-      }
-      const FWC = [0xff5a5a, 0xffd23f, 0x5ad1ff, 0x7ee36b, 0xff8fd8, 0xffffff, 0xffa64d].map(c => new T.Color(c));
-      const SHL = [];
-      for(let i = 0; i < NF; i++){ SHL.push({st:0, t:0}); hide(rk, i); for(let j = 0; j < NP; j++) hide(fw, i * NP + j); }
-      let queue = 0, nextAuto = 4;
-      const launch = (sh, c) => {
-        sh.st = 1; sh.t = 0; sh.dur = .9 + R() * .4;
-        /* กระจายตามแนวซ้าย-ขวาของจอ (แกนจอ (1,0,−1)) ถอยไปด้านหลังตัวเด็กนิดเดียว ⇒ ระเบิดอยู่ครึ่งบนของจอพอดี
-           ⚠ ภาพจริงรอบแรก: ยิงสูง 6-8 + ถอยหลัง 3 ช่อง = หลุดขอบบนจอ มองไม่เห็นเลย */
-        const side = (R() * 2 - 1) * 7, back = 1 + R() * 1.5;
-        sh.x = c.cx + side - back; sh.z = c.cz - side - back;
-        sh.h = 3.2 + R() * 1.6; sh.spd = 1.8 + R() * .9;
-        const c1 = FWC[(R() * FWC.length) | 0], c2 = FWC[(R() * FWC.length) | 0];
-        for(let j = 0; j < NP; j++) fw.setColorAt(SHL.indexOf(sh) * NP + j, j % 3 ? c1 : c2);
-        if(fw.instanceColor) fw.instanceColor.needsUpdate = true;
-      };
-      FX.fireworks = n => { queue += Math.max(1, n | 0); };
-      FX.burstNow = () => queue;
+      /* ---- ④ พลุ (ดู makeFireworks) ---- */
+      const FW = makeFireworks(k, root);
+      FX.fireworks = n => FW.fire(n);
+      FX.burstNow = () => FW.queued();
+      let nextAuto = 3.5;
 
       /* ---- ⑤ เลื่อนซานต้าบินข้ามฟ้า ---- */
       const fly = new T.Group();
@@ -1395,31 +1482,9 @@
               town.instanceColor.needsUpdate = true; if(night) halo.instanceColor.needsUpdate = true;
             }
           }
-          /* ④ พลุ — ช่วงปีใหม่ยิงเองเป็นระยะ */
-          if(NY){ nextAuto -= d; if(nextAuto <= 0){ queue++; nextAuto = 1.8 + R() * 2.2; } }
-          if(queue > 0){ const free = SHL.filter(x => x.st === 0)[0]; if(free){ launch(free, ctx); queue--; } }
-          let anyFw = false;
-          for(let i = 0; i < NF; i++){
-            const sh = SHL[i];
-            if(sh.st === 0) continue;
-            anyFw = true;
-            sh.t += d;
-            if(sh.st === 1){
-              const u = Math.min(1, sh.t / sh.dur), e = 1 - (1 - u) * (1 - u);
-              V.set(sh.x, .3 + sh.h * e, sh.z); S.setScalar(1 - u * .4); M.compose(V, Q0, S); rk.setMatrixAt(i, M);
-              if(u >= 1){ sh.st = 2; sh.t = 0; hide(rk, i); }
-            }else{
-              const u = Math.min(1, sh.t / 1.9);
-              const rr = sh.spd * (1 - Math.pow(1 - u, 2.2)), fall = u * u * 1.4, sc = Math.max(.01, Math.pow(1 - u, .6) * 1.15);
-              for(let j = 0; j < NP; j++){
-                const D = DIR[j];
-                V.set(sh.x + D[0] * rr, .3 + sh.h + D[1] * rr - fall, sh.z + D[2] * rr);
-                S.setScalar(sc); M.compose(V, Q0, S); fw.setMatrixAt(i * NP + j, M);
-              }
-              if(u >= 1){ sh.st = 0; for(let j = 0; j < NP; j++) hide(fw, i * NP + j); }
-            }
-          }
-          if(anyFw){ fw.instanceMatrix.needsUpdate = true; rk.instanceMatrix.needsUpdate = true; }
+          /* ④ พลุ — ช่วงปีใหม่ยิงเองเป็นระยะ (ทีละ 1-2 ลูก) */
+          if(NY){ nextAuto -= d; if(nextAuto <= 0){ FW.fire(R() < .3 ? 2 : 1); nextAuto = 1.6 + R() * 2.0; } }
+          FW.update(s, d, ctx);
           /* ⑤ เลื่อนบิน — ช่วงคริสต์มาส/หน้าหนาวบินผ่านเองทุก ~90 วิ · ข้ามจากซ้ายล่างไปขวาบนของจอ (แกนจอ (1,0,−1)) */
           if(!NY && flyT < 0){ nextFly -= d; if(nextFly <= 0){ flyT = 0; nextFly = 80 + R() * 30; } }
           if(flyT >= 0){
