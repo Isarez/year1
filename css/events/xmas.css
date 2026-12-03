@@ -318,7 +318,8 @@ body.fest-xmas .fxm-gb-wave{transform-origin:21px 28px; animation:fxmGbWave .7s 
 body.fest-xmas .cat-section-title{position:relative;}
 body.fest-xmas .cat-section-title > .fd-xmsec{position:relative; display:inline-block; width:34px; height:23px; vertical-align:middle; margin-left:6px;}
 body.fest-xmas .question-card > .fd-xmqholly{width:62px; height:43px; left:-18px; top:-20px; transform:rotate(-18deg);}
-body.fest-xmas .question-card > .fd-xmqgift{width:52px; height:52px; right:-14px; bottom:-16px; transform:rotate(8deg);}
+/* ของขวัญอยู่มุมซ้ายล่าง — มุมขวาล่างเป็นที่ของฟองคำพูดนกฮูก (ยกสูงขึ้นพ้นหมวกแล้ว จะบังของขวัญครึ่งกล่อง) */
+body.fest-xmas .question-card > .fd-xmqgift{width:52px; height:52px; left:-14px; bottom:-16px; transform:rotate(-8deg);}
 body.fest-xmas footer{position:relative;}
 body.fest-xmas footer > .fd-xmfoot{position:relative; display:inline-block; width:17px; height:23px; vertical-align:middle;}
 
