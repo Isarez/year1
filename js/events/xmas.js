@@ -768,8 +768,14 @@
      ภาพจริงเดิม: เลื่อนกล่อง + กวาง 2 ตัววางหันข้าง ไม่มีสายจูง ไม่ขยับ = "ดูแบน แปลก ไม่เข้ากัน" (ผู้ใช้แจ้ง)
      แบบใหม่: เลื่อนทรงโค้ง (ExtrudeGeometry ขอบมน) + แท่นเลื่อนม้วนปลาย · ซานต้านั่งมีหน้า/หนวด/เครา/หมวก โบกมือฝั่งที่หันเข้ากล้อง
               · กวาง 4 ตัว (2 คู่) + รูดอล์ฟนำหน้าจมูกแดงเรือง · สายจูง/กระดิ่งทอง · ขาวิ่งควบ (InstancedMesh ก้อนเดียว 20 ขา)
-              · ทางบินโค้งนุ่มคิดบน "จอ" (อยู่ครึ่งบนของจอทุกซูม ค่อนมาทางกล้อง ⇒ ไม่มุดตึก) · หันตามทิศบิน เงยตามขึ้น-ลง เอียงตามโค้ง
-              · ประกายทองตามหลัง
+              · หันตามทิศบิน เงยตามขึ้น-ลง · ประกายทองตามหลัง
+     🛫 ทางบิน (แก้รอบ 2 · ผู้ใช้ติ 2026-12-03 "แซนต้ากระตุก · ตำแหน่งเลื่อนตามจอเด็ก"):
+        ของเดิมคิดตำแหน่งจาก "จอ" **ทุกเฟรม** โดยยึดตัวเด็ก (ctx.cx/cz) ⇒ เด็กเดิน เลื่อนเดินตาม · กล้องตามตัวเด็กแบบหน่วง (lerp)
+        แต่เลื่อนยึดตัวเด็กตรงๆ ⇒ บนจอเลื่อนสะดุดทุกก้าว
+        ⇒ ตอนปล่อยรอบ **คิดเส้นทางในพิกัดโลกครั้งเดียว** (เริ่มนอกจอฝั่งหนึ่ง บินผ่านเหนือบริเวณที่เด็กอยู่ ไปพ้นจออีกฝั่ง ·
+           ความสูงคิดจากจอ ณ ตอนปล่อย ⇒ ไม่มุดตึก) แล้วบินตามเส้นนั้นในโลกจริง — **ไม่อ่าน ctx ระหว่างบินอีกเลย**
+        ⇒ ตำแหน่ง/ท่า/ขากวาง/โบกมือ ใช้นาฬิกาของตัวเอง (`clk` สะสมจาก dt ที่ถูกจำกัดแล้ว) ⇒ เฟรมสะดุดก็ไม่กระโดดตำแหน่ง
+        ⇒ ทิศบินคงที่ (เส้นตรง + โค้งขึ้นลงนุ่มๆ) · เงยตามอนุพันธ์จริงของเส้น · เอียงข้างแกว่งเบาๆ
      ⚡ ตอนไม่บินซ่อนทั้งหมด (0 draw call) · ตอนบิน ~12 draw call · ไม่ทิ้งเงา · ไม่มี PointLight */
   const SKIN = 0xf7d3ae, MITT = 0x2f6b45, HARN = 0xb8322f, LEGC = 0x6e4529;
   function rod(k, g, a, b, r, col){
@@ -910,39 +916,61 @@
     const P = [];
     for(let i = 0; i < NT; i++){ P.push({t:9, life:1}); trail.setMatrixAt(i, Mz); trail.setColorAt(i, TC[i % TC.length]); }
     for(let i = 0; i < 20; i++) legs.setMatrixAt(i, Mz);
-    let flyT = -1, side = 1, ph = 0, emit = 0, pi = 0, night = null, live = 0;
-    const DUR = 12.5, fu = (SCR_U.x + SCR_U.z) * Math.SQRT1_2;
-    const at = (u, ctx, out) => {
-      const hh = ctx.halfH || 5.2, wd = hh * (ctx.aspect || 1.4) + 3.4;
-      const sx = side * (-wd + 2 * wd * u), sy = hh * (.5 + .08 * Math.sin(u * Math.PI * 2.2 + ph)), dF = 3.6;
-      const h = (sy - dF * fu) / SCR_U.y;
-      return out.set(ctx.cx + SCR_R.x * sx + dF * Math.SQRT1_2, h, ctx.cz + SCR_R.z * sx + dF * Math.SQRT1_2);
+    let flyT = -1, clk = 0, side = 1, ph = 0, emit = 0, pi = 0, night = null, live = 0;
+    const fu = (SCR_U.x + SCR_U.z) * Math.SQRT1_2;
+    /* เส้นทางบินในพิกัดโลก (คิดครั้งเดียวตอนปล่อยรอบ) — P0 → P1 เส้นตรง + โค้งขึ้นกลางทาง ARC */
+    const PATH = {x0:0, y0:0, z0:0, x1:0, y1:0, z1:0, arc:0, dur:12, len:1, ok:false};
+    /* จุดบนจอ (sx ขวาจอ · sy ขึ้นจอ ห่างจากจุดยึดบนพื้น) → พิกัดโลกที่ลึกเข้ามาทางกล้อง dF (เดียวกับสูตรเดิม) */
+    const scr = (cx, cz, sx, sy, out) => {
+      const dF = 3.6, h = (sy - dF * fu) / SCR_U.y;
+      out.x = cx + SCR_R.x * sx + dF * Math.SQRT1_2; out.y = h; out.z = cz + SCR_R.z * sx + dF * Math.SQRT1_2;
     };
+    const plan = ctx => {
+      const hh = ctx.halfH || 5.2, wd = hh * (ctx.aspect || 1.4) + 3.4;
+      /* เริ่มต่ำกว่า/จบสูงกว่ากันเล็กน้อย (ขึ้นหรือลงสุ่มต่อรอบ) — ทั้งเส้นอยู่ครึ่งบนของจอ ณ ตอนปล่อย */
+      const up = R() < .5, a = hh * (up ? .34 : .52), b = hh * (up ? .52 : .34);
+      const A0 = {}, A1 = {};
+      scr(ctx.cx, ctx.cz, -side * wd, a, A0); scr(ctx.cx, ctx.cz, side * wd, b, A1);
+      Object.assign(PATH, {x0:A0.x, y0:A0.y, z0:A0.z, x1:A1.x, y1:A1.y, z1:A1.z, arc: hh * .1, ok:true});
+      PATH.len = Math.hypot(A1.x - A0.x, A1.y - A0.y, A1.z - A0.z);
+      PATH.dur = Math.max(9, Math.min(16, PATH.len / 1.75));    /* ความเร็วคงที่ ~1.75 หน่วย/วิ (ซูมออก = ทางยาวขึ้น บินนานขึ้น) */
+    };
+    /* ตำแหน่งบนเส้นที่ u (0..1) + อนุพันธ์ (ทิศบินจริง) — ฟังก์ชันของ u ล้วน ไม่อ่านตัวเด็ก/กล้อง */
+    const at = (u, out) => out.set(PATH.x0 + (PATH.x1 - PATH.x0) * u,
+                                   PATH.y0 + (PATH.y1 - PATH.y0) * u + PATH.arc * Math.sin(Math.PI * u),
+                                   PATH.z0 + (PATH.z1 - PATH.z0) * u);
+    const vel = (u, out) => out.set(PATH.x1 - PATH.x0, (PATH.y1 - PATH.y0) + PATH.arc * Math.PI * Math.cos(Math.PI * u), PATH.z1 - PATH.z0);
     const A = new T.Vector3(), B = new T.Vector3();
     return {
-      go(force){ if(flyT < 0 || force){ flyT = 0; side = R() < .5 ? 1 : -1; ph = R() * 6.28; } },
+      /* force = ตอนหากวางครบ — ถ้ากำลังบินอยู่แล้วปล่อยให้บินต่อ (ไม่รีเซ็ตกลางทาง = ไม่วาร์ป) */
+      go(force){ if(flyT < 0){ flyT = 0; side = R() < .5 ? 1 : -1; ph = R() * 6.28; PATH.ok = false; } },
       flying(){ return flyT >= 0; },
+      /* 🧪 สคริปต์รีวิว: ตำแหน่งโลกของเลื่อน + เส้นทางที่วางไว้ (อ่านอย่างเดียว) */
+      pos(){ return team.visible ? {x: team.position.x, y: team.position.y, z: team.position.z, u: flyT / PATH.dur} : null; },
+      path(){ return PATH.ok ? Object.assign({}, PATH) : null; },
       update(s, d, ctx){
         const nt = typeof isNightMode === 'function' && isNightMode();
         if(nt !== night){ night = nt; tMat.blending = nt ? T.AdditiveBlending : T.NormalBlending; tMat.needsUpdate = true; }
+        clk += d;                                         /* นาฬิกาของเลื่อน (dt ถูกจำกัดแล้ว ⇒ เฟรมสะดุดก็ไม่กระโดด) */
         if(flyT >= 0){
+          if(!PATH.ok) plan(ctx);                         /* อ่านตำแหน่งเด็ก/ซูม **ครั้งเดียว** ตอนเริ่มรอบ */
           flyT += d;
-          const u = flyT / DUR;
-          if(u >= 1){ flyT = -1; team.visible = legs.visible = false; }
+          const u = flyT / PATH.dur;
+          if(u >= 1){ flyT = -1; PATH.ok = false; team.visible = legs.visible = false; }
           else{
             team.visible = legs.visible = true;
-            at(u, ctx, A); at(Math.min(1, u + .004), ctx, B);
-            const dx = B.x - A.x, dy = B.y - A.y, dz = B.z - A.z, hz = Math.hypot(dx, dz) || 1e-6;
+            at(u, A); vel(u, B);
+            const hz = Math.hypot(B.x, B.z) || 1e-6;
             team.position.copy(A);
-            team.position.y += Math.sin(s * 3.1) * .06;
-            team.rotation.set(-side * .13 * Math.cos(u * Math.PI * 2.2 + ph), Math.atan2(-dz, dx), Math.atan2(dy, hz) * .8);
-            team.updateMatrix();
+            team.position.y += Math.sin(clk * 3.1) * .05;
+            team.rotation.set(-side * .07 * Math.sin(clk * 1.3 + ph), Math.atan2(-B.z, B.x), Math.atan2(B.y, hz) * .8);
+            team.updateMatrix(); team.updateMatrixWorld(true);
             /* กวางขยับขึ้นลงคนละจังหวะ + ขาวิ่งควบ (ขาหน้าพับไปหน้า ขาหลังเหยียดไปหลัง) */
             let li = 0;
             deer.forEach(dr=>{
-              dr.g.position.y = dr.y + Math.sin(s * 7 + dr.ph) * .035; dr.g.updateMatrix();
+              dr.g.position.y = dr.y + Math.sin(clk * 7 + dr.ph) * .035; dr.g.updateMatrix();
               dr.legs.forEach(([lx, ly, lz, front])=>{
-                const a = front ? .75 + .5 * Math.sin(s * 9 + dr.ph) : -.8 + .5 * Math.sin(s * 9 + dr.ph + Math.PI);
+                const a = front ? .75 + .5 * Math.sin(clk * 9 + dr.ph) : -.8 + .5 * Math.sin(clk * 9 + dr.ph + Math.PI);
                 M.copy(team.matrix).multiply(dr.g.matrix).multiply(M2.makeTranslation(lx, ly, lz)).multiply(M2.makeRotationZ(a));
                 legs.setMatrixAt(li++, M);
               });
@@ -950,7 +978,7 @@
             legs.instanceMatrix.needsUpdate = true;
             /* โบกมือฝั่งที่หันเข้ากล้อง: ฝั่ง +z ของทีมหันเข้ากล้องเมื่อบินไปทางขวาของจอ */
             arms.forEach(a=>{
-              if(a.sd === side){ a.g.rotation.set(-a.sd * (2.15 + .3 * Math.sin(s * 8)), 0, .25 * Math.sin(s * 8 + 1)); }
+              if(a.sd === side){ a.g.rotation.set(-a.sd * (2.15 + .3 * Math.sin(clk * 8)), 0, .25 * Math.sin(clk * 8 + 1)); }
               else a.g.rotation.set(0, 0, 1.15);
             });
             /* ปล่อยประกายจากท้ายเลื่อน */
@@ -1649,6 +1677,8 @@
       let nextFly = 25;
       FX.sleigh = force => FLY.go(force);
       FX.flying = () => FLY.flying();
+      FX.flyPos = () => FLY.pos();            /* 🧪 สคริปต์รีวิว: พิสูจน์ว่าบินในพิกัดโลก ไม่ตามตัวเด็ก */
+      FX.flyPath = () => FLY.path();
 
       window.XmasFX = FX;
       /* ของที่ต้องอ่านจาก save ตอนสร้าง (ความคืบหน้าการประดับต้นไม้) — ไฟล์กิจกรรมจัดให้ */
