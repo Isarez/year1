@@ -686,4 +686,8 @@ state คีย์ `npc` = `{v, who:{ <npcId>: {n, d, m:{<mech>:count}} }}` — 
 - 🔌 hook: `enter/exit` · `dress(k,'wild',g,info)` (แต่งต้นไม้ฉากก่อน merge) · `npcActs(k,id)` (ตัวเลือกเมนูคุย) · `questDone(k,info)` · `playRows(k)` (แถวแผง 🎈) · `pick(k,p)` (`hPick.game==='fest'`) · `seekText` + `seekDone`
 - 🧊 `pondIce:true` = บ่อใหญ่เป็นลานสเก็ต (กริดจริงเท่านั้น · ตัววาดพื้นเว้นช่องบ่อด้วย `noGround()` · ตกปลาเหลือทะเล · เควสต์ตกปลาสั่งทะเล · ท่าสเก็ตใน `iceSeg`)
 - ⛄ ของที่หน้าตาขึ้นกับ save: `decorKit().houseData()` + `HouseFestKit.rebuildDecor()` · วางของให้อัตโนมัติ `autoPlaceOut(id)` · ธง `gift:true` = ได้จากกิจกรรมเท่านั้น (ไม่โชว์จนกว่าจะมี)
-- 🧪 `tests/house-xmas.spec.js` (XM1-XM9)
+- 🏠 **แต่งตึกทั้งเมือง (ข้อ 60.9)**: hook `dress(k,'lot'|'house'|'cart',g,info)` (ล็อต: `info.door` = พิกัดโลกช่องหน้าประตู) · ไฟล์เทศกาลอ่าน "ผิวบนสุด" ของโมเดลเอง (`topField` rasterize ลงกริด .14) ⇒ **ห้ามจดพิกัดรายตึก** · ⚠ บ้านหนูไม่ถูก merge ตาม chunk ⇒ `k.merge()` ก่อนเพิ่ม · หลอดไฟทั้งเมือง = InstancedMesh ก้อนเดียวใน `ambient`
+- ⚠ **InstancedMesh ที่ใช้สีรายชิ้น ต้อง `setColorAt` ครบตั้งแต่ตอนสร้าง (ก่อนเฟรมแรก)** — สร้าง instanceColor ทีหลัง shader ไม่รู้จัก = ขาวทั้งก้อน (ต้นเหตุ "พลุขาว")
+- ⚠ **ก้อนที่จะ `k.merge()` ต้องประกอบตอนไม่มีพ่อ + ตำแหน่ง/สเกล identity แล้วค่อยวาง** (merge อบ matrixWorld ลงจุดยอด ⇒ ตั้งตำแหน่งก่อน = เลื่อน 2 เท่า)
+- 🛷 ของที่บิน/ระเบิดบนฟ้าให้คิดตำแหน่งบน "จอ" (`ctx.halfH/aspect` · แกนจอ R=(1,0,−1)/√2 · ขึ้นจอ ⟂ CAM_DIR) ⇒ อยู่ในจอทุกซูม
+- 🧪 `tests/house-xmas.spec.js` (XM1-XM9) · รีวิวด้วยตา `tests/_xmtown.spec.js` (tp+camSnap+ซูม+กรอ `festAmbientStep`) · วัด `tests/_xmperf.spec.js`
