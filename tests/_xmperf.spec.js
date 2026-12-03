@@ -32,12 +32,14 @@ test('xm perf', async ({ page }) => {
     await page.waitForTimeout(2500);
     res[name] = await page.evaluate(() => new Promise(done => {
       const c = [], t = [];
+      let fly = 0;
       const tick = () => {
         const r = window.__houseDbg.renderInfo();
         if (r) { c.push(r.calls); t.push(r.tri); }
+        if (window.XmasFX && window.XmasFX.flying && window.XmasFX.flying()) fly++;   /* เฟรมที่เลื่อนกำลังบิน (+~12 draw call ชั่วคราว) */
         if (c.length >= 40) {
           const med = a => a.slice().sort((p, q) => p - q)[a.length >> 1];
-          done({calls: med(c), tri: med(t), callsMin: Math.min(...c), callsMax: Math.max(...c)});
+          done({calls: med(c), tri: med(t), callsMin: Math.min(...c), callsMax: Math.max(...c), flyFrames: fly});
         } else requestAnimationFrame(tick);
       };
       requestAnimationFrame(tick);

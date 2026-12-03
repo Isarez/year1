@@ -5150,6 +5150,9 @@ function buildStaticScenery(){
     const a0 = alongX ? gt.x0 : gt.z0, a1 = alongX ? gt.x1 : gt.z1;
     for(let a=a0; a<=a1; a++){
       const rib = buildArchRib(a);
+      /* 🎉 hook ทั่วไป `dress` ชนิด 'arch' — แต่งซุ้มเถาไม้/ดอกไม้ก่อนวางตำแหน่ง+merge (พวงมาลัยสนหน้าหนาว ข้อ 60.11)
+         rot = ทิศที่ซุ้มถูกหมุน (×90°) · ไม่มีเทศกาล/ไม่มีคีย์ = ซุ้มเดิม */
+      festCall('dress', null, 'arch', rib, {x: alongX ? a : mid, z: alongX ? mid : a, rot: alongX ? 0 : 1, seed: a});
       if(alongX) rib.position.set(outWX(a), 0, outWZ(mid));
       else { rib.position.set(outWX(mid), 0, outWZ(a)); rib.rotation.y = Math.PI/2; }
       mergeCollectFx(rib, parts, chunkKeyOf(alongX ? a : gt.x0, alongX ? gt.z0 : a));
@@ -5173,6 +5176,7 @@ function buildStaticScenery(){
   });
   [FLOWER_FIELD.x0, FLOWER_FIELD.x1].forEach(x=>{    /* ซุ้มดอกไม้หัว-ท้ายทางเดินกลางทุ่ง */
     const ar = buildFlowerArch();
+    festCall('dress', null, 'arch', ar, {x, z: FLOWER_FIELD_PATH, rot: 0, seed: x});   /* 🎉 hook ทั่วไป (ดูซุ้มลานน้ำพุด้านบน) */
     ar.position.set(outWX(x), 0, outWZ(FLOWER_FIELD_PATH));
     mergeCollectFx(ar, parts, chunkKeyOf(x, FLOWER_FIELD_PATH));
   });
@@ -5525,7 +5529,11 @@ function buildWorld(){
     const stoneGeo = new THREE.CylinderGeometry(.13,.15,.05,7);
     addInst(stoneGeo, toonMat(0xcbaf7c), stoneA);                /* กลืนกับช่องเฉดอ่อน 0xd3b886 */
     addInst(stoneGeo, toonMat(0xbf9d6b), stoneB);                /* กลืนกับช่องเฉดเข้ม 0xc7a674 */
-    addInst(new THREE.SphereGeometry(.15,7,5), toonMat(0x8fd06c), tufts, new THREE.Vector3(1,.42,1));
+    /* 🎉 สีกอหญ้าริมทางตามเทศกาล (`ground.tuft` — คีย์ทั่วไปต่อจาก ground · ไม่มี = เขียวเดิม)
+       ⚠ clone ก่อนเปลี่ยนสี (0x8fd06c เป็นวัสดุแคชร่วมกับหญ้า/ของอื่นทั้งเมือง) */
+    const tuftMat = (festGround && typeof festGround.tuft === 'number')
+      ? (()=>{ const m = toonMat(0x8fd06c).clone(); m.color.setHex(festGround.tuft); return m; })() : toonMat(0x8fd06c);
+    addInst(new THREE.SphereGeometry(.15,7,5), tuftMat, tufts, new THREE.Vector3(1,.42,1));
   }
 
   /* เฟส 3: แผ่นทางเดินหน้าประตู ย้ายไปเป็น decor (seed ใน seedWorldDecor) ที่ย้าย/ลบได้ */

@@ -5,7 +5,8 @@
      winter 6–31 ม.ค.    หน้าหนาว · กลางวัน · หิมะตก (ของประดับคริสต์มาสยังอยู่ — ซานต้ายังเปิดแลกของจนจบเทศกาล)
 
    🔒 ผู้ใช้สั่ง 2026-11-30:
-     • **สีพื้นเมืองเดิม** (ไม่ย้อมหญ้า/ไม่มีม่าน) · หิมะตก **เฉพาะรอบจอที่เด็กมองอยู่** · เติมกองหิมะตามขอบทาง/ยอดต้นไม้/เสาไฟ
+     • หิมะตก **เฉพาะรอบจอที่เด็กมองอยู่** · เติมกองหิมะตามขอบทาง/ยอดต้นไม้/เสาไฟ · ไม่มีม่าน
+       ~~สีพื้นเมืองเดิม~~ ⇒ ผู้ใช้สั่งใหม่ 2026-12-03: พื้นหญ้าหิมะ + ต้นไม้/ดอกไม้หน้าหนาว (คีย์ `ground` · `swap` · ข้อ 60.11)
      • มีซานต้า + กวาง · เงินเทศกาล = 🍬 **แคนดี้เคน** (เปลี่ยนจากคุกกี้ตามคำสั่ง)
      • กิจกรรม: ปฏิทินของขวัญรายวัน · ช่วยซานต้าส่งของขวัญ · พลุ + นับถอยหลัง · ตุ๊กตาหิมะ (ปั้นตัวเดียว ได้ของแต่งจากเควสต์วันละ 1-2)
        · ตามหากวางที่หลงทาง · ประดับต้นคริสต์มาสกลางเมือง · ปาหิมะใส่เป้า · บ่อน้ำกลายเป็นลานสเก็ต
@@ -233,6 +234,162 @@
       const m = k.sphere(r, SNOW, 10); m.scale.y = .45; m.position.set(dx, r * .12, dz); d.add(m); });
     return d;
   }
+
+  /* ================= 🌲 ต้นไม้ · พุ่ม · ดอกไม้ของฉากแบบหน้าหนาว (hook `swap` · ข้อ 60.11) =================
+     ผู้ใช้ติ 2026-12-03: "ต้นไม้และดอกไม้ในเมืองยังใช้ default ของเมือง ไม่เข้าธีม" ⇒ สลับทั้งชุดแบบที่ฮาโลวีนทำ
+       ต้นสน → สนหิมะเกาะเป็นชั้นๆ (ขอบหิมะหยักเหมือนไอซิ่งเค้ก) · ต้นไม้ใบกลม → ใบเขียวหม่นหน้าหนาว + หมวกหิมะทุกพุ่มใบ
+       พุ่ม/แนวรั้วต้นไม้ → พุ่มฮอลลี่หิมะคลุม + ลูกเบอร์รีแดง · กระบะ/ทุ่ง/ดอกไม้ริมทาง → ดอกคริสต์มาส (แดง) + คริสต์มาสโรส (ขาว) + ไซคลาเมน (ชมพู)
+       ทุ่งทานตะวัน → "ไร่ต้นคริสต์มาส" ต้นสนจิ๋วหิมะเกาะ (บางต้นมีลูกบอล) · กระถางริมทาง → สนจิ๋วในกระถางแดง · เห็ด → หมวกหิมะ
+     🔒 ช่องเดิม ตำแหน่งเดิม ขนาดใกล้ของเดิม (ห้ามล้นทับทางเดินมากกว่าเดิม) · ไม่แตะกริด ⇒ ป่า/ทางเดินไม่ขยับ (FS14 · XM2)
+     🔒 ไม่แตะของที่เด็กเป็นเจ้าของเลย (แปลงผัก/ต้นไม้ในสวนบ้านหนูเป็นเฟอร์นิเจอร์ ไม่ผ่าน `swap`) · ไร่ของเมือง (FARM_PLOTS) ไม่ผ่าน `swap`
+     ⚡ toon สีทึบล้วน ⇒ merge เข้าก้อนฉากตาม chunk ไม่เพิ่ม draw call · geometry ร่วม (WGEO) + segment ต่ำ คุมสามเหลี่ยมไม่ให้เกินของเดิมมาก
+     ⚠ ทุกชิ้นสุ่มจากพิกัดช่อง (deterministic) ⇒ หน้าตาเดิมทุกครั้งที่เข้าเมือง · ห้ามตั้ง userData */
+  function rndOf(seed){ let st = (seed & 0x7fffffff) || 1;
+    return () => (st = (st * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff; }
+  const WPINE = [0x2f8a55, 0x26774a, 0x37965f];                  /* ใบสนหน้าหนาว (เขียวเข้มอมฟ้า) */
+  const WLEAF = [0x4f9a73, 0x5eab83, 0x468c68, 0x6bb78e];        /* ใบไม้หน้าหนาว (เขียวอมฟ้า ไม่ใช่เขียวมะนาวหน้าร้อน · เข้มพอตัดกับพื้นหิมะ) */
+  const TRUNK = 0x8a5a3c, HOLLY = 0x2e7d4a, HOLLY2 = 0x3a9158, STEMC = 0x3f8a57;
+  const POIN = 0xe3343c, POIN2 = 0xc4242e, XROSE = 0xffffff, XROSE2 = 0xffe1ea, CYCL = 0xff79aa, CYCL2 = 0xe2457f, PISTIL = 0xffd23f;
+  const WGEO = {};
+  function wgeo(k, id){
+    if(WGEO[id]) return WGEO[id];
+    const T = k.THREE;
+    let g;
+    if(id === 'petal') g = new T.SphereGeometry(1, 5, 3);          /* กลีบ/ใบเล็ก (ย่อ/ยืดเอา) */
+    else if(id === 'ball') g = new T.SphereGeometry(1, 7, 5);       /* ลูกเบอร์รี/ลูกบอล/เกสร */
+    else if(id === 'leaf') g = new T.SphereGeometry(1, 9, 7);       /* พุ่มใบ */
+    else if(id === 'dome'){
+      /* 🍦 หมวกหิมะ: ครึ่งทรงกลม ขอบล่างหยักเป็นหยดย้อย (ขยับจุดยอดแถวขอบ ไม่เพิ่มสามเหลี่ยม) */
+      g = new T.SphereGeometry(1, 12, 4, 0, Math.PI * 2, 0, Math.PI / 2);
+      const p = g.attributes.position;
+      for(let i = 0; i < p.count; i++){
+        if(p.getY(i) > .02) continue;
+        const a = Math.atan2(p.getZ(i), p.getX(i));
+        p.setY(i, -.26 * Math.max(0, Math.sin(a * 6)) - .04);
+      }
+      g.computeVertexNormals();
+    }else if(id === 'tuft') g = new T.SphereGeometry(1, 6, 4, 0, Math.PI * 2, 0, Math.PI / 2);   /* กองหิมะเตี้ย */
+    return (WGEO[id] = g);
+  }
+  function wpart(k, id, col, x, y, z, sx, sy, sz){
+    const m = new k.THREE.Mesh(wgeo(k, id), k.mat(col));
+    m.position.set(x, y, z); m.scale.set(sx, sy == null ? sx : sy, sz == null ? sx : sz);
+    return m;
+  }
+  /* 🍰 ขอบหิมะหยักรอบกรวยใบสน (กรวยตัดเปิดหัวท้าย · ขอบล่างหยักเป็นฟันมนๆ) — คิดตามสัดส่วนกรวยจริง ⇒ แนบผิวพอดี */
+  function icing(k, rTop, rBot, yTop, yBot, seg, ph){
+    const T = k.THREE, pos = [], idx = [];
+    for(let i = 0; i <= seg; i++){
+      const a = i / seg * Math.PI * 2, c = Math.cos(a), s = Math.sin(a);
+      const drip = (i % 2) ? (yTop - yBot) * (.32 + .18 * Math.sin(i * 2.3 + ph)) : 0;
+      const rb = rBot + (rTop - rBot) * (drip / Math.max(1e-6, yTop - yBot));
+      pos.push(c * rTop, yTop, s * rTop, c * rb, yBot + drip, s * rb);
+    }
+    for(let i = 0; i < seg; i++){ const a = i * 2, b = a + 1, c = a + 2, d = a + 3; idx.push(a, c, b, b, c, d); }
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+    return new T.Mesh(g, k.mat(SNOW));
+  }
+  /* มุมที่หันเข้ากล้องในพิกัดของต้นไม้ (กลุ่มถูกหมุน rot × 90° ทีหลัง) — ของประดับเล็กวางเฉพาะด้านที่เด็กมองเห็น */
+  const faceA = rot => Math.PI / 4 + (rot | 0) * Math.PI / 2;
+  /* 🌲 สนหิมะ — ทรง/ขนาดเดียวกับต้นสนของเมือง (ชั้นใบ 3 ชั้น) + ขอบหิมะหยักทุกชั้น + หมวกหิมะยอด
+     o = {s:สเกล, orn:จำนวนลูกบอล, star:bool, rot} · ⚠ ไม่มีวัสดุเรืองแสง (merge ได้หมด) */
+  function snowPine(k, g, x, y, z, o){
+    o = o || {};
+    const T = k.THREE, t = new T.Group(); t.position.set(x, y, z); t.scale.setScalar(o.s || 1); g.add(t);
+    const tr = k.cyl(.12, .15, .5, TRUNK, 7); tr.position.y = .25; t.add(tr);
+    const TI = [[.7, .6, .55], [.55, 1.05, .45], [.4, 1.45, .35]];
+    const ph = o.ph || 0;
+    TI.forEach(([r, y0, hf], i)=>{
+      const h = hf * 1.6, yb = y0 - h / 2, yt = y0 + h / 2;
+      const c = k.cone(r, h, WPINE[i % 3], 9); c.position.y = y0; t.add(c);
+      const rAt = yy => r * (1 - (yy - yb) / h);
+      if(i < TI.length - 1){
+        /* แถบที่มองเห็นของชั้นนี้ = จากขอบล่างถึงขอบล่างของชั้นถัดไป ⇒ หิมะคลุมครึ่งบนของแถบ */
+        const yNext = TI[i + 1][1] - TI[i + 1][2] * 1.6 / 2;
+        const ya = yb + (yNext - yb) * .3, yz = yNext + .05;
+        t.add(icing(k, rAt(yz) * 1.05 + .012, rAt(ya) * 1.05 + .012, yz, ya, 12, ph + i));
+      }else{
+        const f = .5, ya = yt - h * f;
+        t.add(icing(k, .01, rAt(ya) * 1.06 + .012, yt + .02, ya, 12, ph + 3));
+      }
+    });
+    const n = o.orn | 0;
+    if(n){
+      const fa = faceA(o.rot);
+      for(let i = 0; i < n; i++){
+        const ti = TI[i % 2], h = ti[2] * 1.6, yy = ti[1] - h * .32, rr = ti[0] * .82, a = fa + (i - (n - 1) / 2) * .55;
+        t.add(wpart(k, 'ball', [RED, GOLD, BLUE, 0xff8fd8][i % 4], Math.cos(a) * rr, yy - (i % 3) * .05, Math.sin(a) * rr, .065));
+      }
+    }
+    if(o.star){ const s = new T.Mesh(starGeo(k), k.mat(GOLD)); s.position.y = 1.86; s.scale.setScalar(.13); s.rotation.y = Math.PI / 4 - (o.rot | 0) * Math.PI / 2; t.add(s); }
+    return t;
+  }
+  /* ❄️ หมวกหิมะบนพุ่มใบทรงกลม (ลูกกลม c รัศมี r) — คลุมแค่ "ยอด" (ขอบหยักอยู่ครึ่งบนของลูก) ⇒ ยังเห็นใบเขียวรอบตัว
+     ภาพจริงรอบแรก: ขอบอยู่ต่ำ (.3r) + กว้าง 1.05r ⇒ กล้องมองจากบนเห็นแต่หิมะ ต้นไม้กลายเป็นก้อนเมฆ/เห็ดขาว
+     ตอนนี้ฐาน .5r กว้าง .92r สูง .54r (ยอด 1.04r พ้นยอดลูกพอดี · ทุกระดับความสูงหมวกอยู่นอกผิวลูก ไม่จมหาย) */
+  function capOn(k, g, x, y, z, r){
+    g.add(wpart(k, 'dome', SNOW, x, y + r * .5, z, r * .92, r * .54, r * .92));
+  }
+  /* 🌳 ต้นไม้ใบกลมหน้าหนาว — ทรงเดียวกับต้นเดิม (ลำต้น + พุ่มใบ 3 ก้อน) ใบเขียวหม่น + หมวกหิมะทุกก้อน + (บางต้น) เบอร์รีแดง */
+  function snowTree(k, rec, tall){
+    const T = k.THREE, g = new T.Group(), h = hash(rec.x, rec.z), col = WLEAF[((rec.col | 0) + h) % WLEAF.length];
+    let th = 1.0, fs = 1;
+    if(tall){ const rn = ((rec.x * 73 + rec.z * 151 + 37) % 100) / 100; th = .8 + rn * .95; fs = .85 + rn * .3; }
+    const trunk = k.cyl(.13, .17, th, TRUNK, 7); trunk.position.y = th / 2; g.add(trunk);
+    const B = tall ? [[0, th + .42 * fs, 0, .56 * fs], [.32 * fs, th + .16, .2 * fs, .4 * fs], [-.3 * fs, th + .22, -.16 * fs, .33 * fs]]
+                   : [[0, 1.3, 0, .6], [.35, 1.1, .2, .4], [-.32, 1.15, -.16, .35]];
+    B.forEach(([x, y, z, r], i)=>{
+      g.add(wpart(k, 'leaf', i === 1 ? k.shade(col, 1.08) : i === 2 ? k.shade(col, .92) : col, x, y, z, r));
+      capOn(k, g, x, y, z, r);
+    });
+    if(h % 3 === 0){                                       /* ลูกเบอร์รีแดงพวงเล็กด้านหน้า (หันเข้ากล้อง) */
+      const a = faceA(rec.rot), [bx, by, bz, br] = B[0];
+      for(let i = 0; i < 3; i++){ const aa = a + (i - 1) * .32;
+        g.add(wpart(k, 'ball', i === 1 ? BERRY : RED, bx + Math.cos(aa) * br * .96, by - .1 - (i % 2) * .07, bz + Math.sin(aa) * br * .96, .05)); }
+    }
+    return g;
+  }
+  /* 🌿 พุ่มฮอลลี่หิมะคลุม — ก้อนใบ 4 ก้อน (ตำแหน่งเดิมของพุ่ม) เขียวเข้ม + หมวกหิมะ + เบอร์รีแดงด้านหน้า */
+  function hollyBush(k, g, lobes, seed, rot, berries){
+    /* หิมะเฉพาะก้อนใหญ่สุด + ก้อนที่สูงสุด (ภาพจริงรอบแรก: คลุมทุกก้อน = แนวรั้วกลายเป็นก้อนหิมะขาวทั้งแถว) */
+    let top = 1; lobes.forEach((l, i) => { if(i && l[1] + l[3] > lobes[top][1] + lobes[top][3]) top = i; });
+    lobes.forEach(([x, y, z, r], i)=>{
+      g.add(wpart(k, 'leaf', i % 2 ? HOLLY2 : HOLLY, x, y, z, r, r * .9, r));
+      if(i === 0 || i === top) capOn(k, g, x, y, z, r * .9);
+    });
+    if(berries){
+      const a = faceA(rot), [x, y, z, r] = lobes[0];
+      for(let i = 0; i < 4; i++){ const aa = a + (i - 1.5) * .38;
+        g.add(wpart(k, 'ball', i % 2 ? BERRY : RED, x + Math.cos(aa) * r * .95, y - .02 + ((seed >> i) & 1) * .05, z + Math.sin(aa) * r * .95, .045)); }
+    }
+  }
+  /* 🌺 ดอกไม้หน้าหนาว 3 ชนิด (ต้นละ ~10 ชิ้นเล็ก) — kind: 0 ดอกคริสต์มาส (แดง) · 1 คริสต์มาสโรส (ขาว) · 2 ไซคลาเมน (ชมพู)
+     วางที่ (x, z) สูง h · ขนาด s */
+  function winterFlower(k, g, kind, x, z, h, s, seed){
+    const st = k.cyl(.022 * s, .026 * s, h, STEMC, 4); st.position.set(x, h / 2, z); g.add(st);
+    const lf = wpart(k, 'petal', HOLLY2, x + (seed % 2 ? .07 : -.07) * s, h * .45, z, .075 * s, .022 * s, .045 * s); g.add(lf);
+    const top = h + .02;
+    if(kind === 0){
+      /* ดอกคริสต์มาส: ใบประดับสีแดง 6 กลีบ ปลายเรียว (ยืดออกจากกลาง) + เกสรเหลือง */
+      for(let p = 0; p < 6; p++){
+        const a = p * Math.PI / 3 + seed * .4, c = Math.cos(a), sn = Math.sin(a), q = p % 2 ? POIN2 : POIN;
+        const m = wpart(k, 'petal', q, x + c * .075 * s, top, z + sn * .075 * s, .1 * s, .026 * s, .04 * s);
+        m.rotation.y = -a; g.add(m);
+      }
+      g.add(wpart(k, 'ball', PISTIL, x, top + .025 * s, z, .03 * s));
+    }else{
+      /* คริสต์มาสโรส (ขาว) / ไซคลาเมน (ชมพู) — กลีบมน 5 กลีบ + เกสร */
+      const pc = kind === 1 ? (seed % 3 ? XROSE : XROSE2) : (seed % 2 ? CYCL : CYCL2);
+      for(let p = 0; p < 5; p++){
+        const a = p * Math.PI * 2 / 5 + seed * .3;
+        g.add(wpart(k, 'petal', pc, x + Math.cos(a) * .065 * s, top, z + Math.sin(a) * .065 * s, .06 * s, .028 * s, .06 * s));
+      }
+      g.add(wpart(k, 'ball', kind === 1 ? PISTIL : 0xfff0f5, x, top + .022 * s, z, .028 * s));
+    }
+  }
+  /* ☁️ กองหิมะเตี้ยๆ บนพื้น (แทนกอหญ้าเขียวของเดิม) */
+  const snowTuft = (k, g, x, z, r) => g.add(wpart(k, 'tuft', SNOW, x, 0, z, r, r * .42, r));
 
   /* ================= 🏠 แต่งตึก/บ้าน/รถเข็นทั้งเมือง (hook `dress` ชนิด 'lot' · 'house' · 'cart') =================
      หลักการ: อ่าน "ผิวบนสุด" ของโมเดลจริง (rasterize สามเหลี่ยมที่หันขึ้นลงกริดละเอียด DK_CELL ในพิกัดของตัวตึก)
@@ -768,8 +925,14 @@
      ภาพจริงเดิม: เลื่อนกล่อง + กวาง 2 ตัววางหันข้าง ไม่มีสายจูง ไม่ขยับ = "ดูแบน แปลก ไม่เข้ากัน" (ผู้ใช้แจ้ง)
      แบบใหม่: เลื่อนทรงโค้ง (ExtrudeGeometry ขอบมน) + แท่นเลื่อนม้วนปลาย · ซานต้านั่งมีหน้า/หนวด/เครา/หมวก โบกมือฝั่งที่หันเข้ากล้อง
               · กวาง 4 ตัว (2 คู่) + รูดอล์ฟนำหน้าจมูกแดงเรือง · สายจูง/กระดิ่งทอง · ขาวิ่งควบ (InstancedMesh ก้อนเดียว 20 ขา)
-              · ทางบินโค้งนุ่มคิดบน "จอ" (อยู่ครึ่งบนของจอทุกซูม ค่อนมาทางกล้อง ⇒ ไม่มุดตึก) · หันตามทิศบิน เงยตามขึ้น-ลง เอียงตามโค้ง
-              · ประกายทองตามหลัง
+              · หันตามทิศบิน เงยตามขึ้น-ลง · ประกายทองตามหลัง
+     🛫 ทางบิน (แก้รอบ 2 · ผู้ใช้ติ 2026-12-03 "แซนต้ากระตุก · ตำแหน่งเลื่อนตามจอเด็ก"):
+        ของเดิมคิดตำแหน่งจาก "จอ" **ทุกเฟรม** โดยยึดตัวเด็ก (ctx.cx/cz) ⇒ เด็กเดิน เลื่อนเดินตาม · กล้องตามตัวเด็กแบบหน่วง (lerp)
+        แต่เลื่อนยึดตัวเด็กตรงๆ ⇒ บนจอเลื่อนสะดุดทุกก้าว
+        ⇒ ตอนปล่อยรอบ **คิดเส้นทางในพิกัดโลกครั้งเดียว** (เริ่มนอกจอฝั่งหนึ่ง บินผ่านเหนือบริเวณที่เด็กอยู่ ไปพ้นจออีกฝั่ง ·
+           ความสูงคิดจากจอ ณ ตอนปล่อย ⇒ ไม่มุดตึก) แล้วบินตามเส้นนั้นในโลกจริง — **ไม่อ่าน ctx ระหว่างบินอีกเลย**
+        ⇒ ตำแหน่ง/ท่า/ขากวาง/โบกมือ ใช้นาฬิกาของตัวเอง (`clk` สะสมจาก dt ที่ถูกจำกัดแล้ว) ⇒ เฟรมสะดุดก็ไม่กระโดดตำแหน่ง
+        ⇒ ทิศบินคงที่ (เส้นตรง + โค้งขึ้นลงนุ่มๆ) · เงยตามอนุพันธ์จริงของเส้น · เอียงข้างแกว่งเบาๆ
      ⚡ ตอนไม่บินซ่อนทั้งหมด (0 draw call) · ตอนบิน ~12 draw call · ไม่ทิ้งเงา · ไม่มี PointLight */
   const SKIN = 0xf7d3ae, MITT = 0x2f6b45, HARN = 0xb8322f, LEGC = 0x6e4529;
   function rod(k, g, a, b, r, col){
@@ -910,39 +1073,61 @@
     const P = [];
     for(let i = 0; i < NT; i++){ P.push({t:9, life:1}); trail.setMatrixAt(i, Mz); trail.setColorAt(i, TC[i % TC.length]); }
     for(let i = 0; i < 20; i++) legs.setMatrixAt(i, Mz);
-    let flyT = -1, side = 1, ph = 0, emit = 0, pi = 0, night = null, live = 0;
-    const DUR = 12.5, fu = (SCR_U.x + SCR_U.z) * Math.SQRT1_2;
-    const at = (u, ctx, out) => {
-      const hh = ctx.halfH || 5.2, wd = hh * (ctx.aspect || 1.4) + 3.4;
-      const sx = side * (-wd + 2 * wd * u), sy = hh * (.5 + .08 * Math.sin(u * Math.PI * 2.2 + ph)), dF = 3.6;
-      const h = (sy - dF * fu) / SCR_U.y;
-      return out.set(ctx.cx + SCR_R.x * sx + dF * Math.SQRT1_2, h, ctx.cz + SCR_R.z * sx + dF * Math.SQRT1_2);
+    let flyT = -1, clk = 0, side = 1, ph = 0, emit = 0, pi = 0, night = null, live = 0;
+    const fu = (SCR_U.x + SCR_U.z) * Math.SQRT1_2;
+    /* เส้นทางบินในพิกัดโลก (คิดครั้งเดียวตอนปล่อยรอบ) — P0 → P1 เส้นตรง + โค้งขึ้นกลางทาง ARC */
+    const PATH = {x0:0, y0:0, z0:0, x1:0, y1:0, z1:0, arc:0, dur:12, len:1, ok:false};
+    /* จุดบนจอ (sx ขวาจอ · sy ขึ้นจอ ห่างจากจุดยึดบนพื้น) → พิกัดโลกที่ลึกเข้ามาทางกล้อง dF (เดียวกับสูตรเดิม) */
+    const scr = (cx, cz, sx, sy, out) => {
+      const dF = 3.6, h = (sy - dF * fu) / SCR_U.y;
+      out.x = cx + SCR_R.x * sx + dF * Math.SQRT1_2; out.y = h; out.z = cz + SCR_R.z * sx + dF * Math.SQRT1_2;
     };
+    const plan = ctx => {
+      const hh = ctx.halfH || 5.2, wd = hh * (ctx.aspect || 1.4) + 3.4;
+      /* เริ่มต่ำกว่า/จบสูงกว่ากันเล็กน้อย (ขึ้นหรือลงสุ่มต่อรอบ) — ทั้งเส้นอยู่ครึ่งบนของจอ ณ ตอนปล่อย */
+      const up = R() < .5, a = hh * (up ? .34 : .52), b = hh * (up ? .52 : .34);
+      const A0 = {}, A1 = {};
+      scr(ctx.cx, ctx.cz, -side * wd, a, A0); scr(ctx.cx, ctx.cz, side * wd, b, A1);
+      Object.assign(PATH, {x0:A0.x, y0:A0.y, z0:A0.z, x1:A1.x, y1:A1.y, z1:A1.z, arc: hh * .1, ok:true});
+      PATH.len = Math.hypot(A1.x - A0.x, A1.y - A0.y, A1.z - A0.z);
+      PATH.dur = Math.max(9, Math.min(16, PATH.len / 1.75));    /* ความเร็วคงที่ ~1.75 หน่วย/วิ (ซูมออก = ทางยาวขึ้น บินนานขึ้น) */
+    };
+    /* ตำแหน่งบนเส้นที่ u (0..1) + อนุพันธ์ (ทิศบินจริง) — ฟังก์ชันของ u ล้วน ไม่อ่านตัวเด็ก/กล้อง */
+    const at = (u, out) => out.set(PATH.x0 + (PATH.x1 - PATH.x0) * u,
+                                   PATH.y0 + (PATH.y1 - PATH.y0) * u + PATH.arc * Math.sin(Math.PI * u),
+                                   PATH.z0 + (PATH.z1 - PATH.z0) * u);
+    const vel = (u, out) => out.set(PATH.x1 - PATH.x0, (PATH.y1 - PATH.y0) + PATH.arc * Math.PI * Math.cos(Math.PI * u), PATH.z1 - PATH.z0);
     const A = new T.Vector3(), B = new T.Vector3();
     return {
-      go(force){ if(flyT < 0 || force){ flyT = 0; side = R() < .5 ? 1 : -1; ph = R() * 6.28; } },
+      /* force = ตอนหากวางครบ — ถ้ากำลังบินอยู่แล้วปล่อยให้บินต่อ (ไม่รีเซ็ตกลางทาง = ไม่วาร์ป) */
+      go(force){ if(flyT < 0){ flyT = 0; side = R() < .5 ? 1 : -1; ph = R() * 6.28; PATH.ok = false; } },
       flying(){ return flyT >= 0; },
+      /* 🧪 สคริปต์รีวิว: ตำแหน่งโลกของเลื่อน + เส้นทางที่วางไว้ (อ่านอย่างเดียว) */
+      pos(){ return team.visible ? {x: team.position.x, y: team.position.y, z: team.position.z, u: flyT / PATH.dur} : null; },
+      path(){ return PATH.ok ? Object.assign({}, PATH) : null; },
       update(s, d, ctx){
         const nt = typeof isNightMode === 'function' && isNightMode();
         if(nt !== night){ night = nt; tMat.blending = nt ? T.AdditiveBlending : T.NormalBlending; tMat.needsUpdate = true; }
+        clk += d;                                         /* นาฬิกาของเลื่อน (dt ถูกจำกัดแล้ว ⇒ เฟรมสะดุดก็ไม่กระโดด) */
         if(flyT >= 0){
+          if(!PATH.ok) plan(ctx);                         /* อ่านตำแหน่งเด็ก/ซูม **ครั้งเดียว** ตอนเริ่มรอบ */
           flyT += d;
-          const u = flyT / DUR;
-          if(u >= 1){ flyT = -1; team.visible = legs.visible = false; }
+          const u = flyT / PATH.dur;
+          if(u >= 1){ flyT = -1; PATH.ok = false; team.visible = legs.visible = false; }
           else{
             team.visible = legs.visible = true;
-            at(u, ctx, A); at(Math.min(1, u + .004), ctx, B);
-            const dx = B.x - A.x, dy = B.y - A.y, dz = B.z - A.z, hz = Math.hypot(dx, dz) || 1e-6;
+            at(u, A); vel(u, B);
+            const hz = Math.hypot(B.x, B.z) || 1e-6;
             team.position.copy(A);
-            team.position.y += Math.sin(s * 3.1) * .06;
-            team.rotation.set(-side * .13 * Math.cos(u * Math.PI * 2.2 + ph), Math.atan2(-dz, dx), Math.atan2(dy, hz) * .8);
-            team.updateMatrix();
+            team.position.y += Math.sin(clk * 3.1) * .05;
+            team.rotation.set(-side * .07 * Math.sin(clk * 1.3 + ph), Math.atan2(-B.z, B.x), Math.atan2(B.y, hz) * .8);
+            team.updateMatrix(); team.updateMatrixWorld(true);
             /* กวางขยับขึ้นลงคนละจังหวะ + ขาวิ่งควบ (ขาหน้าพับไปหน้า ขาหลังเหยียดไปหลัง) */
             let li = 0;
             deer.forEach(dr=>{
-              dr.g.position.y = dr.y + Math.sin(s * 7 + dr.ph) * .035; dr.g.updateMatrix();
+              dr.g.position.y = dr.y + Math.sin(clk * 7 + dr.ph) * .035; dr.g.updateMatrix();
               dr.legs.forEach(([lx, ly, lz, front])=>{
-                const a = front ? .75 + .5 * Math.sin(s * 9 + dr.ph) : -.8 + .5 * Math.sin(s * 9 + dr.ph + Math.PI);
+                const a = front ? .75 + .5 * Math.sin(clk * 9 + dr.ph) : -.8 + .5 * Math.sin(clk * 9 + dr.ph + Math.PI);
                 M.copy(team.matrix).multiply(dr.g.matrix).multiply(M2.makeTranslation(lx, ly, lz)).multiply(M2.makeRotationZ(a));
                 legs.setMatrixAt(li++, M);
               });
@@ -950,7 +1135,7 @@
             legs.instanceMatrix.needsUpdate = true;
             /* โบกมือฝั่งที่หันเข้ากล้อง: ฝั่ง +z ของทีมหันเข้ากล้องเมื่อบินไปทางขวาของจอ */
             arms.forEach(a=>{
-              if(a.sd === side){ a.g.rotation.set(-a.sd * (2.15 + .3 * Math.sin(s * 8)), 0, .25 * Math.sin(s * 8 + 1)); }
+              if(a.sd === side){ a.g.rotation.set(-a.sd * (2.15 + .3 * Math.sin(clk * 8)), 0, .25 * Math.sin(clk * 8 + 1)); }
               else a.g.rotation.set(0, 0, 1.15);
             });
             /* ปล่อยประกายจากท้ายเลื่อน */
@@ -1271,8 +1456,116 @@
       const knob = k.sphere(.07, SNOW, 8); knob.position.y = 2.33; g.add(knob);
       return g;
     },
+    /* ❄️ พื้นหญ้าหน้าหนาว (คีย์ทั่วไป `ground` — ตัววาดพื้น clone วัสดุก่อนเปลี่ยนสี ⇒ ของเด็กไม่เปลี่ยนตาม)
+       🔒 ผู้ใช้สั่งใหม่ 2026-12-03 (ทับมติ 60.1 "สีพื้นเมืองเดิม"): พื้นต้องเข้าธีมหน้าหนาว
+       ⇒ หญ้าหิมะคลุมโทนขาวอมฟ้าสลับเขียวซีด (ยังเห็นลายข้าวหลามตัด) · ทาง/ลานสีน้ำตาลอุ่นเดิมตัดกับพื้นชัด
+       ⇒ ทรายชายหาดแค่ซีดลงนิดเดียว (ยังเป็นหาด) · กอหญ้าริมถนน (`tuft`) เป็นก้อนหิมะเล็ก
+       ⚠ ภาพจริงรอบแรก: พื้นสว่างเกิน (0xd3e3ea) ⇒ ทั้งจอขาวโพลน กองหิมะ/หมวกหิมะกลืนหายไปกับพื้น ⇒ ลดลงเป็นฟ้าซีด/เขียวซีด
+       ⚠ ไม่มีคีย์ `water` — ผิวน้ำ/น้ำแข็งเป็นงานของ branch feature/xmas-sys */
+    ground: {g1:0xc4d7e2, g2:0xb2cbc8, s1:0xefe2c6, s2:0xe2d1af, s3:0xd2bf99, tuft:0xf2f8fc},
+    /* เขย่าต้นไม้แล้วร่วงเป็นปุยหิมะ (แทนใบไม้) */
+    leafColors: [0xffffff, 0xeaf5ff, 0xd7ebff],
+    /* 🔁 สลับต้นไม้/พุ่ม/ดอกไม้ของฉากเป็นแบบหน้าหนาว (hook ทั่วไป `swap` · ช่องเดิม ชนิดเดิม · ดูหัวข้อ 🌲 ด้านบน)
+       kind: wild (tree · tree-round · pine · bush · mushroom) · pot · hedge · bed · field · sprig · flower · sun · path */
+    swap(k, kind, rec){
+      const T = k.THREE;
+      if(kind === 'wild'){
+        const id = rec.id, h = hash(rec.x, rec.z);
+        if(id === 'pine'){
+          const g = new T.Group();
+          snowPine(k, g, 0, 0, 0, {s: .94 + (h % 7) * .02, ph: h % 5, rot: rec.rot, orn: h % 7 === 0 ? 5 : 0, star: h % 14 === 0});
+          return g;
+        }
+        if(id === 'tree' || id === 'tree-round') return snowTree(k, rec, id === 'tree');
+        if(id === 'bush'){
+          const g = new T.Group();
+          hollyBush(k, g, [[0, .28, 0, .34], [.28, .24, .05, .26], [-.26, .26, -.04, .24], [.05, .36, -.2, .22]], h, rec.rot, h % 2 === 0);
+          return g;
+        }
+        if(id === 'mushroom'){
+          /* เห็ดหมวกแดงจุดขาว + หมวกหิมะ (ทรง/ขนาดเดิม) */
+          const g = new T.Group();
+          const st = k.cyl(.13, .16, .4, 0xfff8e1, 9); st.position.y = .2; g.add(st);
+          g.add(wpart(k, 'leaf', [RED, 0xef5350, 0xff7043][h % 3], 0, .46, 0, .32, .2, .32));
+          g.add(wpart(k, 'dome', SNOW, 0, .51, 0, .34, .17, .34));
+          /* จุดขาวที่ขอบหมวกด้านที่หันเข้ากล้อง (ด้านบนเป็นหิมะแล้ว) */
+          const fa = faceA(rec.rot);
+          [-.6, 0, .6].forEach((da, i) => g.add(wpart(k, 'ball', WHITE, Math.cos(fa + da) * .3, .43 + (i % 2) * .03, Math.sin(fa + da) * .3, .045)));
+          return g;
+        }
+        return null;
+      }
+      if(kind === 'hedge'){
+        const g = new T.Group(), h = hash(rec.x, rec.z), r = rndOf(h);
+        const soil = k.box(.98, .1, .98, 0xbcd1dc, .04); soil.position.y = .05; g.add(soil);
+        const L = [[0, 0, .42], [-.26, .12, .3], [.27, -.1, .31], [.05, -.26, .26]]
+          .map(p => [p[0] + (r() - .5) * .12, .34 + (r() - .2) * .1, p[1] + (r() - .5) * .12, p[2]]);
+        hollyBush(k, g, L, h, 0, h % 3 === 0);
+        return g;
+      }
+      if(kind === 'pot'){
+        /* กระถางแดงขอบทอง + สนจิ๋วหิมะเกาะประดับลูกบอล */
+        const g = new T.Group();
+        const pot = k.cyl(.3, .22, .42, RED, 12); pot.position.y = .21; g.add(pot);
+        const rim = k.cyl(.33, .33, .09, GOLD, 12); rim.position.y = .4; g.add(rim);
+        snowPine(k, g, 0, .42, 0, {s: .42, orn: 4, star: true, rot: 0});
+        return g;
+      }
+      if(kind === 'bed'){
+        /* กระบะดอกไม้: กรอบไม้เดิม · ดินน้ำตาลมีหิมะเป็นหย่อม · ดอกคริสต์มาสแดงสลับคริสต์มาสโรสขาว + ไซคลาเมนบ้าง */
+        const g = new T.Group(), w = rec.x1 - rec.x0 + 1, d = rec.z1 - rec.z0 + 1, r = rndOf((rec.i | 0) * 977 + 31);
+        for(let i = 0; i < 4; i++) r();                     /* LCG เมล็ดเล็ก ค่าแรกๆ เกาะกลุ่ม ⇒ ทิ้งก่อน */
+        const frame = k.box(w - .12, .26, d - .12, 0xe0b487, .07); frame.position.y = .13; g.add(frame);
+        /* ดินสีน้ำตาลเดิม (ภาพจริงรอบแรก: ดินขาวทั้งกระบะ ⇒ ดอกขาวหายกลืน กระบะดูโล่ง) */
+        const soil = k.box(w - .5, .3, d - .5, 0x8d6e63, .06); soil.position.y = .15; g.add(soil);
+        [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz])=>{
+          g.add(wpart(k, 'ball', [RED, GOLD][(sx + sz + 2) / 2 % 2], sx * (w / 2 - .14), .3, sz * (d / 2 - .14), .085)); });
+        /* ปลูกเป็นตารางเยื้องเล็กน้อย (ภาพจริง: สุ่มล้วนแล้วดอกไปกองมุมเดียว กระบะโหว่) */
+        const nx = Math.max(2, Math.round((w - .7) / .32)), nz = Math.max(2, Math.round((d - .7) / .32));
+        let i = 0;
+        for(let a = 0; a < nx; a++) for(let b = 0; b < nz; b++, i++){
+          const fx = ((a + .5) / nx - .5) * (w - .78) + (r() - .5) * .08, fz = ((b + .5) / nz - .5) * (d - .78) + (r() - .5) * .08;
+          winterFlower(k, g, (a + b) % 4 === 3 ? 2 : (a + b) % 2, fx, fz, .3 + .24 + r() * .14, 1.3, i + (rec.i | 0));
+        }
+        /* หิมะนูนบนดินแทนกอหญ้า (ยกขึ้นบนผิวดิน .3) */
+        for(let i = 0; i < Math.round(w * d); i++) g.add(wpart(k, 'tuft', SNOW, (r() - .5) * (w - .7), .3, (r() - .5) * (d - .7), .16, .07, .16));
+        return g;
+      }
+      if(kind === 'field' || kind === 'sprig' || kind === 'flower'){
+        /* ทุ่ง/ดอกไม้ริมทาง: แถบสีตามแถวเหมือนเดิม (แดง · ขาว · ชมพู) + กองหิมะเตี้ยแทนกอหญ้า */
+        const g = new T.Group(), h = hash(rec.x, rec.z) + (rec.i | 0), r = rndOf(h);
+        const band = (rec.opt && rec.opt.band != null) ? rec.opt.band : (rec.band != null ? rec.band : h);
+        const base = kind === 'flower' ? 1 : ((rec.opt && rec.opt.base) != null ? rec.opt.base : (kind === 'field' ? 3 : 1));
+        const n = kind === 'flower' ? 2 : base + ((rec.x + rec.z) % 3);
+        const spread = kind === 'flower' ? .4 : .82;            /* ดอกไม้เดี่ยว: แกนหลักเลื่อนจุดให้เองแล้ว (+.22, −.18) */
+        for(let i = 0; i < n; i++){
+          const fx = (r() - .5) * spread, fz = (r() - .5) * spread;
+          winterFlower(k, g, ((band | 0) + (i % 3 === 2 ? 1 : 0)) % 3, fx, fz, .22 + r() * .16, 1, h + i);
+        }
+        snowTuft(k, g, (r() - .5) * .7, (r() - .5) * .7, .17);
+        return g;
+      }
+      if(kind === 'sun'){
+        /* 🎄 ไร่ต้นคริสต์มาส (แทนทุ่งทานตะวัน · ช่องบล็อกเท่าเดิม) — สนจิ๋วหิมะเกาะช่องละ 1 ต้น บางต้นมีลูกบอล/ดาว */
+        const g = new T.Group(), h = hash(rec.x, rec.z), r = rndOf(h);
+        snowPine(k, g, (r() - .5) * .2, 0, (r() - .5) * .2, {s: .62 + r() * .14, ph: h % 5, rot: 0, orn: h % 3 === 0 ? 4 : 0, star: h % 6 === 0});
+        snowTuft(k, g, (r() - .5) * .6, (r() - .5) * .6, .2);
+        if(h % 4 === 1) gift(k, g, .16, .13, .16, [BLUE, GRN3, RED][h % 3], GOLD, .28, 0, .22, .3);
+        return g;
+      }
+      if(kind === 'path'){
+        /* ทางเดินดินกลางทุ่ง (ทรงเดิม · เดินได้เหมือนเดิม) — ขอบทางเป็นกองหิมะแทนกอหญ้า */
+        const g = new T.Group(), r = rndOf(hash(rec.x, rec.z) + 7);
+        const road = k.box(1.02, .07, .84, 0xd0b483, .06); road.position.y = .035; g.add(road);
+        for(let i = 0; i < 3; i++){ const st = k.cyl(.13, .15, .05, 0xc5a370, 7); st.position.set((r() - .5) * .8, .07, (r() - .5) * .6); g.add(st); }
+        [-1, 1].forEach(sg => snowTuft(k, g, (r() - .5) * .7, sg * .46, .17));
+        return g;
+      }
+      return null;
+    },
     /* ❄️ หิมะบนยอดต้นไม้/พุ่มไม้ของฉาก (hook `dress` — ต้นเดิม ตำแหน่งเดิม แค่มีหิมะเกาะ)
-       วัดขอบเขตจากโมเดลจริง ⇒ ต้นทุกแบบ/ทุกขนาดได้หมวกหิมะพอดียอด */
+       วัดขอบเขตจากโมเดลจริง ⇒ ต้นทุกแบบ/ทุกขนาดได้หมวกหิมะพอดียอด
+       (ตั้งแต่รอบ 2 ต้นไม้ป่าทุกชนิดผ่าน `swap` แล้ว ⇒ ตัวนี้เหลือเป็นทางถอยถ้า swap คืน null) */
     dress(k, kind, g, info){
       if(!g) return;
       /* 🏠 ตึก/ร้าน · บ้านหนู · รถเข็นขายของ — หิมะบนหลังคา + ไฟประดับ + น้ำแข็งย้อย + พวงมาลัย + พวงหรีด (ดู festoon) */
@@ -1283,6 +1576,28 @@
       }
       if(kind === 'cart'){
         festoon(k, g, {key: 'cart:' + (info ? info.x + ',' + info.z : ''), hMin: .7, door: null, garland: false, wreath: false, icicles: false, dust: 1.1});
+        return;
+      }
+      if(kind === 'arch'){
+        /* 🌿 ซุ้มเถาไม้/ดอกไม้ (ลานน้ำพุ · ทุ่งดอกไม้) → พวงมาลัยสนหน้าหนาว: เถาเขียวมะนาวเป็นใบสนเข้ม · ดอกชมพู/ม่วง → แดง ·
+           ดอกเหลือง/เกสร → ทอง (เหมือนลูกบอลประดับ) · ก้อนหิมะบนหัวเสา 2 ข้าง + โบว์แดงกลางคาน 2 หน้า
+           เปลี่ยนวัสดุทีละชิ้นเป็นวัสดุแคชสีใหม่ (ไม่แก้ค่าสีของวัสดุร่วม ⇒ ของอื่นที่ใช้สีเดียวกันไม่เปลี่ยนตาม) */
+        const RE = {0x8fd06c: PINE1, 0xff8fb3: RED, 0xb388ff: BERRY, 0xffd54f: GOLD, 0xfff176: GOLD};
+        g.traverse(o=>{
+          if(!o.isMesh || !o.material || !o.material.color) return;
+          const to = RE[o.material.color.getHex()];
+          if(to != null) o.material = k.mat(to);
+        });
+        g.updateMatrixWorld(true);
+        const bb = new k.THREE.Box3().setFromObject(g);
+        if(!isFinite(bb.max.y)) return;
+        const top = bb.max.y, half = (bb.max.z - bb.min.z) / 2 - .1;
+        [-1, 1].forEach(sd=>{
+          g.add(wpart(k, 'tuft', SNOW, 0, top - .08, sd * half, .16, .1, .16));
+          /* โบว์แดง 2 หน้า (ซุ้มถูกหมุนได้ ⇒ ใส่ทั้งหน้า/หลัง หน้าที่หันหนีกล้องมองไม่เห็นอยู่แล้ว) */
+          [-.12, .12].forEach(lx => g.add(wpart(k, 'ball', RED, sd * .14, top - .2, lx, .06, .04, .05)));
+          g.add(wpart(k, 'ball', RED2, sd * .15, top - .2, 0, .035));
+        });
         return;
       }
       if(kind !== 'wild') return;
@@ -1649,6 +1964,8 @@
       let nextFly = 25;
       FX.sleigh = force => FLY.go(force);
       FX.flying = () => FLY.flying();
+      FX.flyPos = () => FLY.pos();            /* 🧪 สคริปต์รีวิว: พิสูจน์ว่าบินในพิกัดโลก ไม่ตามตัวเด็ก */
+      FX.flyPath = () => FLY.path();
 
       window.XmasFX = FX;
       /* ของที่ต้องอ่านจาก save ตอนสร้าง (ความคืบหน้าการประดับต้นไม้) — ไฟล์กิจกรรมจัดให้ */
