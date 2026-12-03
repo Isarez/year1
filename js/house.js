@@ -5150,6 +5150,9 @@ function buildStaticScenery(){
     const a0 = alongX ? gt.x0 : gt.z0, a1 = alongX ? gt.x1 : gt.z1;
     for(let a=a0; a<=a1; a++){
       const rib = buildArchRib(a);
+      /* 🎉 hook ทั่วไป `dress` ชนิด 'arch' — แต่งซุ้มเถาไม้/ดอกไม้ก่อนวางตำแหน่ง+merge (พวงมาลัยสนหน้าหนาว ข้อ 60.11)
+         rot = ทิศที่ซุ้มถูกหมุน (×90°) · ไม่มีเทศกาล/ไม่มีคีย์ = ซุ้มเดิม */
+      festCall('dress', null, 'arch', rib, {x: alongX ? a : mid, z: alongX ? mid : a, rot: alongX ? 0 : 1, seed: a});
       if(alongX) rib.position.set(outWX(a), 0, outWZ(mid));
       else { rib.position.set(outWX(mid), 0, outWZ(a)); rib.rotation.y = Math.PI/2; }
       mergeCollectFx(rib, parts, chunkKeyOf(alongX ? a : gt.x0, alongX ? gt.z0 : a));
@@ -5173,6 +5176,7 @@ function buildStaticScenery(){
   });
   [FLOWER_FIELD.x0, FLOWER_FIELD.x1].forEach(x=>{    /* ซุ้มดอกไม้หัว-ท้ายทางเดินกลางทุ่ง */
     const ar = buildFlowerArch();
+    festCall('dress', null, 'arch', ar, {x, z: FLOWER_FIELD_PATH, rot: 0, seed: x});   /* 🎉 hook ทั่วไป (ดูซุ้มลานน้ำพุด้านบน) */
     ar.position.set(outWX(x), 0, outWZ(FLOWER_FIELD_PATH));
     mergeCollectFx(ar, parts, chunkKeyOf(x, FLOWER_FIELD_PATH));
   });
