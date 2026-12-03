@@ -1150,7 +1150,7 @@ let sortGame = null;
 function sortItemCount(level){ return level<=3 ? 4 : (level<=7 ? 5 : 6); }
 function startSortGame(catId){
   const cat = beginSkillGame(catId, 'sort', sortView, 'sort-cat-label');
-  sortGame = { catId, level:1, mistakes:0, totalLevels:cat.levels, pool:SORT_POOLS[cat.sortSet], sel:null, locked:false };
+  sortGame = emInit({ catId, level:1, mistakes:0, totalLevels:cat.levels, pool:SORT_POOLS[cat.sortSet], sel:null, locked:false }, cat);
   renderSortLevel();
   endSkillGameStart();
 }
@@ -1160,6 +1160,9 @@ function renderSortLevel(){
      ที่ตั้งไว้ก่อนหน้ายังยิงตามมา ⇒ ต้องกันไว้ ไม่งั้นอ่าน property ของ null แล้วพัง
      (บั๊กจริงที่จับได้ตอนรีวิว 2026-08-17: ตอบข้อแล้วปิดการ์ดทันที เกมทายเงา throw) */
   const g = sortGame, pool = g.pool, n = sortItemCount(g.level), bins = pool.bins;
+  emClearExplain(sortView);
+  g.alt = null;
+  if(emAltMode(g, g.level) === 'rule'){ renderSortRule(); return; }
   const byBin = {}; bins.forEach(b=>byBin[b.k] = shuffleArray(pool.items.filter(it=>it.k===b.k)));
   const chosen = [];
   bins.forEach(b=>{ if(chosen.length<n && byBin[b.k].length) chosen.push(byBin[b.k].shift()); }); /* คุมให้ครบทุกตะกร้าก่อน */
@@ -1178,14 +1181,17 @@ function sortChipInner(it){ return it.e ? '<span class="sort-e">'+it.e+'</span>'
 function renderSortBoard(){
   const g = sortGame;
   const binsWrap = $('sort-bins'); binsWrap.innerHTML=''; binsWrap.style.setProperty('--bin-count', g.bins.length);
-  g.bins.forEach(bin=>{
-    const el = document.createElement('div'); el.className='sort-bin';
-    el.innerHTML = '<div class="sort-bin-label">'+bin.l+'</div>';
+  const hideLbl = g.alt && g.alt.mode==='rule' && !g.alt.revealed;
+  g.bins.forEach((bin, bi)=>{
+    const el = document.createElement('div'); el.className='sort-bin' + (hideLbl ? ' sort-bin-mystery' : '');
+    /* 🧠 ด่านทายเกณฑ์: ป้ายตะกร้าถูกซ่อน (เด็กต้องทายจากของตัวอย่าง) · ตอบครบแล้วค่อยเฉลย */
+    el.innerHTML = hideLbl ? '<div class="sort-bin-label sort-bin-q">?</div>' : '<div class="sort-bin-label">'+bin.l+'</div>';
     const itemsBox = document.createElement('div'); itemsBox.className='sort-bin-items';
     g.items.filter(it=>it.bin===bin.k).forEach(it=>{
-      const c = document.createElement('button'); c.className='sort-chip sort-chip-placed'+(it._wrong?' sort-wrong':'');
+      const c = document.createElement('button'); c.className='sort-chip sort-chip-placed'+(it._wrong?' sort-wrong':'')+(it._ex?' sort-chip-ex':'');
       c.innerHTML = sortChipInner(it);
-      c.addEventListener('click', (e)=>{ if(g.locked) return; e.stopPropagation(); playClick(); it.bin=null; g.sel=null; renderSortBoard(); });
+      /* ของตัวอย่าง (ด่านทายเกณฑ์) ห้ามหยิบออก — แตะแล้วไม่เกิดอะไร (ส่งต่อให้ตะกร้าเหมือนแตะพื้นตะกร้า) */
+      if(!it._ex) c.addEventListener('click', (e)=>{ if(g.locked) return; e.stopPropagation(); playClick(); it.bin=null; g.sel=null; renderSortBoard(); });
       itemsBox.appendChild(c);
     });
     el.appendChild(itemsBox);
@@ -1207,18 +1213,55 @@ function maybeCheckSort(){
   if(g.items.some(it=>it.bin===null)) return;
   g.locked = true;
   const wrong = g.items.filter(it=>it.bin!==it.k);
+  const rule = g.alt && g.alt.mode==='rule';
   if(wrong.length===0){
     playCorrect(); mascotHappy(); showOwlMsg('correct');
+    if(rule){
+      /* เฉลยเกณฑ์: เปิดป้ายตะกร้าให้เห็นว่าแบ่งตามอะไร */
+      g.alt.revealed = true; emClearExplain(sortView); renderSortBoard();
+      $('sort-prompt').innerHTML = 'ทายเกณฑ์ถูก! ตะกร้าแบ่งตาม: <b>'+g.bins.map(b=>b.l).join(' · ')+'</b>';
+    }
     $('sort-bins').querySelectorAll('.sort-bin').forEach(el=>el.classList.add('sort-bin-correct'));
     $('sort-hint').textContent = 'จัดถูกหมดเลย! 🎉';
     $('sort-progress-fill').style.width = (g.level/g.totalLevels*100)+'%';
-    setTimeout(()=>{ if(g.level>=g.totalLevels) finishP2Game(g.catId,g.mistakes,g.totalLevels,'จัดหมวดหมู่'); else { g.level++; renderSortLevel(); } }, 1400);
+    setTimeout(()=>{ if(sortGame!==g) return; if(g.level>=g.totalLevels) finishP2Game(g.catId,g.mistakes,g.totalLevels,'จัดหมวดหมู่'); else { g.level++; renderSortLevel(); } }, rule ? 2400 : 1400);
   } else {
     g.mistakes++; playWrong(); showOwlMsg('wrong');
     wrong.forEach(it=>it._wrong=true); renderSortBoard();
+    if(rule) emTip($('sort-prompt'), 'ดูของตัวอย่างในตะกร้าก่อนนะ — ของที่อยู่ตะกร้าเดียวกัน<b>มีอะไรเหมือนกัน</b>? แล้วถามว่าของใหม่เหมือนตะกร้าไหน');
     $('sort-hint').textContent = 'มีบางชิ้นผิดตะกร้านะ ลองใหม่อีกครั้ง!';
     setTimeout(()=>{ wrong.forEach(it=>{ it.bin=null; it._wrong=false; }); g.sel=null; g.locked=false; renderSortBoard(); }, 1500);
   }
+}
+/* ---- 🧠 ระลอก 4: จัดหมวดหมู่ — "ทายเกณฑ์" (rule) ----
+   ตะกร้า **ไม่มีป้าย** แต่มีของตัวอย่างวางไว้แล้วตะกร้าละ 2 ชิ้น ⇒ เด็กต้องดูว่าของในตะกร้าเดียวกัน
+   "เหมือนกันตรงไหน" (อุปนัย · วิธีคิด R3 หาเกณฑ์) แล้วจัดของใหม่ 3 ชิ้นตามเกณฑ์ที่ทายได้
+   จัดถูกหมด = เฉลยป้ายตะกร้า (เกณฑ์จริง) ให้เห็น · ผิด = ของชิ้นที่ผิดเด้งกลับถาด (กติกาเดิมของเกม) + บอกวิธีคิด
+   🔒 ของใหม่แต่ละชิ้นมีตะกร้าที่ถูกได้ตะกร้าเดียว (ตามข้อมูล `k` ในคลัง) ⇒ คำตอบไม่กำกวม
+   ⚠ ใช้กลไก แตะของ → แตะตะกร้า และการตรวจของเกมเดิมทั้งหมด (`maybeCheckSort`) */
+function sortRuleMake(g){
+  const pool = g.pool, bins = pool.bins;
+  const byBin = {}; bins.forEach(b=>byBin[b.k] = shuffleArray(pool.items.filter(it=>it.k===b.k)));
+  const ex = [], fresh = [];
+  bins.forEach(b=>{ ex.push(...byBin[b.k].splice(0,2)); });
+  /* ของใหม่ 3 ชิ้น — กระจายไปคนละตะกร้าก่อน แล้วค่อยเติม */
+  bins.forEach(b=>{ if(fresh.length<3 && byBin[b.k].length) fresh.push(byBin[b.k].shift()); });
+  const rest = shuffleArray(bins.flatMap(b=>byBin[b.k]));
+  while(fresh.length<3 && rest.length) fresh.push(rest.shift());
+  return {ex, fresh};
+}
+function renderSortRule(){
+  const g = sortGame, R = sortRuleMake(g);
+  g.bins = g.pool.bins;
+  g.alt = {mode:'rule', revealed:false};
+  g.items = R.ex.map(it=>Object.assign({ bin:it.k, _wrong:false, _ex:true }, it))
+    .concat(shuffleArray(R.fresh).map(it=>Object.assign({ bin:null, _wrong:false }, it)));
+  g.sel = null; g.locked = false;
+  $('sort-level-counter').textContent = g.level+'/'+g.totalLevels;
+  $('sort-progress-fill').style.width = ((g.level-1)/g.totalLevels*100)+'%';
+  $('sort-prompt').innerHTML = 'ตะกร้า<b>ไม่มีป้าย</b>! ดูของในแต่ละตะกร้าว่าเหมือนกันตรงไหน แล้วจัดของใหม่ให้ถูกตะกร้า';
+  $('sort-hint').textContent = 'ทายเกณฑ์จากของตัวอย่าง แล้วแตะของใหม่ → แตะตะกร้า';
+  renderSortBoard();
 }
 $('sort-back').addEventListener('click', ()=>{ playClick(); p2GoHome(); });
 

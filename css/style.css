@@ -5756,3 +5756,10 @@ body.night-mode .money-em-ask{color:#EAF0FF;}
 .em-it{font-size:26px; vertical-align:middle;}
 .em-plus{color:var(--ink-soft); font-weight:800;}
 .em-tip{justify-content:flex-start;}
+
+/* ---- 🗂️ จัดหมวดหมู่: ทายเกณฑ์ — ตะกร้าไม่มีป้าย มีของตัวอย่างวางไว้แล้ว ---- */
+.sort-bin-mystery{border-style:solid; border-color:#F0B84B; background:#FFFBEF;}
+body.night-mode .sort-bin-mystery{background:#2E2A1E;}
+.sort-bin-mystery .sort-bin-q{color:#C27C0E; font-size:26px; line-height:1;}
+/* ของตัวอย่าง = จางลงนิดและมีขอบประ ให้รู้ว่า "วางไว้ให้ดู" ไม่ใช่ของที่ต้องจัด */
+.sort-chip-ex{cursor:default; border-style:dashed !important; opacity:.92;}

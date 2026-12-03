@@ -511,6 +511,77 @@ test.describe('🪙 ร้านค้า · ใช้เงินน้อย�
   });
 });
 
+/* ============================================================ 🗂️ sort · ทายเกณฑ์ */
+test.describe('🗂️ จัดหมวดหมู่ · ทายเกณฑ์จากตะกร้าที่ไม่มีป้าย (rule)', () => {
+  test('(ก) ทุกหมวดที่เปิด: ทุกตะกร้ามีตัวอย่าง · ของใหม่มีตะกร้าที่ถูกตะกร้าเดียว · ป้ายถูกซ่อน', async ({ page }) => {
+    const errors = await openApp(page, { grade: 'p6' });
+    const r = await page.evaluate(() => {
+      const bad = []; let n = 0;
+      CATS.filter(c => c.mode === 'sort' && c.modes2).forEach(c => {
+        n++;
+        startSortGame(c.id);
+        const g = sortGame, slots = emAltSlots(g.totalLevels);
+        for (let k = 0; k < 20; k++) {
+          g.level = slots[k % slots.length]; renderSortLevel();
+          if (!g.alt || g.alt.mode !== 'rule') { bad.push(c.id + ' ไม่ได้ด่านทายเกณฑ์'); continue; }
+          const pool = SORT_POOLS[c.sortSet];
+          g.bins.forEach(b => { if (g.items.filter(it => it._ex && it.k === b.k && it.bin === b.k).length < 2) bad.push(c.id + ' ตะกร้า ' + b.k + ' มีตัวอย่างไม่ถึง 2'); });
+          const fresh = g.items.filter(it => !it._ex);
+          if (fresh.length !== 3) bad.push(c.id + ' ของใหม่ไม่ใช่ 3 ชิ้น');
+          fresh.forEach(it => {
+            const keys = new Set(pool.items.filter(x => (x.e || x.t) === (it.e || it.t) && (x.n || '') === (it.n || '')).map(x => x.k));
+            if (keys.size !== 1) bad.push(c.id + ' ของใหม่ "' + (it.n || it.t) + '" อยู่ได้หลายตะกร้า');
+          });
+          const labels = [...document.querySelectorAll('#sort-bins .sort-bin-label')].map(x => x.textContent);
+          if (labels.some(l => pool.bins.some(b => b.l === l))) bad.push(c.id + ' ป้ายตะกร้าหลุดให้เห็น');
+          const exBtn = document.querySelectorAll('#sort-bins .sort-chip-ex').length;
+          if (exBtn !== g.items.filter(it => it._ex).length) bad.push(c.id + ' ของตัวอย่างไม่ครบบนจอ');
+        }
+      });
+      return { bad, n };
+    });
+    expect(r.bad, r.bad.slice(0, 8).join('\n')).toEqual([]);
+    expect(r.n).toBeGreaterThanOrEqual(14);
+    expect(errors.filter(IGNORE)).toEqual([]);
+  });
+  test('(ข) วางผิด = พลาด + บอกวิธีคิด · วางถูก = เฉลยป้าย · เล่นจนจบรอบ', async ({ page }) => {
+    const errors = await openApp(page, { grade: 'p3' });
+    await page.evaluate(() => { startSortGame('p3-mathsort'); sortGame.level = 6; renderSortLevel(); });
+    /* ของตัวอย่างหยิบออกไม่ได้ */
+    await page.evaluate(() => document.querySelector('#sort-bins .sort-chip-ex').click());
+    expect(await page.evaluate(() => sortGame.items.filter(it => it._ex && it.bin === null).length)).toBe(0);
+    /* วางผิดตะกร้า 1 ชิ้น */
+    const r = await page.evaluate(() => {
+      const g = sortGame;
+      g.items.filter(it => !it._ex).forEach((it, i) => { it.bin = i === 0 ? g.bins.find(b => b.k !== it.k).k : it.k; });
+      maybeCheckSort();
+      return { m: g.mistakes, tip: !!document.querySelector('#sort-view .em-tip') };
+    });
+    expect(r.m).toBe(1);
+    expect(r.tip).toBe(true);
+    await page.waitForTimeout(1700);
+    await page.evaluate(() => { const g = sortGame; g.items.forEach(it => { it.bin = it.k; }); maybeCheckSort(); });
+    const lbl = await page.evaluate(() => [...document.querySelectorAll('#sort-bins .sort-bin-label')].map(x => x.textContent));
+    expect(lbl.join('|')).toContain('เลขคู่');
+    const res = await playThrough(page, { stName: 'sortGame', solve: () => {
+      const g = sortGame; g.items.forEach(it => { it.bin = it.k; }); maybeCheckSort();
+    } });
+    expect(res.done).toBe(true);
+    expect(errors.filter(IGNORE)).toEqual([]);
+  });
+  test('(ค) หมวดที่ไม่มี modes2 ไม่เจอด่านแบบใหม่', async ({ page }) => {
+    await openApp(page, { grade: 'p3' });
+    const r = await page.evaluate(() => {
+      const c = CATS.find(x => x.id === 'p3-mathsort'); const keep = c.modes2; delete c.modes2; const out = [];
+      try { startSortGame(c.id); for (let lv = 1; lv <= 10; lv++) { sortGame.level = lv; renderSortLevel();
+        out.push(!!sortGame.alt || sortGame.items.some(it => it._ex) || !!document.querySelector('.sort-bin-mystery')); } }
+      finally { c.modes2 = keep; }
+      return out;
+    });
+    expect(r.filter(Boolean)).toEqual([]);
+  });
+});
+
 /* ============================================================ 🏠 mount ในการ์ดเควสต์โหมดบ้าน
    ทุกโหมด: เปิดการ์ดจริง → mount engine ด้วยหมวดที่เปิดโหมดใหม่ → บังคับด่านแบบใหม่
    ⇒ (1) ปุ่มคำตอบ/ปุ่มไปต่ออยู่ในกรอบการ์ด ไม่ตกขอบ (2) เล่นต่อจนจบ → การ์ดได้ผลกลับผ่าน onDone */
@@ -555,6 +626,8 @@ const MOUNTS = [
       if (g.alt && g.alt.mode === 'afford') { document.querySelectorAll('#money-em-choices .em-choice')[g.alt.ansIdx].click(); return; }
       const out = []; let left = g.target; g.units.slice().sort((a, b) => b - a).forEach(u => { while (left >= u) { out.push(u); left -= u; } });
       g.tray = out; renderMoneyTray(); document.getElementById('money-pay').click(); } },
+  { game: 'sort', cat: 'p2-animalsort', st: 'sortGame', render: 'renderSortLevel', mode: 'rule', noChoice: true,
+    solve: () => { const g = sortGame; g.items.forEach(it => { it.bin = it.k; }); maybeCheckSort(); } },
   { game: 'code', cat: 'p3-code1', st: 'codeGame', render: 'renderCodeLevel', mode: 'bug',
     solve: () => { const g = codeGame;
       if (g.alt) document.querySelectorAll(g.alt.mode === 'bug' ? '#code-program .em-choice' : '#code-em-choices .em-choice')[g.alt.ansIdx].click();

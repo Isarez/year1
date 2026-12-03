@@ -148,9 +148,9 @@ const CATS_P4 = [
   { id:'p4-coord', name:'อ่านพิกัดแผนที่ ป.4', emoji:'🗼', icon:'assets/icons/p4-coord.svg', color:'#C77D2E', light:'#F6E7CF', type:'skill', mode:'coord', levels:10, handPlay:true, grade:'p4' },
   { id:'p4-world', name:'โลกหมุนและฤดูกาล', emoji:'🌏', icon:'assets/icons/p4-world.svg', color:'#2E86C1', light:'#D6EAF8', type:'skill', mode:'world', levels:10, handPlay:true, grade:'p4' },
   { id:'p4-ef', name:'เชาวน์ ป.4 · นกฮูกสั่ง', emoji:'🦚', icon:'assets/icons/p4-ef.svg', color:'#17A65B', light:'#D6F3E4', type:'skill', mode:'ef', levels:10, handPlay:true, grade:'p4' },
-  { id:'p4-vertsort', name:'แยกสัตว์มี-ไม่มีกระดูกสันหลัง', emoji:'🦴', icon:'assets/icons/p4-vertsort.svg', color:'#2FA36B', light:'#D9F2E4', type:'skill', mode:'sort', sortSet:'vertebrate', levels:10, handPlay:true, grade:'p4' },
-  { id:'p4-wordsort', name:'แยกชนิดของคำไทย', emoji:'📒', icon:'assets/icons/p4-wordsort.svg', color:'#E14E9A', light:'#FCE0EF', type:'skill', mode:'sort', sortSet:'thaiword', levels:10, handPlay:true, grade:'p4' },
-  { id:'p4-anglesort', name:'แยกชนิดของมุม', emoji:'📏', icon:'assets/icons/p4-anglesort.svg', color:'#6A4FE0', light:'#E7E2FC', type:'skill', mode:'sort', sortSet:'angletype', levels:10, handPlay:true, grade:'p4' },
+  { id:'p4-vertsort', name:'แยกสัตว์มี-ไม่มีกระดูกสันหลัง', emoji:'🦴', icon:'assets/icons/p4-vertsort.svg', color:'#2FA36B', light:'#D9F2E4', type:'skill', mode:'sort', modes2:['rule'], sortSet:'vertebrate', levels:10, handPlay:true, grade:'p4' },
+  { id:'p4-wordsort', name:'แยกชนิดของคำไทย', emoji:'📒', icon:'assets/icons/p4-wordsort.svg', color:'#E14E9A', light:'#FCE0EF', type:'skill', mode:'sort', modes2:['rule'], sortSet:'thaiword', levels:10, handPlay:true, grade:'p4' },
+  { id:'p4-anglesort', name:'แยกชนิดของมุม', emoji:'📏', icon:'assets/icons/p4-anglesort.svg', color:'#6A4FE0', light:'#E7E2FC', type:'skill', mode:'sort', modes2:['rule'], sortSet:'angletype', levels:10, handPlay:true, grade:'p4' },
 
   /* ---------- mechanic ใหม่ของ ป.4 (engine ใหม่ 3 แบบ ตรงตัวชี้วัด ค 2.1 / ค 3.1) ---------- */
   { id:'p4-chart', name:'อ่านแผนภูมิแท่ง', emoji:'📊', icon:'assets/icons/p4-chart.svg', color:'#2F8FD6', light:'#D7ECFA', type:'skill', mode:'chart', modes2:['truth'], levels:10, handPlay:true, grade:'p4' },

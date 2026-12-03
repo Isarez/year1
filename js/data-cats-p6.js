@@ -164,8 +164,8 @@ const CATS_P6 = [
   { id:'p6-angle', name:'มุมภายในรูปหลายเหลี่ยม', emoji:'🛴', icon:'assets/icons/p6-angle.svg', color:'#8E5CD6', light:'#EBE1FA', type:'skill', mode:'angle', hard:'p6', levels:10, grade:'p6' },
   { id:'p6-code', name:'เขียนโปรแกรมมีเงื่อนไข ป.6', emoji:'🛠️', icon:'assets/icons/p6-code.svg', color:'#1B6E77', light:'#D3EBEE', type:'skill', mode:'code', modes2:['trace','bug'], codeSet:'p6a', codeLoop:true, codeCond:true, levels:10, handPlay:true, grade:'p6' },
   { id:'p6-sci', name:'แม่เหล็กแยกสารได้ไหม?', emoji:'🧴', icon:'assets/icons/p6-sci.svg', color:'#3FA9C9', light:'#D9F0F8', type:'skill', mode:'science', sciSet:'p6magnet', levels:10, handPlay:true, grade:'p6' },
-  { id:'p6-foodsort', name:'แยกสารอาหารให้พลังงาน', emoji:'🫒', icon:'assets/icons/p6-foodsort.svg', color:'#2FA36B', light:'#D9F2E4', type:'skill', mode:'sort', sortSet:'nutrient', levels:10, handPlay:true, grade:'p6' },
-  { id:'p6-trisort', name:'จำแนกรูปสามเหลี่ยม', emoji:'🕳️', icon:'assets/icons/p6-trisort.svg', color:'#6A4FE0', light:'#E7E2FC', type:'skill', mode:'sort', sortSet:'triangle', levels:10, handPlay:true, grade:'p6' },
+  { id:'p6-foodsort', name:'แยกสารอาหารให้พลังงาน', emoji:'🫒', icon:'assets/icons/p6-foodsort.svg', color:'#2FA36B', light:'#D9F2E4', type:'skill', mode:'sort', modes2:['rule'], sortSet:'nutrient', levels:10, handPlay:true, grade:'p6' },
+  { id:'p6-trisort', name:'จำแนกรูปสามเหลี่ยม', emoji:'🕳️', icon:'assets/icons/p6-trisort.svg', color:'#6A4FE0', light:'#E7E2FC', type:'skill', mode:'sort', modes2:['rule'], sortSet:'triangle', levels:10, handPlay:true, grade:'p6' },
   { id:'p6-ef', name:'เชาวน์ ป.6 · นกฮูกสั่ง', emoji:'🪸', icon:'assets/icons/p6-ef.svg', color:'#17A65B', light:'#D6F3E4', type:'skill', mode:'ef', hard:'p6', levels:10, handPlay:true, grade:'p6' },
   { id:'p6-world', name:'โลก ฤดูกาล และมรสุม', emoji:'🧯', icon:'assets/icons/p6-world.svg', color:'#2E86C1', light:'#D6EAF8', type:'skill', mode:'world', hard:'p6', levels:10, handPlay:true, grade:'p6' },
 
@@ -182,7 +182,7 @@ const CATS_P6 = [
   { id:'p1-money', name:'ร้านค้าเหรียญแรก ป.1', emoji:'🎟️', icon:'assets/icons/p1-money.svg', color:'#D98E2B', light:'#FBEBCB', type:'skill', mode:'money', modes2:['fewest','afford'], levels:10, handPlay:true, grade:'p1' },
   { id:'p1-chart', name:'อ่านแผนภูมิรูปภาพ ป.1', emoji:'🩹', icon:'assets/icons/p1-chart.svg', color:'#2F8FD6', light:'#D7ECFA', type:'skill', mode:'chart', modes2:['truth'], levels:10, handPlay:true, grade:'p1' },
   { id:'p1-calendar', name:'ปฏิทินของหนู ป.1', emoji:'🪀', icon:'assets/icons/p1-calendar.svg', color:'#E67E9C', light:'#FBE1EA', type:'skill', mode:'calendar', levels:10, handPlay:true, grade:'p1' },
-  { id:'p1-sort', name:'แยกสัตว์ บก-น้ำ-ปีก ป.1', emoji:'🪤', icon:'assets/icons/p1-sort.svg', color:'#4E9A51', light:'#DCEFD9', type:'skill', mode:'sort', sortSet:'landsea', levels:10, handPlay:true, grade:'p1' },
+  { id:'p1-sort', name:'แยกสัตว์ บก-น้ำ-ปีก ป.1', emoji:'🪤', icon:'assets/icons/p1-sort.svg', color:'#4E9A51', light:'#DCEFD9', type:'skill', mode:'sort', modes2:['rule'], sortSet:'landsea', levels:10, handPlay:true, grade:'p1' },
   { id:'p1-timeline', name:'เรียงเรื่องราว ป.1', emoji:'🛷', icon:'assets/icons/p1-timeline.svg', color:'#B07A2E', light:'#F5E7CE', type:'skill', mode:'timeline', timelineMax:4, levels:10, handPlay:true, grade:'p1' },
   /* ป.2: ค 2.1 บอกเวลาเป็นนาที (ชั้นนี้ยังไม่มีเกมนาฬิกาเลย) · อ่านแผนภูมิรูปภาพ */
   { id:'p2-clock', name:'นาฬิกาบอกนาที ป.2', emoji:'💉', icon:'assets/icons/p2-clock.svg', color:'#4A9EDF', light:'#DCEEFB', type:'skill', mode:'clock', clockMode:2, levels:10, grade:'p2' },
