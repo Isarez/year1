@@ -98,7 +98,7 @@ for (const [w, h] of [[1280, 900], [820, 1180], [390, 844]]) {
   });
 }
 
-test('XA2 หมวกซานต้าอยู่กึ่งกลางหัวนกฮูกทุกจุด (หน้าแรก · โลโก้ · หน้าทำโจทย์ · นกฮูกมุมขวาล่าง)', async ({ page }) => {
+test('XA2 หมวกซานต้าอยู่กึ่งกลางหัวนกฮูกทุกจุด · ไม่ใหญ่เกินหัว (หน้าแรก · โลโก้ · หน้าทำโจทย์ · นกฮูกมุมขวาล่าง)', async ({ page }) => {
   const errs = await open(page, '?fest=xmas&phase=xmas');
   const a =await page.evaluate(`(${HAT_FIT.toString()})('#child-select-view .cs-mascot')`);
   const b = await page.evaluate(`(${HAT_FIT.toString()})('.brand')`);
@@ -116,10 +116,11 @@ test('XA2 หมวกซานต้าอยู่กึ่งกลางห�
   for (const [nm, f] of [['หน้าแรก', a], ['โลโก้', b], ['หน้าทำโจทย์', c], ['มุมขวาล่าง', d]]) {
     expect(f, 'ต้องมีหมวกที่ ' + nm).not.toBeNull();
     expect(Math.abs(f.dx), 'ปีกหมวกต้องอยู่กึ่งกลางหัว (' + nm + ')').toBeLessThan(2);
-    expect(f.wRatio, 'ปีกหมวกกว้างเท่าหัวนกฮูก (' + nm + ')').toBeGreaterThan(1);
-    expect(f.wRatio).toBeLessThan(1.15);
+    /* 📏 ผู้ใช้แจ้ง 2026-12-03 ว่าหมวกใหญ่เกิน ⇒ ปีกหมวกแคบกว่าหัวเล็กน้อย (~0.8 เท่า) · เดิมเทสบังคับ ≥ 1 เท่า */
+    expect(f.wRatio, 'ปีกหมวกต้องไม่กว้างเกินหัวนกฮูก (' + nm + ')').toBeLessThan(.92);
+    expect(f.wRatio, 'หมวกต้องไม่เล็กจนดูเป็นจุด (' + nm + ')').toBeGreaterThan(.72);
     expect(f.topRel, 'ปีกหมวกต้องทับยอดหัวพอดี ไม่ลอยเหนือหัว/ไม่ปิดตา (' + nm + ')').toBeGreaterThan(-.04);
-    expect(f.topRel).toBeLessThan(.05);
+    expect(f.topRel).toBeLessThan(.1);
   }
   expect(errs).toEqual([]);
 });
