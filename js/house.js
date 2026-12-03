@@ -5529,7 +5529,11 @@ function buildWorld(){
     const stoneGeo = new THREE.CylinderGeometry(.13,.15,.05,7);
     addInst(stoneGeo, toonMat(0xcbaf7c), stoneA);                /* กลืนกับช่องเฉดอ่อน 0xd3b886 */
     addInst(stoneGeo, toonMat(0xbf9d6b), stoneB);                /* กลืนกับช่องเฉดเข้ม 0xc7a674 */
-    addInst(new THREE.SphereGeometry(.15,7,5), toonMat(0x8fd06c), tufts, new THREE.Vector3(1,.42,1));
+    /* 🎉 สีกอหญ้าริมทางตามเทศกาล (`ground.tuft` — คีย์ทั่วไปต่อจาก ground · ไม่มี = เขียวเดิม)
+       ⚠ clone ก่อนเปลี่ยนสี (0x8fd06c เป็นวัสดุแคชร่วมกับหญ้า/ของอื่นทั้งเมือง) */
+    const tuftMat = (festGround && typeof festGround.tuft === 'number')
+      ? (()=>{ const m = toonMat(0x8fd06c).clone(); m.color.setHex(festGround.tuft); return m; })() : toonMat(0x8fd06c);
+    addInst(new THREE.SphereGeometry(.15,7,5), tuftMat, tufts, new THREE.Vector3(1,.42,1));
   }
 
   /* เฟส 3: แผ่นทางเดินหน้าประตู ย้ายไปเป็น decor (seed ใน seedWorldDecor) ที่ย้าย/ลบได้ */
