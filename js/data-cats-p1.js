@@ -227,7 +227,7 @@ const CATS_P1 = [
      จึงไม่เคยถูกแจกเป็นเควสต์ (ห้ามแก้ด้วยการผ่อนกฎให้ข้ามชั้น — กติกาที่ล็อกไว้)
      ⚠ ชั้นเล็กได้เนื้อหาที่ง่ายกว่าผ่าน `circuitMax` (ขนาดกระดาน) และ `tangramMax` (จำนวนชิ้น)
      ⚠ ใช้ไอคอนร่วมกับรุ่น ป.5-6 โดยตั้งใจ — เป็นเกมเดียวกัน คนละระดับความยาก */
-  { id:'p1-circuit', name:'ต่อวงจรไฟฟ้า ป.1', emoji:'🔌', icon:'assets/icons/p6-circuit.svg', color:'#2E86C1', light:'#D6EAF8', type:'skill', mode:'circuit', circuitMax:3, levels:8, grade:'p1' },
+  { id:'p1-circuit', name:'ต่อวงจรไฟฟ้า ป.1', emoji:'🔌', icon:'assets/icons/p6-circuit.svg', color:'#2E86C1', light:'#D6EAF8', type:'skill', mode:'circuit', modes2:['lit'], circuitMax:3, levels:8, grade:'p1' },
   { id:'p1-tangram', name:'ต่อรูปทรง ป.1', emoji:'🔷', icon:'assets/icons/p6-tangram.svg', color:'#8E5CD6', light:'#EBE1FA', type:'skill', mode:'tangram', tangramMax:3, levels:8, grade:'p1' },
   /* ---------- กลไกเกมใหม่ (2026-09-21) — ใช้ engine quiz เดิม จึงเล่นได้ทั้งหน้าทำโจทย์และโหมดบ้าน ---------- */
   { id:'p1-odd', name:'หาตัวที่ไม่เข้าพวก ป.1', emoji:'🟢', icon:'assets/icons/p1-odd.svg', color:'#1F9C60', light:'#D6F3E4', grade:'p1', poolPick:10, isNew:true, questions:[] },

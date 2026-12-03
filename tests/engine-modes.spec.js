@@ -261,6 +261,105 @@ test.describe('🤖 พาแมวกลับบ้าน · ไล่โป�
   });
 });
 
+/* ============================================================ 🔌 circuit · ทำนาย */
+test.describe('🔌 ต่อวงจรไฟฟ้า · วงจรไหนไฟติด (lit) + ถอดหลอด (remove)', () => {
+  test('(ก) ทุกหมวดที่เปิด: วงจรที่ไฟติดมีวงเดียว · ถอดหลอดถูกข้อเดียว · อนุกรม/ขนานเฉพาะ ป.6', async ({ page }) => {
+    const errors = await openApp(page, { grade: 'p6' });
+    const r = await page.evaluate(() => {
+      const bad = [], seen = {};
+      /* BFS ของเทสเอง: ไฟวิ่งผ่านชิ้นที่ "เปิดหากัน" ทั้งสองฝั่ง */
+      const rot = (m, t) => { for (let i = 0; i < ((t % 4) + 4) % 4; i++) m = ((m << 1) | (m >> 3)) & 15; return m; };
+      const DIRS = [[-1, 0, 1, 4], [0, 1, 2, 8], [1, 0, 4, 1], [0, -1, 8, 2]];
+      const lit = cells => {
+        const st = Object.values(cells).find(c => c.node === 'battery'), bulb = Object.values(cells).find(c => c.node === 'bulb');
+        const live = new Set([st.r + ',' + st.c]), q = [st];
+        while (q.length) { const c = q.shift(), m = rot(c.sol, c.rot);
+          DIRS.forEach(([dr, dc, bit, back]) => { if (!(m & bit)) return;
+            const nb = cells[(c.r + dr) + ',' + (c.c + dc)]; if (!nb || live.has(nb.r + ',' + nb.c)) return;
+            if (!(rot(nb.sol, nb.rot) & back)) return; live.add(nb.r + ',' + nb.c); q.push(nb); }); }
+        return live.has(bulb.r + ',' + bulb.c);
+      };
+      /* วงจรหลายหลอดของเทสเอง: ไล่ทุกทาง P→N */
+      const litBulbs = (edges, removed) => {
+        const out = new Set();
+        const go = (node, seen, used) => {
+          if (node === 'N') { used.forEach(i => out.add(i)); return; }
+          edges.forEach(([a, b], i) => { if (i === removed || used.includes(i)) return;
+            const nx = a === node ? b : (b === node ? a : null); if (nx == null || seen.includes(nx)) return;
+            go(nx, seen.concat([nx]), used.concat([i])); });
+        };
+        go('P', ['P'], []);
+        return out;
+      };
+      CATS.filter(c => c.mode === 'circuit' && c.modes2).forEach(c => {
+        startCircuitGame(c.id);
+        const g = circuitGame, slots = emAltSlots(g.totalLevels);
+        seen[c.id] = {};
+        for (let k = 0; k < 40; k++) {
+          g.emSeed = k % c.modes2.length; g.level = slots[k % slots.length]; renderCircuitLevel();
+          const A = g.alt;
+          if (!A) { bad.push(c.id + ' สร้างด่านไม่ได้'); continue; }
+          seen[c.id][A.mode] = 1;
+          const btns = document.querySelectorAll('#circuit-em-choices .em-choice');
+          if (A.mode === 'lit') {
+            const oks = A.opts.map(o => lit(o.cells));
+            if (oks.filter(Boolean).length !== 1) bad.push(c.id + ' วงจรไฟติด ' + oks.filter(Boolean).length + ' วง');
+            if (!oks[A.ansIdx]) bad.push(c.id + ' ansIdx ไม่ใช่วงที่ไฟติด');
+            if (c.circuitMax && A.size > c.circuitMax) bad.push(c.id + ' กระดานใหญ่เกินชั้น');
+            if (btns.length !== A.opts.length || btns.length < 3) bad.push(c.id + ' ตัวเลือกไม่ครบ');
+            if (document.querySelector('#circuit-em-choices .em-mc-node') && /💡/.test(document.getElementById('circuit-em-choices').textContent))
+              bad.push(c.id + ' เฉลยหลอดติดก่อนตอบ');
+          } else {
+            if (c.grade !== 'p6') bad.push(c.id + ' อนุกรม/ขนานต้องเป็น ป.6 เท่านั้น');
+            const T = CIRCUIT_TOPOS[A.topo], L = litBulbs(T.edges, A.removed);
+            const hits = A.opts.filter(o => o.length === L.size && o.every(i => L.has(i))).length;
+            if (hits !== 1) bad.push(c.id + ' ถอดหลอด: ถูก ' + hits + ' ข้อ');
+            const o = A.opts[A.ansIdx];
+            if (!(o.length === L.size && o.every(i => L.has(i)))) bad.push(c.id + ' ansIdx ผิด');
+            if (new Set(A.labels).size !== 4) bad.push(c.id + ' ข้อความตัวเลือกซ้ำ');
+            /* ความหมายอนุกรม/ขนาน */
+            if (A.topo === 'series' && L.size !== 0) bad.push('อนุกรม: ถอดแล้วต้องดับหมด');
+            if (A.topo === 'parallel' && L.size !== 2) bad.push('ขนาน: ถอดแล้วที่เหลือต้องติด');
+          }
+        }
+      });
+      return { bad, seen };
+    });
+    expect(r.bad, r.bad.slice(0, 8).join('\n')).toEqual([]);
+    expect(Object.keys(r.seen['p6-circuit']).sort()).toEqual(['lit', 'remove']);
+    expect(Object.keys(r.seen['p1-circuit'])).toEqual(['lit']);
+    expect(errors.filter(IGNORE)).toEqual([]);
+  });
+  test('(ข) เล่นจนจบรอบ · ตอบผิดแล้วเฉลยด้วยภาพ + อธิบาย', async ({ page }) => {
+    const errors = await openApp(page, { grade: 'p6' });
+    await page.evaluate(() => { startCircuitGame('p6-circuit'); circuitGame.emSeed = 1; circuitGame.level = 6; renderCircuitLevel(); });
+    expect(await page.evaluate(() => circuitGame.alt.mode)).toBe('remove');
+    await page.evaluate(() => document.querySelectorAll('#circuit-em-choices .em-choice')[(circuitGame.alt.ansIdx + 1) % 4].click());
+    await expect(page.locator('#circuit-view .em-explain')).toBeVisible();
+    expect(await page.evaluate(() => !!document.querySelector('#circuit-em-fig svg [stroke-dasharray="5 4"]')), 'ต้องเห็นหลอดที่ถอดออก').toBe(true);
+    await page.locator('#circuit-view .em-next-btn').click();
+    const res = await playThrough(page, { stName: 'circuitGame', solve: () => {
+      const g = circuitGame;
+      if (g.alt) document.querySelectorAll('#circuit-em-choices .em-choice')[g.alt.ansIdx].click();
+      else { for (const k in g.cells) if (!g.cells[k].fixed) g.cells[k].rot = 0; document.getElementById('circuit-check').click(); }
+    } });
+    expect(res.done).toBe(true);
+    expect(res.altSeen.sort()).toEqual(['lit', 'remove']);
+    expect(errors.filter(IGNORE)).toEqual([]);
+  });
+  test('(ค) หมวดที่ไม่มี modes2 ไม่เจอด่านแบบใหม่', async ({ page }) => {
+    await openApp(page, { grade: 'p6' });
+    const r = await page.evaluate(() => {
+      const c = CATS.find(x => x.id === 'p6-circuit'); const keep = c.modes2; delete c.modes2; const out = [];
+      try { startCircuitGame(c.id); for (let lv = 1; lv <= 10; lv++) { circuitGame.level = lv; renderCircuitLevel();
+        out.push(!!circuitGame.alt || !document.getElementById('circuit-em-q').hidden || !circuitGame.cells); } }
+      finally { c.modes2 = keep; }
+      return out;
+    });
+    expect(r.filter(Boolean)).toEqual([]);
+  });
+});
+
 /* ============================================================ 🏠 mount ในการ์ดเควสต์โหมดบ้าน
    ทุกโหมด: เปิดการ์ดจริง → mount engine ด้วยหมวดที่เปิดโหมดใหม่ → บังคับด่านแบบใหม่
    ⇒ (1) ปุ่มคำตอบ/ปุ่มไปต่ออยู่ในกรอบการ์ด ไม่ตกขอบ (2) เล่นต่อจนจบ → การ์ดได้ผลกลับผ่าน onDone */
@@ -288,6 +387,14 @@ async function openHouse(page) {
 }
 /* [game, หมวด, ตัวแปร state, ฟังก์ชันวาดด่าน, โหมด, ตัวแก้ด่าน (ทั้งปกติและแบบใหม่)] */
 const MOUNTS = [
+  { game: 'circuit', cat: 'p6-circuit', st: 'circuitGame', render: 'renderCircuitLevel', mode: 'remove',
+    solve: () => { const g = circuitGame;
+      if (g.alt) document.querySelectorAll('#circuit-em-choices .em-choice')[g.alt.ansIdx].click();
+      else { for (const k in g.cells) if (!g.cells[k].fixed) g.cells[k].rot = 0; document.getElementById('circuit-check').click(); } } },
+  { game: 'circuit', cat: 'p2-circuit', st: 'circuitGame', render: 'renderCircuitLevel', mode: 'lit',
+    solve: () => { const g = circuitGame;
+      if (g.alt) document.querySelectorAll('#circuit-em-choices .em-choice')[g.alt.ansIdx].click();
+      else { for (const k in g.cells) if (!g.cells[k].fixed) g.cells[k].rot = 0; document.getElementById('circuit-check').click(); } } },
   { game: 'code', cat: 'p3-code1', st: 'codeGame', render: 'renderCodeLevel', mode: 'bug',
     solve: () => { const g = codeGame;
       if (g.alt) document.querySelectorAll(g.alt.mode === 'bug' ? '#code-program .em-choice' : '#code-em-choices .em-choice')[g.alt.ansIdx].click();
@@ -327,6 +434,23 @@ for (const M of MOUNTS) {
     });
     if (!M.noChoice) expect(fit.n, 'ด่านแบบใหม่ต้องมีปุ่มคำตอบ').toBeGreaterThan(0);
     expect(fit.out, 'ปุ่มต้องไม่ตกขอบการ์ด ' + fit.qz).toEqual([]);
+    if (!M.noChoice) {
+      /* ตอบผิด 1 ครั้ง → กล่องอธิบาย + ปุ่มไปต่อต้องอยู่ในการ์ดด้วย (การ์ดห้ามมีแถบเลื่อน) */
+      await page.evaluate(({ st }) => { const g = eval(st);
+        const bs = [...document.querySelectorAll('.og-embedded .em-choice')].filter(b => b.offsetParent);
+        bs[(g.alt.ansIdx + 1) % bs.length].click(); }, { st: M.st });
+      await expect(page.locator('.og-embedded .em-next-btn')).toBeVisible({ timeout: 15000 });
+      if (process.env.EM_SHOTS) await page.screenshot({ path: process.env.EM_SHOTS + '/house-' + M.game + '-' + M.mode + '-wrong-' + info.project.name + '.png' });
+      const fit2 = await page.evaluate(() => {
+        const qz = document.getElementById('house-qz').getBoundingClientRect();
+        const b = document.querySelector('.og-embedded .em-next-btn').getBoundingClientRect();
+        const box = document.getElementById('house-qz');
+        return { inside: b.bottom <= qz.bottom + 1 && b.top >= qz.top - 1, scroll: box.scrollHeight - box.clientHeight };
+      });
+      expect(fit2.inside, 'ปุ่มไปข้อต่อไปต้องอยู่ในการ์ด').toBe(true);
+      expect(fit2.scroll, 'การ์ดต้องไม่มีแถบเลื่อนหลังมีคำอธิบาย').toBeLessThanOrEqual(2);
+      await page.locator('.og-embedded .em-next-btn').click();
+    }
     const res = await playThrough(page, { stName: M.st, solve: M.solve, mounted: true });
     expect(res.done, 'ต้องจบรอบแล้วส่งผลกลับการ์ด').toBe(true);
     const done = await page.evaluate(() => window.__emDone);

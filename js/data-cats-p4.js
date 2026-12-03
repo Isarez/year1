@@ -161,7 +161,7 @@ const CATS_P4 = [
      จึงไม่เคยถูกแจกเป็นเควสต์ (ห้ามแก้ด้วยการผ่อนกฎให้ข้ามชั้น — กติกาที่ล็อกไว้)
      ⚠ ชั้นเล็กได้เนื้อหาที่ง่ายกว่าผ่าน `circuitMax` (ขนาดกระดาน) และ `tangramMax` (จำนวนชิ้น)
      ⚠ ใช้ไอคอนร่วมกับรุ่น ป.5-6 โดยตั้งใจ — เป็นเกมเดียวกัน คนละระดับความยาก */
-  { id:'p4-circuit', name:'ต่อวงจรไฟฟ้า ป.4', emoji:'🔌', icon:'assets/icons/p6-circuit.svg', color:'#2E86C1', light:'#D6EAF8', type:'skill', mode:'circuit', circuitMax:4, levels:10, grade:'p4' },
+  { id:'p4-circuit', name:'ต่อวงจรไฟฟ้า ป.4', emoji:'🔌', icon:'assets/icons/p6-circuit.svg', color:'#2E86C1', light:'#D6EAF8', type:'skill', mode:'circuit', modes2:['lit'], circuitMax:4, levels:10, grade:'p4' },
   { id:'p4-tangram', name:'ต่อรูปทรง ป.4', emoji:'🔻', icon:'assets/icons/p6-tangram.svg', color:'#8E5CD6', light:'#EBE1FA', type:'skill', mode:'tangram', tangramMax:4, levels:10, grade:'p4' },
   /* ---------- กลไกเกมใหม่ (2026-09-21) — ใช้ engine quiz เดิม จึงเล่นได้ทั้งหน้าทำโจทย์และโหมดบ้าน ---------- */
   { id:'p4-spell', name:'หาคำสะกดผิด ป.4', emoji:'☑️', icon:'assets/icons/p4-spell.svg', color:'#DB2777', light:'#FCE1EC', grade:'p4', poolPick:10, isNew:true, questions:[] },

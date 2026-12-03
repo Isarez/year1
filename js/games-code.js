@@ -239,7 +239,7 @@ function renderCodeProgram(){
 
 function codeAddCommand(cmd){
   const g = codeGame;
-  if(!g || g.running) return;
+  if(!g || g.running || g.alt) return;
   if(g.program.length >= 24){ showToast('🐱','คำสั่งเยอะพอแล้วนะ ลองกด "เล่น" ดู!'); return; }
   playClick();
   g.program.push(cmd);
@@ -261,7 +261,7 @@ function codeCycleRepeat(){
 
 function codeRun(){
   const g = codeGame;
-  if(!g || g.running) return;
+  if(!g || g.running || g.alt) return;     /* ด่านแบบใหม่ไม่มีปุ่มเล่น (ซ่อนอยู่) */
   if(g.program.length===0){ showToast('🐱','เรียงบัตรคำสั่งก่อนนะ แล้วค่อยกดเล่น!'); return; }
   g.running = true;
   $('code-run-btn').disabled = true;

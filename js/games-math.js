@@ -536,6 +536,7 @@ function renderBalanceLevel(){
      (บั๊กจริงที่จับได้ตอนรีวิว 2026-08-17: ตอบข้อแล้วปิดการ์ดทันที เกมทายเงา throw) */
   const g = balanceGame;
   emClearExplain(balanceView);
+  g.alt = null;
   $('balance-scene').classList.remove('bal-subst');
   balanceView.querySelector('.balance-board').classList.remove('bal-subst-on');
   if(emAltMode(g, g.level) === 'subst'){ renderBalanceSubst(); return; }
@@ -637,7 +638,7 @@ function balanceSubstMake(grade){
     how = 'แทนทีละชั้น: '+F[0]+' = '+F[1]+' '+a+' = '+F[2]+' '+ckey(a,b)+' = '+F[3]+' '+ckey(a*b,c)+' = <b>'+ans+'</b> ลูก';
   }
   const nums = emNumChoices(ans, miss, 4);
-  return { type:'subst', clues, ask, ans, nums, ansIdx: nums.indexOf(ans), how,
+  return { type:'subst', mode:'subst', clues, ask, ans, nums, ansIdx: nums.indexOf(ans), how,
            q: ask.e+' '+ask.n+' ลูก หนักเท่ากับ '+ask.unit+' กี่ลูก?' };
 }
 /* ค่าของผลไม้แต่ละชนิดเทียบเป็น "หน่วย" (ผลไม้ตัวสุดท้าย) — ใช้ทั้งตรวจคำตอบในเทสและเฉลยบนจาน */
@@ -654,7 +655,7 @@ function balanceMiniHtml(c){
 }
 function renderBalanceSubst(){
   const g = balanceGame, Q = balanceSubstMake(g.grade);
-  g.q = Q; g.locked = false;
+  g.q = Q; g.alt = Q; g.locked = false;
   $('balance-level-counter').textContent = g.level+'/'+g.totalLevels;
   $('balance-progress-fill').style.width = ((g.level-1)/g.totalLevels*100)+'%';
   $('balance-q').textContent = Q.q;
@@ -1875,7 +1876,7 @@ function circuitMaskTo(from, to){ /* บิตของทิศจาก from �
 }
 function startCircuitGame(catId){
   const cat = beginSkillGame(catId, 'circuit', circuitView, 'circuit-cat-label');
-  circuitGame = { catId, level:1, mistakes:0, totalLevels:cat.levels, used:new Set(), locked:false, maxSize:(cat.circuitMax||0) };
+  circuitGame = emInit({ catId, level:1, mistakes:0, totalLevels:cat.levels, used:new Set(), locked:false, maxSize:(cat.circuitMax||0) }, cat);
   renderCircuitLevel();
   endSkillGameStart();
 }
@@ -1897,6 +1898,9 @@ function renderCircuitLevel(){
      ที่ตั้งไว้ก่อนหน้ายังยิงตามมา ⇒ ต้องกันไว้ ไม่งั้นอ่าน property ของ null แล้วพัง
      (บั๊กจริงที่จับได้ตอนรีวิว 2026-08-17: ตอบข้อแล้วปิดการ์ดทันที เกมทายเงา throw) */
   const g = circuitGame;
+  circuitAltReset();
+  const am = emAltMode(g, g.level);
+  if(am && renderCircuitAlt(am)) return;
   const lv = pickCircuitLevel(g.used);
   const size = lv.size, path = lv.path;
   const cells = {};
@@ -1979,7 +1983,7 @@ function renderCircuitGrid(){
 }
 function checkCircuit(){
   const g = circuitGame;
-  if(g.locked) return;
+  if(!g || g.locked || g.alt) return;      /* ด่านแบบใหม่ไม่มีปุ่มเปิดไฟ (ซ่อนอยู่) — กันถูกเรียกค้าง */
   const live = circuitLiveSet();
   const bulb = Object.values(g.cells).find(c=>c.node==='bulb');
   const ok = bulb && live.has(bulb.r+','+bulb.c);
@@ -1994,6 +1998,223 @@ function checkCircuit(){
     g.mistakes++; playWrong(); showOwlMsg('wrong');
     $('circuit-hint').textContent = 'สายไฟยังขาดอยู่ ลองหมุนชิ้นที่ยังไม่ต่อกันดูนะ';
     renderCircuitGrid();
+  }
+}
+/* ---- 🧠 ระลอก 4: "ทำนาย" ของเกมต่อวงจรไฟฟ้า ----
+   lit    = วงจรไหนไฟติด? — วงจรหน้าตาเดียวกัน 3-4 แบบ มีแบบเดียวที่สายต่อครบถึงหลอด (ทุกชั้นที่มีเกมนี้)
+            ⚠ ใช้กติกาเดียวกับเกมหลัก (ไฟวิ่งจากถ่านถึงหลอดผ่านชิ้นที่ "เปิดหากัน" ทั้งสองฝั่ง)
+   remove = ถอดหลอดนี้ หลอดที่เหลือเป็นอย่างไร? — วงจรอนุกรม/ขนาน 3 หลอด (ตัวชี้วัด ว ป.6 เท่านั้น)
+            ตัวเลือก 4 ข้อ = ทุกกรณีของหลอดที่เหลือ 2 ดวง (ดับหมด · ติดดวง x · ติดดวง y · ติดทั้งคู่) ⇒ ถูกข้อเดียวเสมอ */
+/* BFS แบบไม่ผูกกับ state ของเกม (ใช้กับวงจรตัวเลือกหลายวง) */
+function circuitLiveOf(cells){
+  const live = new Set();
+  const start = Object.values(cells).find(c=>c.node==='battery');
+  if(!start) return live;
+  const key = c => c.r+','+c.c;
+  const q = [start]; live.add(key(start));
+  while(q.length){
+    const cur = q.shift();
+    const curMask = circuitRot(cur.sol, cur.rot);
+    CIRCUIT_DIRS.forEach(([dr,dc,bit])=>{
+      if(!(curMask & bit)) return;
+      const nb = cells[(cur.r+dr)+','+(cur.c+dc)];
+      if(!nb || live.has(key(nb))) return;
+      const back = circuitMaskTo([nb.r,nb.c], [cur.r,cur.c]);
+      if(!(circuitRot(nb.sol, nb.rot) & back)) return;
+      live.add(key(nb)); q.push(nb);
+    });
+  }
+  return live;
+}
+function circuitCellsOf(lv){
+  const cells = {}, path = lv.path;
+  path.forEach((p, i)=>{
+    let mask = 0;
+    if(i>0) mask |= circuitMaskTo(p, path[i-1]);
+    if(i<path.length-1) mask |= circuitMaskTo(p, path[i+1]);
+    const node = i===0 ? 'battery' : (i===path.length-1 ? 'bulb' : null);
+    cells[p[0]+','+p[1]] = { r:p[0], c:p[1], sol:mask, node, rot:0, fixed:!!node, onPath:true };
+  });
+  (lv.decoys||[]).forEach(d=>{
+    const key = d[0]+','+d[1];
+    if(!cells[key]) cells[key] = { r:d[0], c:d[1], sol:(d[2]||10), node:null, rot:0, fixed:false, onPath:false };
+  });
+  return cells;
+}
+function circuitBulbLit(cells){
+  const b = Object.values(cells).find(c=>c.node==='bulb');
+  return !!b && circuitLiveOf(cells).has(b.r+','+b.c);
+}
+function circuitCloneCells(cells){ const o = {}; Object.keys(cells).forEach(k=>{ o[k] = Object.assign({}, cells[k]); }); return o; }
+function circuitMakeLit(g){
+  const cap = g.maxSize || 99;
+  const nOpt = emGradeNum(g.grade) >= 4 ? 4 : 3;
+  for(let t=0; t<80; t++){
+    const lv = p2pick(CIRCUIT_LEVELS.filter(l=>l.size <= cap && l.size <= 5));
+    const base = circuitCellsOf(lv);
+    Object.values(base).forEach(c=>{ if(!c.onPath && !c.fixed) c.rot = p2rand(0,3); });
+    if(!circuitBulbLit(base)) continue;
+    const path = Object.values(base).filter(c=>c.onPath && !c.fixed);
+    if(path.length < 2) continue;
+    const opts = [{cells:base, ok:true}], sig = new Set([circuitSig(base)]);
+    let guard = 0;
+    while(opts.length < nOpt && guard++ < 60){
+      const cl = circuitCloneCells(base);
+      const pc = shuffleArray(Object.values(cl).filter(c=>c.onPath && !c.fixed)).slice(0, p2rand(1,2));
+      pc.forEach(c=>{ c.rot = p2rand(1,3); });
+      if(circuitBulbLit(cl)) continue;
+      const s = circuitSig(cl); if(sig.has(s)) continue;
+      sig.add(s); opts.push({cells:cl, ok:false});
+    }
+    if(opts.length < nOpt) continue;
+    const order = shuffleArray(opts);
+    return {mode:'lit', size:lv.size, opts:order, ansIdx:order.findIndex(o=>o.ok)};
+  }
+  return null;
+}
+/* หน้าตาของวงจร (มุมจริงของทุกชิ้น) — กันตัวเลือก 2 วงหน้าตาเหมือนกันเป๊ะ */
+function circuitSig(cells){ return Object.keys(cells).sort().map(k=>k+':'+circuitRot(cells[k].sol, cells[k].rot)).join('|'); }
+
+/* ===== วงจรอนุกรม/ขนาน 3 หลอด (ป.6) =====
+   กราฟ: P = ขั้วบวกถ่าน · N = ขั้วลบ · x = จุดต่อ — หลอดแต่ละดวงคือ "เส้น" ระหว่าง 2 จุด
+   หลอดติด ⇔ อยู่บนเส้นทางเดินไฟสักเส้นจาก P ไป N (ไม่ซ้ำจุด) หลังถอดหลอดที่ถูกถอดออกแล้ว */
+const CIRCUIT_TOPOS = {
+  series:  { name:'อนุกรม', edges:[['P','x'],['x','y'],['y','N']],
+             pos:[[72,26],[118,26],[164,26]], wires:'M30 26 H200 V126 H30 Z' },
+  parallel:{ name:'ขนาน',  edges:[['P','N'],['P','N'],['P','N']],
+             pos:[[92,76],[146,76],[200,76]], wires:'M30 26 H200 V126 H30 Z M92 26 V126 M146 26 V126' },
+  serpar:  { name:'อนุกรมแล้วแยกขนาน', edges:[['P','x'],['x','N'],['x','N']],
+             pos:[[74,26],[140,76],[200,76]], wires:'M30 26 H200 V126 H30 Z M140 26 V126' },
+  parser:  { name:'ขนาน 2 ทาง (ทางหนึ่งมี 2 หลอด)', edges:[['P','x'],['x','N'],['P','N']],
+             pos:[[128,52],[128,102],[200,76]], wires:'M30 26 H200 V126 H30 Z M128 26 V126' },
+};
+function circuitLitBulbs(edges, removed){
+  const lit = new Set();
+  const live = edges.map((e,i)=>i).filter(i=>i!==removed);
+  /* ไล่ทุกเส้นทาง P→N แบบไม่ซ้ำจุด (กราฟเล็กมาก ไล่ได้หมด) */
+  (function walk(node, seen, used){
+    if(node==='N'){ used.forEach(i=>lit.add(i)); return; }
+    live.forEach(i=>{
+      if(used.includes(i)) return;
+      const [a,b] = edges[i];
+      const nx = a===node ? b : (b===node ? a : null);
+      if(nx==null || seen.has(nx)) return;
+      walk(nx, new Set([...seen, nx]), used.concat([i]));
+    });
+  })('P', new Set(['P']), []);
+  return lit;
+}
+function circuitMakeRemove(){
+  const key = p2pick(Object.keys(CIRCUIT_TOPOS)), T = CIRCUIT_TOPOS[key];
+  const removed = p2rand(0,2);
+  const lit = circuitLitBulbs(T.edges, removed);
+  const rest = [0,1,2].filter(i=>i!==removed);
+  const opts = [[], [rest[0]], [rest[1]], [rest[0], rest[1]]];
+  const label = o => o.length===0 ? 'ดับหมดทุกดวง' : (o.length===2 ? 'หลอด '+(o[0]+1)+' และ '+(o[1]+1)+' ยังติด' : 'หลอด '+(o[0]+1)+' ติดดวงเดียว');
+  const order = shuffleArray(opts.slice());
+  const ansIdx = order.findIndex(o=>o.length===lit.size && o.every(i=>lit.has(i)));
+  return {mode:'remove', topo:key, removed, lit:[...lit], opts:order, labels:order.map(label), ansIdx};
+}
+
+function circuitMiniHtml(cells, size, showLive){
+  const live = showLive ? circuitLiveOf(cells) : new Set();
+  const cc = size>=5 ? 22 : (size===4 ? 28 : 34);
+  let h = '<span class="em-mini-grid" style="grid-template-columns:repeat('+size+','+cc+'px);--mc:'+cc+'px">';
+  for(let r=0;r<size;r++) for(let c=0;c<size;c++){
+    const k = r+','+c, cell = cells[k];
+    if(!cell){ h += '<span class="em-mc em-mc-empty"></span>'; continue; }
+    if(cell.node) h += '<span class="em-mc em-mc-node">'+(cell.node==='battery' ? '🔋' : (live.has(k) ? '💡' : '🔅'))+'</span>';
+    else h += '<span class="em-mc">'+circuitPieceSvg(circuitRot(cell.sol, cell.rot), live.has(k))+'</span>';
+  }
+  return h+'</span>';
+}
+/* วาดวงจรอนุกรม/ขนาน (ถ่านซ้าย · หลอดมีเลข 1-3) — lit = null ก่อนตอบ (ยังไม่บอกว่าดวงไหนติด) */
+function circuitTopoSvg(A, reveal){
+  const T = CIRCUIT_TOPOS[A.topo];
+  let s = '<svg viewBox="0 0 232 152" class="em-sch-svg" role="img" aria-label="วงจรไฟฟ้า 3 หลอด">';
+  s += '<path d="'+T.wires+'" fill="none" stroke="#5A6B7D" stroke-width="4" stroke-linejoin="round"/>';
+  /* ถ่านไฟฉาย (ขั้วบวกด้านบน) */
+  s += '<rect x="16" y="54" width="28" height="46" rx="7" fill="#7CC36E" stroke="#3F7F35" stroke-width="3"/>'+
+       '<rect x="24" y="47" width="12" height="8" rx="2" fill="#B0BEC5" stroke="#78909C" stroke-width="2"/>'+
+       '<text x="30" y="74" font-size="15" font-weight="800" text-anchor="middle" fill="#fff">+</text>'+
+       '<text x="30" y="93" font-size="15" font-weight="800" text-anchor="middle" fill="#fff">−</text>';
+  T.pos.forEach((p, i)=>{
+    const [x, y] = p;
+    if(reveal && i===A.removed){
+      s += '<circle cx="'+x+'" cy="'+y+'" r="15" fill="#fff" stroke="#E15B4C" stroke-width="3" stroke-dasharray="5 4"/>'+
+           '<path d="M'+(x-7)+' '+(y-7)+' L'+(x+7)+' '+(y+7)+' M'+(x+7)+' '+(y-7)+' L'+(x-7)+' '+(y+7)+'" stroke="#E15B4C" stroke-width="3" stroke-linecap="round"/>';
+      return;
+    }
+    const on = reveal && A.lit.indexOf(i) >= 0;
+    if(on) s += '<circle cx="'+x+'" cy="'+y+'" r="22" fill="#FFE066" opacity="0.55"/>';
+    const ring = (!reveal && i===A.removed) ? '<circle cx="'+x+'" cy="'+y+'" r="20" fill="none" stroke="#E15B4C" stroke-width="3" stroke-dasharray="6 4"/>' : '';
+    s += ring + '<circle cx="'+x+'" cy="'+y+'" r="15" fill="'+(on ? '#FFD54F' : (reveal ? '#CFD6E0' : '#FFF6D0'))+'" stroke="'+(on ? '#E0A526' : '#8A93A6')+'" stroke-width="3"/>'+
+         '<text x="'+x+'" y="'+(y+6)+'" font-size="17" font-weight="800" text-anchor="middle" fill="#3a3f47">'+(i+1)+'</text>';
+  });
+  return s + '</svg>';
+}
+function circuitAltReset(){
+  const board = circuitView.querySelector('.circuit-board');
+  board.classList.remove('em-alt-on');
+  ['circuit-em-q','circuit-em-fig','circuit-em-choices'].forEach(id=>{ $(id).hidden = true; $(id).innerHTML = ''; });
+  emClearExplain(board);
+  if(circuitGame) circuitGame.alt = null;
+}
+function renderCircuitAlt(mode){
+  const g = circuitGame;
+  const A = mode==='remove' ? circuitMakeRemove() : circuitMakeLit(g);
+  if(!A) return false;
+  g.alt = A; g.locked = false;
+  circuitView.querySelector('.circuit-board').classList.add('em-alt-on');
+  $('circuit-level-counter').textContent = g.level+'/'+g.totalLevels;
+  $('circuit-progress-fill').style.width = ((g.level-1)/g.totalLevels*100)+'%';
+  const q = $('circuit-em-q'), box = $('circuit-em-choices');
+  q.hidden = false; box.hidden = false;
+  if(A.mode==='lit'){
+    q.innerHTML = 'วงจรไหน <b>หลอดไฟติด</b>? แตะวงจรนั้นเลย';
+    $('circuit-hint').textContent = 'ดูว่าสายไฟต่อกันครบตั้งแต่ถ่านไปถึงหลอดไหม';
+    emChoices(box, A.opts.map(o=>({html:circuitMiniHtml(o.cells, A.size, false)})), 'em-circ-opt', i=>circuitAltPick(i));
+  } else {
+    q.innerHTML = 'ถ้าถอด<b>หลอด '+(A.removed+1)+'</b> ออก หลอดที่เหลือจะเป็นอย่างไร?';
+    $('circuit-hint').textContent = 'ไล่ดูทางเดินไฟจากถ่านผ่านหลอดแต่ละดวงแล้วกลับมาที่ถ่าน';
+    const fig = $('circuit-em-fig'); fig.hidden = false; fig.innerHTML = circuitTopoSvg(A, false);
+    emChoices(box, A.labels.map(t=>({t})), 'em-opt-btn', i=>circuitAltPick(i));
+  }
+  return true;
+}
+function circuitAltNext(g){
+  if(circuitGame !== g) return;
+  if(g.level>=g.totalLevels) finishP2Game(g.catId,g.mistakes,g.totalLevels,'ต่อวงจรไฟฟ้า');
+  else { g.level++; renderCircuitLevel(); }
+}
+function circuitAltPick(i){
+  const g = circuitGame; if(!g || !g.alt || g.locked) return;
+  playClick();
+  g.locked = true;
+  const A = g.alt, box = $('circuit-em-choices'), ok = i === A.ansIdx;
+  emMark(box, A.ansIdx, i);
+  /* เฉลยด้วยภาพ: วงจรทุกวงโชว์ทางไฟที่วิ่งถึงจริง (สีส้ม) · วงจรหลายหลอดโชว์ดวงที่ติด/ดับหลังถอด */
+  if(A.mode==='lit') box.querySelectorAll('.em-choice').forEach((b, k)=>{ b.innerHTML = circuitMiniHtml(A.opts[k].cells, A.size, true); });
+  else $('circuit-em-fig').innerHTML = circuitTopoSvg(A, true);
+  $('circuit-progress-fill').style.width = (g.level/g.totalLevels*100)+'%';
+  if(ok){
+    playCorrect(); mascotHappy(); showOwlMsg('correct');
+    $('circuit-hint').textContent = 'ทายถูก! 💡';
+    setTimeout(()=>circuitAltNext(g), 1500);
+  } else {
+    g.mistakes++; playWrong(); showOwlMsg('wrong');
+    $('circuit-hint').textContent = 'ยังไม่ถูกนะ ดูวิธีคิดแล้วไปข้อต่อไป';
+    let how;
+    if(A.mode==='lit') how = 'หลอดจะติดเมื่อสายไฟต่อกันครบ <b>ตั้งแต่ถ่านไปถึงหลอด</b> — วงจรอื่นสายขาดตรงชิ้นที่หันผิด (ดูเส้นสีส้มว่าไฟวิ่งไปถึงไหน)';
+    else if(A.topo==='series') how = 'ต่อแบบ<b>อนุกรม</b> ไฟมีทางเดินทางเดียว ถอดหลอดไหนทางไฟก็ขาด หลอดที่เหลือ<b>ดับหมด</b>';
+    else if(A.topo==='parallel') how = 'ต่อแบบ<b>ขนาน</b> แต่ละหลอดมีทางไฟของตัวเอง ถอดหลอดหนึ่ง หลอดอื่น<b>ยังติด</b>';
+    else {
+      const rest = [0,1,2].filter(k=>k!==A.removed);
+      const on = rest.filter(k=>A.lit.indexOf(k)>=0).map(k=>k+1), off = rest.filter(k=>A.lit.indexOf(k)<0).map(k=>k+1);
+      how = 'ถอดหลอด '+(A.removed+1)+' แล้ว'+(on.length ? ' ไฟยังมีทางวิ่งผ่าน<b>หลอด '+on.join(' และ ')+'</b> กลับถึงถ่านได้' : ' ไม่เหลือทางไฟเลย')
+          + (off.length ? (on.length ? ' ส่วน' : ' ')+'<b>หลอด '+off.join(' และ ')+'</b> ดับเพราะทางไฟของมันต้องผ่านหลอดที่ถอดออก' : '');
+    }
+    emExplain(box, how, ()=>circuitAltNext(g));
   }
 }
 $('circuit-check').addEventListener('click', ()=>{ playClick(); checkCircuit(); });

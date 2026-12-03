@@ -172,7 +172,7 @@ const CATS_P6 = [
   /* ---------- เกมใหม่จาก IDEA.md (mechanic หมุน/สลับตำแหน่ง) — ป.5-6 ---------- */
   { id:'p5-mirror', name:'กระจกวิเศษ ป.5', emoji:'🚿', icon:'assets/icons/p5-mirror.svg', color:'#C94FB6', light:'#F7DFF3', type:'skill', mode:'mirror', levels:10, grade:'p5' },
   { id:'p5-order', name:'เรียงลำดับวิเศษ ป.5', emoji:'🧹', icon:'assets/icons/p5-order.svg', color:'#4A9EDF', light:'#DCEEFB', type:'skill', mode:'order', orderTag:'p5', levels:10, grade:'p5' },
-  { id:'p6-circuit', name:'ต่อวงจรไฟฟ้า ป.6', emoji:'🕯️', icon:'assets/icons/p6-circuit.svg', color:'#2E86C1', light:'#D6EAF8', type:'skill', mode:'circuit', levels:10, grade:'p6' },
+  { id:'p6-circuit', name:'ต่อวงจรไฟฟ้า ป.6', emoji:'🕯️', icon:'assets/icons/p6-circuit.svg', color:'#2E86C1', light:'#D6EAF8', type:'skill', mode:'circuit', modes2:['lit','remove'], levels:10, grade:'p6' },
   { id:'p6-tangram', name:'แท็งแกรมวิเศษ ป.6', emoji:'🪵', icon:'assets/icons/p6-tangram.svg', color:'#8E5CD6', light:'#EBE1FA', type:'skill', mode:'tangram', levels:10, grade:'p6' },
   { id:'p6-mirror', name:'กระจกวิเศษ ป.6', emoji:'🛁', icon:'assets/icons/p6-mirror.svg', color:'#C94FB6', light:'#F7DFF3', type:'skill', mode:'mirror', levels:10, grade:'p6' },
   { id:'p6-order', name:'เรียงลำดับวิเศษ ป.6', emoji:'🧻', icon:'assets/icons/p6-order.svg', color:'#4A9EDF', light:'#DCEEFB', type:'skill', mode:'order', orderTag:'p6', levels:10, grade:'p6' },
@@ -197,7 +197,7 @@ const CATS_P6 = [
   { id:'p4-mirror', name:'กระจกวิเศษ ป.4', emoji:'🪕', icon:'assets/icons/p4-mirror.svg', color:'#C94FB6', light:'#F7DFF3', type:'skill', mode:'mirror', levels:10, grade:'p4' },
   /* ป.5: ค 2.2 จำแนกรูปสี่เหลี่ยมและปริซึม — เพิ่มแท็งแกรมให้ฝึกมองรูปทรง */
   /* 🔌 ป.5 ก็ต้องมีต่อวงจรไฟฟ้าด้วย — ไม่งั้นเป็นชั้นเดียวที่ขาดไป (เปิดครบทุกชั้น 2026-08-17) */
-  { id:'p5-circuit', name:'ต่อวงจรไฟฟ้า ป.5', emoji:'🔦', icon:'assets/icons/p6-circuit.svg', color:'#2E86C1', light:'#D6EAF8', type:'skill', mode:'circuit', levels:10, grade:'p5' },
+  { id:'p5-circuit', name:'ต่อวงจรไฟฟ้า ป.5', emoji:'🔦', icon:'assets/icons/p6-circuit.svg', color:'#2E86C1', light:'#D6EAF8', type:'skill', mode:'circuit', modes2:['lit'], levels:10, grade:'p5' },
   { id:'p5-tangram', name:'แท็งแกรมวิเศษ ป.5', emoji:'🪧', icon:'assets/icons/p5-tangram.svg', color:'#8E5CD6', light:'#EBE1FA', type:'skill', mode:'tangram', levels:10, grade:'p5' },
 
   /* ---------- เกมฟังประโยคเติมคำ (cloze) — ชั้นละ 2 เกม ไล่ระดับ ---------- */
