@@ -35,6 +35,24 @@
   const glowCache = {};
   function glow(k, c){ return glowCache[c] || (glowCache[c] = new k.THREE.MeshBasicMaterial({color:c})); }
   const hex = c => '#' + ('000000' + (c >>> 0).toString(16)).slice(-6);
+  /* ทิศกล้องของเมือง (ตรงกับ CAM_DIR ใน js/house.js) — แผ่นแสง/ประกายหันเข้ากล้องตลอด เพราะกล้อง iso ไม่หมุน */
+  const CAMV = {x:1, y:1.15, z:1}; { const l = Math.hypot(1, 1.15, 1); CAMV.x /= l; CAMV.y /= l; CAMV.z /= l; }
+  /* แกนจอบนพื้นโลก: ขวาของจอ = (1,0,−1)/√2 · ขึ้นของจอ (ตั้งฉากกับทิศกล้อง) */
+  const SCR_R = {x:Math.SQRT1_2, y:0, z:-Math.SQRT1_2};
+  const SCR_U = (()=>{ const ux = -CAMV.y * CAMV.x, uy = 1 - CAMV.y * CAMV.y, uz = -CAMV.y * CAMV.z, l = Math.hypot(ux, uy, uz);
+    return {x:ux / l, y:uy / l, z:uz / l}; })();
+  /* ✨ จุดแสงนุ่ม (canvas radial gradient) — วงแสงหลอดไฟ/ประกายพลุ/ประกายเลื่อนบิน */
+  let _glowTex = null;
+  function glowTex(k){
+    if(_glowTex) return _glowTex;
+    const cv = document.createElement('canvas'); cv.width = cv.height = 64;
+    const x = cv.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.22, 'rgba(255,255,255,.85)');
+    gr.addColorStop(.5, 'rgba(255,255,255,.28)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = gr; x.fillRect(0, 0, 64, 64);
+    _glowTex = new k.THREE.CanvasTexture(cv);
+    return _glowTex;
+  }
 
   /* ================= ชิ้นส่วนร่วม ================= */
   /* 🎄 ต้นสนหิมะ — ชั้นใบ 3-4 ชั้น ขอบล่างแต่ละชั้นมี "ขอบหิมะ" สีขาว + หิมะบนยอด
@@ -214,6 +232,425 @@
     [[0, 0, .3], [.2, .12, .2], [-.18, .1, .18]].forEach(([dx, dz, r])=>{
       const m = k.sphere(r, SNOW, 10); m.scale.y = .45; m.position.set(dx, r * .12, dz); d.add(m); });
     return d;
+  }
+
+  /* ================= 🏠 แต่งตึก/บ้าน/รถเข็นทั้งเมือง (hook `dress` ชนิด 'lot' · 'house' · 'cart') =================
+     หลักการ: อ่าน "ผิวบนสุด" ของโมเดลจริง (rasterize สามเหลี่ยมที่หันขึ้นลงกริดละเอียด DK_CELL ในพิกัดของตัวตึก)
+       ⇒ ตึกทุกทรง (จั่ว · ปั้นหยา · หลังคาแบน · กันสาด · ป้าย · หลังคารถเข็น) ได้ของแต่งพอดีรูป **ไม่ต้องจดพิกัดรายตึก**
+          ผังเมือง/ตึกเปลี่ยนเมื่อไหร่ ของแต่งเลื่อนตามเอง
+     ① หิมะคลุมหลังคา — ผืนนุ่มยกขอบหนา · **เว้นขอบหลังคาเป็นคลื่นๆ ให้ยังเห็นสีหลังคาเดิม** (เด็กจำร้านจากสีหลังคา)
+     ② ของชิ้นแคบ (ป้าย/คิ้ว/ราว) ได้ก้อนหิมะเรียงตามแนว
+     ③ ไฟประดับหลากสีตามชายคา **เฉพาะด้านที่หันเข้ากล้อง** (ด้านหลังมองไม่เห็น) — ตัวหลอดอยู่ใน ambient (InstancedMesh ก้อนเดียวทั้งเมือง)
+     ④ แท่งน้ำแข็งย้อยใต้ชายคาแนวนอน · ⑤ พวงมาลัยสน + โบว์แดงตามชายคาด้านหน้า · ⑥ พวงหรีดที่ประตู
+     ⚡ ทุกชิ้นเป็น toon สีทึบ ⇒ ถูก merge รวมกับตึกเป็นก้อนเดียวตาม chunk **ไม่กิน draw call เพิ่ม**
+     ⚠ ห้ามตั้ง userData (กับดัก mergeDecorGroup) · ใช้ geometry ร่วม (สร้างครั้งเดียว) กันสามเหลี่ยมบาน */
+  const DK_CELL = .14;
+  const BULBS = new Map();            /* key ตึก → [x,y,z,สี, …] พิกัดโลกของหลอดไฟ (ambient อ่านไปสร้าง InstancedMesh) */
+  const ICE = 0xe6f6ff, PINE1 = 0x2f8a4e, PINE2 = 0x23703f, WIRE = 0x1d4d33, BERRY = 0xd8282e;
+  const GEO = {};
+  function geoOf(k, id){
+    if(GEO[id]) return GEO[id];
+    const T = k.THREE;
+    const mk = {
+      wire: () => new T.BoxGeometry(1, .018, .018),
+      icicle: () => { const g = new T.ConeGeometry(1, 1, 5); g.rotateX(Math.PI); return g; },
+      bead: () => new T.IcosahedronGeometry(1, 0),
+      blob: () => new T.IcosahedronGeometry(1, 0),
+      ball: () => new T.SphereGeometry(1, 6, 4),
+    }[id];
+    return (GEO[id] = mk());
+  }
+  function part(k, id, col, x, y, z, sx, sy, sz){
+    const m = new k.THREE.Mesh(geoOf(k, id), k.mat(col));
+    m.position.set(x, y, z); m.scale.set(sx, sy == null ? sx : sy, sz == null ? sx : sz);
+    return m;
+  }
+  /* ผิวบนสุดของกลุ่ม g ในพิกัดของ g เอง: H1 = ความสูง · N1 = องค์ประกอบ y ของ normal (1 = หงายตรง) */
+  function topField(k, g, cell){
+    const T = k.THREE;
+    g.updateMatrixWorld(true);
+    const inv = new T.Matrix4().copy(g.matrixWorld).invert(), M = new T.Matrix4(), v = new T.Vector3();
+    const tris = [];
+    let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+    g.traverse(o=>{
+      if(!o.isMesh || !o.geometry || !o.geometry.attributes || !o.geometry.attributes.position) return;
+      const mt = o.material;
+      if(!mt || Array.isArray(mt) || mt.transparent || mt.map) return;     /* ควัน/ป้ายรูป/กระจกใส ไม่นับเป็นผิว */
+      M.multiplyMatrices(inv, o.matrixWorld);
+      const pa = o.geometry.attributes.position, ix = o.geometry.index, P = new Float32Array(pa.count * 3);
+      for(let i = 0; i < pa.count; i++){
+        v.fromBufferAttribute(pa, i).applyMatrix4(M);
+        P[i * 3] = v.x; P[i * 3 + 1] = v.y; P[i * 3 + 2] = v.z;
+        if(v.x < x0) x0 = v.x; if(v.x > x1) x1 = v.x; if(v.z < z0) z0 = v.z; if(v.z > z1) z1 = v.z;
+      }
+      const n = ix ? ix.count : pa.count;
+      for(let t = 0; t + 2 < n; t += 3){
+        const a = (ix ? ix.getX(t) : t) * 3, b = (ix ? ix.getX(t + 1) : t + 1) * 3, c = (ix ? ix.getX(t + 2) : t + 2) * 3;
+        const ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2];
+        const wx = P[c] - P[a], wy = P[c + 1] - P[a + 1], wz = P[c + 2] - P[a + 2];
+        const nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx;
+        const len = Math.hypot(nx, ny, nz);
+        if(len < 1e-10 || ny / len < .3) continue;                          /* ผนัง/ใต้ท้อง ไม่ใช่ผิวบน */
+        tris.push(P[a], P[a + 1], P[a + 2], P[b], P[b + 1], P[b + 2], P[c], P[c + 1], P[c + 2], ny / len);
+      }
+    });
+    if(!tris.length) return null;
+    const gx0 = Math.floor(x0 / cell) - 1, gz0 = Math.floor(z0 / cell) - 1;
+    const nx = Math.ceil(x1 / cell) + 2 - gx0, nz = Math.ceil(z1 / cell) + 2 - gz0;
+    if(nx * nz > 160000) return null;
+    const H1 = new Float32Array(nx * nz).fill(-9), N1 = new Float32Array(nx * nz);
+    /* ชั้นที่ 2 = ผิวสูงสุดที่ต่ำกว่าผิวบนเกิน GAP (พื้นใต้ชายคา/ใต้หลังคาหอ) */
+    const H2 = new Float32Array(nx * nz).fill(-9), N2 = new Float32Array(nx * nz), GAP = .2;
+    for(let t = 0; t < tris.length; t += 10){
+      const ax = tris[t], ay = tris[t + 1], az = tris[t + 2], bx = tris[t + 3], by = tris[t + 4], bz = tris[t + 5],
+            cx = tris[t + 6], cy = tris[t + 7], cz = tris[t + 8], ny = tris[t + 9];
+      const mnx = Math.min(ax, bx, cx), mxx = Math.max(ax, bx, cx), mnz = Math.min(az, bz, cz), mxz = Math.max(az, bz, cz);
+      const e0x = bx - ax, e0z = bz - az, e1x = cx - ax, e1z = cz - az, den = e0x * e1z - e1x * e0z;
+      if(Math.abs(den) < 1e-10) continue;
+      const i0 = Math.max(0, Math.ceil((mnx - cell / 2) / cell - gx0 - .5)), i1 = Math.min(nx - 1, Math.floor((mxx + cell / 2) / cell - gx0 - .5));
+      const j0 = Math.max(0, Math.ceil((mnz - cell / 2) / cell - gz0 - .5)), j1 = Math.min(nz - 1, Math.floor((mxz + cell / 2) / cell - gz0 - .5));
+      for(let j = j0; j <= j1; j++){
+        let pz = (gz0 + j + .5) * cell; pz = pz < mnz ? mnz : pz > mxz ? mxz : pz;     /* ดึงจุดเข้ากรอบสามเหลี่ยม ⇒ ของบางๆ (ขอบป้าย) ไม่หลุดกริด */
+        for(let i = i0; i <= i1; i++){
+          let px = (gx0 + i + .5) * cell; px = px < mnx ? mnx : px > mxx ? mxx : px;
+          const qx = px - ax, qz = pz - az;
+          const u = (qx * e1z - e1x * qz) / den, w = (e0x * qz - qx * e0z) / den;
+          if(u < -1e-4 || w < -1e-4 || u + w > 1.0001) continue;
+          const h = ay + u * (by - ay) + w * (cy - ay), ci = j * nx + i;
+          if(h > H1[ci] + GAP){ H2[ci] = H1[ci]; N2[ci] = N1[ci]; H1[ci] = h; N1[ci] = ny; }
+          else if(h > H1[ci]){ H1[ci] = h; N1[ci] = ny; }
+          else if(h < H1[ci] - GAP && h > H2[ci]){ H2[ci] = h; N2[ci] = ny; }
+        }
+      }
+    }
+    return {H1, N1, H2, N2, nx, nz, gx0, gz0, cell, cxOf: i => (gx0 + i + .5) * cell, czOf: j => (gz0 + j + .5) * cell};
+  }
+  /* แต่งตึก g หนึ่งหลัง — o = {key, hMin, door:{x,z} (พิกัดโลกของช่องหน้าประตู) | null, garland, wreath, lights, icicles} */
+  function festoon(k, g, o){
+    const T = k.THREE, cell = DK_CELL, F = topField(k, g, cell);
+    BULBS.delete(o.key);
+    if(!F) return;
+    const {H1, N1, H2, N2, nx, nz, cxOf, czOf} = F, K = nx * nz;
+    const out = new T.Group();                         /* ของแต่งทั้งหมดอยู่ในพิกัดของ g (เพิ่มเข้า g ทีเดียวตอนท้าย) */
+    const H = Float32Array.from(H1), N = Float32Array.from(N1), ok = new Uint8Array(K);
+    for(let c = 0; c < K; c++) ok[c] = (H[c] > o.hMin && N[c] >= .5) ? 1 : 0;
+    const JUMP = .3;                                   /* ขั้นต่างระดับที่ยังนับเป็นผืนเดียว (หลังคากระจกฟันเลื่อย/คิ้วหลังคา) ⇒ หิมะคลุมต่อเนื่อง */
+    const con = (a, b) => ok[a] && ok[b] && Math.abs(H[a] - H[b]) <= JUMP;
+    const nb = (c, d) => { const i = c % nx, j = (c / nx) | 0;
+      return d === 0 ? (i < nx - 1 ? c + 1 : -1) : d === 1 ? (i > 0 ? c - 1 : -1) : d === 2 ? (j < nz - 1 ? c + nx : -1) : (j > 0 ? c - nx : -1); };
+    const comp = new Int32Array(K), cSize = [];
+    const label = () => {
+      comp.fill(-1); cSize.length = 0;
+      for(let c = 0; c < K; c++){
+        if(!ok[c] || comp[c] >= 0) continue;
+        const id = cSize.length, st = [c]; comp[c] = id; let sz = 0;
+        while(st.length){ const x = st.pop(); sz++;
+          for(let d = 0; d < 4; d++){ const n = nb(x, d); if(n >= 0 && comp[n] < 0 && con(x, n)){ comp[n] = id; st.push(n); } } }
+        cSize.push(sz);
+      }
+    };
+    label();
+    const under = new Uint8Array(K), underOk = new Uint8Array(K), Hu = new Float32Array(K);
+    /* 🕳️ อุดรูกลางหลังคา: ช่องที่ถูกผืนหลังคาผืนใหญ่ล้อมไว้ (ใต้เสาธง/ปล่องไฟ/ป้าย/สัญลักษณ์ร้าน) = หลังคาต่อเนื่อง
+       ความสูงต่อแนวลาดจากขอบรู (ต่อเส้นตรงจาก 2 ช่องข้างนอก) ⇒ หิมะลอดใต้ของบนหลังคา ของยังโผล่พ้นหิมะ
+       (ภาพจริงรอบแรก: หิมะแหว่งเป็นวงสีหลังคารอบเสาธง/ชามก๋วยเตี๋ยวยักษ์บนหลังคา) */
+    {
+      const BIG = 60, big = c => ok[c] && cSize[comp[c]] >= BIG;
+      const seen = new Uint8Array(K), st = [];
+      for(let i = 0; i < nx; i++) [i, (nz - 1) * nx + i].forEach(c => { if(!big(c) && !seen[c]){ seen[c] = 1; st.push(c); } });
+      for(let j = 0; j < nz; j++) [j * nx, j * nx + nx - 1].forEach(c => { if(!big(c) && !seen[c]){ seen[c] = 1; st.push(c); } });
+      while(st.length){ const c = st.pop();
+        for(let d = 0; d < 4; d++){ const n = nb(c, d); if(n >= 0 && !seen[n] && !big(n)){ seen[n] = 1; st.push(n); } } }
+      const hole = new Uint8Array(K);
+      for(let c = 0; c < K; c++) if(!seen[c] && !big(c)) hole[c] = 1;
+      /* อุดเฉพาะรูเล็ก (≤ 24 ช่อง ≈ เสาธง/ปล่องไฟ/ฐานป้าย) */
+      const hs = new Uint8Array(K);
+      for(let c = 0; c < K; c++){
+        if(!hole[c] || hs[c]) continue;
+        const reg = [c]; hs[c] = 1;
+        for(let h = 0; h < reg.length; h++) for(let d = 0; d < 4; d++){ const n = nb(reg[h], d); if(n >= 0 && hole[n] && !hs[n]){ hs[n] = 1; reg.push(n); } }
+        if(reg.length > 24) reg.forEach(x => { hole[x] = 0; under[x] = 1; });   /* รูใหญ่ = ของใหญ่บนหลังคา (หอ/ห้องใต้หลังคา) มีผืนหิมะของตัวเอง */
+      }
+      /* ต่อแนวลาดของหลังคาเข้าไปในรู (ทีละชั้นจากขอบ) — fill(ชุดช่อง, ลึกสุดกี่ชั้น, ตารางที่เขียนลง) */
+      const fill = (want, depth, Ho, onSet) => {
+        const set = new Uint8Array(K);
+        for(let c = 0; c < K; c++) if(big(c)) set[c] = 1;
+        let front = [];
+        for(let c = 0; c < K; c++) if(want[c]) front.push(c);
+        for(let it = 0; it < depth && front.length; it++){
+          const done = [], val = [];
+          front.forEach(c=>{
+            let sum = 0, n0 = 0;
+            for(let d = 0; d < 4; d++){ const n = nb(c, d); if(n < 0 || !set[n]) continue;
+              const n2 = nb(n, d);                       /* ต่อแนวลาด: ช่องถัดไปในทิศเดียวกัน */
+              sum += (n2 >= 0 && set[n2]) ? 2 * Ho[n] - Ho[n2] : Ho[n]; n0++; }
+            if(n0){ done.push(c); val.push(sum / n0); }
+          });
+          if(!done.length) break;
+          done.forEach((c, i) => { Ho[c] = val[i]; set[c] = 1; onSet(c); });
+          front = front.filter(c => !set[c]);
+        }
+      };
+      fill(hole, 60, H, c => { N[c] = .9; ok[c] = 1; });
+      /* ใต้ชายคาของของใหญ่บนหลังคา: ต่อผิวหลังคาเข้าไป 3 ชั้น (ตารางแยก Hu) ⇒ หิมะคลุมถึงโคนหอ ไม่เหลือแถบสีหลังคา
+         (ภาพจริง: หอนาฬิกาโรงเรียนชายคากว้าง ⇒ หลังคาใต้ชายคาเป็นวงแดงโล่งรอบโคนหอ) */
+      Hu.set(H);
+      fill(under, 3, Hu, c => { underOk[c] = 1; });
+      label();
+    }
+    /* ระยะจากขอบ (BFS) — "ขอบ" = ช่องที่ข้างๆ **ต่ำลง** (ชายคา) เท่านั้น */
+    const dist = new Int16Array(K), q = [];
+    const lowerNb = (c, n) => n < 0 || (!con(c, n) && H[n] < H[c] - .02);
+    for(let c = 0; c < K; c++){
+      if(!ok[c]) continue;
+      for(let d = 0; d < 4; d++){ if(lowerNb(c, nb(c, d))){ dist[c] = 1; q.push(c); break; } }
+    }
+    for(let h = 0; h < q.length; h++){ const c = q[h];
+      for(let d = 0; d < 4; d++){ const n = nb(c, d); if(n >= 0 && !dist[n] && con(c, n)){ dist[n] = dist[c] + 1; q.push(n); } } }
+    for(let c = 0; c < K; c++) if(ok[c] && !dist[c]) dist[c] = 30;
+    const cMax = cSize.map(() => 0);
+    for(let c = 0; c < K; c++) if(ok[c] && dist[c] < 30 && dist[c] > cMax[comp[c]]) cMax[comp[c]] = dist[c];
+    cSize.forEach((sz, i) => { if(!cMax[i] && sz > 60) cMax[i] = 4; });     /* ไม่มีขอบต่ำลงเลยแต่ผืนใหญ่ = หลังคา */
+    /* ① ผืนหิมะ — marching squares บนค่า f = ระยะจากขอบ − ขอบเว้นที่เป็นคลื่นนุ่ม ⇒ เส้นขอบหิมะโค้งเรียบ ไม่เป็นขั้นบันได
+       ก้อนกว้าง (หลังคา) เว้นขอบหลังคา ~.1-.3 ให้เห็นสีเดิม · ก้อนกลาง (กันสาด/ฝาป้าย) คลุมเต็ม */
+    const wave = (x, z) => .5 + .5 * Math.sin(x * 1.7 + Math.sin(z * 1.3) * 1.1) * Math.cos(z * 1.5 + x * .4);
+    const fv = new Float32Array(K).fill(-1);
+    for(let c = 0; c < K; c++){
+      if(!ok[c]) continue;
+      const m = cMax[comp[c]];
+      if(m >= 4) fv[c] = Math.min(dist[c], 8) - (1.1 + 1.25 * wave(cxOf(c % nx), czOf((c / nx) | 0)));
+      else if(m >= 2) fv[c] = o.dust ? Math.min(dist[c], 4) - (o.dust + .6 * wave(cxOf(c % nx), czOf((c / nx) | 0))) : Math.min(dist[c], 3) + .2;
+    }
+    const pos = [], idx = [], vid = new Int32Array(K).fill(-1), evid = new Map();
+    const lift = f => .045 + Math.min(Math.max(f, 0), 4) * .012;
+    const vC = c => {
+      if(vid[c] < 0){ vid[c] = pos.length / 3; pos.push(cxOf(c % nx), H[c] + lift(fv[c]), czOf((c / nx) | 0)); }
+      return vid[c];
+    };
+    const vE = (a, b) => {                              /* จุดตัดเส้นขอบบนขอบช่อง a–b (ใช้ร่วมกันทั้ง 2 ช่องที่ติดกัน) */
+      const key = a < b ? a * K + b : b * K + a;
+      let v = evid.get(key);
+      if(v == null){
+        const t = fv[a] / (fv[a] - fv[b]);
+        const ax = cxOf(a % nx), az = czOf((a / nx) | 0), bx = cxOf(b % nx), bz = czOf((b / nx) | 0);
+        v = pos.length / 3; evid.set(key, v);
+        pos.push(ax + (bx - ax) * t, H[a] + (H[b] - H[a]) * t + lift(0), az + (bz - az) * t);
+      }
+      return v;
+    };
+    const eUse = new Map();
+    const tri = (A, B, C) => { idx.push(A, B, C);
+      [[A, B], [B, C], [C, A]].forEach(([p, r]) => { const key = p < r ? p * 1e6 + r : r * 1e6 + p;
+        const e = eUse.get(key); if(e) e.n++; else eUse.set(key, {p, r, n:1}); }); };
+    for(let j = 0; j < nz - 1; j++) for(let i = 0; i < nx - 1; i++){
+      const a = j * nx + i, b = a + 1, d = a + nx, e = d + 1;
+      if(!ok[a] || !ok[b] || !ok[d] || !ok[e]) continue;
+      if(!con(a, b) || !con(a, d) || !con(b, e) || !con(d, e)) continue;
+      const ring = [a, d, e, b], poly = [];               /* ลำดับนี้ = หงายขึ้น */
+      for(let r = 0; r < 4; r++){
+        const p = ring[r], n = ring[(r + 1) % 4];
+        if(fv[p] > 0) poly.push(vC(p));
+        if((fv[p] > 0) !== (fv[n] > 0)) poly.push(vE(p, n));
+      }
+      for(let r = 1; r + 1 < poly.length; r++) tri(poly[0], poly[r], poly[r + 1]);
+    }
+    if(idx.length){
+      const geo = new T.BufferGeometry();
+      geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+      geo.setIndex(idx); geo.computeVertexNormals();
+      out.add(new T.Mesh(geo, k.mat(SNOW)));
+      /* ขอบหนา (กระโปรงหิมะ) รอบผืน — อ่านออกว่าเป็นหิมะกองหนา ไม่ใช่หลังคาทาสีขาว
+         ทิศออกนอกผืน = ขวามือของขอบตามลำดับสามเหลี่ยม (หงายขึ้น) */
+      const sp = [], sn = [];
+      eUse.forEach(e=>{
+        if(e.n !== 1) return;
+        const p = e.p * 3, r = e.r * 3;
+        const ax = pos[p], ay = pos[p + 1], az = pos[p + 2], bx = pos[r], by = pos[r + 1], bz = pos[r + 2];
+        let ox = -(bz - az), oz = bx - ax; const ol = Math.hypot(ox, oz) || 1; ox /= ol; oz /= ol;
+        const th = .085;
+        const P0 = [ax, ay, az], P1 = [bx, by, bz], P2 = [bx + ox * .012, by - th, bz + oz * .012], P3 = [ax + ox * .012, ay - th, az + oz * .012];
+        [P0, P2, P1, P0, P3, P2].forEach(P => { sp.push(P[0], P[1], P[2]); sn.push(ox, .25, oz); });
+      });
+      if(sp.length){
+        const sg = new T.BufferGeometry();
+        sg.setAttribute('position', new T.Float32BufferAttribute(sp, 3));
+        sg.setAttribute('normal', new T.Float32BufferAttribute(sn, 3));
+        out.add(new T.Mesh(sg, k.mat(SNOW2)));
+      }
+    }
+    /* ①ข ผืนเสริมใต้ชายคาของของใหญ่บนหลังคา (เฉพาะช่องที่มีช่องใต้ชายคาอย่างน้อย 1 มุม ⇒ ไม่ซ้อนผืนหลัก) */
+    {
+      const hS = c => !underOk[c] ? H[c] : (H2[c] > o.hMin && N2[c] >= .5 && H2[c] > Hu[c] - .05) ? H2[c] : Hu[c];   /* ใต้ชายคามีผิวจริง (คิ้ว/ฐานหอ) ใช้ผิวนั้น */
+      const okS = c => underOk[c] || (ok[c] && cSize[comp[c]] >= 60 && fv[c] > 0);
+      const up = [], ui = [], uv = new Map();
+      const vS = c => { let v = uv.get(c); if(v == null){ v = up.length / 3; uv.set(c, v); up.push(cxOf(c % nx), hS(c) + lift(2), czOf((c / nx) | 0)); } return v; };
+      for(let j = 0; j < nz - 1; j++) for(let i = 0; i < nx - 1; i++){
+        const a = j * nx + i, b = a + 1, d = a + nx, e = d + 1;
+        if(!(underOk[a] || underOk[b] || underOk[d] || underOk[e])) continue;
+        if(!okS(a) || !okS(b) || !okS(d) || !okS(e)) continue;
+        if(Math.abs(hS(a) - hS(b)) > JUMP || Math.abs(hS(a) - hS(d)) > JUMP || Math.abs(hS(b) - hS(e)) > JUMP || Math.abs(hS(d) - hS(e)) > JUMP) continue;
+        const A = vS(a), B = vS(b), D = vS(d), E = vS(e);
+        ui.push(A, D, B, B, D, E);
+      }
+      if(ui.length){
+        const ug = new T.BufferGeometry();
+        ug.setAttribute('position', new T.Float32BufferAttribute(up, 3));
+        ug.setIndex(ui); ug.computeVertexNormals();
+        out.add(new T.Mesh(ug, k.mat(SNOW)));
+      }
+    }
+    /* ② ของชิ้นแคบ (ขอบป้าย/คิ้ว/ราว) + ยอดของชิ้นเล็กที่โผล่พ้นผืน (ปล่องไฟ/ป้าย/สัญลักษณ์ร้าน) = ก้อนหิมะเรียงตามรูป
+       เพดาน 70 ก้อน/ตึก (สามเหลี่ยมไม่บาน) */
+    let nBlob = 0;
+    for(let c = 0; c < K && nBlob < 70; c++){
+      const i = c % nx, j = (c / nx) | 0;
+      let h = -9;
+      if(ok[c] && cMax[comp[c]] < 2 && cSize[comp[c]] >= 2) h = H[c];
+      else if(H1[c] > o.hMin && N1[c] >= .5 && H1[c] > H[c] + .12 && (i + j) % 2 === 0) h = H1[c];
+      if(h < -8) continue;
+      const hv = hash(c, o.key.length);
+      out.add(part(k, 'blob', SNOW, cxOf(i), h + .025, czOf(j), cell * (.62 + (hv % 3) * .08), .05, cell * .66));
+      nBlob++;
+    }
+    /* ③-⑤ ชายคา: ขอบนอกของหลังคาที่ด้านล่างโล่ง (ผิวถัดไปต่ำกว่า > .25) · เฉพาะด้านที่หันเข้ากล้อง */
+    const DIR = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    const wv3 = new T.Vector3(), qN = new T.Quaternion();
+    g.getWorldQuaternion(qN);
+    const runs = [];
+    for(let d = 0; d < 4; d++){
+      wv3.set(DIR[d][0], 0, DIR[d][1]).applyQuaternion(qN);
+      if(wv3.x + wv3.z < .7) continue;                   /* ด้านหลังตึก (หันหนีกล้อง) ไม่ใส่ */
+      const byComp = new Map();
+      for(let c = 0; c < K; c++){
+        if(!ok[c] || cMax[comp[c]] < 4) continue;
+        const n = nb(c, d);
+        const drop = n < 0 ? 99 : (con(c, n) ? 0 : H[c] - H[n]);
+        if(drop < .25) continue;
+        const i = c % nx, j = (c / nx) | 0, along = d < 2 ? j : i, across = d < 2 ? i : j;
+        let m = byComp.get(comp[c]); if(!m){ m = new Map(); byComp.set(comp[c], m); }
+        const cur = m.get(along);
+        const better = cur == null || (d === 0 || d === 2 ? across > cur.across : across < cur.across);
+        if(better) m.set(along, {c, across});
+      }
+      byComp.forEach(m=>{
+        const keys = Array.from(m.keys()).sort((a, b) => a - b);
+        let run = [];
+        const flush = () => { if(run.length >= 5) runs.push({d, cells: run}); run = []; };
+        keys.forEach(a=>{
+          const it = m.get(a), last = run[run.length - 1];
+          if(last && (a - last.a > 1 || Math.abs(H[it.c] - H[last.c]) > .3 || Math.abs(it.across - last.across) > 2)) flush();
+          run.push({a, c: it.c, across: it.across});
+        });
+        flush();
+      });
+    }
+    const bulbs = [];
+    let ci = hash(o.key.length * 7, o.key.charCodeAt(0) || 1) % LIGHTS.length;
+    runs.forEach(rn=>{
+      const [dx, dz] = DIR[rn.d];
+      /* เส้นขอบ (พิกัด g) แล้วเกลี่ยกันขั้นบันได */
+      const raw = rn.cells.map(it => [cxOf(it.c % nx) + dx * cell * .5, H[it.c] - .02, czOf((it.c / nx) | 0) + dz * cell * .5]);
+      const P = raw.map((p, i) => { const a = raw[Math.max(0, i - 1)], b = raw[Math.min(raw.length - 1, i + 1)];
+        return [(a[0] + p[0] * 2 + b[0]) / 4, (a[1] + p[1] * 2 + b[1]) / 4, (a[2] + p[2] * 2 + b[2]) / 4]; });
+      const L = [0]; for(let i = 1; i < P.length; i++) L.push(L[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1], P[i][2] - P[i - 1][2]));
+      const tot = L[L.length - 1]; if(tot < .5) return;
+      const at = s => { let i = 1; while(i < L.length - 1 && L[i] < s) i++;
+        const f = (s - L[i - 1]) / Math.max(1e-6, L[i] - L[i - 1]);
+        return [P[i - 1][0] + (P[i][0] - P[i - 1][0]) * f, P[i - 1][1] + (P[i][1] - P[i - 1][1]) * f, P[i - 1][2] + (P[i][2] - P[i - 1][2]) * f]; };
+      const flat = Math.abs(P[0][1] - P[P.length - 1][1]) < .12 && Math.max(...P.map(p => p[1])) - Math.min(...P.map(p => p[1])) < .15;
+      const front = o.garland && dx === 0 && dz === 1;
+      const nHook = Math.max(1, Math.round(tot / (front ? .95 : .8))), seg = tot / nHook;
+      const sagOf = s => (front ? .13 : .07) * Math.sin(Math.PI * ((s % seg) / seg));
+      /* ไฟประดับ: หลอดทุก ~.2 ห้อยใต้สาย */
+      if(o.lights !== false){
+        const nB = Math.max(2, Math.round(tot / .2));
+        let prev = null;
+        for(let b = 0; b <= nB; b++){
+          const s = tot * b / nB, p = at(s), y = p[1] - sagOf(s) - .03;
+          const wpt = new T.Vector3(p[0] + dx * .03, y, p[2] + dz * .03);
+          if(!front && prev){                                /* สายไฟเขียวเข้ม (ด้านหน้ามีพวงมาลัยแทน) */
+            const mx = (prev.x + wpt.x) / 2, my = (prev.y + wpt.y) / 2 + .03, mz = (prev.z + wpt.z) / 2;
+            const ln = prev.distanceTo(wpt);
+            const w = part(k, 'wire', WIRE, mx, my, mz, ln + .01, 1, 1);
+            w.quaternion.setFromUnitVectors(new T.Vector3(1, 0, 0), wpt.clone().sub(prev).normalize()); out.add(w);
+          }
+          prev = wpt;
+          const gp = wpt.clone().applyMatrix4(g.matrixWorld);
+          bulbs.push(gp.x, gp.y - .03, gp.z, ci % LIGHTS.length); ci++;
+        }
+      }
+      /* ⑤ พวงมาลัยสน + โบว์ + ลูกเบอร์รีด้านหน้า */
+      if(front){
+        const nG = Math.max(4, Math.round(tot / .075));
+        for(let b = 0; b <= nG; b++){
+          const s = tot * b / nG, p = at(s), hv = hash(b, rn.cells.length);
+          const y = p[1] - sagOf(s) + .01;
+          out.add(part(k, 'bead', b % 2 ? PINE1 : PINE2, p[0] + dx * .04, y + ((hv % 3) - 1) * .012, p[2] + dz * .04 + ((hv >> 3) % 3 - 1) * .01, .062 + (hv % 4) * .006));
+          if(b % 6 === 3) out.add(part(k, 'ball', BERRY, p[0] + dx * .09, y - .02, p[2] + dz * .09, .026));
+        }
+        for(let hk = 0; hk <= nHook; hk++){
+          const p = at(Math.min(tot, hk * seg));
+          const bx = p[0] + dx * .08, by = p[1] + .01, bz = p[2] + dz * .08;
+          [-1, 1].forEach(sd=>{
+            const lp = part(k, 'ball', RED, bx + sd * .06 * (1 - Math.abs(dx)), by + .01, bz + sd * .06 * Math.abs(dx), .055, .035, .03);
+            out.add(lp);
+            const tl = part(k, 'wire', RED, bx + sd * .03 * (1 - Math.abs(dx)), by - .08, bz + sd * .03 * Math.abs(dx), .12, 2.2, 1.4);
+            tl.rotation.z = Math.PI / 2 + sd * .3; out.add(tl);
+          });
+          out.add(part(k, 'ball', RED2, bx, by, bz, .03));
+        }
+      }
+      /* ④ น้ำแข็งย้อย — เฉพาะชายคาแนวนอน */
+      if(o.icicles !== false && flat){
+        const n = Math.max(2, Math.round(tot / .16));
+        for(let b = 1; b < n; b++){
+          const hv = hash(b * 13 + rn.d, rn.cells[0].c);
+          if(hv % 5 === 0) continue;
+          const s = tot * (b + ((hv % 7) - 3) * .05) / n, p = at(s), ln = .07 + (hv % 6) * .028;
+          out.add(part(k, 'icicle', ICE, p[0] - dx * .01, p[1] - .03 - ln / 2, p[2] - dz * .01, .024 + (hv % 3) * .005, ln, .024 + (hv % 3) * .005));
+        }
+      }
+    });
+    if(bulbs.length) BULBS.set(o.key, bulbs);
+    /* ⑥ พวงหรีดที่ประตู — ยิงเส้นจากหน้าประตูเข้าหาตัวตึกที่ความสูงกลางบาน แล้วแขวนบนผิวแรกที่ชน */
+    if(o.wreath && o.door){
+      const ray = new T.Raycaster(), org = new T.Vector3(o.door.x, .74, o.door.z);
+      const dirW = new T.Vector3(0, 0, -1).applyQuaternion(qN);
+      org.addScaledVector(dirW, -.8);
+      ray.set(org, dirW); ray.far = 3.2;
+      const hit = ray.intersectObject(g, true).filter(h => h.object.material && !h.object.material.transparent)[0];
+      if(hit && hit.distance > .3){
+        const lp = g.worldToLocal(hit.point.clone()).add(new T.Vector3(0, 0, .045));
+        const w = new T.Group(); w.position.copy(lp); out.add(w);
+        const ring = k.torus(.15, .055, PINE1, 12); w.add(ring);
+        for(let i = 0; i < 10; i++){ const a = i / 10 * Math.PI * 2;
+          const lf = part(k, 'bead', i % 2 ? PINE2 : 0x3a9d5a, Math.cos(a) * .15, Math.sin(a) * .15, .02, .045, .045, .03); w.add(lf); }
+        for(let i = 0; i < 5; i++){ const a = i / 5 * Math.PI * 2 + .5;
+          w.add(part(k, 'ball', i % 2 ? GOLD : BERRY, Math.cos(a) * .15, Math.sin(a) * .15, .06, .028)); }
+        [-1, 1].forEach(sd=>{ w.add(part(k, 'ball', RED, sd * .05, -.16, .07, .05, .032, .03));
+          const tl = part(k, 'wire', RED, sd * .035, -.24, .07, .12, 2.6, 1.4); tl.rotation.z = Math.PI / 2 + sd * .25; w.add(tl); });
+        w.add(part(k, 'ball', RED2, 0, -.16, .08, .03));
+        /* ⑦ ต้นสนจิ๋วประดับลูกบอล 2 ข้างประตู — เฉพาะที่พื้นข้างประตูว่างจริง (อ่านจากผิวบนสุด · ไม่ทับแผงโชว์/โต๊ะหน้าร้าน) */
+        const free = (x, z) => {
+          for(let dz = -.14; dz <= .14; dz += .14) for(let dx = -.14; dx <= .14; dx += .14){
+            const i = Math.round((x + dx) / cell - F.gx0 - .5), j = Math.round((z + dz) / cell - F.gz0 - .5);
+            if(i < 0 || j < 0 || i >= nx || j >= nz) continue;
+            if(H1[j * nx + i] > .1) return false;
+          }
+          return true;
+        };
+        [-1, 1].forEach(sd=>{
+          const px = lp.x + sd * .62, pz = lp.z + .16;
+          if(!free(px, pz)) return;
+          const t = pine(k, out, px, 0, pz, .34, {trunk:.16, ballN:5});
+          const pot = k.cyl(.17, .13, .2, RED, 10); pot.position.y = .1; t.add(pot);
+          const rim = k.cyl(.18, .18, .04, GOLD, 10); rim.position.y = .2; t.add(rim);
+          const top = k.sphere(.07, GOLD, 8); top.position.y = 1.36; t.add(top);
+        });
+      }
+    }
+    if(k.merge && out.children.length > 1) k.merge(out);
+    g.add(out);
   }
 
   /* ================= 🧑‍🎄 ผังของหมู่บ้านซานต้า (ทุ่งโล่งทางใต้ของบ้านหนู · พิกัดจากกริดจริง — ห้ามเดา) =================
@@ -506,7 +943,18 @@
     /* ❄️ หิมะบนยอดต้นไม้/พุ่มไม้ของฉาก (hook `dress` — ต้นเดิม ตำแหน่งเดิม แค่มีหิมะเกาะ)
        วัดขอบเขตจากโมเดลจริง ⇒ ต้นทุกแบบ/ทุกขนาดได้หมวกหิมะพอดียอด */
     dress(k, kind, g, info){
-      if(kind !== 'wild' || !g) return;
+      if(!g) return;
+      /* 🏠 ตึก/ร้าน · บ้านหนู · รถเข็นขายของ — หิมะบนหลังคา + ไฟประดับ + น้ำแข็งย้อย + พวงมาลัย + พวงหรีด (ดู festoon) */
+      if(kind === 'lot' || kind === 'house'){
+        festoon(k, g, {key: kind === 'house' ? 'house' : 'lot:' + (info && info.id || ''), hMin: .95,
+                       door: info && info.door, garland: true, wreath: true});
+        return;
+      }
+      if(kind === 'cart'){
+        festoon(k, g, {key: 'cart:' + (info ? info.x + ',' + info.z : ''), hMin: .7, door: null, garland: false, wreath: false, icicles: false, dust: 1.1});
+        return;
+      }
+      if(kind !== 'wild') return;
       const id = String(info && info.id || '');
       if(/mush/.test(id)) return;
       g.updateMatrixWorld(true);
@@ -805,6 +1253,30 @@
         [big, sml].forEach(m => { m.instanceMatrix.setUsage(T.StaticDrawUsage); m.instanceMatrix.needsUpdate = true; });
       }
 
+      /* ---- ⑥ ไฟประดับตามชายคาตึก/บ้าน/รถเข็นทั้งเมือง (ตำแหน่งจาก festoon ตอนสร้างฉาก) ----
+         หลอด = InstancedMesh ก้อนเดียวทั้งเมือง · กลางคืนมีวงแสงนุ่มรอบหลอด (แผ่นหันเข้ากล้อง + Additive) ก้อนที่ 2
+         ⚠ ตั้งสีให้ครบ **ก่อนวาดเฟรมแรก** — instanceColor ที่เกิดทีหลัง shader ไม่รู้จัก = หลอดขาวทั้งเมือง (บั๊กพลุสีขาวเดิม) */
+      const TCOL = LIGHTS.map(c => new T.Color(c)), TDIM = LIGHTS.map(c => new T.Color(c).multiplyScalar(.42));
+      let nBulb = 0; BULBS.forEach(a => { nBulb += a.length / 4; });
+      let town = null, halo = null, twT = -1;
+      const TB = [];
+      if(nBulb){
+        const bg = new T.OctahedronGeometry(.062, 0); bg.scale(1, 1.35, 1);
+        town = inst(bg, new T.MeshBasicMaterial({color:0xffffff}), nBulb);
+        halo = inst(new T.PlaneGeometry(.36, .36), new T.MeshBasicMaterial({map: glowTex(k), transparent:true, depthWrite:false,
+          blending:T.AdditiveBlending, opacity:.9}), nBulb);
+        const Qc = new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 0, 1), new T.Vector3(CAMV.x, CAMV.y, CAMV.z));
+        let bi = 0;
+        BULBS.forEach(a => { for(let i = 0; i < a.length; i += 4){
+          V.set(a[i], a[i + 1], a[i + 2]); S.setScalar(1);
+          M.compose(V, Q0, S); town.setMatrixAt(bi, M);
+          M.compose(V, Qc, S); halo.setMatrixAt(bi, M);
+          town.setColorAt(bi, TCOL[a[i + 3]]); halo.setColorAt(bi, TCOL[a[i + 3]]);
+          TB.push(a[i + 3]); bi++; } });
+        [town, halo].forEach(m => { m.instanceMatrix.setUsage(T.StaticDrawUsage); m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; });
+        halo.visible = false; halo.renderOrder = 2;
+      }
+
       /* ---- ③ ต้นคริสต์มาสใหญ่: ลูกบอล + ไฟวิบวับ + ดาว ---- */
       const tx = C.wx(TREE.x), tz = C.wz(TREE.z);
       const orn = inst(new T.SphereGeometry(.085, 10, 8), k.mat(0xffffff).clone(), ORN_N);
@@ -911,6 +1383,18 @@
             if(bulbs.instanceColor) bulbs.instanceColor.needsUpdate = true;
           }
           if(st.visible){ st.rotation.y = Math.PI / 4 + Math.sin(s * .8) * .35; stHalo.scale.setScalar(1 + Math.sin(s * 2.4) * .08); }
+          /* ⑥ ไฟชายคา: หรี่สลับทีละหลอดเบาๆ (ไม่กะพริบรัว) · วงแสงเฉพาะกลางคืน */
+          if(town){
+            const night = typeof isNightMode === 'function' && isNightMode();
+            halo.visible = night;
+            const tw = Math.floor(s / .55);
+            if(tw !== twT){
+              twT = tw;
+              for(let i = 0; i < TB.length; i++){ const c = ((i * 7 + tw) % 6 === 0) ? TDIM[TB[i]] : TCOL[TB[i]];
+                town.setColorAt(i, c); if(night) halo.setColorAt(i, c); }
+              town.instanceColor.needsUpdate = true; if(night) halo.instanceColor.needsUpdate = true;
+            }
+          }
           /* ④ พลุ — ช่วงปีใหม่ยิงเองเป็นระยะ */
           if(NY){ nextAuto -= d; if(nextAuto <= 0){ queue++; nextAuto = 1.8 + R() * 2.2; } }
           if(queue > 0){ const free = SHL.filter(x => x.st === 0)[0]; if(free){ launch(free, ctx); queue--; } }
