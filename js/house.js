@@ -4982,25 +4982,28 @@ function buildStaticScenery(){
     sc.position.set(outWX(x), 0, outWZ(z));
     addFxProp(sc, 'scare');                       /* โยกตามลม จึงไม่รวมกับก้อนฉาก */
   });
+  /* 🎉 hook ทั่วไปของชายหาด (ข้อ 60.12): `swap(k,'beach',rec)` คืนของแทนทั้งชิ้น (เช่น ร่มหุบ) ·
+     ไม่แทน ⇒ ของเดิม แล้ว `dress(k,'beach',g,rec)` แต่งเพิ่มก่อน merge (หิมะเกาะ/ไฟพัน) — rec = {kind, x, z, alt, rot}
+     ช่องเดิม ตำแหน่ง/ทิศเดิม · ไม่แตะกริด/ที่นั่ง · ไม่มีเทศกาล (หรือไม่มีคีย์) = ของเดิมทุกอย่าง */
   beachPropTiles().forEach(([x,z,kind])=>{
+    const alt = (x+z)%2===0;
+    const sw = festCall('swap', null, 'beach', {kind, x, z, alt});
+    const own = !!(sw && sw.isObject3D);
+    let pr, rot;
     if(kind==='chair'){                       /* เก้าอี้ผ้าใบ: หันหน้าออกทะเล (-z = rot 2) + นั่งได้ */
-      const ch = buildDeckChair((x+z)%2===0);
-      ch.position.set(outWX(x), 0, outWZ(z));
-      ch.rotation.y = Math.PI;
+      pr = own ? sw : buildDeckChair(alt);
+      rot = Math.PI;
       addSeatSpot(x, z, 2, 'deck');
-      mergeCollectFx(ch, parts, chunkKeyOf(x, z));
-      return;
+    } else if(kind==='canoe' || kind==='ring'){   /* ที่เก็บอุปกรณ์ริมหาด — หันขวางจอ (45°) ให้เห็นด้านยาวเต็มๆ */
+      pr = own ? sw : (kind==='canoe' ? buildCanoeRack() : buildRingRack());
+      rot = Math.PI/4;
+    } else {
+      pr = own ? sw : (kind==='palm' ? buildPalm() : buildBeachUmbrella());
+      rot = ((x*5+z*11)%4) * Math.PI/2;
     }
-    if(kind==='canoe' || kind==='ring'){       /* ที่เก็บอุปกรณ์ริมหาด — หันขวางจอ (45°) ให้เห็นด้านยาวเต็มๆ */
-      const rk = kind==='canoe' ? buildCanoeRack() : buildRingRack();
-      rk.position.set(outWX(x), 0, outWZ(z));
-      rk.rotation.y = Math.PI/4;
-      mergeCollectFx(rk, parts, chunkKeyOf(x, z));
-      return;
-    }
-    const pr = kind==='palm' ? buildPalm() : buildBeachUmbrella();
     pr.position.set(outWX(x), 0, outWZ(z));
-    pr.rotation.y = ((x*5+z*11)%4) * Math.PI/2;
+    pr.rotation.y = rot;
+    if(!own) festCall('dress', null, 'beach', pr, {kind, x, z, alt, rot});
     mergeCollectFx(pr, parts, chunkKeyOf(x, z));
   });
   /* เรือในทะเล (ลอยบนผิวน้ำ จมลงไปเล็กน้อยให้เห็นแนวน้ำที่กราบเรือ) + เรือจอดเกยหาด */
@@ -5233,9 +5236,13 @@ function buildStaticScenery(){
   addPoolFloats(poolFx, POOL.x1-POOL.x0+1, POOL.z1-POOL.z0+1);
   worldGroup.add(poolFx);
   POOL_PROPS.forEach(([x,z,kind])=>{
-    const pp = buildPoolProp(kind);
+    /* 🎉 hook ทั่วไป (ข้อ 60.12) ชุดเดียวกับของชายหาด: `swap(k,'pool',rec)` / `dress(k,'pool',g,rec)` · ไม่มีเทศกาล = ของเดิม */
+    const sw = festCall('swap', null, 'pool', {kind, x, z});
+    const own = !!(sw && sw.isObject3D);
+    const pp = own ? sw : buildPoolProp(kind);
     pp.position.set(outWX(x), 0, outWZ(z));
     if(kind === 'chair') pp.rotation.y = Math.PI;      /* เตียงหันหน้าเข้าหาสระ */
+    if(!own) festCall('dress', null, 'pool', pp, {kind, x, z, rot: pp.rotation.y});
     mergeCollectFx(pp, parts, chunkKeyOf(x, z));
   });
   /* ป้ายเมนูสามเหลี่ยมตั้งพื้นหน้าลานร้านอาหาร (ช่องนี้บล็อกใน buildOutGrid — เดินทะลุไม่ได้) */
