@@ -130,6 +130,9 @@
          ⇒ ของจมอยู่ใต้แผ่นสะพาน เด็กมองไม่เห็นและเดินทับไปเฉยๆ = หาไม่เจอทั้งวัน
          (ช่องสะพานคือค่า 2 ในกริดผังเมือง — ตัวเดียวกับที่ questZonesAt ใช้) */
       if(w.isBridge && w.isBridge(x, z)) return false;
+      /* 🧊 **ห้ามวางของ/ให้เพื่อนไปแอบกลางลานน้ำแข็ง** (บ่อ/แม่น้ำ/ทะเลช่วงเทศกาล · ข้อ 60.10)
+         ทะเลน้ำแข็งกว้างมาก ของที่ตกกลางทะเลเด็กต้องสเก็ตไปไกลลิบ · และเมืองปกติไม่เคยมีของบนน้ำ */
+      if(w.isIce && w.isIce(x, z)) return false;
       /* 🏠 **ห้ามวางของในเขตตึก/ร้าน** (ผู้ใช้แจ้ง 2026-08-16: กลีบดอกไม้โดนร่มร้านอาหารบัง)
          ล็อตร้านมีหลังคา ร่ม ป้าย ฯลฯ บังของที่วางที่พื้นจนมองไม่เห็น
          ⇒ โปรยเฉพาะที่โล่ง — เผื่อขอบล็อต 1 ช่องด้วย กันของไปแอบใต้ชายคา */
@@ -194,6 +197,16 @@
   const SEEK_MIN = 3, SEEK_MAX = 5;
   let seekObjs = [];
 
+  /* 🎉 ข้อความ/ไอคอนของเกมซ่อนแอบเปลี่ยนตามเทศกาลได้ (hook `seekText` · ข้อ 60 — คริสต์มาส = ตามหากวางที่หลงทาง)
+     ⚠ ต้องคู่กับ `seekKid`/`seekFace` ของเทศกาลเดียวกัน · ไม่มี = ข้อความเดิมเป๊ะ */
+  function seekStr(key, fb){
+    const t = window.HouseEvent ? window.HouseEvent.get('seekText', null) : null;
+    return (t && t[key] != null) ? t[key] : fb;
+  }
+  function seekIco(){
+    const f = window.HouseEvent ? window.HouseEvent.call('seekFace', '', 0) : '';
+    return (typeof f === 'string' && f.slice(0, 4) === '<svg') ? f : ICO('ui-seek', '🙈');
+  }
   function seekStart(){
     const w = W(); if(!w || !P) return false;
     /* ⚠ ต้องกัน "เริ่มซ้ำ" ตอนที่ยังเล่นค้างอยู่ด้วย ไม่ใช่เช็คแค่ `done` — ไม่งั้นกดปุ่มซ้ำ
@@ -337,7 +350,7 @@
       seekIntro = null;
       if(w.bigCount) w.bigCount(null);
       seekBuild();                               /* วางกลับที่จุดแอบให้ตรงเป๊ะ */
-      w.toast(ICO('ui-seek', '🙈'), 'เพื่อนแอบเรียบร้อยแล้ว ไปตามหากันเลย!');
+      w.toast(ICO('ui-seek', '🙈'), seekStr('ready', 'เพื่อนแอบเรียบร้อยแล้ว ไปตามหากันเลย!'));
     }
   }
   function seekIntroSkip(){
@@ -406,7 +419,8 @@
     const w = W();
     if(typeof playCorrect === 'function') playCorrect();
     if(left > 0){
-      w.toast(ICO('ui-seek', '🙈'), 'เจอแล้ว 1 คน! เหลืออีก ' + left + ' คนนะ');
+      const fs = seekStr('found', null);
+      w.toast(ICO('ui-seek', '🙈'), typeof fs === 'function' ? fs(left) : ('เจอแล้ว 1 คน! เหลืออีก ' + left + ' คนนะ'));
       seekBuild();
       renderPanel();
       return;
@@ -418,7 +432,9 @@
     const coins = payFor(3);
     w.award(coins);
     if(typeof playCongrats === 'function') playCongrats();
-    w.toast('🎉', 'เจอเพื่อนครบทุกคนแล้ว! ได้ ' + coins + ' บาท');
+    w.toast('🎉', seekStr('allFound', 'เจอเพื่อนครบทุกคนแล้ว!') + ' ได้ ' + coins + ' บาท');
+    /* 🎉 hook ทั่วไป `seekDone` — ไฟล์เทศกาลฉลองต่อได้ (เช่น เลื่อนซานต้าบินข้ามฟ้า ข้อ 60) */
+    if(window.HouseEvent) window.HouseEvent.call('seekDone', null);
     renderPanel();
     w.refreshHud();
   }
@@ -816,6 +832,15 @@
        ตอนนี้ใช้ท่าไม้ที่ยื่นลงทะเลจริงแทน (x51-52 และ x31) ซึ่งอยู่กลางน้ำชัดเจน */
     return out;
   }
+  /* 📍 บอกว่าวันนี้ตกปลาได้ที่ไหน — คิดจากจุดที่เปิดอยู่จริง (บ่อเป็นน้ำแข็งช่วงเทศกาล = เหลือทะเล · ข้อ 60) */
+  function fishWhereText(){
+    const kinds = {};
+    fishSpots.forEach(s => { kinds[s.kind] = 1; });
+    if(kinds.pond && kinds.sea) return 'มีจุดตกปลาที่บ่อน้ำใหญ่กับริมทะเล';
+    if(kinds.sea) return 'บ่อน้ำใหญ่เป็นน้ำแข็งอยู่ ตกปลาได้ที่ริมทะเลนะ';
+    if(kinds.pond) return 'มีจุดตกปลาที่บ่อน้ำใหญ่';
+    return 'วันนี้ยังไม่มีจุดตกปลา';
+  }
   function fishSpotsClear(){
     const w = W();
     fishSpots.forEach(s => { if(s.obj && w) w.despawn(s.obj); });
@@ -859,7 +884,8 @@
     const w = W();
     if(fishState) return false;
     if(!atFishSpot()){
-      w.toast(ICO('ui-fishing', '🎣'), 'ต้องไปที่จุดตกปลาก่อนนะ — มองหาป้าย 🎣 ที่บ่อน้ำหรือริมทะเล');
+      w.toast(ICO('ui-fishing', '🎣'), (w.fishingOn && !w.fishingOn() && w.fishOffText) ? w.fishOffText()
+        : 'ต้องไปที่จุดตกปลาก่อนนะ — ' + fishWhereText() + ' มองหาป้าย 🎣');
       return false;
     }
     const rng = rngFrom(fnv(childKey() + '|' + Date.now() + '|fish'));
@@ -1558,7 +1584,13 @@
     d.className = 'hpl-row';
     const ic = document.createElement('span'); ic.className = 'hpl-ic';
     /* ไอคอนเป็น SVG (ขึ้นต้น `<svg`) หรือ emoji ก็ได้ — ของเก่ายังส่ง emoji มาได้เหมือนเดิม */
-    if(typeof icon === 'string' && icon.slice(0, 4) === '<svg') ic.innerHTML = icon;
+    if(typeof icon === 'string' && icon.slice(0, 4) === '<svg'){
+      ic.innerHTML = icon;
+      /* SVG ที่มีแค่ viewBox (เช่นไอคอนจากไฟล์เทศกาล) ไม่มีขนาดในตัว ⇒ ในช่อง flex ยุบเหลือ 0 มองไม่เห็น
+         (เจอจากภาพจริงตอนทำคริสต์มาส · ข้อ 60) ⇒ ใส่ขนาดเท่าไอคอนอื่นในแผงให้ */
+      const sv = ic.querySelector('svg');
+      if(sv && !sv.getAttribute('width')){ sv.setAttribute('width', '30'); sv.setAttribute('height', '30'); }
+    }
     else ic.textContent = icon;
     const tx = document.createElement('span'); tx.className = 'hpl-tx';
     const t1 = document.createElement('span'); t1.className = 'hpl-name'; t1.textContent = title;
@@ -1632,26 +1664,36 @@
     list.innerHTML = '';
     const th = colTheme();
 
+    /* 🎉 แถวกิจกรรมของเทศกาล (hook ทั่วไป `playRows` · ข้อ 60) — [{icon, title, sub, btns:[{label, ico?, alt?, id?, fn}]}]
+       ⚠ ไม่รู้จักชื่อเทศกาล · ไฟล์เทศกาลพัง/ไม่มี = ไม่มีแถวเพิ่ม (แผงเดิมทุกอย่าง) */
+    const fr = window.HouseEvent ? window.HouseEvent.call('playRows', null) : null;
+    if(Array.isArray(fr)) fr.forEach(x=>{
+      if(!x || !x.title) return;
+      list.appendChild(row(x.icon || '🎉', x.title, x.sub || '', (x.btns || []).map(b => ({
+        label: b.label, ico: b.ico, alt: b.alt, id: b.id, off: b.off,
+        fn: ()=>{ try{ b.fn(); }catch(e){ if(window.console) console.warn('[festival] playRows', e); } }}))));
+    });
+
     /* 🙈 ซ่อนแอบ */
     if(P.seek.done){
-      list.appendChild(row(ICO('ui-seek', '🙈'), 'ซ่อนแอบกับเพื่อนบ้าน', 'วันนี้เล่นครบแล้ว พรุ่งนี้เพื่อนจะมาแอบใหม่นะ', []));
+      list.appendChild(row(seekIco(), seekStr('title', 'ซ่อนแอบกับเพื่อนบ้าน'), seekStr('done', 'วันนี้เล่นครบแล้ว พรุ่งนี้เพื่อนจะมาแอบใหม่นะ'), []));
     }else if(P.seek.on){
       const h = seekHint();
-      const r = row(ICO('ui-seek', '🙈'), 'ซ่อนแอบกับเพื่อนบ้าน',
-        'เจอแล้ว ' + P.seek.found.length + '/' + P.seek.spots.length + ' คน · ' + (h ? h.text : ''),
+      const r = row(seekIco(), seekStr('title', 'ซ่อนแอบกับเพื่อนบ้าน'),
+        'เจอแล้ว ' + P.seek.found.length + '/' + P.seek.spots.length + ' ' + seekStr('unit', 'คน') + ' · ' + (h ? h.text : ''),
         [{label:'พักก่อน', alt:true, id:'hpl-seek-pause', fn: seekPause}]);
       r.insertBefore(seekFaces(), r.querySelector('.hpl-btns'));
       list.appendChild(r);
     }else if(seekPaused()){
-      const r = row(ICO('ui-seek', '🙈'), 'ซ่อนแอบกับเพื่อนบ้าน',
-        'พักอยู่ · เจอแล้ว ' + P.seek.found.length + '/' + P.seek.spots.length + ' คน เพื่อนยังแอบที่เดิม',
+      const r = row(seekIco(), seekStr('title', 'ซ่อนแอบกับเพื่อนบ้าน'),
+        'พักอยู่ · เจอแล้ว ' + P.seek.found.length + '/' + P.seek.spots.length + ' ' + seekStr('unit', 'คน') + ' ' + seekStr('still', 'เพื่อนยังแอบที่เดิม'),
         [{label:'เล่นต่อ', id:'hpl-seek-resume', fn: ()=>{ if(seekResume()) closePanel(); }}]);
       r.insertBefore(seekFaces(), r.querySelector('.hpl-btns'));
       list.appendChild(r);
     }else{
-      const r = row(ICO('ui-seek', '🙈'), 'ซ่อนแอบกับเพื่อนบ้าน', 'เพื่อนจะไปแอบในเมือง เดินไปหาให้เจอทุกคน',
+      const r = row(seekIco(), seekStr('title', 'ซ่อนแอบกับเพื่อนบ้าน'), seekStr('idle', 'เพื่อนจะไปแอบในเมือง เดินไปหาให้เจอทุกคน'),
         [{label:'เริ่มเล่น', id:'hpl-seek', fn: ()=>{
-          if(seekStart()){ closePanel(); W().toast(ICO('ui-seek', '🙈'), 'เพื่อนไปแอบแล้ว! ออกไปหาให้เจอนะ'); }
+          if(seekStart()){ closePanel(); W().toast(ICO('ui-seek', '🙈'), seekStr('start', 'เพื่อนไปแอบแล้ว! ออกไปหาให้เจอนะ')); }
           else W().toast(ICO('ui-seek', '🙈'), 'วันนี้เล่นไปแล้ว พรุ่งนี้มาใหม่นะ');
         }}]);
       r.insertBefore(seekFaces(true), r.querySelector('.hpl-btns'));
@@ -1684,6 +1726,16 @@
     /* 🎣 ตกปลา */
     let fishSub = 'สมุดปลา ' + ((P.fish.book || []).length) + '/' + FISH.length
                   + ' ชนิด · วันนี้ได้ ' + (P.fish.today | 0) + ' ตัว';
+    /* 🧊 ปิดตกปลาช่วงนี้ (`noFishing` / น้ำทั้งเมืองเป็นน้ำแข็ง · ข้อ 60.10) — **แถวยังอยู่** บอกเหตุผลแบบเป็นมิตร
+       ไม่ใช่ซ่อนทิ้ง (เด็กจะงงว่าตกปลาหายไปไหน) · สมุดปลายังเปิดดูได้ · ปลาที่ตกไว้ยังขายได้ตามเดิม */
+    const fishOff = !!(W() && W().fishingOn && !W().fishingOn());
+    if(fishOff){
+      const bagN = Object.keys(P.fish.bag || {}).reduce((a, k) => a + ((P.fish.bag[k] | 0) > 0 ? (P.fish.bag[k] | 0) : 0), 0);
+      list.appendChild(row(ICO('ui-fishing', '🎣'), 'ตกปลา',
+        (W().fishOffText ? W().fishOffText() : 'ช่วงนี้ปลาไปพักผ่อนกันหมด ไว้ค่อยกลับมาตกปลากันนะ')
+        + ' · สมุดปลา ' + ((P.fish.book || []).length) + '/' + FISH.length + ' ชนิด (เปิดดูในสมุดสะสมได้)'
+        + (bagN > 0 ? ' · ปลาที่หนูตกไว้ ' + bagN + ' ตัว ยังเอาไปขายได้นะ' : ''), []));
+    }else{
     /* 🐟 บอกตรงๆ ว่าทำไมวันนี้ปลาหายากเริ่มไม่ติดเบ็ด — ไม่งั้นเด็กนึกว่าเกมพัง
        (โทนเป็น "ปลาไปพักแล้ว" ไม่ใช่ "หนูเล่นเยอะเกินไป" — ห้ามทำให้รู้สึกถูกดุ) */
     if(fishTired() > 0) fishSub += ' · วันนี้ปลาตัวใหญ่ๆ ไปพักกันหมดแล้ว พรุ่งนี้ค่อยมาใหม่นะ';
@@ -1693,7 +1745,8 @@
     list.appendChild(row(ICO('ui-fishing', '🎣'), 'ตกปลา',
       fishState
         ? (fishState.phase === 'bite' ? '‼️ ทุ่นจมแล้ว! รีบแตะทุ่นเลย!' : 'กำลังตกอยู่ · รอทุ่นจม…')
-        : (fishSub + ' · มีจุดตกปลาที่บ่อน้ำใหญ่กับริมทะเล มองหาป้ายรูปเบ็ดตกปลาแล้วแตะได้เลย'), []));
+        : (fishSub + ' · ' + fishWhereText() + ' มองหาป้ายรูปเบ็ดตกปลาแล้วแตะได้เลย'), []));
+    }
 
     /* 📷 ช่างภาพ
        ⚠ ต้องบอกให้ชัดว่า **ถ่ายที่ไหนก็ได้** ไม่งั้นเด็กยังนึกว่าต้องเดินไปจุดนั้นก่อนถึงจะกดได้
@@ -1836,7 +1889,10 @@
       if(!have.length){
         const e = document.createElement('div');
         e.className = 'hpt-note';
-        e.textContent = 'ยังไม่มีปลาให้ขายเลย ลองไปตกที่ท่าน้ำในบ่อหรือริมทะเลก่อนนะ';
+        /* 🧊 ช่วงปิดตกปลา (ข้อ 60.10) ห้ามชวนไปตกปลา — ไปแล้วไม่มีจุดให้ตก = ทางตันเล็กๆ */
+        const off = W() && W().fishingOn && !W().fishingOn();
+        e.textContent = off ? 'ยังไม่มีปลาให้ขายเลย — ' + (W().fishOffText ? W().fishOffText() : '')
+                            : 'ยังไม่มีปลาให้ขายเลย ลองไปตกที่ท่าน้ำในบ่อหรือริมทะเลก่อนนะ';
         wrap.appendChild(e);
         return;
       }
@@ -2152,6 +2208,8 @@
     /* ⚠ **อยู่ในโหมดถ่ายรูปห้ามทำกิจกรรมใดๆ** (ผู้ใช้สั่ง 2026-08-14)
        เด็กกำลังเล็งกล้องอยู่ ถ้าแตะโดนของแล้วเด้งหน้าต่างขึ้นมาจะเสียจังหวะถ่าย */
     if(photoMode()){ w.toast(ICO('ui-camera', '📷'), 'กำลังถ่ายรูปอยู่นะ กดปุ่ม ✕ ออกจากโหมดถ่ายรูปก่อนได้เลย'); return true; }
+    /* 🎉 ของในโลกที่ไฟล์เทศกาลวางไว้ให้แตะ (hook `pick` · ข้อ 60 — เช่น เป้าปาหิมะ) — ไม่เดินไปหา ไฟล์เทศกาลจัดการเอง */
+    if(pick.game === 'fest') return !!(window.HouseEvent && window.HouseEvent.call('pick', false, pick));
     if(pick.game === 'fish'){ fishPull(); return true; }
     if(pick.game === 'fishspot' && fishState){ fishPull(); return true; }   /* กำลังตกอยู่ = แตะเพื่อดึง */
     const t = w.nearWalkable(pick.x, pick.z);

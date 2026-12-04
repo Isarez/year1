@@ -148,13 +148,15 @@ test('คลังเฟอร์นิเจอร์: ต้นไม้/พ�
   /* บั๊กเดิม: มีแต่ต้นไม้ฉากตายตัวที่ใบร่วง ต้นไม้ที่เด็กปลูกเองแตะแล้วเด้งเฉยๆ
      ตอนนี้ js/house.js อ่านธง leafy จากคลัง — ถ้าเพิ่มต้นไม้ใหม่แล้วลืมติดธง เทสนี้จะฟ้อง */
   const { meta } = await loadCatalog(page);
-  const shouldLeaf = meta.filter(m => /tree|pine|bush|palm|hedge|topiary|arch/.test(m.id));
+  /* `xm-light-arch` = ซุ้มไฟประดับ (ไม่มีใบ) — ชื่อมีคำว่า arch แต่ไม่ใช่ซุ้มต้นไม้ */
+  const shouldLeaf = meta.filter(m => /tree|pine|bush|palm|hedge|topiary|arch/.test(m.id) && m.id !== 'xm-light-arch');
   expect(shouldLeaf.length).toBeGreaterThanOrEqual(9);
   expect(shouldLeaf.filter(m => !m.leafy).map(m => m.id)).toEqual([]);
   /* ต้นสูงต้องถูกทำเครื่องหมายไว้ด้วย ใบจะได้ร่วงจากยอดไม่ใช่จากพื้น */
   const tall = meta.filter(m => m.leafyTall).map(m => m.id).sort();
   /* เฟส 8 เพิ่มของที่มีต้นไม้จริงอีก 3 ชิ้น (ซุ้มไม้เลื้อย/บ้านต้นไม้/ม้านั่งรอบต้นไม้)
      — ใบต้องร่วงจากยอด ไม่ใช่จากพื้น จึงต้องอยู่ในลิสต์นี้ด้วย */
+  /* 🎄 `xm-tree` ต้นคริสต์มาสสูง 1.15 (ของเทศกาล ข้อ 60 · ติดธงเพิ่ม 2026-12-04 — ร่วงเป็นปุยหิมะตาม `leafColors`) */
   expect(tall).toEqual(['flower-arch', 'garden-arch-vine', 'palm-tall', 'pine',
-                        'tree', 'tree-bench', 'tree-house', 'tree-round']);
+                        'tree', 'tree-bench', 'tree-house', 'tree-round', 'xm-tree']);
 });

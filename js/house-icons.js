@@ -1899,6 +1899,73 @@
   };
   Object.keys(LK).forEach(id=>{ REG[id] = LK[id]; });
 
+  /* ================= 🎄 คริสต์มาส + ปีใหม่ (ข้อ 60) ================= */
+  const XR = '#e23d3a', XRd = '#9e2622', XG = '#2f9e5b', XGd = '#1f6e45', XY = '#f4c542', XYd = '#c99a1e', XB = '#4aa3df', XBd = '#2f7ab0', XS = '#f6fbff', XSd = '#aac4dc';
+  const xmTree = (cx, by, s) => G('<path d="M' + cx + ' ' + (by - 46*s) + ' L' + (cx + 13*s) + ' ' + (by - 30*s) + ' H' + (cx + 7*s) + ' L' + (cx + 17*s) + ' ' + (by - 16*s) + ' H' + (cx + 10*s) + ' L' + (cx + 21*s) + ' ' + (by - 3*s) + ' H' + (cx - 21*s) + ' L' + (cx - 10*s) + ' ' + (by - 16*s) + ' H' + (cx - 17*s) + ' L' + (cx - 7*s) + ' ' + (by - 30*s) + ' H' + (cx - 13*s) + ' Z" fill="' + XG + '"/>', XGd)
+    + '<path d="M' + (cx - 18*s) + ' ' + (by - 4*s) + ' H' + (cx + 18*s) + ' M' + (cx - 12*s) + ' ' + (by - 17*s) + ' H' + (cx + 12*s) + '" stroke="' + XS + '" stroke-width="' + (2.6*s) + '" stroke-linecap="round"/>'
+    + '<circle cx="' + (cx - 6*s) + '" cy="' + (by - 10*s) + '" r="' + (2.4*s) + '" fill="' + XR + '"/><circle cx="' + (cx + 7*s) + '" cy="' + (by - 22*s) + '" r="' + (2.4*s) + '" fill="' + XY + '"/><circle cx="' + (cx + 4*s) + '" cy="' + (by - 8*s) + '" r="' + (2.2*s) + '" fill="' + XB + '"/>'
+    + '<path d="M' + cx + ' ' + (by - 54*s) + ' l' + (2.2*s) + ' ' + (4.6*s) + ' ' + (5*s) + ' .4 -' + (3.8*s) + ' ' + (3.2*s) + ' ' + (1.2*s) + ' ' + (4.8*s) + ' -' + (4.6*s) + ' -' + (2.6*s) + ' -' + (4.6*s) + ' ' + (2.6*s) + ' ' + (1.2*s) + ' -' + (4.8*s) + ' -' + (3.8*s) + ' -' + (3.2*s) + ' ' + (5*s) + ' -.4 Z" fill="#ffd23f" stroke="' + XYd + '" stroke-width="1"/>';
+  const xmGift = (x, y, w, h, c, r) => G('<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="2" fill="' + c + '"/>', dk(c, .65))
+    + '<rect x="' + (x + w/2 - 2) + '" y="' + y + '" width="4" height="' + h + '" fill="' + r + '"/>'
+    + '<path d="M' + (x + w/2) + ' ' + y + ' Q' + (x + w/2 - 7) + ' ' + (y - 7) + ' ' + (x + w/2 - 8) + ' ' + (y - 2) + ' Q' + (x + w/2 - 6) + ' ' + (y + 1) + ' ' + (x + w/2) + ' ' + y + ' Q' + (x + w/2 + 6) + ' ' + (y + 1) + ' ' + (x + w/2 + 8) + ' ' + (y - 2) + ' Q' + (x + w/2 + 7) + ' ' + (y - 7) + ' ' + (x + w/2) + ' ' + y + ' Z" fill="' + r + '" stroke="' + dk(r, .7) + '" stroke-width="1.2"/>';
+  const xmCane = (x, y, h) => '<path d="M' + x + ' ' + (y + h) + ' V' + (y + 7) + ' A6 6 0 0 1 ' + (x + 12) + ' ' + (y + 7) + ' V' + (y + 10) + '" fill="none" stroke="' + XR + '" stroke-width="6" stroke-linecap="round"/>'
+    + '<path d="M' + x + ' ' + (y + h) + ' V' + (y + 7) + ' A6 6 0 0 1 ' + (x + 12) + ' ' + (y + 7) + ' V' + (y + 10) + '" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-dasharray="3 4"/>';
+  const xmSnowman = (cx, by, s, hat) => G('<circle cx="' + cx + '" cy="' + (by - 13*s) + '" r="' + (13*s) + '" fill="' + XS + '"/><circle cx="' + cx + '" cy="' + (by - 33*s) + '" r="' + (9.5*s) + '" fill="' + XS + '"/>', XSd)
+    + '<circle cx="' + (cx - 3.4*s) + '" cy="' + (by - 35*s) + '" r="' + (1.5*s) + '" fill="#2f2f38"/><circle cx="' + (cx + 3.4*s) + '" cy="' + (by - 35*s) + '" r="' + (1.5*s) + '" fill="#2f2f38"/>'
+    + '<path d="M' + cx + ' ' + (by - 32*s) + ' l' + (8*s) + ' ' + (2*s) + ' -' + (8*s) + ' ' + (1*s) + ' Z" fill="#ff8a2a"/>'
+    + '<path d="M' + (cx - 9*s) + ' ' + (by - 25*s) + ' Q' + cx + ' ' + (by - 21*s) + ' ' + (cx + 9*s) + ' ' + (by - 25*s) + '" stroke="' + XR + '" stroke-width="' + (3.2*s) + '" fill="none" stroke-linecap="round"/>'
+    + (hat ? '<rect x="' + (cx - 9*s) + '" y="' + (by - 44*s) + '" width="' + (18*s) + '" height="' + (3*s) + '" rx="1" fill="#2f2f38"/><rect x="' + (cx - 6*s) + '" y="' + (by - 54*s) + '" width="' + (12*s) + '" height="' + (10*s) + '" rx="1.5" fill="#2f2f38"/><rect x="' + (cx - 6*s) + '" y="' + (by - 47*s) + '" width="' + (12*s) + '" height="' + (2.4*s) + '" fill="' + XR + '"/>' : '');
+  const xmStar = (cx, cy, r, c) => { let d = ''; for(let i = 0; i < 10; i++){ const a = -Math.PI/2 + i*Math.PI/5, rr = i % 2 ? r*.45 : r; d += (i ? 'L' : 'M') + (cx + Math.cos(a)*rr).toFixed(1) + ' ' + (cy + Math.sin(a)*rr).toFixed(1) + ' '; } return '<path d="' + d + 'Z" fill="' + (c || '#ffd23f') + '" stroke="' + XYd + '" stroke-width="1.4" stroke-linejoin="round"/>'; };
+  const XM = {
+    'furn-xm-tree':        ()=> xmTree(32, 56, 1) + xmGift(6, 46, 12, 11, XR, XY) + xmGift(46, 48, 11, 9, XB, '#fff'),
+    'furn-xm-tree-mini':   ()=> xmTree(32, 48, .8) + G('<path d="M24 48 H40 L38 58 H26 Z" fill="' + XR + '"/>', XRd),
+    'furn-xm-gifts':       ()=> xmGift(8, 30, 26, 26, XR, XY) + xmGift(34, 38, 22, 18, '#b47fe2', '#fff') + xmGift(17, 14, 16, 14, XY, XR),
+    'furn-xm-snowglobe':   ()=> G('<circle cx="32" cy="28" r="20" fill="#dff3ff" fill-opacity=".7"/>', '#7cc0e8') + xmSnowman(32, 44, .55, true)
+      + '<circle cx="20" cy="20" r="1.6" fill="#fff"/><circle cx="42" cy="18" r="1.6" fill="#fff"/><circle cx="46" cy="32" r="1.4" fill="#fff"/>'
+      + G('<path d="M14 46 H50 L46 58 H18 Z" fill="#8d5a3a"/>', '#5c3a22') + '<rect x="14" y="44" width="36" height="4" rx="2" fill="' + XY + '"/>',
+    'furn-xm-nutcracker':  ()=> G('<rect x="24" y="4" width="16" height="13" rx="2" fill="#2f2f38"/><circle cx="32" cy="22" r="8" fill="#f7d3ae"/><rect x="22" y="30" width="20" height="18" rx="4" fill="' + XR + '"/><rect x="25" y="48" width="5" height="11" fill="#fff"/><rect x="34" y="48" width="5" height="11" fill="#fff"/>', '#7a4a2a')
+      + '<rect x="24" y="14" width="16" height="3" fill="' + XY + '"/><circle cx="29" cy="21" r="1.4" fill="#2f2f38"/><circle cx="35" cy="21" r="1.4" fill="#2f2f38"/><path d="M27 26 Q32 30 37 26" fill="#fff"/><rect x="22" y="40" width="20" height="3" fill="#fff"/><circle cx="32" cy="34" r="1.4" fill="' + XY + '"/>',
+    'furn-xm-cane-pole':   ()=> xmCane(20, 6, 52) + xmCane(36, 20, 38),
+    'furn-xm-light-arch':  ()=> '<path d="M12 60 V30 A20 20 0 0 1 52 30 V60" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M12 60 V30 A20 20 0 0 1 52 30 V60" fill="none" stroke="' + XSd + '" stroke-width="1.2"/>'
+      + ['#ff5a5a', '#ffd23f', '#5ad1ff', '#7ee36b', '#ff8fd8', '#ff5a5a', '#ffd23f'].map((c, i)=>{ const a = Math.PI + i*Math.PI/6; return '<circle cx="' + (32 + Math.cos(a)*20).toFixed(1) + '" cy="' + (30 + Math.sin(a)*20).toFixed(1) + '" r="3.2" fill="' + c + '"/>'; }).join('')
+      + '<circle cx="12" cy="44" r="3" fill="#7ee36b"/><circle cx="52" cy="44" r="3" fill="#ff8fd8"/>' + xmStar(32, 8, 6),
+    'furn-xm-ny-sign':     ()=> '<path d="M16 62 V38 M48 62 V38" stroke="#8d5a3a" stroke-width="3.4" stroke-linecap="round"/>' + G('<rect x="8" y="22" width="48" height="20" rx="4" fill="#fff6dc"/>', XYd)
+      + [[20, XR], [32, XB], [44, XG]].map(([x, c]) => [0, 1, 2, 3, 4, 5].map(i => { const a = i*Math.PI/3; return '<path d="M' + x + ' 32 l' + (Math.cos(a)*6).toFixed(1) + ' ' + (Math.sin(a)*6).toFixed(1) + '" stroke="' + c + '" stroke-width="2" stroke-linecap="round"/>'; }).join('')).join('')
+      + G('<ellipse cx="10" cy="12" rx="6" ry="7" fill="' + XR + '"/><ellipse cx="54" cy="10" rx="6" ry="7" fill="' + XY + '"/>', XRd),
+    'furn-xm-sled':        ()=> G('<rect x="10" y="28" width="40" height="8" rx="3" fill="' + XR + '"/><rect x="10" y="38" width="40" height="5" rx="2" fill="' + dk(XR, .85) + '"/>', XRd)
+      + '<path d="M8 52 H50 Q58 52 56 44" stroke="#9aa3ad" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M16 43 V52 M42 43 V52" stroke="#9aa3ad" stroke-width="3"/><circle cx="56" cy="30" r="4" fill="none" stroke="#d9b27c" stroke-width="2"/>',
+    'furn-xm-sleigh':      ()=> G('<path d="M8 22 H22 V34 H46 Q52 34 52 26 Q58 26 56 36 Q54 46 44 46 H12 Q8 46 8 40 Z" fill="' + XR + '"/>', XRd)
+      + '<path d="M10 34 H50" stroke="' + XY + '" stroke-width="2.6"/><path d="M6 54 H52 Q60 54 58 46" stroke="' + XY + '" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M16 46 V54 M42 46 V54" stroke="' + XY + '" stroke-width="2.6"/>'
+      + G('<ellipse cx="24" cy="18" rx="9" ry="10" fill="#a8774a"/>', '#7a5230') + xmGift(30, 14, 12, 12, XB, XY),
+    'furn-xm-gingerbread': ()=> G('<path d="M10 30 L32 12 L54 30 Z" fill="#fff"/><rect x="14" y="28" width="36" height="28" rx="2" fill="#c98a4e"/>', '#8a5226')
+      + '<path d="M13 30 L32 15 L51 30" fill="none" stroke="#e8c49a" stroke-width="2"/>' + G('<rect x="27" y="40" width="10" height="16" rx="4" fill="#8a5226"/>', '#5c3a22')
+      + '<rect x="17" y="34" width="8" height="8" rx="2" fill="#ffe39a"/><rect x="39" y="34" width="8" height="8" rx="2" fill="#ffe39a"/>'
+      + [[18, XR], [26, XG], [38, XB], [46, XY]].map(([x, c]) => '<circle cx="' + x + '" cy="58" r="2.4" fill="' + c + '"/>').join('') + xmCane(4, 30, 26),
+    'furn-xm-reindeer-lamp': ()=> G('<rect x="16" y="30" width="26" height="14" rx="6" fill="#fff2c8"/><rect x="18" y="42" width="4" height="12" fill="#fff2c8"/><rect x="36" y="42" width="4" height="12" fill="#fff2c8"/><rect x="38" y="18" width="8" height="16" rx="3" fill="#fff2c8"/><rect x="40" y="12" width="14" height="10" rx="4" fill="#fff2c8"/>', '#e0c070')
+      + '<circle cx="55" cy="17" r="2.6" fill="#ff4a4a"/><path d="M44 12 L40 4 M41 7 L36 5 M50 12 L52 4 M51.4 7 L56 5" stroke="#c9a26b" stroke-width="2" stroke-linecap="round"/>'
+      + '<ellipse cx="30" cy="58" rx="20" ry="3" fill="#6b7680"/><circle cx="12" cy="20" r="2" fill="#ffe27a"/><circle cx="24" cy="12" r="1.6" fill="#ffe27a"/>',
+    'furn-xm-stocking':    ()=> '<path d="M10 14 H40" stroke="#8d5a3a" stroke-width="3" stroke-linecap="round"/>' + G('<path d="M26 18 H42 V40 Q42 52 30 54 H18 Q12 54 12 48 Q12 42 18 42 H26 Z" fill="' + XR + '"/>', XRd)
+      + G('<rect x="24" y="16" width="20" height="8" rx="3" fill="#fff"/>', XSd) + xmGift(30, 8, 9, 8, XY, XR),
+    'furn-xm-snowman-mini':()=> xmSnowman(32, 60, 1, true),
+    'furn-xm-star-lamp':   ()=> xmStar(32, 24, 18) + '<path d="M32 42 V56" stroke="#8d5a3a" stroke-width="3"/>' + G('<ellipse cx="32" cy="57" rx="12" ry="3.4" fill="#8d5a3a"/>', '#5c3a22'),
+    'furn-xm-penguin':     ()=> G('<ellipse cx="32" cy="40" rx="16" ry="18" fill="#2f3a55"/>', '#1a2236') + '<ellipse cx="32" cy="44" rx="10" ry="13" fill="#fff"/>'
+      + '<circle cx="27" cy="31" r="2" fill="#2f2f38"/><circle cx="37" cy="31" r="2" fill="#2f2f38"/><path d="M30 35 L34 35 L32 39 Z" fill="#ffa53a"/>'
+      + G('<path d="M18 25 Q24 8 40 10 Q48 12 50 20 L46 22 Q42 16 34 17 Q24 18 22 26 Z" fill="' + XR + '"/>', XRd) + '<rect x="17" y="22" width="30" height="5" rx="2.5" fill="#fff"/><circle cx="50" cy="20" r="3.4" fill="#fff"/>'
+      + '<path d="M22 58 h6 M36 58 h6" stroke="#ffa53a" stroke-width="3" stroke-linecap="round"/>',
+    'furn-xm-snowman':     ()=> xmSnowman(32, 62, 1.12, true) + '<path d="M20 36 L8 28 M44 36 L56 28" stroke="#8d5a3a" stroke-width="2.6" stroke-linecap="round"/>',
+    /* 🦌 กวางเรนเดียร์ (สัตว์เลี้ยง) */
+    'pet-reindeer':        ()=> '<path d="M20 14 L14 4 M17 9 L10 7 M44 14 L50 4 M47 9 L54 7" stroke="#c9a26b" stroke-width="3" stroke-linecap="round"/>'
+      + G('<ellipse cx="14" cy="22" rx="6" ry="3" fill="#9a6a42" transform="rotate(-25 14 22)"/><ellipse cx="50" cy="22" rx="6" ry="3" fill="#9a6a42" transform="rotate(25 50 22)"/><rect x="16" y="14" width="32" height="30" rx="13" fill="#9a6a42"/>', '#6b4428')
+      + '<ellipse cx="32" cy="38" rx="11" ry="7" fill="#e9c9a0"/><circle cx="32" cy="35" r="4" fill="#ff3b3b"/>'
+      + eye(25, 26, 2.8) + eye(39, 26, 2.8) + '<circle cx="21" cy="33" r="2.2" fill="#ffa8c0"/><circle cx="43" cy="33" r="2.2" fill="#ffa8c0"/>'
+      + G('<path d="M20 46 Q32 52 44 46 L44 52 Q32 58 20 52 Z" fill="' + XR + '"/>', XRd),
+    /* 🌿 ปลอกคอใบฮอลลี่ */
+    'collar-holly':        ()=> collarBase('#2f9e5b')
+      + G('<path d="M32 48 Q24 40 18 46 Q22 48 20 52 Q26 50 32 48 Z M32 48 Q40 40 46 46 Q42 48 44 52 Q38 50 32 48 Z" fill="#45b66f"/>', '#1f6e45')
+      + '<circle cx="29" cy="50" r="3" fill="' + XR + '"/><circle cx="35" cy="50" r="3" fill="' + XR + '"/><circle cx="32" cy="46" r="3" fill="' + XR + '"/>',
+  };
+  Object.keys(XM).forEach(id=>{ REG[id] = XM[id]; });
+
   /* ---------- ประกอบเป็น <svg> ---------- */
   function html(id, size, cls){
     const f = REG[id];

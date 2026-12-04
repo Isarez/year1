@@ -1,0 +1,7190 @@
+{
+ "generated": "2026-11-30",
+ "source": "js/qbank/*.js + js/data-cats-*.js (iq1-iq4 อยู่ใน metadata) · branch main @ 96d58c8",
+ "totals": {
+  "categories": 162,
+  "questions": 11022
+ },
+ "method": {
+  "template": "แทนตัวเลขด้วย #, ตัด emoji, แทนข้อความในเครื่องหมายคำพูดด้วย «Q», ยุบคำอังกฤษ (ยกเว้นหมวดอังกฤษ) แล้วนับแม่แบบที่ไม่ซ้ำ · templatedShare = สัดส่วนข้อที่ใช้แม่แบบเดียวกันตั้งแต่ 5 ข้อขึ้นไป",
+  "thinkingType": "ตัวจำแนกแบบกฎ (regex) จากข้อความโจทย์ 29 รหัส · ตรวจมือ 80 ข้อสุ่ม: ตรงรหัส ~75-80% · ตรงกลุ่มใหญ่ (รู้/ใช้/คิด) ~82-85% · ความคลาดเคลื่อนไปได้ทั้ง 2 ทาง ภาพรวม “รู้-จำ” น่าจะเกินจริงราว 3-5 จุด",
+  "longestCorrect": "สัดส่วนข้อที่ตัวเลือกถูก “ยาวที่สุดเพียงตัวเดียว” (นับ grapheme) · strong = ยาวกว่าตัวลวงทุกตัว ≥1.5 เท่าและ ≥6 ตัวอักษร · baseline = 25% ของข้อที่มีตัวที่ยาวที่สุดตัวเดียว",
+  "repeatSim": "จำลอง pickQuizQuestions() จริง 200 รอบต่อหมวด (สุ่มตาม tier · poolPick 10)"
+ },
+ "taxonomyCodes": {
+  "K1": "ระลึกข้อเท็จจริง/นิยาม",
+  "K2": "จำแนก/ระบุว่าเป็นชนิดใด",
+  "K3": "แปลง/แปลความ (คำ↔เลข ไทย↔อังกฤษ หน่วย)",
+  "K4": "คำนวณตรงตามขั้นตอน",
+  "A1": "โจทย์ปัญหา 1 ขั้น",
+  "A2": "โจทย์ปัญหาหลายขั้น",
+  "A3": "หาตัวที่หายไป/คิดย้อนกลับ",
+  "A4": "เปรียบเทียบ/เรียงลำดับ",
+  "A5": "เลือกการกระทำ/คำพูดให้เหมาะกับสถานการณ์",
+  "A6": "อ่านข้อมูล (ตาราง/แผนภูมิ/แผนที่/ปฏิทิน)",
+  "A7": "ประมาณค่า/ความสมเหตุสมผล",
+  "A8": "ใช้รูปแบบภาษา (เติมคำ/ไวยากรณ์)",
+  "R1": "หาแบบรูป/อนุกรม",
+  "R2": "อุปมาอุปไมย (A:B = C:?)",
+  "R3": "หาตัวไม่เข้าพวก/หาเกณฑ์",
+  "R4": "ตรรกะนิรนัย/เงื่อนไข",
+  "R5": "เหตุ-ผล/ทำนายผล",
+  "R6": "อ่านแล้วอนุมาน (ทำไม/รู้สึก/ใจความ/ข้อคิด)",
+  "R6L": "อ่านแล้วตอบตามตัวบท (ใคร/อะไร/ที่ไหน)",
+  "R7": "หาจุดผิด/จับผิด",
+  "R8": "ประเมิน/ตัดสิน (ข้อเท็จจริง-ความคิดเห็น/หลักฐาน)",
+  "R9": "มิติสัมพันธ์/ภาพในใจ",
+  "R10": "คิดเชิงคำนวณ/ไล่ขั้นตอน",
+  "R11": "ความจำใช้งาน/ทำตามกติกา",
+  "R12": "นับวิธี/หลายคำตอบ/จัดกรณี",
+  "R13": "ออกแบบการทดลอง/ตัวแปร",
+  "R14": "เรียงลำดับเหตุการณ์/ขั้นตอน",
+  "V": "ข้อภาพจากข้อสอบจริง (img)"
+ },
+ "repeatSimulation": {
+  "รอบที่3": 0.35,
+  "รอบที่5": 0.53,
+  "รอบที่10": 0.77,
+  "รอบที่20": 0.93,
+  "แม่แบบซ้ำ_รอบที่5": 0.66,
+  "แม่แบบซ้ำ_รอบที่10": 0.84
+ },
+ "bySubject": {
+  "คณิต": {
+   "categories": 32,
+   "questions": 1971,
+   "know": 0.467,
+   "apply": 0.496,
+   "reason": 0.037,
+   "longestCorrect": 0.059,
+   "longestCorrectStrong": 0.014
+  },
+  "ไทย": {
+   "categories": 26,
+   "questions": 1744,
+   "know": 0.629,
+   "apply": 0.059,
+   "reason": 0.311,
+   "longestCorrect": 0.432,
+   "longestCorrectStrong": 0.212
+  },
+  "อังกฤษ": {
+   "categories": 20,
+   "questions": 1456,
+   "know": 0.483,
+   "apply": 0.231,
+   "reason": 0.288,
+   "longestCorrect": 0.291,
+   "longestCorrectStrong": 0.063
+  },
+  "สังคม/คุณธรรม": {
+   "categories": 18,
+   "questions": 1280,
+   "know": 0.712,
+   "apply": 0.202,
+   "reason": 0.087,
+   "longestCorrect": 0.651,
+   "longestCorrectStrong": 0.396
+  },
+  "วิทย์/ธรรมชาติ": {
+   "categories": 23,
+   "questions": 1616,
+   "know": 0.778,
+   "apply": 0.036,
+   "reason": 0.187,
+   "longestCorrect": 0.64,
+   "longestCorrectStrong": 0.39
+  },
+  "เชาวน์/ตรรกะ": {
+   "categories": 24,
+   "questions": 1547,
+   "know": 0.288,
+   "apply": 0.119,
+   "reason": 0.595,
+   "longestCorrect": 0.218,
+   "longestCorrectStrong": 0.093
+  },
+  "ดนตรี/ศิลปะ": {
+   "categories": 19,
+   "questions": 1408,
+   "know": 0.826,
+   "apply": 0.112,
+   "reason": 0.063,
+   "longestCorrect": 0.589,
+   "longestCorrectStrong": 0.309
+  }
+ },
+ "byGrade": {
+  "prep-p1": {
+   "categories": 15,
+   "questions": 1083,
+   "know": 0.528,
+   "apply": 0.167,
+   "reason": 0.306,
+   "longestCorrect": 0.204,
+   "longestCorrectStrong": 0.045
+  },
+  "p1": {
+   "categories": 22,
+   "questions": 1640,
+   "know": 0.568,
+   "apply": 0.243,
+   "reason": 0.188,
+   "longestCorrect": 0.309,
+   "longestCorrectStrong": 0.117
+  },
+  "p2": {
+   "categories": 22,
+   "questions": 1640,
+   "know": 0.617,
+   "apply": 0.178,
+   "reason": 0.206,
+   "longestCorrect": 0.283,
+   "longestCorrectStrong": 0.088
+  },
+  "p3": {
+   "categories": 25,
+   "questions": 1880,
+   "know": 0.608,
+   "apply": 0.188,
+   "reason": 0.204,
+   "longestCorrect": 0.385,
+   "longestCorrectStrong": 0.189
+  },
+  "p4": {
+   "categories": 24,
+   "questions": 1467,
+   "know": 0.597,
+   "apply": 0.164,
+   "reason": 0.24,
+   "longestCorrect": 0.471,
+   "longestCorrectStrong": 0.257
+  },
+  "p5": {
+   "categories": 27,
+   "questions": 1656,
+   "know": 0.601,
+   "apply": 0.193,
+   "reason": 0.206,
+   "longestCorrect": 0.506,
+   "longestCorrectStrong": 0.302
+  },
+  "p6": {
+   "categories": 27,
+   "questions": 1656,
+   "know": 0.583,
+   "apply": 0.176,
+   "reason": 0.242,
+   "longestCorrect": 0.534,
+   "longestCorrectStrong": 0.354
+  }
+ },
+ "categories": [
+  {
+   "id": "math",
+   "name": "คณิตศาสตร์",
+   "grade": "prep-p1",
+   "subject": "คณิต",
+   "n": 80,
+   "templates": 62,
+   "templateRatio": 0.78,
+   "top1": 0.16,
+   "top3": 0.23,
+   "topTemplate": "# = ?",
+   "archetypes": {
+    "K1": 22,
+    "A1": 16,
+    "K4": 13,
+    "A4": 11,
+    "R1": 7,
+    "A3": 4,
+    "K2": 4,
+    "K3": 1,
+    "R4": 1,
+    "R14": 1
+   },
+   "nArch5": 7,
+   "effArch": 6.8,
+   "dominant": "K1",
+   "dominantShare": 0.28,
+   "pctKnow": 0.5,
+   "pctApply": 0.39,
+   "pctReason": 0.11,
+   "longestCorrect": 0.05,
+   "longestCorrectStrong": 0,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 1,
+   "templatedShare": 0.16
+  },
+  {
+   "id": "thai",
+   "name": "ภาษาไทย 1",
+   "grade": "prep-p1",
+   "subject": "ไทย",
+   "n": 80,
+   "templates": 57,
+   "templateRatio": 0.71,
+   "top1": 0.05,
+   "top3": 0.15,
+   "topTemplate": "คำว่า «w » ใช้สระอะไร?",
+   "archetypes": {
+    "K2": 32,
+    "K1": 32,
+    "A5": 5,
+    "A8": 4,
+    "R7": 3,
+    "R6L": 2,
+    "K3": 1,
+    "R6": 1
+   },
+   "nArch5": 4,
+   "effArch": 4,
+   "dominant": "K2",
+   "dominantShare": 0.4,
+   "pctKnow": 0.81,
+   "pctApply": 0.11,
+   "pctReason": 0.07,
+   "longestCorrect": 0.13,
+   "longestCorrectStrong": 0,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 2,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0
+  },
+  {
+   "id": "thai2",
+   "name": "ภาษาไทย 2",
+   "grade": "prep-p1",
+   "subject": "ไทย",
+   "n": 80,
+   "templates": 49,
+   "templateRatio": 0.61,
+   "top1": 0.13,
+   "top3": 0.3,
+   "topTemplate": "เลือกคำที่เหมาะสมเติมในช่องว่าง: «w »",
+   "archetypes": {
+    "K2": 29,
+    "K1": 20,
+    "A8": 19,
+    "R6L": 5,
+    "K3": 3,
+    "R7": 2,
+    "R6": 1,
+    "A5": 1
+   },
+   "nArch5": 4,
+   "effArch": 4.7,
+   "dominant": "K2",
+   "dominantShare": 0.36,
+   "pctKnow": 0.65,
+   "pctApply": 0.25,
+   "pctReason": 0.1,
+   "longestCorrect": 0.24,
+   "longestCorrectStrong": 0.05,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 2,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.3
+  },
+  {
+   "id": "english",
+   "name": "English",
+   "grade": "prep-p1",
+   "subject": "อังกฤษ",
+   "n": 80,
+   "templates": 30,
+   "templateRatio": 0.38,
+   "top1": 0.42,
+   "top3": 0.63,
+   "topTemplate": "«Q» แปลว่าอะไร?",
+   "archetypes": {
+    "K3": 51,
+    "K1": 18,
+    "A8": 7,
+    "K2": 3,
+    "R6L": 1
+   },
+   "nArch5": 3,
+   "effArch": 2.8,
+   "dominant": "K3",
+   "dominantShare": 0.64,
+   "pctKnow": 0.9,
+   "pctApply": 0.09,
+   "pctReason": 0.01,
+   "longestCorrect": 0.19,
+   "longestCorrectStrong": 0,
+   "negatedStem": 1,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 3,
+   "templatedShare": 0.64,
+   "note": "อังกฤษ: นับแม่แบบแบบแทนเฉพาะคำในเครื่องหมายคำพูดและตัวเลข (ไม่ยุบคำอังกฤษทั้งประโยค)"
+  },
+  {
+   "id": "behavior",
+   "name": "พฤติกรรมดี-ไม่ดี",
+   "grade": "prep-p1",
+   "subject": "สังคม/คุณธรรม",
+   "n": 80,
+   "templates": 80,
+   "templateRatio": 1,
+   "top1": 0.01,
+   "top3": 0.04,
+   "topTemplate": "ข้อใดแสดงพฤติกรรมที่ดี?",
+   "archetypes": {
+    "A5": 45,
+    "K2": 28,
+    "K1": 3,
+    "R14": 2,
+    "R7": 1,
+    "R4": 1
+   },
+   "nArch5": 2,
+   "effArch": 2.8,
+   "dominant": "A5",
+   "dominantShare": 0.56,
+   "pctKnow": 0.39,
+   "pctApply": 0.56,
+   "pctReason": 0.05,
+   "longestCorrect": 0.59,
+   "longestCorrectStrong": 0.26,
+   "negatedStem": 1,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0
+  },
+  {
+   "id": "animals",
+   "name": "สัตว์และที่อยู่",
+   "grade": "prep-p1",
+   "subject": "วิทย์/ธรรมชาติ",
+   "n": 80,
+   "templates": 78,
+   "templateRatio": 0.97,
+   "top1": 0.03,
+   "top3": 0.06,
+   "topTemplate": "สัตว์ใดมี # ขา?",
+   "archetypes": {
+    "K2": 66,
+    "K1": 14
+   },
+   "nArch5": 2,
+   "effArch": 1.6,
+   "dominant": "K2",
+   "dominantShare": 0.82,
+   "pctKnow": 1,
+   "pctApply": 0,
+   "pctReason": 0,
+   "longestCorrect": 0.17,
+   "longestCorrectStrong": 0.01,
+   "negatedStem": 3,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0
+  },
+  {
+   "id": "days",
+   "name": "วันในสัปดาห์",
+   "grade": "prep-p1",
+   "subject": "สังคม/คุณธรรม",
+   "n": 80,
+   "templates": 64,
+   "templateRatio": 0.8,
+   "top1": 0.13,
+   "top3": 0.19,
+   "topTemplate": "«w » แปลว่าอะไร?",
+   "archetypes": {
+    "K1": 38,
+    "K3": 35,
+    "R4": 5,
+    "A1": 1,
+    "A7": 1
+   },
+   "nArch5": 3,
+   "effArch": 2.7,
+   "dominant": "K1",
+   "dominantShare": 0.47,
+   "pctKnow": 0.91,
+   "pctApply": 0.03,
+   "pctReason": 0.06,
+   "longestCorrect": 0.16,
+   "longestCorrectStrong": 0.03,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 4,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.13
+  },
+  {
+   "id": "iq1",
+   "name": "เชาวน์ปัญญา 1",
+   "grade": "prep-p1",
+   "subject": "เชาวน์/ตรรกะ",
+   "n": 80,
+   "templates": 61,
+   "templateRatio": 0.76,
+   "top1": 0.19,
+   "top3": 0.28,
+   "topTemplate": "",
+   "archetypes": {
+    "K2": 44,
+    "V": 15,
+    "A5": 7,
+    "R3": 6,
+    "K1": 6,
+    "R14": 2
+   },
+   "nArch5": 5,
+   "effArch": 3.8,
+   "dominant": "K2",
+   "dominantShare": 0.55,
+   "pctKnow": 0.63,
+   "pctApply": 0.09,
+   "pctReason": 0.29,
+   "longestCorrect": 0.26,
+   "longestCorrectStrong": 0.04,
+   "negatedStem": 7,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.26
+  },
+  {
+   "id": "iq2",
+   "name": "เชาวน์ปัญญา 2",
+   "grade": "prep-p1",
+   "subject": "เชาวน์/ตรรกะ",
+   "n": 80,
+   "templates": 45,
+   "templateRatio": 0.56,
+   "top1": 0.19,
+   "top3": 0.42,
+   "topTemplate": "",
+   "archetypes": {
+    "R1": 24,
+    "K1": 16,
+    "V": 15,
+    "R4": 8,
+    "A1": 6,
+    "R14": 5,
+    "K2": 3,
+    "A2": 2,
+    "A3": 1
+   },
+   "nArch5": 6,
+   "effArch": 6.5,
+   "dominant": "R1",
+   "dominantShare": 0.3,
+   "pctKnow": 0.24,
+   "pctApply": 0.11,
+   "pctReason": 0.65,
+   "longestCorrect": 0.09,
+   "longestCorrectStrong": 0,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 1,
+   "allEmojiChoices": 12,
+   "templatedShare": 0.42
+  },
+  {
+   "id": "iq3",
+   "name": "เชาวน์ปัญญา 3",
+   "grade": "prep-p1",
+   "subject": "เชาวน์/ตรรกะ",
+   "n": 80,
+   "templates": 62,
+   "templateRatio": 0.78,
+   "top1": 0.19,
+   "top3": 0.26,
+   "topTemplate": "",
+   "archetypes": {
+    "R5": 19,
+    "V": 15,
+    "R2": 14,
+    "K2": 14,
+    "A5": 11,
+    "K1": 7
+   },
+   "nArch5": 6,
+   "effArch": 5.8,
+   "dominant": "R5",
+   "dominantShare": 0.24,
+   "pctKnow": 0.26,
+   "pctApply": 0.14,
+   "pctReason": 0.6,
+   "longestCorrect": 0.31,
+   "longestCorrectStrong": 0.11,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.25
+  },
+  {
+   "id": "iq4",
+   "name": "เชาวน์ปัญญา 4",
+   "grade": "prep-p1",
+   "subject": "เชาวน์/ตรรกะ",
+   "n": 80,
+   "templates": 65,
+   "templateRatio": 0.81,
+   "top1": 0.19,
+   "top3": 0.23,
+   "topTemplate": "",
+   "archetypes": {
+    "K1": 24,
+    "R9": 16,
+    "V": 15,
+    "K2": 8,
+    "A1": 6,
+    "K3": 3,
+    "R5": 3,
+    "A2": 3,
+    "R12": 2
+   },
+   "nArch5": 5,
+   "effArch": 6.6,
+   "dominant": "K1",
+   "dominantShare": 0.3,
+   "pctKnow": 0.44,
+   "pctApply": 0.11,
+   "pctReason": 0.45,
+   "longestCorrect": 0.19,
+   "longestCorrectStrong": 0.05,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.19
+  },
+  {
+   "id": "pattern",
+   "name": "เติมแพทเทิร์น",
+   "grade": "prep-p1",
+   "subject": "เชาวน์/ตรรกะ",
+   "n": 83,
+   "templates": 1,
+   "templateRatio": 0.01,
+   "top1": 1,
+   "top3": 1,
+   "topTemplate": "ตัวต่อไปคืออะไรเอ่ย?",
+   "archetypes": {
+    "R1": 83
+   },
+   "nArch5": 1,
+   "effArch": 1,
+   "dominant": "R1",
+   "dominantShare": 1,
+   "pctKnow": 0,
+   "pctApply": 0,
+   "pctReason": 1,
+   "longestCorrect": 0.04,
+   "longestCorrectStrong": 0,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 10,
+   "allEmojiChoices": 79,
+   "templatedShare": 1
+  },
+  {
+   "id": "prep-odd",
+   "name": "หาตัวที่ไม่เข้าพวก",
+   "grade": "prep-p1",
+   "subject": "เชาวน์/ตรรกะ",
+   "n": 40,
+   "templates": 1,
+   "templateRatio": 0.03,
+   "top1": 1,
+   "top3": 1,
+   "topTemplate": "ตัวไหนไม่เข้าพวกเอ่ย?",
+   "archetypes": {
+    "R3": 40
+   },
+   "nArch5": 1,
+   "effArch": 1,
+   "dominant": "R3",
+   "dominantShare": 1,
+   "pctKnow": 0,
+   "pctApply": 0,
+   "pctReason": 1,
+   "longestCorrect": 0,
+   "longestCorrectStrong": 0,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 5,
+   "allEmojiChoices": 39,
+   "templatedShare": 1
+  },
+  {
+   "id": "prep-est",
+   "name": "เดาคร่าวๆ ประมาณค่า",
+   "grade": "prep-p1",
+   "subject": "คณิต",
+   "n": 40,
+   "templates": 40,
+   "templateRatio": 1,
+   "top1": 0.03,
+   "top3": 0.07,
+   "topTemplate": "กล่องไหนมีของเยอะกว่าเอ่ย (ไม่ต้องนับทีละชิ้น)?",
+   "archetypes": {
+    "A7": 23,
+    "K1": 9,
+    "A4": 7,
+    "R1": 1
+   },
+   "nArch5": 3,
+   "effArch": 2.9,
+   "dominant": "A7",
+   "dominantShare": 0.57,
+   "pctKnow": 0.23,
+   "pctApply": 0.75,
+   "pctReason": 0.03,
+   "longestCorrect": 0.33,
+   "longestCorrectStrong": 0.03,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 19,
+   "templatedShare": 0
+  },
+  {
+   "id": "prep-cause",
+   "name": "จับคู่เหตุ-ผล",
+   "grade": "prep-p1",
+   "subject": "เชาวน์/ตรรกะ",
+   "n": 40,
+   "templates": 40,
+   "templateRatio": 1,
+   "top1": 0.03,
+   "top3": 0.07,
+   "topTemplate": "ฝนตกหนัก แล้วจะเกิดอะไรขึ้น?",
+   "archetypes": {
+    "K1": 24,
+    "R5": 16
+   },
+   "nArch5": 2,
+   "effArch": 2,
+   "dominant": "K1",
+   "dominantShare": 0.6,
+   "pctKnow": 0.6,
+   "pctApply": 0,
+   "pctReason": 0.4,
+   "longestCorrect": 0.35,
+   "longestCorrectStrong": 0.1,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0
+  },
+  {
+   "id": "p1-math1",
+   "name": "คณิต ป.1 · จำนวนและการนับ",
+   "grade": "p1",
+   "subject": "คณิต",
+   "n": 80,
+   "templates": 62,
+   "templateRatio": 0.78,
+   "top1": 0.05,
+   "top3": 0.13,
+   "topTemplate": "นับทีละ #: EXPR",
+   "archetypes": {
+    "K1": 24,
+    "A4": 18,
+    "R1": 14,
+    "A1": 11,
+    "K3": 9,
+    "R14": 2,
+    "A3": 1,
+    "A2": 1
+   },
+   "nArch5": 5,
+   "effArch": 5.6,
+   "dominant": "K1",
+   "dominantShare": 0.3,
+   "pctKnow": 0.41,
+   "pctApply": 0.39,
+   "pctReason": 0.2,
+   "longestCorrect": 0,
+   "longestCorrectStrong": 0,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0
+  },
+  {
+   "id": "p1-math2",
+   "name": "คณิต ป.1 · บวก ลบ คูณ",
+   "grade": "p1",
+   "subject": "คณิต",
+   "n": 80,
+   "templates": 31,
+   "templateRatio": 0.39,
+   "top1": 0.54,
+   "top3": 0.64,
+   "topTemplate": "# = ?",
+   "archetypes": {
+    "K4": 49,
+    "A1": 24,
+    "A3": 5,
+    "A2": 2
+   },
+   "nArch5": 3,
+   "effArch": 2.5,
+   "dominant": "K4",
+   "dominantShare": 0.61,
+   "pctKnow": 0.61,
+   "pctApply": 0.39,
+   "pctReason": 0,
+   "longestCorrect": 0,
+   "longestCorrectStrong": 0,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 1,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.6
+  },
+  {
+   "id": "p1-math3",
+   "name": "คณิต ป.1 · โจทย์ท้าทาย",
+   "grade": "p1",
+   "subject": "คณิต",
+   "n": 80,
+   "templates": 53,
+   "templateRatio": 0.66,
+   "top1": 0.19,
+   "top3": 0.29,
+   "topTemplate": "# = ?",
+   "archetypes": {
+    "A1": 32,
+    "K4": 15,
+    "K1": 15,
+    "A2": 9,
+    "R1": 5,
+    "A3": 2,
+    "A4": 2
+   },
+   "nArch5": 5,
+   "effArch": 4.9,
+   "dominant": "A1",
+   "dominantShare": 0.4,
+   "pctKnow": 0.38,
+   "pctApply": 0.56,
+   "pctReason": 0.06,
+   "longestCorrect": 0,
+   "longestCorrectStrong": 0,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.25
+  },
+  {
+   "id": "p1-thai1",
+   "name": "ภาษาไทย ป.1 · รู้จักตัวอักษร",
+   "grade": "p1",
+   "subject": "ไทย",
+   "n": 80,
+   "templates": 43,
+   "templateRatio": 0.54,
+   "top1": 0.14,
+   "top3": 0.29,
+   "topTemplate": "คำใดมีสระ «w »?",
+   "archetypes": {
+    "K1": 53,
+    "K2": 24,
+    "K3": 3
+   },
+   "nArch5": 2,
+   "effArch": 2.1,
+   "dominant": "K1",
+   "dominantShare": 0.66,
+   "pctKnow": 1,
+   "pctApply": 0,
+   "pctReason": 0,
+   "longestCorrect": 0.09,
+   "longestCorrectStrong": 0.01,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.35
+  },
+  {
+   "id": "p1-thai2",
+   "name": "ภาษาไทย ป.1 · วรรณยุกต์-มาตรา",
+   "grade": "p1",
+   "subject": "ไทย",
+   "n": 80,
+   "templates": 44,
+   "templateRatio": 0.55,
+   "top1": 0.16,
+   "top3": 0.36,
+   "topTemplate": "เติมคำให้เหมาะสม: «w »",
+   "archetypes": {
+    "K1": 40,
+    "K2": 19,
+    "A8": 14,
+    "R7": 2,
+    "R5": 2,
+    "K3": 2,
+    "R6": 1
+   },
+   "nArch5": 3,
+   "effArch": 3.8,
+   "dominant": "K1",
+   "dominantShare": 0.5,
+   "pctKnow": 0.76,
+   "pctApply": 0.17,
+   "pctReason": 0.06,
+   "longestCorrect": 0.15,
+   "longestCorrectStrong": 0,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 1,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.36
+  },
+  {
+   "id": "p1-thai3",
+   "name": "ภาษาไทย ป.1 · อ่านจับใจความ",
+   "grade": "p1",
+   "subject": "ไทย",
+   "n": 80,
+   "templates": 56,
+   "templateRatio": 0.7,
+   "top1": 0.13,
+   "top3": 0.33,
+   "topTemplate": "คำใดมีความหมายตรงข้ามกับ «w »?",
+   "archetypes": {
+    "K2": 31,
+    "R6L": 29,
+    "K1": 12,
+    "R6": 4,
+    "A8": 2,
+    "K3": 1,
+    "A5": 1
+   },
+   "nArch5": 4,
+   "effArch": 3.9,
+   "dominant": "K2",
+   "dominantShare": 0.39,
+   "pctKnow": 0.55,
+   "pctApply": 0.04,
+   "pctReason": 0.41,
+   "longestCorrect": 0.31,
+   "longestCorrectStrong": 0.1,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.33
+  },
+  {
+   "id": "p1-eng1",
+   "name": "English ป.1 · คำศัพท์ ABC",
+   "grade": "p1",
+   "subject": "อังกฤษ",
+   "n": 80,
+   "templates": 31,
+   "templateRatio": 0.39,
+   "top1": 0.29,
+   "top3": 0.68,
+   "topTemplate": "«Q» แปลว่าอะไร?",
+   "archetypes": {
+    "K3": 37,
+    "A8": 23,
+    "K1": 11,
+    "K2": 9
+   },
+   "nArch5": 4,
+   "effArch": 3.4,
+   "dominant": "K3",
+   "dominantShare": 0.46,
+   "pctKnow": 0.71,
+   "pctApply": 0.29,
+   "pctReason": 0,
+   "longestCorrect": 0.25,
+   "longestCorrectStrong": 0,
+   "negatedStem": 2,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 10,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.61,
+   "note": "อังกฤษ: นับแม่แบบแบบแทนเฉพาะคำในเครื่องหมายคำพูดและตัวเลข (ไม่ยุบคำอังกฤษทั้งประโยค)"
+  },
+  {
+   "id": "p1-eng2",
+   "name": "English ป.1 · ตัวเลข-ประโยค",
+   "grade": "p1",
+   "subject": "อังกฤษ",
+   "n": 80,
+   "templates": 41,
+   "templateRatio": 0.51,
+   "top1": 0.16,
+   "top3": 0.35,
+   "topTemplate": "เลข # ภาษาอังกฤษคือคำใด?",
+   "archetypes": {
+    "A8": 33,
+    "K3": 22,
+    "K1": 19,
+    "R6L": 5,
+    "A5": 1
+   },
+   "nArch5": 4,
+   "effArch": 3.6,
+   "dominant": "A8",
+   "dominantShare": 0.41,
+   "pctKnow": 0.51,
+   "pctApply": 0.42,
+   "pctReason": 0.06,
+   "longestCorrect": 0.23,
+   "longestCorrectStrong": 0,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 6,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.31,
+   "note": "อังกฤษ: นับแม่แบบแบบแทนเฉพาะคำในเครื่องหมายคำพูดและตัวเลข (ไม่ยุบคำอังกฤษทั้งประโยค)"
+  },
+  {
+   "id": "p1-eng3",
+   "name": "English ป.1 · อ่านและประโยค",
+   "grade": "p1",
+   "subject": "อังกฤษ",
+   "n": 80,
+   "templates": 40,
+   "templateRatio": 0.5,
+   "top1": 0.28,
+   "top3": 0.53,
+   "topTemplate": "«Q» เติมคำใด?",
+   "archetypes": {
+    "K1": 29,
+    "R6L": 25,
+    "K3": 13,
+    "A8": 12,
+    "A5": 1
+   },
+   "nArch5": 4,
+   "effArch": 3.9,
+   "dominant": "K1",
+   "dominantShare": 0.36,
+   "pctKnow": 0.53,
+   "pctApply": 0.16,
+   "pctReason": 0.31,
+   "longestCorrect": 0.21,
+   "longestCorrectStrong": 0.03,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 2,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.45,
+   "note": "อังกฤษ: นับแม่แบบแบบแทนเฉพาะคำในเครื่องหมายคำพูดและตัวเลข (ไม่ยุบคำอังกฤษทั้งประโยค)"
+  },
+  {
+   "id": "p1-manners",
+   "name": "คุณธรรม ป.1 · มารยาทดี",
+   "grade": "p1",
+   "subject": "สังคม/คุณธรรม",
+   "n": 80,
+   "templates": 80,
+   "templateRatio": 1,
+   "top1": 0.01,
+   "top3": 0.04,
+   "topTemplate": "เพื่อนแบ่งขนมให้ เราควรพูดว่าอะไร?",
+   "archetypes": {
+    "A5": 61,
+    "K1": 9,
+    "K2": 8,
+    "R7": 2
+   },
+   "nArch5": 3,
+   "effArch": 2.2,
+   "dominant": "A5",
+   "dominantShare": 0.76,
+   "pctKnow": 0.21,
+   "pctApply": 0.76,
+   "pctReason": 0.03,
+   "longestCorrect": 0.71,
+   "longestCorrectStrong": 0.36,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 1,
+   "templatedShare": 0
+  },
+  {
+   "id": "p1-iq1",
+   "name": "เชาวน์ ป.1 · ตรรกะและแบบรูป",
+   "grade": "p1",
+   "subject": "เชาวน์/ตรรกะ",
+   "n": 80,
+   "templates": 58,
+   "templateRatio": 0.72,
+   "top1": 0.1,
+   "top3": 0.24,
+   "topTemplate": "สิ่งใดไม่เข้าพวก?",
+   "archetypes": {
+    "R1": 24,
+    "K1": 18,
+    "R3": 12,
+    "R4": 6,
+    "K2": 5,
+    "A1": 5,
+    "R5": 4,
+    "A3": 2,
+    "A5": 2,
+    "R2": 1,
+    "K3": 1
+   },
+   "nArch5": 7,
+   "effArch": 7.1,
+   "dominant": "R1",
+   "dominantShare": 0.3,
+   "pctKnow": 0.3,
+   "pctApply": 0.11,
+   "pctReason": 0.59,
+   "longestCorrect": 0.06,
+   "longestCorrectStrong": 0.03,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 2,
+   "allEmojiChoices": 18,
+   "templatedShare": 0.19
+  },
+  {
+   "id": "p1-iq2",
+   "name": "เชาวน์ ป.1 · ความจำและกฎ",
+   "grade": "p1",
+   "subject": "เชาวน์/ตรรกะ",
+   "n": 80,
+   "templates": 55,
+   "templateRatio": 0.69,
+   "top1": 0.1,
+   "top3": 0.23,
+   "topTemplate": "กติกา: เลือกเฉพาะ «w » — ข้อใดถูก?",
+   "archetypes": {
+    "R11": 46,
+    "K1": 10,
+    "K2": 9,
+    "A5": 5,
+    "R4": 2,
+    "K3": 2,
+    "R14": 2,
+    "R5": 1,
+    "R10": 1,
+    "A2": 1,
+    "A1": 1
+   },
+   "nArch5": 4,
+   "effArch": 4.5,
+   "dominant": "R11",
+   "dominantShare": 0.57,
+   "pctKnow": 0.26,
+   "pctApply": 0.09,
+   "pctReason": 0.65,
+   "longestCorrect": 0.07,
+   "longestCorrectStrong": 0.01,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 1,
+   "allEmojiChoices": 22,
+   "templatedShare": 0.17
+  },
+  {
+   "id": "p1-emotion",
+   "name": "คุณธรรม ป.1 · รู้ใจเพื่อน",
+   "grade": "p1",
+   "subject": "สังคม/คุณธรรม",
+   "n": 80,
+   "templates": 71,
+   "templateRatio": 0.89,
+   "top1": 0.13,
+   "top3": 0.15,
+   "topTemplate": "หน้าไหนแสดงความรู้สึก «w »?",
+   "archetypes": {
+    "K1": 35,
+    "A5": 35,
+    "K2": 5,
+    "R7": 4,
+    "R14": 1
+   },
+   "nArch5": 4,
+   "effArch": 3,
+   "dominant": "K1",
+   "dominantShare": 0.44,
+   "pctKnow": 0.5,
+   "pctApply": 0.44,
+   "pctReason": 0.06,
+   "longestCorrect": 0.68,
+   "longestCorrectStrong": 0.35,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 1,
+   "allEmojiChoices": 10,
+   "templatedShare": 0.13
+  },
+  {
+   "id": "p1-music1",
+   "name": "ดนตรี ป.1 · เครื่องดนตรีและเสียง",
+   "grade": "p1",
+   "subject": "ดนตรี/ศิลปะ",
+   "n": 80,
+   "templates": 75,
+   "templateRatio": 0.94,
+   "top1": 0.04,
+   "top3": 0.09,
+   "topTemplate": "คือเครื่องดนตรีชนิดใด?",
+   "archetypes": {
+    "K1": 52,
+    "K2": 21,
+    "A5": 6,
+    "R5": 1
+   },
+   "nArch5": 3,
+   "effArch": 2.4,
+   "dominant": "K1",
+   "dominantShare": 0.65,
+   "pctKnow": 0.91,
+   "pctApply": 0.07,
+   "pctReason": 0.01,
+   "longestCorrect": 0.41,
+   "longestCorrectStrong": 0.1,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 1,
+   "allEmojiChoices": 0,
+   "templatedShare": 0
+  },
+  {
+   "id": "p1-music2",
+   "name": "ดนตรี ป.1 · จังหวะและโน้ต",
+   "grade": "p1",
+   "subject": "ดนตรี/ศิลปะ",
+   "n": 80,
+   "templates": 75,
+   "templateRatio": 0.94,
+   "top1": 0.04,
+   "top3": 0.09,
+   "topTemplate": "โน้ตไทยตัวที่ # ใน «w » คือตัวใด?",
+   "archetypes": {
+    "K1": 66,
+    "A5": 7,
+    "K4": 2,
+    "R1": 1,
+    "A1": 1,
+    "A2": 1,
+    "R5": 1,
+    "K2": 1
+   },
+   "nArch5": 2,
+   "effArch": 2.1,
+   "dominant": "K1",
+   "dominantShare": 0.82,
+   "pctKnow": 0.86,
+   "pctApply": 0.11,
+   "pctReason": 0.03,
+   "longestCorrect": 0.54,
+   "longestCorrectStrong": 0.24,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0
+  },
+  {
+   "id": "p1-art1",
+   "name": "ศิลปะ ป.1 · สีสัน",
+   "grade": "p1",
+   "subject": "ดนตรี/ศิลปะ",
+   "n": 80,
+   "templates": 76,
+   "templateRatio": 0.95,
+   "top1": 0.05,
+   "top3": 0.09,
+   "topTemplate": "สีใดให้ความรู้สึก «w »?",
+   "archetypes": {
+    "K1": 56,
+    "A5": 14,
+    "K3": 5,
+    "K2": 1,
+    "A1": 1,
+    "R9": 1,
+    "R14": 1,
+    "R5": 1
+   },
+   "nArch5": 3,
+   "effArch": 2.7,
+   "dominant": "K1",
+   "dominantShare": 0.7,
+   "pctKnow": 0.78,
+   "pctApply": 0.19,
+   "pctReason": 0.04,
+   "longestCorrect": 0.53,
+   "longestCorrectStrong": 0.17,
+   "negatedStem": 1,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 1,
+   "allEmojiChoices": 0,
+   "templatedShare": 0
+  },
+  {
+   "id": "p1-art2",
+   "name": "ศิลปะ ป.1 · เส้นและรูปทรง",
+   "grade": "p1",
+   "subject": "ดนตรี/ศิลปะ",
+   "n": 80,
+   "templates": 71,
+   "templateRatio": 0.89,
+   "top1": 0.1,
+   "top3": 0.15,
+   "topTemplate": "พื้นผิวของ «w » เป็นแบบใด?",
+   "archetypes": {
+    "K1": 58,
+    "A5": 15,
+    "R9": 3,
+    "K2": 2,
+    "R5": 2
+   },
+   "nArch5": 2,
+   "effArch": 2.4,
+   "dominant": "K1",
+   "dominantShare": 0.72,
+   "pctKnow": 0.75,
+   "pctApply": 0.19,
+   "pctReason": 0.06,
+   "longestCorrect": 0.54,
+   "longestCorrectStrong": 0.28,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.1
+  },
+  {
+   "id": "p1-nature1",
+   "name": "ธรรมชาติ ป.1 · สิ่งมีชีวิตและที่อยู่",
+   "grade": "p1",
+   "subject": "วิทย์/ธรรมชาติ",
+   "n": 80,
+   "templates": 76,
+   "templateRatio": 0.95,
+   "top1": 0.03,
+   "top3": 0.07,
+   "topTemplate": "ปลาอาศัยอยู่ที่ไหน?",
+   "archetypes": {
+    "K2": 43,
+    "K1": 32,
+    "R5": 3,
+    "A5": 2
+   },
+   "nArch5": 2,
+   "effArch": 2.5,
+   "dominant": "K2",
+   "dominantShare": 0.54,
+   "pctKnow": 0.94,
+   "pctApply": 0.03,
+   "pctReason": 0.04,
+   "longestCorrect": 0.38,
+   "longestCorrectStrong": 0.15,
+   "negatedStem": 1,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 1,
+   "allEmojiChoices": 0,
+   "templatedShare": 0
+  },
+  {
+   "id": "p1-nature2",
+   "name": "ธรรมชาติ ป.1 · วัฏจักรและสิ่งแวดล้อม",
+   "grade": "p1",
+   "subject": "วิทย์/ธรรมชาติ",
+   "n": 80,
+   "templates": 78,
+   "templateRatio": 0.97,
+   "top1": 0.03,
+   "top3": 0.06,
+   "topTemplate": "ฝนตกลงมาจากที่ใด?",
+   "archetypes": {
+    "K1": 42,
+    "R5": 16,
+    "K2": 10,
+    "A5": 8,
+    "R14": 4
+   },
+   "nArch5": 5,
+   "effArch": 3.7,
+   "dominant": "K1",
+   "dominantShare": 0.53,
+   "pctKnow": 0.65,
+   "pctApply": 0.1,
+   "pctReason": 0.25,
+   "longestCorrect": 0.64,
+   "longestCorrectStrong": 0.28,
+   "negatedStem": 1,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0
+  },
+  {
+   "id": "p1-odd",
+   "name": "หาตัวที่ไม่เข้าพวก ป.1",
+   "grade": "p1",
+   "subject": "เชาวน์/ตรรกะ",
+   "n": 40,
+   "templates": 1,
+   "templateRatio": 0.03,
+   "top1": 1,
+   "top3": 1,
+   "topTemplate": "ข้อใดไม่เข้าพวก?",
+   "archetypes": {
+    "R3": 40
+   },
+   "nArch5": 1,
+   "effArch": 1,
+   "dominant": "R3",
+   "dominantShare": 1,
+   "pctKnow": 0,
+   "pctApply": 0,
+   "pctReason": 1,
+   "longestCorrect": 0.23,
+   "longestCorrectStrong": 0,
+   "negatedStem": 40,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 3,
+   "allEmojiChoices": 0,
+   "templatedShare": 1
+  },
+  {
+   "id": "p1-sign",
+   "name": "เติมเครื่องหมาย ป.1",
+   "grade": "p1",
+   "subject": "คณิต",
+   "n": 40,
+   "templates": 4,
+   "templateRatio": 0.1,
+   "top1": 0.72,
+   "top3": 0.97,
+   "topTemplate": "เติมเครื่องหมายให้ถูก: #",
+   "archetypes": {
+    "A3": 38,
+    "K1": 2
+   },
+   "nArch5": 2,
+   "effArch": 1.2,
+   "dominant": "A3",
+   "dominantShare": 0.95,
+   "pctKnow": 0.05,
+   "pctApply": 0.95,
+   "pctReason": 0,
+   "longestCorrect": 0,
+   "longestCorrectStrong": 0,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.95
+  },
+  {
+   "id": "p1-cause",
+   "name": "จับคู่เหตุ-ผล ป.1",
+   "grade": "p1",
+   "subject": "เชาวน์/ตรรกะ",
+   "n": 40,
+   "templates": 40,
+   "templateRatio": 1,
+   "top1": 0.03,
+   "top3": 0.07,
+   "topTemplate": "ถ้าไม่ทำการบ้าน จะเกิดอะไรขึ้น?",
+   "archetypes": {
+    "R5": 38,
+    "R4": 1,
+    "R7": 1
+   },
+   "nArch5": 1,
+   "effArch": 1.3,
+   "dominant": "R5",
+   "dominantShare": 0.95,
+   "pctKnow": 0,
+   "pctApply": 0,
+   "pctReason": 1,
+   "longestCorrect": 0.82,
+   "longestCorrectStrong": 0.57,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0
+  },
+  {
+   "id": "p2-math1",
+   "name": "คณิต ป.2 · จำนวนไม่เกิน 1000",
+   "grade": "p2",
+   "subject": "คณิต",
+   "n": 80,
+   "templates": 56,
+   "templateRatio": 0.7,
+   "top1": 0.09,
+   "top3": 0.17,
+   "topTemplate": "นับทีละ #: EXPR",
+   "archetypes": {
+    "K1": 30,
+    "A4": 19,
+    "K3": 12,
+    "R1": 11,
+    "A3": 3,
+    "A1": 2,
+    "K4": 1,
+    "R14": 1,
+    "A7": 1
+   },
+   "nArch5": 4,
+   "effArch": 5.2,
+   "dominant": "K1",
+   "dominantShare": 0.38,
+   "pctKnow": 0.54,
+   "pctApply": 0.31,
+   "pctReason": 0.15,
+   "longestCorrect": 0.03,
+   "longestCorrectStrong": 0,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.09
+  },
+  {
+   "id": "p2-math2",
+   "name": "คณิต ป.2 · บวก ลบ ไม่เกิน 1000",
+   "grade": "p2",
+   "subject": "คณิต",
+   "n": 80,
+   "templates": 42,
+   "templateRatio": 0.53,
+   "top1": 0.39,
+   "top3": 0.46,
+   "topTemplate": "# = ?",
+   "archetypes": {
+    "K4": 39,
+    "A1": 31,
+    "A3": 6,
+    "A2": 3,
+    "A7": 1
+   },
+   "nArch5": 3,
+   "effArch": 3,
+   "dominant": "K4",
+   "dominantShare": 0.49,
+   "pctKnow": 0.49,
+   "pctApply": 0.51,
+   "pctReason": 0,
+   "longestCorrect": 0,
+   "longestCorrectStrong": 0,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.39
+  },
+  {
+   "id": "p2-math3",
+   "name": "คณิต ป.2 · คูณ หาร",
+   "grade": "p2",
+   "subject": "คณิต",
+   "n": 80,
+   "templates": 42,
+   "templateRatio": 0.53,
+   "top1": 0.46,
+   "top3": 0.51,
+   "topTemplate": "# = ?",
+   "archetypes": {
+    "K4": 40,
+    "A1": 27,
+    "A2": 5,
+    "K1": 4,
+    "A3": 2,
+    "K2": 1,
+    "A6": 1
+   },
+   "nArch5": 4,
+   "effArch": 3.4,
+   "dominant": "K4",
+   "dominantShare": 0.5,
+   "pctKnow": 0.56,
+   "pctApply": 0.44,
+   "pctReason": 0,
+   "longestCorrect": 0,
+   "longestCorrectStrong": 0,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 4,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.46
+  },
+  {
+   "id": "p2-thai1",
+   "name": "ภาษาไทย ป.2 · อักษร 3 หมู่-มาตราตัวสะกด",
+   "grade": "p2",
+   "subject": "ไทย",
+   "n": 80,
+   "templates": 60,
+   "templateRatio": 0.75,
+   "top1": 0.07,
+   "top3": 0.2,
+   "topTemplate": "คำว่า «w » มีตัวสะกดอยู่ในมาตราใด?",
+   "archetypes": {
+    "K2": 45,
+    "K1": 35
+   },
+   "nArch5": 2,
+   "effArch": 2,
+   "dominant": "K2",
+   "dominantShare": 0.56,
+   "pctKnow": 1,
+   "pctApply": 0,
+   "pctReason": 0,
+   "longestCorrect": 0.14,
+   "longestCorrectStrong": 0,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 2,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.15
+  },
+  {
+   "id": "p2-thai2",
+   "name": "ภาษาไทย ป.2 · คำควบกล้ำ-คำตรงข้าม",
+   "grade": "p2",
+   "subject": "ไทย",
+   "n": 80,
+   "templates": 43,
+   "templateRatio": 0.54,
+   "top1": 0.16,
+   "top3": 0.26,
+   "topTemplate": "คำตรงข้ามกับ «w » คือคำใด?",
+   "archetypes": {
+    "K2": 40,
+    "K1": 22,
+    "K3": 14,
+    "R7": 2,
+    "R6L": 1,
+    "R6": 1
+   },
+   "nArch5": 3,
+   "effArch": 3.3,
+   "dominant": "K2",
+   "dominantShare": 0.5,
+   "pctKnow": 0.95,
+   "pctApply": 0,
+   "pctReason": 0.05,
+   "longestCorrect": 0.3,
+   "longestCorrectStrong": 0.04,
+   "negatedStem": 1,
+   "contextDependent": 0,
+   "spellTwinCue": 1,
+   "nearDuplicates": 4,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.16
+  },
+  {
+   "id": "p2-thai3",
+   "name": "ภาษาไทย ป.2 · อ่านจับใจความ",
+   "grade": "p2",
+   "subject": "ไทย",
+   "n": 80,
+   "templates": 75,
+   "templateRatio": 0.94,
+   "top1": 0.03,
+   "top3": 0.07,
+   "topTemplate": "อ่าน: «w » เรื่องนี้ให้ข้อคิดเรื่องใด?",
+   "archetypes": {
+    "R6L": 25,
+    "K1": 21,
+    "R6": 14,
+    "A5": 10,
+    "R14": 3,
+    "K2": 3,
+    "R1": 2,
+    "R8": 2
+   },
+   "nArch5": 4,
+   "effArch": 5.5,
+   "dominant": "R6L",
+   "dominantShare": 0.31,
+   "pctKnow": 0.3,
+   "pctApply": 0.13,
+   "pctReason": 0.57,
+   "longestCorrect": 0.5,
+   "longestCorrectStrong": 0.25,
+   "negatedStem": 1,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 1,
+   "allEmojiChoices": 0,
+   "templatedShare": 0
+  },
+  {
+   "id": "p2-eng1",
+   "name": "English ป.2 · คำศัพท์-ประโยคเดี่ยว",
+   "grade": "p2",
+   "subject": "อังกฤษ",
+   "n": 80,
+   "templates": 44,
+   "templateRatio": 0.55,
+   "top1": 0.33,
+   "top3": 0.42,
+   "topTemplate": "«Q» แปลว่าอะไร?",
+   "archetypes": {
+    "K3": 37,
+    "R6L": 19,
+    "K1": 12,
+    "A8": 8,
+    "K2": 3,
+    "R1": 1
+   },
+   "nArch5": 4,
+   "effArch": 4,
+   "dominant": "K3",
+   "dominantShare": 0.46,
+   "pctKnow": 0.65,
+   "pctApply": 0.1,
+   "pctReason": 0.25,
+   "longestCorrect": 0.24,
+   "longestCorrectStrong": 0,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 1,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.33,
+   "note": "อังกฤษ: นับแม่แบบแบบแทนเฉพาะคำในเครื่องหมายคำพูดและตัวเลข (ไม่ยุบคำอังกฤษทั้งประโยค)"
+  },
+  {
+   "id": "p2-eng2",
+   "name": "English ป.2 · จำนวน-ตำแหน่ง",
+   "grade": "p2",
+   "subject": "อังกฤษ",
+   "n": 80,
+   "templates": 45,
+   "templateRatio": 0.56,
+   "top1": 0.11,
+   "top3": 0.3,
+   "topTemplate": "«Q» แปลว่าอะไร?",
+   "archetypes": {
+    "K3": 29,
+    "R6L": 19,
+    "A8": 15,
+    "K1": 11,
+    "A5": 5,
+    "R14": 1
+   },
+   "nArch5": 5,
+   "effArch": 4.6,
+   "dominant": "K3",
+   "dominantShare": 0.36,
+   "pctKnow": 0.5,
+   "pctApply": 0.25,
+   "pctReason": 0.25,
+   "longestCorrect": 0.21,
+   "longestCorrectStrong": 0.04,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 2,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.38,
+   "note": "อังกฤษ: นับแม่แบบแบบแทนเฉพาะคำในเครื่องหมายคำพูดและตัวเลข (ไม่ยุบคำอังกฤษทั้งประโยค)"
+  },
+  {
+   "id": "p2-eng3",
+   "name": "English ป.2 · คำสั่ง-คำขอร้อง",
+   "grade": "p2",
+   "subject": "อังกฤษ",
+   "n": 80,
+   "templates": 38,
+   "templateRatio": 0.47,
+   "top1": 0.16,
+   "top3": 0.38,
+   "topTemplate": "«Q» หมายถึงอะไร?",
+   "archetypes": {
+    "K1": 34,
+    "R6L": 25,
+    "K3": 8,
+    "A5": 6,
+    "A8": 5,
+    "R6": 1,
+    "R14": 1
+   },
+   "nArch5": 5,
+   "effArch": 4.2,
+   "dominant": "K1",
+   "dominantShare": 0.42,
+   "pctKnow": 0.53,
+   "pctApply": 0.14,
+   "pctReason": 0.34,
+   "longestCorrect": 0.26,
+   "longestCorrectStrong": 0.04,
+   "negatedStem": 2,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 2,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.41,
+   "note": "อังกฤษ: นับแม่แบบแบบแทนเฉพาะคำในเครื่องหมายคำพูดและตัวเลข (ไม่ยุบคำอังกฤษทั้งประโยค)"
+  },
+  {
+   "id": "p2-manners",
+   "name": "สังคม ป.2 · มารยาทและหน้าที่",
+   "grade": "p2",
+   "subject": "สังคม/คุณธรรม",
+   "n": 80,
+   "templates": 80,
+   "templateRatio": 1,
+   "top1": 0.01,
+   "top3": 0.04,
+   "topTemplate": "เมื่อรับของจากผู้ใหญ่ ควรทำอย่างไร?",
+   "archetypes": {
+    "A5": 37,
+    "K1": 35,
+    "K2": 4,
+    "R7": 3,
+    "R4": 1
+   },
+   "nArch5": 3,
+   "effArch": 2.8,
+   "dominant": "A5",
+   "dominantShare": 0.46,
+   "pctKnow": 0.49,
+   "pctApply": 0.46,
+   "pctReason": 0.05,
+   "longestCorrect": 0.68,
+   "longestCorrectStrong": 0.4,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0
+  },
+  {
+   "id": "p2-social",
+   "name": "สังคม ป.2 · ชุมชนและเงินทอง",
+   "grade": "p2",
+   "subject": "สังคม/คุณธรรม",
+   "n": 80,
+   "templates": 79,
+   "templateRatio": 0.99,
+   "top1": 0.03,
+   "top3": 0.05,
+   "topTemplate": "เหรียญ # บาท # เหรียญ รวมเป็นเงินเท่าไร?",
+   "archetypes": {
+    "K1": 56,
+    "K2": 16,
+    "A1": 5,
+    "A5": 1,
+    "R5": 1,
+    "A2": 1
+   },
+   "nArch5": 3,
+   "effArch": 2.5,
+   "dominant": "K1",
+   "dominantShare": 0.7,
+   "pctKnow": 0.9,
+   "pctApply": 0.09,
+   "pctReason": 0.01,
+   "longestCorrect": 0.29,
+   "longestCorrectStrong": 0.1,
+   "negatedStem": 1,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0
+  },
+  {
+   "id": "p2-iq1",
+   "name": "เชาวน์ ป.2 · ตรรกะและแบบรูป",
+   "grade": "p2",
+   "subject": "เชาวน์/ตรรกะ",
+   "n": 80,
+   "templates": 58,
+   "templateRatio": 0.72,
+   "top1": 0.07,
+   "top3": 0.2,
+   "topTemplate": "อะไรมาต่อจาก EXPR?",
+   "archetypes": {
+    "R1": 27,
+    "K1": 12,
+    "R3": 9,
+    "A1": 9,
+    "R4": 6,
+    "R2": 5,
+    "K2": 3,
+    "A2": 3,
+    "R5": 2,
+    "K3": 2,
+    "R12": 2
+   },
+   "nArch5": 6,
+   "effArch": 7.6,
+   "dominant": "R1",
+   "dominantShare": 0.34,
+   "pctKnow": 0.21,
+   "pctApply": 0.15,
+   "pctReason": 0.64,
+   "longestCorrect": 0.11,
+   "longestCorrectStrong": 0,
+   "negatedStem": 1,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 1,
+   "allEmojiChoices": 8,
+   "templatedShare": 0.26
+  },
+  {
+   "id": "p2-iq2",
+   "name": "เชาวน์ ป.2 · ความจำและมิติ",
+   "grade": "p2",
+   "subject": "เชาวน์/ตรรกะ",
+   "n": 80,
+   "templates": 73,
+   "templateRatio": 0.91,
+   "top1": 0.04,
+   "top3": 0.09,
+   "topTemplate": "กฎกลับด้าน: ถ้า «w » แล้ว «w »",
+   "archetypes": {
+    "K1": 39,
+    "R9": 14,
+    "R11": 10,
+    "A1": 6,
+    "R14": 3,
+    "R2": 3,
+    "K2": 2,
+    "R1": 1,
+    "K3": 1,
+    "A2": 1
+   },
+   "nArch5": 4,
+   "effArch": 5,
+   "dominant": "K1",
+   "dominantShare": 0.49,
+   "pctKnow": 0.53,
+   "pctApply": 0.09,
+   "pctReason": 0.39,
+   "longestCorrect": 0.15,
+   "longestCorrectStrong": 0,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 7,
+   "templatedShare": 0
+  },
+  {
+   "id": "p2-music1",
+   "name": "ดนตรี ป.2 · เครื่องดนตรีและเสียง",
+   "grade": "p2",
+   "subject": "ดนตรี/ศิลปะ",
+   "n": 80,
+   "templates": 76,
+   "templateRatio": 0.95,
+   "top1": 0.04,
+   "top3": 0.09,
+   "topTemplate": "เครื่องดนตรีใดใช้ «w »?",
+   "archetypes": {
+    "K1": 42,
+    "K2": 30,
+    "R5": 4,
+    "A5": 4
+   },
+   "nArch5": 4,
+   "effArch": 2.7,
+   "dominant": "K1",
+   "dominantShare": 0.53,
+   "pctKnow": 0.9,
+   "pctApply": 0.05,
+   "pctReason": 0.05,
+   "longestCorrect": 0.45,
+   "longestCorrectStrong": 0.15,
+   "negatedStem": 3,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0
+  },
+  {
+   "id": "p2-music2",
+   "name": "ดนตรี ป.2 · จังหวะและโน้ต",
+   "grade": "p2",
+   "subject": "ดนตรี/ศิลปะ",
+   "n": 80,
+   "templates": 75,
+   "templateRatio": 0.94,
+   "top1": 0.04,
+   "top3": 0.09,
+   "topTemplate": "โน้ตตัวถัดจาก «w » คือตัวใด?",
+   "archetypes": {
+    "K1": 53,
+    "A5": 7,
+    "K4": 5,
+    "R1": 5,
+    "A1": 4,
+    "K2": 3,
+    "R5": 2,
+    "R14": 1
+   },
+   "nArch5": 5,
+   "effArch": 3.5,
+   "dominant": "K1",
+   "dominantShare": 0.66,
+   "pctKnow": 0.76,
+   "pctApply": 0.14,
+   "pctReason": 0.1,
+   "longestCorrect": 0.42,
+   "longestCorrectStrong": 0.16,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0
+  },
+  {
+   "id": "p2-art1",
+   "name": "ศิลปะ ป.2 · สีสัน",
+   "grade": "p2",
+   "subject": "ดนตรี/ศิลปะ",
+   "n": 80,
+   "templates": 79,
+   "templateRatio": 0.99,
+   "top1": 0.03,
+   "top3": 0.05,
+   "topTemplate": "สีแดงผสมสีน้ำเงินได้สีอะไร?",
+   "archetypes": {
+    "K1": 57,
+    "A5": 10,
+    "R5": 9,
+    "K2": 2,
+    "K3": 1,
+    "A7": 1
+   },
+   "nArch5": 3,
+   "effArch": 2.6,
+   "dominant": "K1",
+   "dominantShare": 0.71,
+   "pctKnow": 0.75,
+   "pctApply": 0.14,
+   "pctReason": 0.11,
+   "longestCorrect": 0.47,
+   "longestCorrectStrong": 0.07,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 1,
+   "allEmojiChoices": 0,
+   "templatedShare": 0
+  },
+  {
+   "id": "p2-art2",
+   "name": "ศิลปะ ป.2 · เส้นและรูปทรง",
+   "grade": "p2",
+   "subject": "ดนตรี/ศิลปะ",
+   "n": 80,
+   "templates": 78,
+   "templateRatio": 0.97,
+   "top1": 0.04,
+   "top3": 0.06,
+   "topTemplate": "รูปที่มี # ด้านคือรูปอะไร?",
+   "archetypes": {
+    "K1": 64,
+    "A5": 6,
+    "K2": 5,
+    "R5": 2,
+    "A2": 1,
+    "R9": 1,
+    "A1": 1
+   },
+   "nArch5": 3,
+   "effArch": 2.2,
+   "dominant": "K1",
+   "dominantShare": 0.8,
+   "pctKnow": 0.86,
+   "pctApply": 0.1,
+   "pctReason": 0.04,
+   "longestCorrect": 0.55,
+   "longestCorrectStrong": 0.26,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0
+  },
+  {
+   "id": "p2-nature1",
+   "name": "ธรรมชาติ ป.2 · สิ่งมีชีวิตและพืช",
+   "grade": "p2",
+   "subject": "วิทย์/ธรรมชาติ",
+   "n": 80,
+   "templates": 80,
+   "templateRatio": 1,
+   "top1": 0.01,
+   "top3": 0.04,
+   "topTemplate": "สิ่งใดเป็นสิ่งมีชีวิต?",
+   "archetypes": {
+    "K1": 41,
+    "K2": 33,
+    "R5": 5,
+    "R14": 1
+   },
+   "nArch5": 3,
+   "effArch": 2.5,
+   "dominant": "K1",
+   "dominantShare": 0.51,
+   "pctKnow": 0.93,
+   "pctApply": 0,
+   "pctReason": 0.07,
+   "longestCorrect": 0.38,
+   "longestCorrectStrong": 0.16,
+   "negatedStem": 3,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0
+  },
+  {
+   "id": "p2-nature2",
+   "name": "ธรรมชาติ ป.2 · วัสดุ แสง และดิน",
+   "grade": "p2",
+   "subject": "วิทย์/ธรรมชาติ",
+   "n": 80,
+   "templates": 80,
+   "templateRatio": 1,
+   "top1": 0.01,
+   "top3": 0.04,
+   "topTemplate": "วัสดุใดดูดซับน้ำได้ดี?",
+   "archetypes": {
+    "K1": 47,
+    "K2": 16,
+    "R5": 11,
+    "A5": 3,
+    "R9": 2,
+    "A7": 1
+   },
+   "nArch5": 3,
+   "effArch": 3.2,
+   "dominant": "K1",
+   "dominantShare": 0.59,
+   "pctKnow": 0.79,
+   "pctApply": 0.05,
+   "pctReason": 0.16,
+   "longestCorrect": 0.42,
+   "longestCorrectStrong": 0.14,
+   "negatedStem": 1,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0
+  },
+  {
+   "id": "p2-spell",
+   "name": "หาคำสะกดผิด ป.2",
+   "grade": "p2",
+   "subject": "ไทย",
+   "n": 40,
+   "templates": 1,
+   "templateRatio": 0.03,
+   "top1": 1,
+   "top3": 1,
+   "topTemplate": "คำใดสะกดผิด?",
+   "archetypes": {
+    "R7": 40
+   },
+   "nArch5": 1,
+   "effArch": 1,
+   "dominant": "R7",
+   "dominantShare": 1,
+   "pctKnow": 0,
+   "pctApply": 0,
+   "pctReason": 1,
+   "longestCorrect": 0.17,
+   "longestCorrectStrong": 0,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 31,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 1
+  },
+  {
+   "id": "p2-sign",
+   "name": "เติมเครื่องหมาย ป.2",
+   "grade": "p2",
+   "subject": "คณิต",
+   "n": 40,
+   "templates": 6,
+   "templateRatio": 0.15,
+   "top1": 0.7,
+   "top3": 0.93,
+   "topTemplate": "เติมเครื่องหมายให้ถูก: #",
+   "archetypes": {
+    "A3": 38,
+    "A1": 2
+   },
+   "nArch5": 2,
+   "effArch": 1.2,
+   "dominant": "A3",
+   "dominantShare": 0.95,
+   "pctKnow": 0,
+   "pctApply": 1,
+   "pctReason": 0,
+   "longestCorrect": 0,
+   "longestCorrectStrong": 0,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.9
+  },
+  {
+   "id": "p2-odd",
+   "name": "หาตัวที่ไม่เข้าพวก ป.2",
+   "grade": "p2",
+   "subject": "เชาวน์/ตรรกะ",
+   "n": 40,
+   "templates": 1,
+   "templateRatio": 0.03,
+   "top1": 1,
+   "top3": 1,
+   "topTemplate": "ข้อใดไม่เข้าพวก?",
+   "archetypes": {
+    "R3": 40
+   },
+   "nArch5": 1,
+   "effArch": 1,
+   "dominant": "R3",
+   "dominantShare": 1,
+   "pctKnow": 0,
+   "pctApply": 0,
+   "pctReason": 1,
+   "longestCorrect": 0.23,
+   "longestCorrectStrong": 0,
+   "negatedStem": 40,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 1,
+   "allEmojiChoices": 0,
+   "templatedShare": 1
+  },
+  {
+   "id": "p3-math1",
+   "name": "คณิต ป.3 · จำนวนไม่เกิน 100,000",
+   "grade": "p3",
+   "subject": "คณิต",
+   "n": 80,
+   "templates": 55,
+   "templateRatio": 0.69,
+   "top1": 0.06,
+   "top3": 0.16,
+   "topTemplate": "«w » เขียนเป็นตัวเลขได้อย่างไร?",
+   "archetypes": {
+    "K1": 21,
+    "K3": 20,
+    "A4": 18,
+    "R1": 5,
+    "A7": 5,
+    "A3": 4,
+    "A1": 4,
+    "K4": 2,
+    "R14": 1
+   },
+   "nArch5": 7,
+   "effArch": 6.2,
+   "dominant": "K1",
+   "dominantShare": 0.26,
+   "pctKnow": 0.54,
+   "pctApply": 0.39,
+   "pctReason": 0.07,
+   "longestCorrect": 0.04,
+   "longestCorrectStrong": 0,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.06
+  },
+  {
+   "id": "p3-math2",
+   "name": "คณิต ป.3 · บวก ลบ ระคน",
+   "grade": "p3",
+   "subject": "คณิต",
+   "n": 80,
+   "templates": 50,
+   "templateRatio": 0.63,
+   "top1": 0.33,
+   "top3": 0.38,
+   "topTemplate": "# = ?",
+   "archetypes": {
+    "K4": 30,
+    "A1": 14,
+    "K3": 11,
+    "A2": 9,
+    "A3": 6,
+    "K1": 5,
+    "A7": 3,
+    "A4": 2
+   },
+   "nArch5": 6,
+   "effArch": 5.9,
+   "dominant": "K4",
+   "dominantShare": 0.38,
+   "pctKnow": 0.57,
+   "pctApply": 0.42,
+   "pctReason": 0,
+   "longestCorrect": 0.03,
+   "longestCorrectStrong": 0,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.33
+  },
+  {
+   "id": "p3-math3",
+   "name": "คณิต ป.3 · คูณ หาร",
+   "grade": "p3",
+   "subject": "คณิต",
+   "n": 80,
+   "templates": 38,
+   "templateRatio": 0.47,
+   "top1": 0.46,
+   "top3": 0.53,
+   "topTemplate": "# = ?",
+   "archetypes": {
+    "K4": 43,
+    "A1": 17,
+    "K1": 14,
+    "A3": 3,
+    "A4": 2,
+    "A2": 1
+   },
+   "nArch5": 3,
+   "effArch": 3.4,
+   "dominant": "K4",
+   "dominantShare": 0.54,
+   "pctKnow": 0.71,
+   "pctApply": 0.29,
+   "pctReason": 0,
+   "longestCorrect": 0.03,
+   "longestCorrectStrong": 0.03,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 1,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.46
+  },
+  {
+   "id": "p3-thai1",
+   "name": "ภาษาไทย ป.3 · ชนิดของคำ-มาตราตัวสะกด",
+   "grade": "p3",
+   "subject": "ไทย",
+   "n": 80,
+   "templates": 52,
+   "templateRatio": 0.65,
+   "top1": 0.15,
+   "top3": 0.31,
+   "topTemplate": "คำว่า «w » อยู่ในมาตราตัวสะกดแม่ใด?",
+   "archetypes": {
+    "K2": 47,
+    "K1": 18,
+    "R7": 6,
+    "K3": 3,
+    "R6L": 3,
+    "R6": 2,
+    "A8": 1
+   },
+   "nArch5": 3,
+   "effArch": 3.4,
+   "dominant": "K2",
+   "dominantShare": 0.59,
+   "pctKnow": 0.85,
+   "pctApply": 0.01,
+   "pctReason": 0.14,
+   "longestCorrect": 0.29,
+   "longestCorrectStrong": 0.05,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 6,
+   "nearDuplicates": 2,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.31
+  },
+  {
+   "id": "p3-thai2",
+   "name": "ภาษาไทย ป.3 · คำและสำนวน",
+   "grade": "p3",
+   "subject": "ไทย",
+   "n": 80,
+   "templates": 34,
+   "templateRatio": 0.42,
+   "top1": 0.16,
+   "top3": 0.33,
+   "topTemplate": "สำนวน «w » หมายถึงอะไร?",
+   "archetypes": {
+    "K1": 26,
+    "K2": 21,
+    "K3": 16,
+    "R6": 11,
+    "R6L": 6
+   },
+   "nArch5": 5,
+   "effArch": 4.5,
+   "dominant": "K1",
+   "dominantShare": 0.33,
+   "pctKnow": 0.79,
+   "pctApply": 0,
+   "pctReason": 0.21,
+   "longestCorrect": 0.65,
+   "longestCorrectStrong": 0.39,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.51
+  },
+  {
+   "id": "p3-thai3",
+   "name": "ภาษาไทย ป.3 · อ่านจับใจความ",
+   "grade": "p3",
+   "subject": "ไทย",
+   "n": 80,
+   "templates": 65,
+   "templateRatio": 0.81,
+   "top1": 0.05,
+   "top3": 0.13,
+   "topTemplate": "«w » เรื่องนี้สอนอะไร?",
+   "archetypes": {
+    "R6L": 24,
+    "K1": 20,
+    "R6": 18,
+    "A5": 6,
+    "R8": 5,
+    "K2": 5,
+    "R4": 1,
+    "R7": 1
+   },
+   "nArch5": 6,
+   "effArch": 5.4,
+   "dominant": "R6L",
+   "dominantShare": 0.3,
+   "pctKnow": 0.31,
+   "pctApply": 0.07,
+   "pctReason": 0.61,
+   "longestCorrect": 0.7,
+   "longestCorrectStrong": 0.38,
+   "negatedStem": 1,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0
+  },
+  {
+   "id": "p3-eng1",
+   "name": "English ป.3 · Months & Weather",
+   "grade": "p3",
+   "subject": "อังกฤษ",
+   "n": 80,
+   "templates": 42,
+   "templateRatio": 0.53,
+   "top1": 0.15,
+   "top3": 0.38,
+   "topTemplate": "«Q» แปลว่าอะไร?",
+   "archetypes": {
+    "K3": 35,
+    "K1": 32,
+    "A8": 9,
+    "R6L": 4
+   },
+   "nArch5": 4,
+   "effArch": 3.1,
+   "dominant": "K3",
+   "dominantShare": 0.44,
+   "pctKnow": 0.84,
+   "pctApply": 0.11,
+   "pctReason": 0.05,
+   "longestCorrect": 0.19,
+   "longestCorrectStrong": 0,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.38,
+   "note": "อังกฤษ: นับแม่แบบแบบแทนเฉพาะคำในเครื่องหมายคำพูดและตัวเลข (ไม่ยุบคำอังกฤษทั้งประโยค)"
+  },
+  {
+   "id": "p3-eng2",
+   "name": "English ป.3 · Grammar & Sentences",
+   "grade": "p3",
+   "subject": "อังกฤษ",
+   "n": 80,
+   "templates": 56,
+   "templateRatio": 0.7,
+   "top1": 0.23,
+   "top3": 0.41,
+   "topTemplate": "«Q» ถามเรื่องอะไร?",
+   "archetypes": {
+    "A8": 54,
+    "R6L": 10,
+    "K1": 7,
+    "K3": 4,
+    "K2": 4,
+    "R6": 1
+   },
+   "nArch5": 5,
+   "effArch": 3,
+   "dominant": "A8",
+   "dominantShare": 0.68,
+   "pctKnow": 0.19,
+   "pctApply": 0.68,
+   "pctReason": 0.14,
+   "longestCorrect": 0.25,
+   "longestCorrectStrong": 0.01,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 2,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.26,
+   "note": "อังกฤษ: นับแม่แบบแบบแทนเฉพาะคำในเครื่องหมายคำพูดและตัวเลข (ไม่ยุบคำอังกฤษทั้งประโยค)"
+  },
+  {
+   "id": "p3-eng3",
+   "name": "English ป.3 · Reading",
+   "grade": "p3",
+   "subject": "อังกฤษ",
+   "n": 80,
+   "templates": 69,
+   "templateRatio": 0.86,
+   "top1": 0.15,
+   "top3": 0.39,
+   "topTemplate": "«Q»",
+   "archetypes": {
+    "R6L": 36,
+    "K1": 19,
+    "A8": 19,
+    "R6": 3,
+    "K3": 2,
+    "R14": 1
+   },
+   "nArch5": 3,
+   "effArch": 3.7,
+   "dominant": "R6L",
+   "dominantShare": 0.45,
+   "pctKnow": 0.26,
+   "pctApply": 0.24,
+   "pctReason": 0.5,
+   "longestCorrect": 0.31,
+   "longestCorrectStrong": 0.11,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.07,
+   "note": "อังกฤษ: นับแม่แบบแบบแทนเฉพาะคำในเครื่องหมายคำพูดและตัวเลข (ไม่ยุบคำอังกฤษทั้งประโยค)"
+  },
+  {
+   "id": "p3-social1",
+   "name": "สังคม ป.3 · ชุมชนและหน้าที่",
+   "grade": "p3",
+   "subject": "สังคม/คุณธรรม",
+   "n": 80,
+   "templates": 80,
+   "templateRatio": 1,
+   "top1": 0.01,
+   "top3": 0.04,
+   "topTemplate": "สมาชิกในชุมชนควรปฏิบัติต่อกันอย่างไร?",
+   "archetypes": {
+    "K1": 58,
+    "K2": 15,
+    "A5": 4,
+    "R5": 2,
+    "R8": 1
+   },
+   "nArch5": 3,
+   "effArch": 2.3,
+   "dominant": "K1",
+   "dominantShare": 0.72,
+   "pctKnow": 0.91,
+   "pctApply": 0.05,
+   "pctReason": 0.04,
+   "longestCorrect": 0.56,
+   "longestCorrectStrong": 0.2,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0
+  },
+  {
+   "id": "p3-social2",
+   "name": "สังคม ป.3 · สิทธิ หน้าที่ และการอยู่ร่วมกัน",
+   "grade": "p3",
+   "subject": "สังคม/คุณธรรม",
+   "n": 80,
+   "templates": 76,
+   "templateRatio": 0.95,
+   "top1": 0.06,
+   "top3": 0.09,
+   "topTemplate": "«w » หมายถึงอะไร?",
+   "archetypes": {
+    "K1": 39,
+    "A5": 26,
+    "K2": 10,
+    "R7": 2,
+    "R11": 1,
+    "R8": 1,
+    "R5": 1
+   },
+   "nArch5": 3,
+   "effArch": 3.4,
+   "dominant": "K1",
+   "dominantShare": 0.49,
+   "pctKnow": 0.61,
+   "pctApply": 0.33,
+   "pctReason": 0.06,
+   "longestCorrect": 0.79,
+   "longestCorrectStrong": 0.47,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.06
+  },
+  {
+   "id": "p3-iq1",
+   "name": "เชาวน์ ป.3 · ตรรกะและแบบรูป",
+   "grade": "p3",
+   "subject": "เชาวน์/ตรรกะ",
+   "n": 80,
+   "templates": 49,
+   "templateRatio": 0.61,
+   "top1": 0.23,
+   "top3": 0.34,
+   "topTemplate": "เติมเลขต่อไป: EXPR",
+   "archetypes": {
+    "R1": 30,
+    "K1": 19,
+    "R3": 10,
+    "R4": 7,
+    "A2": 5,
+    "K3": 3,
+    "R12": 3,
+    "A1": 2,
+    "K4": 1
+   },
+   "nArch5": 5,
+   "effArch": 5.7,
+   "dominant": "R1",
+   "dominantShare": 0.38,
+   "pctKnow": 0.29,
+   "pctApply": 0.09,
+   "pctReason": 0.63,
+   "longestCorrect": 0.01,
+   "longestCorrectStrong": 0,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 4,
+   "templatedShare": 0.29
+  },
+  {
+   "id": "p3-iq2",
+   "name": "เชาวน์ ป.3 · ความจำและการจับคู่",
+   "grade": "p3",
+   "subject": "เชาวน์/ตรรกะ",
+   "n": 80,
+   "templates": 76,
+   "templateRatio": 0.95,
+   "top1": 0.03,
+   "top3": 0.07,
+   "topTemplate": "# คู่ เท่ากับกี่ชิ้น?",
+   "archetypes": {
+    "K1": 29,
+    "R9": 14,
+    "R2": 11,
+    "A1": 11,
+    "R11": 8,
+    "A2": 3,
+    "R1": 1,
+    "K3": 1,
+    "A7": 1,
+    "R10": 1
+   },
+   "nArch5": 5,
+   "effArch": 6,
+   "dominant": "K1",
+   "dominantShare": 0.36,
+   "pctKnow": 0.38,
+   "pctApply": 0.19,
+   "pctReason": 0.44,
+   "longestCorrect": 0.2,
+   "longestCorrectStrong": 0.03,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 1,
+   "templatedShare": 0
+  },
+  {
+   "id": "p3-engclock",
+   "name": "English ป.3 · บอกเวลา (What time is it?)",
+   "grade": "p3",
+   "subject": "อังกฤษ",
+   "n": 80,
+   "templates": 31,
+   "templateRatio": 0.39,
+   "top1": 0.3,
+   "top3": 0.45,
+   "topTemplate": "What time is it?",
+   "archetypes": {
+    "K3": 41,
+    "R6L": 19,
+    "K1": 15,
+    "R5": 5
+   },
+   "nArch5": 4,
+   "effArch": 3.2,
+   "dominant": "K3",
+   "dominantShare": 0.51,
+   "pctKnow": 0.7,
+   "pctApply": 0,
+   "pctReason": 0.3,
+   "longestCorrect": 0.05,
+   "longestCorrectStrong": 0,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 6,
+   "allEmojiChoices": 2,
+   "templatedShare": 0.4,
+   "note": "อังกฤษ: นับแม่แบบแบบแทนเฉพาะคำในเครื่องหมายคำพูดและตัวเลข (ไม่ยุบคำอังกฤษทั้งประโยค)"
+  },
+  {
+   "id": "p3-sci1",
+   "name": "วิทยาศาสตร์ ป.3 · แรง แสง พลังงาน",
+   "grade": "p3",
+   "subject": "วิทย์/ธรรมชาติ",
+   "n": 80,
+   "templates": 79,
+   "templateRatio": 0.99,
+   "top1": 0.03,
+   "top3": 0.05,
+   "topTemplate": "ขั้วแม่เหล็กที่ «w » จะเป็นอย่างไร?",
+   "archetypes": {
+    "K1": 51,
+    "R5": 17,
+    "K2": 7,
+    "A7": 3,
+    "R9": 2
+   },
+   "nArch5": 3,
+   "effArch": 2.8,
+   "dominant": "K1",
+   "dominantShare": 0.64,
+   "pctKnow": 0.72,
+   "pctApply": 0.04,
+   "pctReason": 0.24,
+   "longestCorrect": 0.53,
+   "longestCorrectStrong": 0.24,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0
+  },
+  {
+   "id": "p3-sci2",
+   "name": "วิทยาศาสตร์ ป.3 · สิ่งมีชีวิตและพืช",
+   "grade": "p3",
+   "subject": "วิทย์/ธรรมชาติ",
+   "n": 80,
+   "templates": 80,
+   "templateRatio": 1,
+   "top1": 0.01,
+   "top3": 0.04,
+   "topTemplate": "ส่วนของพืชที่ดูดน้ำและแร่ธาตุจากดินคือส่วนใด?",
+   "archetypes": {
+    "K1": 46,
+    "K2": 25,
+    "R5": 8,
+    "R13": 1
+   },
+   "nArch5": 3,
+   "effArch": 2.6,
+   "dominant": "K1",
+   "dominantShare": 0.57,
+   "pctKnow": 0.89,
+   "pctApply": 0,
+   "pctReason": 0.11,
+   "longestCorrect": 0.55,
+   "longestCorrectStrong": 0.33,
+   "negatedStem": 3,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0
+  },
+  {
+   "id": "p3-music1",
+   "name": "ดนตรี ป.3 · เครื่องดนตรีและการบรรเลง",
+   "grade": "p3",
+   "subject": "ดนตรี/ศิลปะ",
+   "n": 80,
+   "templates": 79,
+   "templateRatio": 0.99,
+   "top1": 0.03,
+   "top3": 0.05,
+   "topTemplate": "เครื่องดนตรีชนิดใดใช้วิธี «w »?",
+   "archetypes": {
+    "K1": 40,
+    "K2": 26,
+    "R5": 8,
+    "A5": 5,
+    "R13": 1
+   },
+   "nArch5": 4,
+   "effArch": 3.2,
+   "dominant": "K1",
+   "dominantShare": 0.5,
+   "pctKnow": 0.82,
+   "pctApply": 0.06,
+   "pctReason": 0.11,
+   "longestCorrect": 0.54,
+   "longestCorrectStrong": 0.28,
+   "negatedStem": 1,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0
+  },
+  {
+   "id": "p3-music2",
+   "name": "ดนตรี ป.3 · โน้ตและจังหวะ",
+   "grade": "p3",
+   "subject": "ดนตรี/ศิลปะ",
+   "n": 80,
+   "templates": 71,
+   "templateRatio": 0.89,
+   "top1": 0.07,
+   "top3": 0.14,
+   "topTemplate": "w ในโน้ตสากลตรงกับโน้ตไทยตัวใด?",
+   "archetypes": {
+    "K1": 63,
+    "R5": 4,
+    "K2": 4,
+    "A5": 4,
+    "A2": 3,
+    "R1": 1,
+    "A1": 1
+   },
+   "nArch5": 4,
+   "effArch": 2.4,
+   "dominant": "K1",
+   "dominantShare": 0.79,
+   "pctKnow": 0.84,
+   "pctApply": 0.1,
+   "pctReason": 0.06,
+   "longestCorrect": 0.49,
+   "longestCorrectStrong": 0.24,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.07
+  },
+  {
+   "id": "p3-art1",
+   "name": "ศิลปะ ป.3 · องค์ประกอบและสี",
+   "grade": "p3",
+   "subject": "ดนตรี/ศิลปะ",
+   "n": 80,
+   "templates": 75,
+   "templateRatio": 0.94,
+   "top1": 0.04,
+   "top3": 0.09,
+   "topTemplate": "«w » หมายถึงอะไร?",
+   "archetypes": {
+    "K1": 61,
+    "A5": 10,
+    "R5": 4,
+    "K2": 2,
+    "K3": 1,
+    "A7": 1,
+    "R13": 1
+   },
+   "nArch5": 3,
+   "effArch": 2.4,
+   "dominant": "K1",
+   "dominantShare": 0.76,
+   "pctKnow": 0.8,
+   "pctApply": 0.14,
+   "pctReason": 0.06,
+   "longestCorrect": 0.54,
+   "longestCorrectStrong": 0.3,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0
+  },
+  {
+   "id": "p3-art2",
+   "name": "ศิลปะ ป.3 · เส้น รูปทรง และงานสร้างสรรค์",
+   "grade": "p3",
+   "subject": "ดนตรี/ศิลปะ",
+   "n": 80,
+   "templates": 79,
+   "templateRatio": 0.99,
+   "top1": 0.03,
+   "top3": 0.05,
+   "topTemplate": "รูปทรงที่มี # ด้านคือรูปอะไร?",
+   "archetypes": {
+    "K1": 53,
+    "K2": 13,
+    "A5": 8,
+    "R9": 2,
+    "R5": 2,
+    "A1": 1,
+    "A7": 1
+   },
+   "nArch5": 3,
+   "effArch": 3,
+   "dominant": "K1",
+   "dominantShare": 0.66,
+   "pctKnow": 0.82,
+   "pctApply": 0.13,
+   "pctReason": 0.05,
+   "longestCorrect": 0.66,
+   "longestCorrectStrong": 0.34,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0
+  },
+  {
+   "id": "p3-nature1",
+   "name": "ธรรมชาติ ป.3 · สิ่งแวดล้อมและการอนุรักษ์",
+   "grade": "p3",
+   "subject": "วิทย์/ธรรมชาติ",
+   "n": 80,
+   "templates": 75,
+   "templateRatio": 0.94,
+   "top1": 0.04,
+   "top3": 0.09,
+   "topTemplate": "«w » ใน #w หมายถึงอะไร?",
+   "archetypes": {
+    "K1": 53,
+    "R5": 15,
+    "K2": 6,
+    "A5": 4,
+    "R9": 2
+   },
+   "nArch5": 4,
+   "effArch": 2.8,
+   "dominant": "K1",
+   "dominantShare": 0.66,
+   "pctKnow": 0.74,
+   "pctApply": 0.05,
+   "pctReason": 0.21,
+   "longestCorrect": 0.79,
+   "longestCorrectStrong": 0.54,
+   "negatedStem": 5,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0
+  },
+  {
+   "id": "p3-nature2",
+   "name": "ธรรมชาติ ป.3 · ดิน หิน น้ำ และท้องฟ้า",
+   "grade": "p3",
+   "subject": "วิทย์/ธรรมชาติ",
+   "n": 80,
+   "templates": 79,
+   "templateRatio": 0.99,
+   "top1": 0.03,
+   "top3": 0.05,
+   "topTemplate": "ดวงอาทิตย์เป็นดาวประเภทใด?",
+   "archetypes": {
+    "K1": 46,
+    "R5": 21,
+    "K2": 10,
+    "A7": 2,
+    "A5": 1
+   },
+   "nArch5": 3,
+   "effArch": 2.9,
+   "dominant": "K1",
+   "dominantShare": 0.57,
+   "pctKnow": 0.7,
+   "pctApply": 0.04,
+   "pctReason": 0.26,
+   "longestCorrect": 0.74,
+   "longestCorrectStrong": 0.49,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0
+  },
+  {
+   "id": "p3-spell",
+   "name": "หาคำสะกดผิด ป.3",
+   "grade": "p3",
+   "subject": "ไทย",
+   "n": 40,
+   "templates": 1,
+   "templateRatio": 0.03,
+   "top1": 1,
+   "top3": 1,
+   "topTemplate": "คำใดสะกดผิด?",
+   "archetypes": {
+    "R7": 40
+   },
+   "nArch5": 1,
+   "effArch": 1,
+   "dominant": "R7",
+   "dominantShare": 1,
+   "pctKnow": 0,
+   "pctApply": 0,
+   "pctReason": 1,
+   "longestCorrect": 0.17,
+   "longestCorrectStrong": 0,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 28,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 1
+  },
+  {
+   "id": "p3-sign",
+   "name": "เติมเครื่องหมาย ป.3",
+   "grade": "p3",
+   "subject": "คณิต",
+   "n": 40,
+   "templates": 7,
+   "templateRatio": 0.17,
+   "top1": 0.55,
+   "top3": 0.88,
+   "topTemplate": "เติมเครื่องหมายให้ถูก: #",
+   "archetypes": {
+    "A3": 38,
+    "A1": 2
+   },
+   "nArch5": 2,
+   "effArch": 1.2,
+   "dominant": "A3",
+   "dominantShare": 0.95,
+   "pctKnow": 0,
+   "pctApply": 1,
+   "pctReason": 0,
+   "longestCorrect": 0,
+   "longestCorrectStrong": 0,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.8
+  },
+  {
+   "id": "p3-est",
+   "name": "ประมาณค่า ป.3",
+   "grade": "p3",
+   "subject": "คณิต",
+   "n": 40,
+   "templates": 26,
+   "templateRatio": 0.65,
+   "top1": 0.33,
+   "top3": 0.42,
+   "topTemplate": "ประมาณค่า # ใกล้เคียงข้อใดมากที่สุด?",
+   "archetypes": {
+    "A7": 39,
+    "K4": 1
+   },
+   "nArch5": 1,
+   "effArch": 1.1,
+   "dominant": "A7",
+   "dominantShare": 0.97,
+   "pctKnow": 0.03,
+   "pctApply": 0.97,
+   "pctReason": 0,
+   "longestCorrect": 0.05,
+   "longestCorrectStrong": 0.03,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.33
+  },
+  {
+   "id": "p4-math1",
+   "name": "คณิต ป.4 · จำนวนนับและค่าประจำหลัก",
+   "grade": "p4",
+   "subject": "คณิต",
+   "n": 65,
+   "templates": 47,
+   "templateRatio": 0.72,
+   "top1": 0.08,
+   "top3": 0.17,
+   "topTemplate": "จำนวนใดหารด้วย # ลงตัว?",
+   "archetypes": {
+    "K1": 17,
+    "A4": 13,
+    "K4": 11,
+    "K3": 10,
+    "A1": 8,
+    "A7": 4,
+    "R1": 1,
+    "A3": 1
+   },
+   "nArch5": 6,
+   "effArch": 6.2,
+   "dominant": "K1",
+   "dominantShare": 0.26,
+   "pctKnow": 0.58,
+   "pctApply": 0.4,
+   "pctReason": 0.02,
+   "longestCorrect": 0.05,
+   "longestCorrectStrong": 0.02,
+   "negatedStem": 1,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 1,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.08
+  },
+  {
+   "id": "p4-math2",
+   "name": "คณิต ป.4 · คูณ หาร และโจทย์ระคน",
+   "grade": "p4",
+   "subject": "คณิต",
+   "n": 65,
+   "templates": 42,
+   "templateRatio": 0.65,
+   "top1": 0.32,
+   "top3": 0.38,
+   "topTemplate": "# = ?",
+   "archetypes": {
+    "K4": 29,
+    "A1": 21,
+    "A2": 5,
+    "K1": 5,
+    "A3": 3,
+    "A6": 2
+   },
+   "nArch5": 4,
+   "effArch": 3.9,
+   "dominant": "K4",
+   "dominantShare": 0.45,
+   "pctKnow": 0.52,
+   "pctApply": 0.48,
+   "pctReason": 0,
+   "longestCorrect": 0,
+   "longestCorrectStrong": 0,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.32
+  },
+  {
+   "id": "p4-math3",
+   "name": "คณิต ป.4 · เศษส่วน ทศนิยม มุม และพื้นที่",
+   "grade": "p4",
+   "subject": "คณิต",
+   "n": 65,
+   "templates": 46,
+   "templateRatio": 0.71,
+   "top1": 0.22,
+   "top3": 0.28,
+   "topTemplate": "# = ?",
+   "archetypes": {
+    "K4": 25,
+    "K1": 21,
+    "A4": 7,
+    "K3": 5,
+    "A6": 3,
+    "A1": 2,
+    "K2": 1,
+    "A2": 1
+   },
+   "nArch5": 4,
+   "effArch": 4.7,
+   "dominant": "K4",
+   "dominantShare": 0.38,
+   "pctKnow": 0.8,
+   "pctApply": 0.2,
+   "pctReason": 0,
+   "longestCorrect": 0.12,
+   "longestCorrectStrong": 0.02,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 3,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.22
+  },
+  {
+   "id": "p4-thai1",
+   "name": "ภาษาไทย ป.4 · ชนิดของคำและคำเป็นคำตาย",
+   "grade": "p4",
+   "subject": "ไทย",
+   "n": 64,
+   "templates": 49,
+   "templateRatio": 0.77,
+   "top1": 0.11,
+   "top3": 0.2,
+   "topTemplate": "คำใดสะกดถูกต้อง?",
+   "archetypes": {
+    "K2": 32,
+    "K1": 14,
+    "R7": 7,
+    "K3": 6,
+    "R6L": 4,
+    "R6": 1
+   },
+   "nArch5": 5,
+   "effArch": 4,
+   "dominant": "K2",
+   "dominantShare": 0.5,
+   "pctKnow": 0.81,
+   "pctApply": 0,
+   "pctReason": 0.19,
+   "longestCorrect": 0.34,
+   "longestCorrectStrong": 0.09,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 6,
+   "nearDuplicates": 1,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.11
+  },
+  {
+   "id": "p4-thai2",
+   "name": "ภาษาไทย ป.4 · สำนวน สุภาษิต และคำในบทร้อยกรอง",
+   "grade": "p4",
+   "subject": "ไทย",
+   "n": 64,
+   "templates": 32,
+   "templateRatio": 0.5,
+   "top1": 0.17,
+   "top3": 0.36,
+   "topTemplate": "สำนวน «w » หมายถึงอะไร?",
+   "archetypes": {
+    "K1": 31,
+    "R6": 11,
+    "K2": 8,
+    "R6L": 7,
+    "K3": 7
+   },
+   "nArch5": 5,
+   "effArch": 4,
+   "dominant": "K1",
+   "dominantShare": 0.48,
+   "pctKnow": 0.72,
+   "pctApply": 0,
+   "pctReason": 0.28,
+   "longestCorrect": 0.66,
+   "longestCorrectStrong": 0.45,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.31
+  },
+  {
+   "id": "p4-thai3",
+   "name": "ภาษาไทย ป.4 · อ่านจับใจความและใช้พจนานุกรม",
+   "grade": "p4",
+   "subject": "ไทย",
+   "n": 64,
+   "templates": 61,
+   "templateRatio": 0.95,
+   "top1": 0.03,
+   "top3": 0.09,
+   "topTemplate": "ข้อใดเป็น «w »?",
+   "archetypes": {
+    "K1": 26,
+    "R6L": 20,
+    "R6": 5,
+    "R8": 4,
+    "A5": 3,
+    "R14": 1,
+    "K2": 1,
+    "R1": 1,
+    "A8": 1,
+    "A6": 1,
+    "R5": 1
+   },
+   "nArch5": 4,
+   "effArch": 5.1,
+   "dominant": "K1",
+   "dominantShare": 0.41,
+   "pctKnow": 0.42,
+   "pctApply": 0.08,
+   "pctReason": 0.5,
+   "longestCorrect": 0.69,
+   "longestCorrectStrong": 0.34,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0
+  },
+  {
+   "id": "p4-eng1",
+   "name": "English ป.4 · Jobs, Food & Daily Life",
+   "grade": "p4",
+   "subject": "อังกฤษ",
+   "n": 64,
+   "templates": 28,
+   "templateRatio": 0.44,
+   "top1": 0.2,
+   "top3": 0.45,
+   "topTemplate": "«Q» แปลว่าอะไร?",
+   "archetypes": {
+    "K1": 29,
+    "K3": 14,
+    "R6L": 10,
+    "R6": 6,
+    "K2": 4,
+    "A8": 1
+   },
+   "nArch5": 5,
+   "effArch": 4.2,
+   "dominant": "K1",
+   "dominantShare": 0.45,
+   "pctKnow": 0.73,
+   "pctApply": 0.02,
+   "pctReason": 0.25,
+   "longestCorrect": 0.34,
+   "longestCorrectStrong": 0.05,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 1,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.45,
+   "note": "อังกฤษ: นับแม่แบบแบบแทนเฉพาะคำในเครื่องหมายคำพูดและตัวเลข (ไม่ยุบคำอังกฤษทั้งประโยค)"
+  },
+  {
+   "id": "p4-eng2",
+   "name": "English ป.4 · Present Simple & Grammar",
+   "grade": "p4",
+   "subject": "อังกฤษ",
+   "n": 64,
+   "templates": 50,
+   "templateRatio": 0.78,
+   "top1": 0.33,
+   "top3": 0.55,
+   "topTemplate": "รูปพหูพจน์ของ «Q» คือข้อใด?",
+   "archetypes": {
+    "A8": 52,
+    "K1": 6,
+    "K3": 3,
+    "R6L": 3
+   },
+   "nArch5": 2,
+   "effArch": 2,
+   "dominant": "A8",
+   "dominantShare": 0.81,
+   "pctKnow": 0.14,
+   "pctApply": 0.81,
+   "pctReason": 0.05,
+   "longestCorrect": 0.14,
+   "longestCorrectStrong": 0.02,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.08,
+   "note": "อังกฤษ: นับแม่แบบแบบแทนเฉพาะคำในเครื่องหมายคำพูดและตัวเลข (ไม่ยุบคำอังกฤษทั้งประโยค)"
+  },
+  {
+   "id": "p4-eng3",
+   "name": "English ป.4 · Reading & Conversation",
+   "grade": "p4",
+   "subject": "อังกฤษ",
+   "n": 64,
+   "templates": 49,
+   "templateRatio": 0.77,
+   "top1": 0.19,
+   "top3": 0.41,
+   "topTemplate": "A: «Q» B: «Q»",
+   "archetypes": {
+    "R6L": 38,
+    "K1": 13,
+    "A8": 7,
+    "R6": 3,
+    "A5": 2,
+    "K3": 1
+   },
+   "nArch5": 3,
+   "effArch": 3.3,
+   "dominant": "R6L",
+   "dominantShare": 0.59,
+   "pctKnow": 0.22,
+   "pctApply": 0.14,
+   "pctReason": 0.64,
+   "longestCorrect": 0.45,
+   "longestCorrectStrong": 0.13,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.22,
+   "note": "อังกฤษ: นับแม่แบบแบบแทนเฉพาะคำในเครื่องหมายคำพูดและตัวเลข (ไม่ยุบคำอังกฤษทั้งประโยค)"
+  },
+  {
+   "id": "p4-social1",
+   "name": "สังคม ป.4 · แผนที่และภูมิศาสตร์ไทย",
+   "grade": "p4",
+   "subject": "สังคม/คุณธรรม",
+   "n": 64,
+   "templates": 64,
+   "templateRatio": 1,
+   "top1": 0.02,
+   "top3": 0.05,
+   "topTemplate": "ประเทศไทยแบ่งออกเป็นกี่ภูมิภาค (ตามภูมิศาสตร์)?",
+   "archetypes": {
+    "K1": 45,
+    "K2": 9,
+    "R5": 9,
+    "A1": 1
+   },
+   "nArch5": 3,
+   "effArch": 2.4,
+   "dominant": "K1",
+   "dominantShare": 0.7,
+   "pctKnow": 0.84,
+   "pctApply": 0.02,
+   "pctReason": 0.14,
+   "longestCorrect": 0.58,
+   "longestCorrectStrong": 0.31,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0
+  },
+  {
+   "id": "p4-social2",
+   "name": "สังคม ป.4 · ประวัติศาสตร์ พลเมือง และเศรษฐกิจ",
+   "grade": "p4",
+   "subject": "สังคม/คุณธรรม",
+   "n": 64,
+   "templates": 61,
+   "templateRatio": 0.95,
+   "top1": 0.03,
+   "top3": 0.09,
+   "topTemplate": "การออมเงินกับธนาคารได้ผลตอบแทนเรียกว่าอะไร?",
+   "archetypes": {
+    "K1": 46,
+    "K2": 6,
+    "R8": 5,
+    "A5": 2,
+    "R5": 2,
+    "A7": 1,
+    "R4": 1,
+    "A1": 1
+   },
+   "nArch5": 3,
+   "effArch": 2.9,
+   "dominant": "K1",
+   "dominantShare": 0.72,
+   "pctKnow": 0.81,
+   "pctApply": 0.06,
+   "pctReason": 0.13,
+   "longestCorrect": 0.59,
+   "longestCorrectStrong": 0.36,
+   "negatedStem": 1,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 1,
+   "allEmojiChoices": 0,
+   "templatedShare": 0
+  },
+  {
+   "id": "p4-sci1",
+   "name": "วิทยาศาสตร์ ป.4 · สิ่งมีชีวิตและการจำแนก",
+   "grade": "p4",
+   "subject": "วิทย์/ธรรมชาติ",
+   "n": 64,
+   "templates": 63,
+   "templateRatio": 0.98,
+   "top1": 0.03,
+   "top3": 0.06,
+   "topTemplate": "พืชใบเลี้ยงเดี่ยวมีลักษณะเส้นใบแบบใด?",
+   "archetypes": {
+    "K1": 35,
+    "K2": 20,
+    "R5": 9
+   },
+   "nArch5": 3,
+   "effArch": 2.6,
+   "dominant": "K1",
+   "dominantShare": 0.55,
+   "pctKnow": 0.86,
+   "pctApply": 0,
+   "pctReason": 0.14,
+   "longestCorrect": 0.56,
+   "longestCorrectStrong": 0.36,
+   "negatedStem": 1,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 1,
+   "allEmojiChoices": 0,
+   "templatedShare": 0
+  },
+  {
+   "id": "p4-sci2",
+   "name": "วิทยาศาสตร์ ป.4 · แรง มวล แสง และดวงจันทร์",
+   "grade": "p4",
+   "subject": "วิทย์/ธรรมชาติ",
+   "n": 64,
+   "templates": 64,
+   "templateRatio": 1,
+   "top1": 0.02,
+   "top3": 0.05,
+   "topTemplate": "เครื่องมือใดใช้วัด «w » ของวัตถุ?",
+   "archetypes": {
+    "K1": 34,
+    "R5": 23,
+    "K2": 3,
+    "A7": 2,
+    "K3": 1,
+    "R9": 1
+   },
+   "nArch5": 2,
+   "effArch": 3,
+   "dominant": "K1",
+   "dominantShare": 0.53,
+   "pctKnow": 0.59,
+   "pctApply": 0.03,
+   "pctReason": 0.38,
+   "longestCorrect": 0.66,
+   "longestCorrectStrong": 0.33,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0
+  },
+  {
+   "id": "p4-iq1",
+   "name": "เชาวน์ ป.4 · แบบรูปและการให้เหตุผล",
+   "grade": "p4",
+   "subject": "เชาวน์/ตรรกะ",
+   "n": 64,
+   "templates": 48,
+   "templateRatio": 0.75,
+   "top1": 0.16,
+   "top3": 0.27,
+   "topTemplate": "เติมเลขต่อไป: EXPR",
+   "archetypes": {
+    "K1": 17,
+    "R1": 16,
+    "A2": 10,
+    "R4": 7,
+    "R3": 4,
+    "A1": 4,
+    "R12": 3,
+    "R9": 2,
+    "R5": 1
+   },
+   "nArch5": 6,
+   "effArch": 6.6,
+   "dominant": "K1",
+   "dominantShare": 0.27,
+   "pctKnow": 0.27,
+   "pctApply": 0.22,
+   "pctReason": 0.52,
+   "longestCorrect": 0.08,
+   "longestCorrectStrong": 0,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.16
+  },
+  {
+   "id": "p4-iq2",
+   "name": "เชาวน์ ป.4 · มิติสัมพันธ์และการวิเคราะห์",
+   "grade": "p4",
+   "subject": "เชาวน์/ตรรกะ",
+   "n": 64,
+   "templates": 62,
+   "templateRatio": 0.97,
+   "top1": 0.03,
+   "top3": 0.08,
+   "topTemplate": "ถ้าพับกระดาษ # ครั้ง จะได้กี่ส่วน?",
+   "archetypes": {
+    "K1": 31,
+    "R9": 16,
+    "A1": 5,
+    "R2": 3,
+    "K3": 3,
+    "A2": 3,
+    "K2": 2,
+    "R4": 1
+   },
+   "nArch5": 3,
+   "effArch": 4.5,
+   "dominant": "K1",
+   "dominantShare": 0.48,
+   "pctKnow": 0.56,
+   "pctApply": 0.13,
+   "pctReason": 0.31,
+   "longestCorrect": 0.16,
+   "longestCorrectStrong": 0.05,
+   "negatedStem": 1,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0
+  },
+  {
+   "id": "p4-music1",
+   "name": "ดนตรี ป.4 · วงดนตรีและบทเพลง",
+   "grade": "p4",
+   "subject": "ดนตรี/ศิลปะ",
+   "n": 64,
+   "templates": 63,
+   "templateRatio": 0.98,
+   "top1": 0.03,
+   "top3": 0.06,
+   "topTemplate": "«w » เป็นเครื่องดนตรีของภาคใด?",
+   "archetypes": {
+    "K1": 43,
+    "K2": 14,
+    "A5": 5,
+    "R5": 2
+   },
+   "nArch5": 3,
+   "effArch": 2.5,
+   "dominant": "K1",
+   "dominantShare": 0.67,
+   "pctKnow": 0.89,
+   "pctApply": 0.08,
+   "pctReason": 0.03,
+   "longestCorrect": 0.77,
+   "longestCorrectStrong": 0.5,
+   "negatedStem": 1,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0
+  },
+  {
+   "id": "p4-music2",
+   "name": "ดนตรี ป.4 · โน้ตสากลและจังหวะ",
+   "grade": "p4",
+   "subject": "ดนตรี/ศิลปะ",
+   "n": 64,
+   "templates": 56,
+   "templateRatio": 0.88,
+   "top1": 0.08,
+   "top3": 0.17,
+   "topTemplate": "โน้ตสากล w ตรงกับโน้ตไทยตัวใด?",
+   "archetypes": {
+    "K1": 53,
+    "A1": 4,
+    "K2": 2,
+    "A5": 2,
+    "R5": 1,
+    "A2": 1,
+    "K3": 1
+   },
+   "nArch5": 2,
+   "effArch": 2.1,
+   "dominant": "K1",
+   "dominantShare": 0.83,
+   "pctKnow": 0.88,
+   "pctApply": 0.11,
+   "pctReason": 0.02,
+   "longestCorrect": 0.53,
+   "longestCorrectStrong": 0.31,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.08
+  },
+  {
+   "id": "p4-art1",
+   "name": "ศิลปะ ป.4 · ทัศนธาตุและวรรณะสี",
+   "grade": "p4",
+   "subject": "ดนตรี/ศิลปะ",
+   "n": 64,
+   "templates": 61,
+   "templateRatio": 0.95,
+   "top1": 0.03,
+   "top3": 0.09,
+   "topTemplate": "«w » หมายถึงอะไร?",
+   "archetypes": {
+    "K1": 39,
+    "A5": 9,
+    "K2": 8,
+    "R5": 6,
+    "R14": 1,
+    "R13": 1
+   },
+   "nArch5": 4,
+   "effArch": 3.3,
+   "dominant": "K1",
+   "dominantShare": 0.61,
+   "pctKnow": 0.73,
+   "pctApply": 0.14,
+   "pctReason": 0.13,
+   "longestCorrect": 0.81,
+   "longestCorrectStrong": 0.5,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0
+  },
+  {
+   "id": "p4-art2",
+   "name": "ศิลปะ ป.4 · งานสร้างสรรค์และศิลปะพื้นบ้าน",
+   "grade": "p4",
+   "subject": "ดนตรี/ศิลปะ",
+   "n": 64,
+   "templates": 61,
+   "templateRatio": 0.95,
+   "top1": 0.03,
+   "top3": 0.09,
+   "topTemplate": "«w » หมายถึงอะไร?",
+   "archetypes": {
+    "K1": 35,
+    "K2": 15,
+    "A5": 7,
+    "R5": 6,
+    "R9": 1
+   },
+   "nArch5": 4,
+   "effArch": 3.3,
+   "dominant": "K1",
+   "dominantShare": 0.55,
+   "pctKnow": 0.78,
+   "pctApply": 0.11,
+   "pctReason": 0.11,
+   "longestCorrect": 0.86,
+   "longestCorrectStrong": 0.59,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 1,
+   "allEmojiChoices": 0,
+   "templatedShare": 0
+  },
+  {
+   "id": "p4-nature1",
+   "name": "ธรรมชาติ ป.4 · ทรัพยากรและระบบนิเวศ",
+   "grade": "p4",
+   "subject": "วิทย์/ธรรมชาติ",
+   "n": 64,
+   "templates": 62,
+   "templateRatio": 0.97,
+   "top1": 0.05,
+   "top3": 0.08,
+   "topTemplate": "«w » หมายถึงอะไร?",
+   "archetypes": {
+    "K1": 44,
+    "R5": 11,
+    "K2": 5,
+    "A5": 2,
+    "R9": 2
+   },
+   "nArch5": 3,
+   "effArch": 2.7,
+   "dominant": "K1",
+   "dominantShare": 0.69,
+   "pctKnow": 0.77,
+   "pctApply": 0.03,
+   "pctReason": 0.2,
+   "longestCorrect": 0.91,
+   "longestCorrectStrong": 0.66,
+   "negatedStem": 2,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0
+  },
+  {
+   "id": "p4-nature2",
+   "name": "ธรรมชาติ ป.4 · ระบบสุริยะและท้องฟ้า",
+   "grade": "p4",
+   "subject": "วิทย์/ธรรมชาติ",
+   "n": 64,
+   "templates": 57,
+   "templateRatio": 0.89,
+   "top1": 0.05,
+   "top3": 0.11,
+   "topTemplate": "«w » คืออะไร?",
+   "archetypes": {
+    "K1": 44,
+    "R5": 12,
+    "K2": 3,
+    "A7": 2,
+    "R9": 2,
+    "A1": 1
+   },
+   "nArch5": 2,
+   "effArch": 2.7,
+   "dominant": "K1",
+   "dominantShare": 0.69,
+   "pctKnow": 0.73,
+   "pctApply": 0.05,
+   "pctReason": 0.22,
+   "longestCorrect": 0.69,
+   "longestCorrectStrong": 0.39,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 3,
+   "allEmojiChoices": 0,
+   "templatedShare": 0
+  },
+  {
+   "id": "p4-spell",
+   "name": "หาคำสะกดผิด ป.4",
+   "grade": "p4",
+   "subject": "ไทย",
+   "n": 40,
+   "templates": 1,
+   "templateRatio": 0.03,
+   "top1": 1,
+   "top3": 1,
+   "topTemplate": "คำใดสะกดผิด?",
+   "archetypes": {
+    "R7": 40
+   },
+   "nArch5": 1,
+   "effArch": 1,
+   "dominant": "R7",
+   "dominantShare": 1,
+   "pctKnow": 0,
+   "pctApply": 0,
+   "pctReason": 1,
+   "longestCorrect": 0.25,
+   "longestCorrectStrong": 0,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 32,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 1
+  },
+  {
+   "id": "p4-est",
+   "name": "ประมาณค่า ป.4",
+   "grade": "p4",
+   "subject": "คณิต",
+   "n": 40,
+   "templates": 29,
+   "templateRatio": 0.72,
+   "top1": 0.25,
+   "top3": 0.35,
+   "topTemplate": "ประมาณค่า # ใกล้เคียงข้อใดมากที่สุด?",
+   "archetypes": {
+    "A7": 40
+   },
+   "nArch5": 1,
+   "effArch": 1,
+   "dominant": "A7",
+   "dominantShare": 1,
+   "pctKnow": 0,
+   "pctApply": 1,
+   "pctReason": 0,
+   "longestCorrect": 0.1,
+   "longestCorrectStrong": 0.07,
+   "negatedStem": 1,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.25
+  },
+  {
+   "id": "p4-cause",
+   "name": "จับคู่เหตุ-ผล ป.4",
+   "grade": "p4",
+   "subject": "เชาวน์/ตรรกะ",
+   "n": 40,
+   "templates": 40,
+   "templateRatio": 1,
+   "top1": 0.03,
+   "top3": 0.07,
+   "topTemplate": "เหตุ: ตัดไม้ทำลายป่าบนภูเขาจำนวนมาก · ผลคืออะไร?",
+   "archetypes": {
+    "R5": 40
+   },
+   "nArch5": 1,
+   "effArch": 1,
+   "dominant": "R5",
+   "dominantShare": 1,
+   "pctKnow": 0,
+   "pctApply": 0,
+   "pctReason": 1,
+   "longestCorrect": 0.93,
+   "longestCorrectStrong": 0.6,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0
+  },
+  {
+   "id": "p5-math1",
+   "name": "คณิต ป.5 · เศษส่วนและจำนวนคละ",
+   "grade": "p5",
+   "subject": "คณิต",
+   "n": 64,
+   "templates": 33,
+   "templateRatio": 0.52,
+   "top1": 0.23,
+   "top3": 0.38,
+   "topTemplate": "# เท่ากับเท่าไร?",
+   "archetypes": {
+    "K4": 24,
+    "K1": 15,
+    "A2": 14,
+    "A4": 5,
+    "A1": 4,
+    "K3": 2
+   },
+   "nArch5": 5,
+   "effArch": 4.6,
+   "dominant": "K4",
+   "dominantShare": 0.38,
+   "pctKnow": 0.64,
+   "pctApply": 0.36,
+   "pctReason": 0,
+   "longestCorrect": 0.05,
+   "longestCorrectStrong": 0,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.31
+  },
+  {
+   "id": "p5-math2",
+   "name": "คณิต ป.5 · ทศนิยมและการแปลงหน่วย",
+   "grade": "p5",
+   "subject": "คณิต",
+   "n": 64,
+   "templates": 32,
+   "templateRatio": 0.5,
+   "top1": 0.23,
+   "top3": 0.36,
+   "topTemplate": "# เท่ากับเท่าไร?",
+   "archetypes": {
+    "K3": 22,
+    "K4": 22,
+    "A1": 9,
+    "A4": 4,
+    "A2": 3,
+    "A7": 3,
+    "K1": 1
+   },
+   "nArch5": 4,
+   "effArch": 4.6,
+   "dominant": "K3",
+   "dominantShare": 0.34,
+   "pctKnow": 0.7,
+   "pctApply": 0.3,
+   "pctReason": 0,
+   "longestCorrect": 0.03,
+   "longestCorrectStrong": 0,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.31
+  },
+  {
+   "id": "p5-math3",
+   "name": "คณิต ป.5 · ร้อยละและบัญญัติไตรยางศ์",
+   "grade": "p5",
+   "subject": "คณิต",
+   "n": 64,
+   "templates": 47,
+   "templateRatio": 0.73,
+   "top1": 0.14,
+   "top3": 0.2,
+   "topTemplate": "#% ของ # เท่ากับเท่าไร?",
+   "archetypes": {
+    "A1": 22,
+    "A2": 19,
+    "K4": 12,
+    "K3": 7,
+    "K1": 4
+   },
+   "nArch5": 5,
+   "effArch": 4.3,
+   "dominant": "A1",
+   "dominantShare": 0.34,
+   "pctKnow": 0.36,
+   "pctApply": 0.64,
+   "pctReason": 0,
+   "longestCorrect": 0,
+   "longestCorrectStrong": 0,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.14
+  },
+  {
+   "id": "p5-math4",
+   "name": "คณิต ป.5 · ปริมาตร พื้นที่ และรูปสี่เหลี่ยม",
+   "grade": "p5",
+   "subject": "คณิต",
+   "n": 64,
+   "templates": 59,
+   "templateRatio": 0.92,
+   "top1": 0.03,
+   "top3": 0.09,
+   "topTemplate": "ตู้ปลากว้าง # ซม. ยาว # ซม. สูง # ซม. จุน้ำได้กี่ลิตร?",
+   "archetypes": {
+    "K4": 26,
+    "K1": 23,
+    "K3": 6,
+    "A6": 3,
+    "A2": 2,
+    "R5": 2,
+    "K2": 1,
+    "A1": 1
+   },
+   "nArch5": 3,
+   "effArch": 4.2,
+   "dominant": "K4",
+   "dominantShare": 0.41,
+   "pctKnow": 0.88,
+   "pctApply": 0.09,
+   "pctReason": 0.03,
+   "longestCorrect": 0.19,
+   "longestCorrectStrong": 0.03,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0
+  },
+  {
+   "id": "p5-thai1",
+   "name": "ภาษาไทย ป.5 · ชนิดของคำและส่วนของประโยค",
+   "grade": "p5",
+   "subject": "ไทย",
+   "n": 64,
+   "templates": 49,
+   "templateRatio": 0.77,
+   "top1": 0.11,
+   "top3": 0.2,
+   "topTemplate": "คำลักษณนามของ «w » คือคำใด?",
+   "archetypes": {
+    "K1": 20,
+    "K2": 18,
+    "R6L": 15,
+    "K3": 7,
+    "R6": 3,
+    "R5": 1
+   },
+   "nArch5": 4,
+   "effArch": 4.5,
+   "dominant": "K1",
+   "dominantShare": 0.31,
+   "pctKnow": 0.7,
+   "pctApply": 0,
+   "pctReason": 0.3,
+   "longestCorrect": 0.44,
+   "longestCorrectStrong": 0.16,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.11
+  },
+  {
+   "id": "p5-thai2",
+   "name": "ภาษาไทย ป.5 · คำราชาศัพท์และภาษาถิ่น",
+   "grade": "p5",
+   "subject": "ไทย",
+   "n": 64,
+   "templates": 44,
+   "templateRatio": 0.69,
+   "top1": 0.11,
+   "top3": 0.2,
+   "topTemplate": "«w » หมายถึงอวัยวะใด?",
+   "archetypes": {
+    "K3": 29,
+    "K1": 24,
+    "A5": 4,
+    "R5": 3,
+    "K2": 2,
+    "R6L": 1,
+    "R7": 1
+   },
+   "nArch5": 3,
+   "effArch": 3.6,
+   "dominant": "K3",
+   "dominantShare": 0.45,
+   "pctKnow": 0.86,
+   "pctApply": 0.06,
+   "pctReason": 0.08,
+   "longestCorrect": 0.53,
+   "longestCorrectStrong": 0.27,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 2,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.11
+  },
+  {
+   "id": "p5-thai3",
+   "name": "ภาษาไทย ป.5 · สำนวน สุภาษิต และกาพย์ยานี 11",
+   "grade": "p5",
+   "subject": "ไทย",
+   "n": 64,
+   "templates": 34,
+   "templateRatio": 0.53,
+   "top1": 0.2,
+   "top3": 0.41,
+   "topTemplate": "«w » หมายความว่าอย่างไร?",
+   "archetypes": {
+    "K1": 40,
+    "R6": 13,
+    "K2": 5,
+    "R6L": 3,
+    "A5": 2,
+    "A1": 1
+   },
+   "nArch5": 3,
+   "effArch": 3.1,
+   "dominant": "K1",
+   "dominantShare": 0.63,
+   "pctKnow": 0.7,
+   "pctApply": 0.05,
+   "pctReason": 0.25,
+   "longestCorrect": 0.78,
+   "longestCorrectStrong": 0.53,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.41
+  },
+  {
+   "id": "p5-thai4",
+   "name": "ภาษาไทย ป.5 · จับใจความและแยกข้อคิดเห็น",
+   "grade": "p5",
+   "subject": "ไทย",
+   "n": 64,
+   "templates": 57,
+   "templateRatio": 0.89,
+   "top1": 0.06,
+   "top3": 0.14,
+   "topTemplate": "ข้อใดเป็น «w »?",
+   "archetypes": {
+    "K1": 18,
+    "R6L": 14,
+    "R8": 12,
+    "A5": 11,
+    "R6": 6,
+    "K2": 2,
+    "R14": 1
+   },
+   "nArch5": 5,
+   "effArch": 5.5,
+   "dominant": "K1",
+   "dominantShare": 0.28,
+   "pctKnow": 0.31,
+   "pctApply": 0.17,
+   "pctReason": 0.52,
+   "longestCorrect": 0.78,
+   "longestCorrectStrong": 0.52,
+   "negatedStem": 1,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0
+  },
+  {
+   "id": "p5-eng1",
+   "name": "English ป.5 · Jobs & Ordinal Numbers",
+   "grade": "p5",
+   "subject": "อังกฤษ",
+   "n": 64,
+   "templates": 38,
+   "templateRatio": 0.59,
+   "top1": 0.13,
+   "top3": 0.33,
+   "topTemplate": "«Q» หมายถึงลำดับที่เท่าไร?",
+   "archetypes": {
+    "K1": 25,
+    "A8": 16,
+    "R6L": 12,
+    "K3": 11
+   },
+   "nArch5": 4,
+   "effArch": 3.8,
+   "dominant": "K1",
+   "dominantShare": 0.39,
+   "pctKnow": 0.56,
+   "pctApply": 0.25,
+   "pctReason": 0.19,
+   "longestCorrect": 0.25,
+   "longestCorrectStrong": 0.06,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.28,
+   "note": "อังกฤษ: นับแม่แบบแบบแทนเฉพาะคำในเครื่องหมายคำพูดและตัวเลข (ไม่ยุบคำอังกฤษทั้งประโยค)"
+  },
+  {
+   "id": "p5-eng2",
+   "name": "English ป.5 · Going to & Because",
+   "grade": "p5",
+   "subject": "อังกฤษ",
+   "n": 64,
+   "templates": 44,
+   "templateRatio": 0.69,
+   "top1": 0.31,
+   "top3": 0.66,
+   "topTemplate": "Complete: «Q»",
+   "archetypes": {
+    "A8": 39,
+    "K1": 15,
+    "R6L": 6,
+    "R6": 2,
+    "K2": 1,
+    "A5": 1
+   },
+   "nArch5": 3,
+   "effArch": 3,
+   "dominant": "A8",
+   "dominantShare": 0.61,
+   "pctKnow": 0.25,
+   "pctApply": 0.63,
+   "pctReason": 0.13,
+   "longestCorrect": 0.3,
+   "longestCorrectStrong": 0.06,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.25,
+   "note": "อังกฤษ: นับแม่แบบแบบแทนเฉพาะคำในเครื่องหมายคำพูดและตัวเลข (ไม่ยุบคำอังกฤษทั้งประโยค)"
+  },
+  {
+   "id": "p5-eng3",
+   "name": "English ป.5 · Reading Comprehension",
+   "grade": "p5",
+   "subject": "อังกฤษ",
+   "n": 64,
+   "templates": 53,
+   "templateRatio": 0.83,
+   "top1": 0.42,
+   "top3": 0.72,
+   "topTemplate": "«Q» หมายถึงอะไร?",
+   "archetypes": {
+    "R6L": 48,
+    "R6": 8,
+    "K1": 6,
+    "A8": 2
+   },
+   "nArch5": 3,
+   "effArch": 2.2,
+   "dominant": "R6L",
+   "dominantShare": 0.75,
+   "pctKnow": 0.09,
+   "pctApply": 0.03,
+   "pctReason": 0.88,
+   "longestCorrect": 0.47,
+   "longestCorrectStrong": 0.19,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.16,
+   "note": "อังกฤษ: นับแม่แบบแบบแทนเฉพาะคำในเครื่องหมายคำพูดและตัวเลข (ไม่ยุบคำอังกฤษทั้งประโยค)"
+  },
+  {
+   "id": "p5-social1",
+   "name": "สังคม ป.5 · ภูมิภาคของไทยและพิกัดภูมิศาสตร์",
+   "grade": "p5",
+   "subject": "สังคม/คุณธรรม",
+   "n": 64,
+   "templates": 62,
+   "templateRatio": 0.97,
+   "top1": 0.03,
+   "top3": 0.08,
+   "topTemplate": "«w » ใช้บอกอะไร?",
+   "archetypes": {
+    "K1": 45,
+    "K2": 8,
+    "R5": 7,
+    "A7": 3,
+    "A6": 1
+   },
+   "nArch5": 3,
+   "effArch": 2.6,
+   "dominant": "K1",
+   "dominantShare": 0.7,
+   "pctKnow": 0.83,
+   "pctApply": 0.06,
+   "pctReason": 0.11,
+   "longestCorrect": 0.69,
+   "longestCorrectStrong": 0.39,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0
+  },
+  {
+   "id": "p5-social2",
+   "name": "สังคม ป.5 · อยุธยาและธนบุรี",
+   "grade": "p5",
+   "subject": "สังคม/คุณธรรม",
+   "n": 64,
+   "templates": 62,
+   "templateRatio": 0.97,
+   "top1": 0.05,
+   "top3": 0.08,
+   "topTemplate": "«w » หมายถึงช่วงเวลากี่ปี?",
+   "archetypes": {
+    "K1": 43,
+    "R5": 8,
+    "R8": 5,
+    "A5": 3,
+    "A7": 2,
+    "K2": 2,
+    "R14": 1
+   },
+   "nArch5": 3,
+   "effArch": 3.2,
+   "dominant": "K1",
+   "dominantShare": 0.67,
+   "pctKnow": 0.7,
+   "pctApply": 0.08,
+   "pctReason": 0.22,
+   "longestCorrect": 0.59,
+   "longestCorrectStrong": 0.47,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0
+  },
+  {
+   "id": "p5-social3",
+   "name": "สังคม ป.5 · ธนาคาร สหกรณ์ และพอเพียง",
+   "grade": "p5",
+   "subject": "สังคม/คุณธรรม",
+   "n": 64,
+   "templates": 54,
+   "templateRatio": 0.84,
+   "top1": 0.08,
+   "top3": 0.16,
+   "topTemplate": "«w » หมายถึงอะไร?",
+   "archetypes": {
+    "K1": 50,
+    "K2": 4,
+    "R5": 3,
+    "A2": 2,
+    "A5": 2,
+    "R8": 1,
+    "A1": 1,
+    "A7": 1
+   },
+   "nArch5": 2,
+   "effArch": 2.5,
+   "dominant": "K1",
+   "dominantShare": 0.78,
+   "pctKnow": 0.84,
+   "pctApply": 0.09,
+   "pctReason": 0.06,
+   "longestCorrect": 0.89,
+   "longestCorrectStrong": 0.59,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.08
+  },
+  {
+   "id": "p5-social4",
+   "name": "สังคม ป.5 · พลเมืองดีและการปกครองท้องถิ่น",
+   "grade": "p5",
+   "subject": "สังคม/คุณธรรม",
+   "n": 64,
+   "templates": 58,
+   "templateRatio": 0.91,
+   "top1": 0.09,
+   "top3": 0.14,
+   "topTemplate": "«w » หมายถึงอะไร?",
+   "archetypes": {
+    "K1": 48,
+    "A5": 8,
+    "K2": 4,
+    "R5": 2,
+    "A7": 1,
+    "R8": 1
+   },
+   "nArch5": 3,
+   "effArch": 2.4,
+   "dominant": "K1",
+   "dominantShare": 0.75,
+   "pctKnow": 0.81,
+   "pctApply": 0.14,
+   "pctReason": 0.05,
+   "longestCorrect": 0.86,
+   "longestCorrectStrong": 0.58,
+   "negatedStem": 1,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 1,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.09
+  },
+  {
+   "id": "p5-sci1",
+   "name": "วิทยาศาสตร์ ป.5 · การปรับตัว โซ่อาหาร และพันธุกรรม",
+   "grade": "p5",
+   "subject": "วิทย์/ธรรมชาติ",
+   "n": 64,
+   "templates": 61,
+   "templateRatio": 0.95,
+   "top1": 0.03,
+   "top3": 0.09,
+   "topTemplate": "«w » คืออะไร?",
+   "archetypes": {
+    "K1": 41,
+    "R5": 12,
+    "K2": 11
+   },
+   "nArch5": 3,
+   "effArch": 2.5,
+   "dominant": "K1",
+   "dominantShare": 0.64,
+   "pctKnow": 0.81,
+   "pctApply": 0,
+   "pctReason": 0.19,
+   "longestCorrect": 0.83,
+   "longestCorrectStrong": 0.55,
+   "negatedStem": 2,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0
+  },
+  {
+   "id": "p5-sci2",
+   "name": "วิทยาศาสตร์ ป.5 · สสาร การละลาย และการเปลี่ยนแปลง",
+   "grade": "p5",
+   "subject": "วิทย์/ธรรมชาติ",
+   "n": 64,
+   "templates": 59,
+   "templateRatio": 0.92,
+   "top1": 0.06,
+   "top3": 0.13,
+   "topTemplate": "«w » คือข้อใด?",
+   "archetypes": {
+    "K1": 43,
+    "K2": 11,
+    "R5": 8,
+    "A5": 2
+   },
+   "nArch5": 3,
+   "effArch": 2.6,
+   "dominant": "K1",
+   "dominantShare": 0.67,
+   "pctKnow": 0.84,
+   "pctApply": 0.03,
+   "pctReason": 0.13,
+   "longestCorrect": 0.64,
+   "longestCorrectStrong": 0.38,
+   "negatedStem": 1,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0
+  },
+  {
+   "id": "p5-sci3",
+   "name": "วิทยาศาสตร์ ป.5 · แรงลัพธ์ แรงเสียดทาน และเสียง",
+   "grade": "p5",
+   "subject": "วิทย์/ธรรมชาติ",
+   "n": 64,
+   "templates": 60,
+   "templateRatio": 0.94,
+   "top1": 0.03,
+   "top3": 0.09,
+   "topTemplate": "เสียงเกิดจากอะไร?",
+   "archetypes": {
+    "K1": 48,
+    "R5": 13,
+    "K2": 2,
+    "A5": 1
+   },
+   "nArch5": 2,
+   "effArch": 2,
+   "dominant": "K1",
+   "dominantShare": 0.75,
+   "pctKnow": 0.78,
+   "pctApply": 0.02,
+   "pctReason": 0.2,
+   "longestCorrect": 0.61,
+   "longestCorrectStrong": 0.3,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 1,
+   "allEmojiChoices": 0,
+   "templatedShare": 0
+  },
+  {
+   "id": "p5-sci4",
+   "name": "วิทยาศาสตร์ ป.5 · วัฏจักรน้ำ เมฆฝน และดวงดาว",
+   "grade": "p5",
+   "subject": "วิทย์/ธรรมชาติ",
+   "n": 64,
+   "templates": 59,
+   "templateRatio": 0.92,
+   "top1": 0.05,
+   "top3": 0.11,
+   "topTemplate": "«w » มีลักษณะอย่างไร?",
+   "archetypes": {
+    "K1": 43,
+    "R5": 14,
+    "K2": 5,
+    "R14": 1,
+    "A5": 1
+   },
+   "nArch5": 3,
+   "effArch": 2.5,
+   "dominant": "K1",
+   "dominantShare": 0.67,
+   "pctKnow": 0.75,
+   "pctApply": 0.02,
+   "pctReason": 0.23,
+   "longestCorrect": 0.8,
+   "longestCorrectStrong": 0.47,
+   "negatedStem": 1,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 1,
+   "allEmojiChoices": 0,
+   "templatedShare": 0
+  },
+  {
+   "id": "p5-iq1",
+   "name": "เชาวน์ ป.5 · ตรรกะและการให้เหตุผล",
+   "grade": "p5",
+   "subject": "เชาวน์/ตรรกะ",
+   "n": 64,
+   "templates": 49,
+   "templateRatio": 0.77,
+   "top1": 0.14,
+   "top3": 0.28,
+   "topTemplate": "เลขถัดไปคืออะไร: EXPR",
+   "archetypes": {
+    "R1": 17,
+    "K1": 12,
+    "R4": 8,
+    "A2": 8,
+    "A1": 5,
+    "R3": 4,
+    "R12": 2,
+    "R10": 2,
+    "K4": 2,
+    "A6": 1,
+    "R8": 1,
+    "A3": 1,
+    "K3": 1
+   },
+   "nArch5": 6,
+   "effArch": 8.5,
+   "dominant": "R1",
+   "dominantShare": 0.27,
+   "pctKnow": 0.23,
+   "pctApply": 0.23,
+   "pctReason": 0.53,
+   "longestCorrect": 0.16,
+   "longestCorrectStrong": 0.05,
+   "negatedStem": 1,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.25
+  },
+  {
+   "id": "p5-iq2",
+   "name": "เชาวน์ ป.5 · มิติสัมพันธ์และการอ่านข้อมูล",
+   "grade": "p5",
+   "subject": "เชาวน์/ตรรกะ",
+   "n": 64,
+   "templates": 59,
+   "templateRatio": 0.92,
+   "top1": 0.03,
+   "top3": 0.09,
+   "topTemplate": "ลูกบาศก์ขนาด # ประกอบด้วยลูกบาศก์หน่วยเล็กกี่ก้อน?",
+   "archetypes": {
+    "K1": 21,
+    "R9": 17,
+    "A6": 17,
+    "K2": 5,
+    "A1": 3,
+    "A2": 1
+   },
+   "nArch5": 4,
+   "effArch": 4.4,
+   "dominant": "K1",
+   "dominantShare": 0.33,
+   "pctKnow": 0.41,
+   "pctApply": 0.33,
+   "pctReason": 0.27,
+   "longestCorrect": 0.19,
+   "longestCorrectStrong": 0.09,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0
+  },
+  {
+   "id": "p5-music1",
+   "name": "ดนตรี ป.5 · โน้ต จังหวะ และวงดนตรี",
+   "grade": "p5",
+   "subject": "ดนตรี/ศิลปะ",
+   "n": 64,
+   "templates": 56,
+   "templateRatio": 0.88,
+   "top1": 0.11,
+   "top3": 0.17,
+   "topTemplate": "«w » หมายถึงอะไร?",
+   "archetypes": {
+    "K1": 50,
+    "K2": 8,
+    "A5": 2,
+    "A2": 2,
+    "R5": 1,
+    "A1": 1
+   },
+   "nArch5": 2,
+   "effArch": 2.2,
+   "dominant": "K1",
+   "dominantShare": 0.78,
+   "pctKnow": 0.91,
+   "pctApply": 0.08,
+   "pctReason": 0.02,
+   "longestCorrect": 0.58,
+   "longestCorrectStrong": 0.36,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.11
+  },
+  {
+   "id": "p5-art1",
+   "name": "ศิลปะ ป.5 · วรรณะสี แสงเงา และงานพื้นบ้าน",
+   "grade": "p5",
+   "subject": "ดนตรี/ศิลปะ",
+   "n": 64,
+   "templates": 62,
+   "templateRatio": 0.97,
+   "top1": 0.03,
+   "top3": 0.08,
+   "topTemplate": "«w » ในภาพทัศนมิติคืออะไร?",
+   "archetypes": {
+    "K1": 46,
+    "K2": 7,
+    "A5": 4,
+    "R9": 2,
+    "R14": 2,
+    "A1": 1,
+    "A7": 1,
+    "R5": 1
+   },
+   "nArch5": 3,
+   "effArch": 2.9,
+   "dominant": "K1",
+   "dominantShare": 0.72,
+   "pctKnow": 0.83,
+   "pctApply": 0.09,
+   "pctReason": 0.08,
+   "longestCorrect": 0.81,
+   "longestCorrectStrong": 0.53,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0
+  },
+  {
+   "id": "p5-nature1",
+   "name": "ธรรมชาติ ป.5 · ระบบนิเวศและการอนุรักษ์",
+   "grade": "p5",
+   "subject": "วิทย์/ธรรมชาติ",
+   "n": 64,
+   "templates": 59,
+   "templateRatio": 0.92,
+   "top1": 0.06,
+   "top3": 0.13,
+   "topTemplate": "«w » หมายถึงอะไร?",
+   "archetypes": {
+    "K1": 45,
+    "R5": 13,
+    "K2": 3,
+    "R9": 2,
+    "A5": 1
+   },
+   "nArch5": 2,
+   "effArch": 2.4,
+   "dominant": "K1",
+   "dominantShare": 0.7,
+   "pctKnow": 0.75,
+   "pctApply": 0.02,
+   "pctReason": 0.23,
+   "longestCorrect": 0.89,
+   "longestCorrectStrong": 0.67,
+   "negatedStem": 1,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0
+  },
+  {
+   "id": "p5-sign",
+   "name": "เติมเครื่องหมาย ป.5",
+   "grade": "p5",
+   "subject": "คณิต",
+   "n": 40,
+   "templates": 15,
+   "templateRatio": 0.38,
+   "top1": 0.38,
+   "top3": 0.57,
+   "topTemplate": "เติมเครื่องหมายให้ถูก: #",
+   "archetypes": {
+    "A3": 30,
+    "A2": 7,
+    "A5": 2,
+    "A7": 1
+   },
+   "nArch5": 3,
+   "effArch": 2.1,
+   "dominant": "A3",
+   "dominantShare": 0.75,
+   "pctKnow": 0,
+   "pctApply": 1,
+   "pctReason": 0,
+   "longestCorrect": 0.05,
+   "longestCorrectStrong": 0.03,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.5
+  },
+  {
+   "id": "p5-est",
+   "name": "ประมาณค่า ป.5",
+   "grade": "p5",
+   "subject": "คณิต",
+   "n": 40,
+   "templates": 31,
+   "templateRatio": 0.78,
+   "top1": 0.15,
+   "top3": 0.25,
+   "topTemplate": "ประมาณค่า # ใกล้เคียงข้อใดมากที่สุด?",
+   "archetypes": {
+    "A7": 38,
+    "A6": 1,
+    "K1": 1
+   },
+   "nArch5": 1,
+   "effArch": 1.3,
+   "dominant": "A7",
+   "dominantShare": 0.95,
+   "pctKnow": 0.03,
+   "pctApply": 0.97,
+   "pctReason": 0,
+   "longestCorrect": 0.17,
+   "longestCorrectStrong": 0.05,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.15
+  },
+  {
+   "id": "p5-cause",
+   "name": "จับคู่เหตุ-ผล ป.5",
+   "grade": "p5",
+   "subject": "เชาวน์/ตรรกะ",
+   "n": 40,
+   "templates": 40,
+   "templateRatio": 1,
+   "top1": 0.03,
+   "top3": 0.07,
+   "topTemplate": "เหตุ: รัฐบาลลดภาษีสินค้าบางประเภท · ผลที่น่าจะเกิดคือข้อใด?",
+   "archetypes": {
+    "R5": 38,
+    "R9": 1,
+    "R8": 1
+   },
+   "nArch5": 1,
+   "effArch": 1.3,
+   "dominant": "R5",
+   "dominantShare": 0.95,
+   "pctKnow": 0,
+   "pctApply": 0,
+   "pctReason": 1,
+   "longestCorrect": 0.95,
+   "longestCorrectStrong": 0.82,
+   "negatedStem": 1,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0
+  },
+  {
+   "id": "p6-math1",
+   "name": "คณิต ป.6 · เศษส่วน ทศนิยม และการเรียงลำดับ",
+   "grade": "p6",
+   "subject": "คณิต",
+   "n": 64,
+   "templates": 42,
+   "templateRatio": 0.66,
+   "top1": 0.2,
+   "top3": 0.36,
+   "topTemplate": "# เท่ากับเท่าไร?",
+   "archetypes": {
+    "K4": 32,
+    "A4": 11,
+    "K1": 7,
+    "K3": 5,
+    "A2": 5,
+    "A1": 3,
+    "A7": 1
+   },
+   "nArch5": 5,
+   "effArch": 4.5,
+   "dominant": "K4",
+   "dominantShare": 0.5,
+   "pctKnow": 0.69,
+   "pctApply": 0.31,
+   "pctReason": 0,
+   "longestCorrect": 0.11,
+   "longestCorrectStrong": 0,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.31
+  },
+  {
+   "id": "p6-math2",
+   "name": "คณิต ป.6 · อัตราส่วน",
+   "grade": "p6",
+   "subject": "คณิต",
+   "n": 64,
+   "templates": 55,
+   "templateRatio": 0.86,
+   "top1": 0.08,
+   "top3": 0.14,
+   "topTemplate": "อัตราส่วน # : # เขียนอย่างต่ำได้เป็นเท่าไร?",
+   "archetypes": {
+    "K1": 18,
+    "A2": 17,
+    "R2": 10,
+    "K4": 8,
+    "A1": 6,
+    "A6": 4,
+    "K3": 1
+   },
+   "nArch5": 6,
+   "effArch": 5.6,
+   "dominant": "K1",
+   "dominantShare": 0.28,
+   "pctKnow": 0.42,
+   "pctApply": 0.42,
+   "pctReason": 0.16,
+   "longestCorrect": 0.05,
+   "longestCorrectStrong": 0,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.08
+  },
+  {
+   "id": "p6-math3",
+   "name": "คณิต ป.6 · ห.ร.ม. และ ค.ร.น.",
+   "grade": "p6",
+   "subject": "คณิต",
+   "n": 64,
+   "templates": 38,
+   "templateRatio": 0.59,
+   "top1": 0.14,
+   "top3": 0.3,
+   "topTemplate": "ห.ร.ม. ของ # กับ # คือเท่าไร?",
+   "archetypes": {
+    "K4": 31,
+    "K1": 18,
+    "A1": 9,
+    "A2": 3,
+    "A4": 2,
+    "K2": 1
+   },
+   "nArch5": 3,
+   "effArch": 3.7,
+   "dominant": "K4",
+   "dominantShare": 0.48,
+   "pctKnow": 0.78,
+   "pctApply": 0.22,
+   "pctReason": 0,
+   "longestCorrect": 0.16,
+   "longestCorrectStrong": 0.09,
+   "negatedStem": 1,
+   "contextDependent": 1,
+   "spellTwinCue": 0,
+   "nearDuplicates": 1,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.23
+  },
+  {
+   "id": "p6-math4",
+   "name": "คณิต ป.6 · ร้อยละและโจทย์หลายขั้นตอน",
+   "grade": "p6",
+   "subject": "คณิต",
+   "n": 64,
+   "templates": 56,
+   "templateRatio": 0.88,
+   "top1": 0.06,
+   "top3": 0.13,
+   "topTemplate": "#% ของ # เท่ากับเท่าไร?",
+   "archetypes": {
+    "A1": 24,
+    "A2": 23,
+    "K4": 7,
+    "K3": 5,
+    "K1": 4,
+    "R5": 1
+   },
+   "nArch5": 5,
+   "effArch": 4.1,
+   "dominant": "A1",
+   "dominantShare": 0.38,
+   "pctKnow": 0.25,
+   "pctApply": 0.73,
+   "pctReason": 0.02,
+   "longestCorrect": 0.06,
+   "longestCorrectStrong": 0,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0
+  },
+  {
+   "id": "p6-math5",
+   "name": "คณิต ป.6 · ปริมาตร พื้นที่ และวงกลม",
+   "grade": "p6",
+   "subject": "คณิต",
+   "n": 64,
+   "templates": 63,
+   "templateRatio": 0.98,
+   "top1": 0.03,
+   "top3": 0.06,
+   "topTemplate": "สามเหลี่ยมมุมฉากมีด้านประกอบมุมฉากยาว # และ # ด้านตรงข้ามมุม",
+   "archetypes": {
+    "K4": 28,
+    "K1": 17,
+    "R9": 8,
+    "K3": 7,
+    "A2": 1,
+    "R5": 1,
+    "K2": 1,
+    "A1": 1
+   },
+   "nArch5": 4,
+   "effArch": 4.4,
+   "dominant": "K4",
+   "dominantShare": 0.44,
+   "pctKnow": 0.83,
+   "pctApply": 0.03,
+   "pctReason": 0.14,
+   "longestCorrect": 0.16,
+   "longestCorrectStrong": 0.03,
+   "negatedStem": 0,
+   "contextDependent": 1,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0
+  },
+  {
+   "id": "p6-thai1",
+   "name": "ภาษาไทย ป.6 · ชนิดของคำและชนิดของประโยค",
+   "grade": "p6",
+   "subject": "ไทย",
+   "n": 64,
+   "templates": 49,
+   "templateRatio": 0.77,
+   "top1": 0.05,
+   "top3": 0.14,
+   "topTemplate": "«w » เป็นประโยคชนิดใด?",
+   "archetypes": {
+    "K2": 21,
+    "K1": 14,
+    "R6L": 9,
+    "K3": 6,
+    "R7": 6,
+    "A8": 4,
+    "R6": 3,
+    "R5": 1
+   },
+   "nArch5": 6,
+   "effArch": 6,
+   "dominant": "K2",
+   "dominantShare": 0.33,
+   "pctKnow": 0.64,
+   "pctApply": 0.06,
+   "pctReason": 0.3,
+   "longestCorrect": 0.44,
+   "longestCorrectStrong": 0.16,
+   "negatedStem": 1,
+   "contextDependent": 0,
+   "spellTwinCue": 3,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0
+  },
+  {
+   "id": "p6-thai2",
+   "name": "ภาษาไทย ป.6 · สำนวนและคำหลายความหมาย",
+   "grade": "p6",
+   "subject": "ไทย",
+   "n": 64,
+   "templates": 32,
+   "templateRatio": 0.5,
+   "top1": 0.19,
+   "top3": 0.44,
+   "topTemplate": "«w » หมายความว่าอย่างไร?",
+   "archetypes": {
+    "K1": 48,
+    "R6L": 10,
+    "R6": 3,
+    "R5": 2,
+    "K2": 1
+   },
+   "nArch5": 2,
+   "effArch": 2.3,
+   "dominant": "K1",
+   "dominantShare": 0.75,
+   "pctKnow": 0.77,
+   "pctApply": 0,
+   "pctReason": 0.23,
+   "longestCorrect": 0.78,
+   "longestCorrectStrong": 0.47,
+   "negatedStem": 1,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.44
+  },
+  {
+   "id": "p6-thai3",
+   "name": "ภาษาไทย ป.6 · กลอนสุภาพและระดับภาษา",
+   "grade": "p6",
+   "subject": "ไทย",
+   "n": 64,
+   "templates": 54,
+   "templateRatio": 0.84,
+   "top1": 0.05,
+   "top3": 0.13,
+   "topTemplate": "คำสุภาพของคำว่า «w » คือคำใด?",
+   "archetypes": {
+    "K1": 35,
+    "A5": 9,
+    "K2": 8,
+    "K3": 7,
+    "R6L": 2,
+    "R5": 1,
+    "R14": 1,
+    "A1": 1
+   },
+   "nArch5": 4,
+   "effArch": 4.1,
+   "dominant": "K1",
+   "dominantShare": 0.55,
+   "pctKnow": 0.78,
+   "pctApply": 0.16,
+   "pctReason": 0.06,
+   "longestCorrect": 0.61,
+   "longestCorrectStrong": 0.53,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0
+  },
+  {
+   "id": "p6-thai4",
+   "name": "ภาษาไทย ป.6 · อ่านวิเคราะห์และรู้ทันการโน้มน้าว",
+   "grade": "p6",
+   "subject": "ไทย",
+   "n": 64,
+   "templates": 59,
+   "templateRatio": 0.92,
+   "top1": 0.08,
+   "top3": 0.13,
+   "topTemplate": "«w » คือข้อใด?",
+   "archetypes": {
+    "K1": 21,
+    "R8": 18,
+    "R6L": 13,
+    "A5": 4,
+    "R6": 4,
+    "K2": 3,
+    "R5": 1
+   },
+   "nArch5": 5,
+   "effArch": 5,
+   "dominant": "K1",
+   "dominantShare": 0.33,
+   "pctKnow": 0.38,
+   "pctApply": 0.06,
+   "pctReason": 0.56,
+   "longestCorrect": 0.89,
+   "longestCorrectStrong": 0.64,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.08
+  },
+  {
+   "id": "p6-eng1",
+   "name": "English ป.6 · Reading with Why & How",
+   "grade": "p6",
+   "subject": "อังกฤษ",
+   "n": 64,
+   "templates": 55,
+   "templateRatio": 0.86,
+   "top1": 0.41,
+   "top3": 0.7,
+   "topTemplate": "Read: «Q» What does «Q» mean?",
+   "archetypes": {
+    "R6": 30,
+    "R6L": 19,
+    "K1": 13,
+    "R14": 2
+   },
+   "nArch5": 3,
+   "effArch": 3.2,
+   "dominant": "R6",
+   "dominantShare": 0.47,
+   "pctKnow": 0.2,
+   "pctApply": 0,
+   "pctReason": 0.8,
+   "longestCorrect": 0.72,
+   "longestCorrectStrong": 0.28,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.09,
+   "note": "อังกฤษ: นับแม่แบบแบบแทนเฉพาะคำในเครื่องหมายคำพูดและตัวเลข (ไม่ยุบคำอังกฤษทั้งประโยค)"
+  },
+  {
+   "id": "p6-eng2",
+   "name": "English ป.6 · Directions & Big Numbers",
+   "grade": "p6",
+   "subject": "อังกฤษ",
+   "n": 64,
+   "templates": 32,
+   "templateRatio": 0.5,
+   "top1": 0.23,
+   "top3": 0.52,
+   "topTemplate": "«Q» หมายถึงอะไร?",
+   "archetypes": {
+    "R6L": 31,
+    "K1": 17,
+    "K3": 10,
+    "R6": 5,
+    "A5": 1
+   },
+   "nArch5": 4,
+   "effArch": 3.5,
+   "dominant": "R6L",
+   "dominantShare": 0.48,
+   "pctKnow": 0.42,
+   "pctApply": 0.02,
+   "pctReason": 0.56,
+   "longestCorrect": 0.55,
+   "longestCorrectStrong": 0.19,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.5,
+   "note": "อังกฤษ: นับแม่แบบแบบแทนเฉพาะคำในเครื่องหมายคำพูดและตัวเลข (ไม่ยุบคำอังกฤษทั้งประโยค)"
+  },
+  {
+   "id": "p6-eng3",
+   "name": "English ป.6 · Adjectives & Polite Words",
+   "grade": "p6",
+   "subject": "อังกฤษ",
+   "n": 64,
+   "templates": 42,
+   "templateRatio": 0.66,
+   "top1": 0.22,
+   "top3": 0.53,
+   "topTemplate": "Which word means «Q»?",
+   "archetypes": {
+    "K1": 25,
+    "R6L": 17,
+    "A8": 9,
+    "A5": 7,
+    "K2": 5,
+    "R6": 1
+   },
+   "nArch5": 5,
+   "effArch": 4.5,
+   "dominant": "K1",
+   "dominantShare": 0.39,
+   "pctKnow": 0.47,
+   "pctApply": 0.25,
+   "pctReason": 0.28,
+   "longestCorrect": 0.41,
+   "longestCorrectStrong": 0.17,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.34,
+   "note": "อังกฤษ: นับแม่แบบแบบแทนเฉพาะคำในเครื่องหมายคำพูดและตัวเลข (ไม่ยุบคำอังกฤษทั้งประโยค)"
+  },
+  {
+   "id": "p6-social1",
+   "name": "สังคม ป.6 · รัตนโกสินทร์และบุคคลสำคัญ",
+   "grade": "p6",
+   "subject": "สังคม/คุณธรรม",
+   "n": 64,
+   "templates": 60,
+   "templateRatio": 0.94,
+   "top1": 0.05,
+   "top3": 0.11,
+   "topTemplate": "«w » เป็นแนวพระราชดำริเพื่อแก้ปัญหาใด?",
+   "archetypes": {
+    "K1": 44,
+    "R8": 11,
+    "R5": 6,
+    "K2": 3
+   },
+   "nArch5": 3,
+   "effArch": 2.5,
+   "dominant": "K1",
+   "dominantShare": 0.69,
+   "pctKnow": 0.73,
+   "pctApply": 0,
+   "pctReason": 0.27,
+   "longestCorrect": 0.72,
+   "longestCorrectStrong": 0.58,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0
+  },
+  {
+   "id": "p6-social2",
+   "name": "สังคม ป.6 · ประเทศเพื่อนบ้านและภูมิศาสตร์ไทย",
+   "grade": "p6",
+   "subject": "สังคม/คุณธรรม",
+   "n": 64,
+   "templates": 64,
+   "templateRatio": 1,
+   "top1": 0.02,
+   "top3": 0.05,
+   "topTemplate": "ประเทศใดมีพรมแดนติดกับประเทศไทยทางทิศตะวันออก?",
+   "archetypes": {
+    "K1": 46,
+    "K2": 9,
+    "R5": 8,
+    "R9": 1
+   },
+   "nArch5": 3,
+   "effArch": 2.3,
+   "dominant": "K1",
+   "dominantShare": 0.72,
+   "pctKnow": 0.86,
+   "pctApply": 0,
+   "pctReason": 0.14,
+   "longestCorrect": 0.75,
+   "longestCorrectStrong": 0.52,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0
+  },
+  {
+   "id": "p6-social3",
+   "name": "สังคม ป.6 · ผู้ผลิต ผู้บริโภค และระบบเศรษฐกิจ",
+   "grade": "p6",
+   "subject": "สังคม/คุณธรรม",
+   "n": 64,
+   "templates": 55,
+   "templateRatio": 0.86,
+   "top1": 0.11,
+   "top3": 0.19,
+   "topTemplate": "«w » หมายถึงอะไร?",
+   "archetypes": {
+    "K1": 54,
+    "A5": 4,
+    "R5": 4,
+    "K2": 1,
+    "R9": 1
+   },
+   "nArch5": 3,
+   "effArch": 1.9,
+   "dominant": "K1",
+   "dominantShare": 0.84,
+   "pctKnow": 0.86,
+   "pctApply": 0.06,
+   "pctReason": 0.08,
+   "longestCorrect": 0.92,
+   "longestCorrectStrong": 0.77,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.11
+  },
+  {
+   "id": "p6-social4",
+   "name": "สังคม ป.6 · กฎหมาย พลเมือง และประชาธิปไตย",
+   "grade": "p6",
+   "subject": "สังคม/คุณธรรม",
+   "n": 64,
+   "templates": 56,
+   "templateRatio": 0.88,
+   "top1": 0.06,
+   "top3": 0.16,
+   "topTemplate": "«w » ต่างจาก «w » อย่างไร?",
+   "archetypes": {
+    "K1": 45,
+    "A5": 7,
+    "K2": 6,
+    "R5": 4,
+    "A7": 1,
+    "R11": 1
+   },
+   "nArch5": 4,
+   "effArch": 2.8,
+   "dominant": "K1",
+   "dominantShare": 0.7,
+   "pctKnow": 0.8,
+   "pctApply": 0.13,
+   "pctReason": 0.08,
+   "longestCorrect": 0.86,
+   "longestCorrectStrong": 0.64,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0
+  },
+  {
+   "id": "p6-sci1",
+   "name": "วิทยาศาสตร์ ป.6 · สารอาหารและระบบย่อยอาหาร",
+   "grade": "p6",
+   "subject": "วิทย์/ธรรมชาติ",
+   "n": 64,
+   "templates": 59,
+   "templateRatio": 0.92,
+   "top1": 0.09,
+   "top3": 0.13,
+   "topTemplate": "«w » ทำหน้าที่อะไร?",
+   "archetypes": {
+    "K1": 45,
+    "K2": 11,
+    "R5": 4,
+    "A5": 2,
+    "R13": 2
+   },
+   "nArch5": 3,
+   "effArch": 2.6,
+   "dominant": "K1",
+   "dominantShare": 0.7,
+   "pctKnow": 0.88,
+   "pctApply": 0.03,
+   "pctReason": 0.09,
+   "longestCorrect": 0.66,
+   "longestCorrectStrong": 0.44,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.09
+  },
+  {
+   "id": "p6-sci2",
+   "name": "วิทยาศาสตร์ ป.6 · การแยกสารและแรงไฟฟ้า",
+   "grade": "p6",
+   "subject": "วิทย์/ธรรมชาติ",
+   "n": 64,
+   "templates": 61,
+   "templateRatio": 0.95,
+   "top1": 0.03,
+   "top3": 0.09,
+   "topTemplate": "«w » คือการเปลี่ยนสถานะแบบใด?",
+   "archetypes": {
+    "K1": 34,
+    "R5": 16,
+    "A5": 8,
+    "K2": 5,
+    "R13": 1
+   },
+   "nArch5": 4,
+   "effArch": 3.3,
+   "dominant": "K1",
+   "dominantShare": 0.53,
+   "pctKnow": 0.61,
+   "pctApply": 0.13,
+   "pctReason": 0.27,
+   "longestCorrect": 0.75,
+   "longestCorrectStrong": 0.56,
+   "negatedStem": 2,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0
+  },
+  {
+   "id": "p6-sci3",
+   "name": "วิทยาศาสตร์ ป.6 · วงจรไฟฟ้าและเงามืดเงามัว",
+   "grade": "p6",
+   "subject": "วิทย์/ธรรมชาติ",
+   "n": 64,
+   "templates": 62,
+   "templateRatio": 0.97,
+   "top1": 0.03,
+   "top3": 0.08,
+   "topTemplate": "«w » (w ) คืออะไร?",
+   "archetypes": {
+    "K1": 41,
+    "R5": 9,
+    "R1": 6,
+    "K2": 3,
+    "A5": 3,
+    "R9": 2
+   },
+   "nArch5": 3,
+   "effArch": 3.2,
+   "dominant": "K1",
+   "dominantShare": 0.64,
+   "pctKnow": 0.69,
+   "pctApply": 0.05,
+   "pctReason": 0.27,
+   "longestCorrect": 0.78,
+   "longestCorrectStrong": 0.53,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0
+  },
+  {
+   "id": "p6-sci4",
+   "name": "วิทยาศาสตร์ ป.6 · อุปราคาและเทคโนโลยีอวกาศ",
+   "grade": "p6",
+   "subject": "วิทย์/ธรรมชาติ",
+   "n": 64,
+   "templates": 61,
+   "templateRatio": 0.95,
+   "top1": 0.03,
+   "top3": 0.09,
+   "topTemplate": "«w » ได้เปรียบกล้องบนพื้นโลกอย่างไร?",
+   "archetypes": {
+    "K1": 40,
+    "R5": 19,
+    "A7": 3,
+    "K2": 1,
+    "A5": 1
+   },
+   "nArch5": 2,
+   "effArch": 2.5,
+   "dominant": "K1",
+   "dominantShare": 0.63,
+   "pctKnow": 0.64,
+   "pctApply": 0.06,
+   "pctReason": 0.3,
+   "longestCorrect": 0.83,
+   "longestCorrectStrong": 0.66,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0
+  },
+  {
+   "id": "p6-sci5",
+   "name": "วิทยาศาสตร์ ป.6 · หิน ลมมรสุม และภัยธรรมชาติ",
+   "grade": "p6",
+   "subject": "วิทย์/ธรรมชาติ",
+   "n": 64,
+   "templates": 58,
+   "templateRatio": 0.91,
+   "top1": 0.05,
+   "top3": 0.11,
+   "topTemplate": "«w » จัดเป็นหินประเภทใด?",
+   "archetypes": {
+    "K1": 40,
+    "R5": 12,
+    "K2": 8,
+    "A5": 4
+   },
+   "nArch5": 4,
+   "effArch": 2.8,
+   "dominant": "K1",
+   "dominantShare": 0.63,
+   "pctKnow": 0.75,
+   "pctApply": 0.06,
+   "pctReason": 0.19,
+   "longestCorrect": 0.8,
+   "longestCorrectStrong": 0.61,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0
+  },
+  {
+   "id": "p6-iq1",
+   "name": "เชาวน์ ป.6 · ตรรกะและการคิดเชิงคำนวณ",
+   "grade": "p6",
+   "subject": "เชาวน์/ตรรกะ",
+   "n": 64,
+   "templates": 52,
+   "templateRatio": 0.81,
+   "top1": 0.09,
+   "top3": 0.2,
+   "topTemplate": "เลขถัดไปคืออะไร: EXPR",
+   "archetypes": {
+    "K1": 15,
+    "R10": 13,
+    "R1": 12,
+    "A1": 6,
+    "R4": 5,
+    "A2": 5,
+    "K4": 4,
+    "R12": 2,
+    "R13": 1,
+    "K2": 1
+   },
+   "nArch5": 7,
+   "effArch": 7.5,
+   "dominant": "K1",
+   "dominantShare": 0.23,
+   "pctKnow": 0.31,
+   "pctApply": 0.17,
+   "pctReason": 0.52,
+   "longestCorrect": 0.42,
+   "longestCorrectStrong": 0.34,
+   "negatedStem": 1,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.17
+  },
+  {
+   "id": "p6-iq2",
+   "name": "เชาวน์ ป.6 · มิติสัมพันธ์และแผนภูมิวงกลม",
+   "grade": "p6",
+   "subject": "เชาวน์/ตรรกะ",
+   "n": 64,
+   "templates": 60,
+   "templateRatio": 0.94,
+   "top1": 0.03,
+   "top3": 0.09,
+   "topTemplate": "ลูกบาศก์ # ประกอบจากลูกบาศก์เล็กกี่ก้อน?",
+   "archetypes": {
+    "A6": 18,
+    "K1": 15,
+    "R9": 12,
+    "K3": 5,
+    "K2": 4,
+    "R12": 4,
+    "R5": 2,
+    "A2": 2,
+    "A1": 2
+   },
+   "nArch5": 6,
+   "effArch": 6.6,
+   "dominant": "A6",
+   "dominantShare": 0.28,
+   "pctKnow": 0.38,
+   "pctApply": 0.34,
+   "pctReason": 0.28,
+   "longestCorrect": 0.2,
+   "longestCorrectStrong": 0.08,
+   "negatedStem": 1,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0
+  },
+  {
+   "id": "p6-art1",
+   "name": "ศิลปะ ป.6 · องค์ประกอบศิลป์และงานสร้างสรรค์",
+   "grade": "p6",
+   "subject": "ดนตรี/ศิลปะ",
+   "n": 64,
+   "templates": 58,
+   "templateRatio": 0.91,
+   "top1": 0.05,
+   "top3": 0.13,
+   "topTemplate": "«w » ในงานศิลปะหมายถึงอะไร?",
+   "archetypes": {
+    "K1": 47,
+    "R5": 6,
+    "K2": 6,
+    "A5": 5
+   },
+   "nArch5": 4,
+   "effArch": 2.4,
+   "dominant": "K1",
+   "dominantShare": 0.73,
+   "pctKnow": 0.83,
+   "pctApply": 0.08,
+   "pctReason": 0.09,
+   "longestCorrect": 0.92,
+   "longestCorrectStrong": 0.78,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0
+  },
+  {
+   "id": "p6-sign",
+   "name": "เติมเครื่องหมาย ป.6",
+   "grade": "p6",
+   "subject": "คณิต",
+   "n": 40,
+   "templates": 28,
+   "templateRatio": 0.7,
+   "top1": 0.17,
+   "top3": 0.28,
+   "topTemplate": "เติมเครื่องหมายให้ถูก: #",
+   "archetypes": {
+    "A3": 31,
+    "A2": 5,
+    "A1": 2,
+    "A5": 2
+   },
+   "nArch5": 4,
+   "effArch": 2.1,
+   "dominant": "A3",
+   "dominantShare": 0.78,
+   "pctKnow": 0,
+   "pctApply": 1,
+   "pctReason": 0,
+   "longestCorrect": 0.03,
+   "longestCorrectStrong": 0.03,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.17
+  },
+  {
+   "id": "p6-est",
+   "name": "ประมาณค่า ป.6",
+   "grade": "p6",
+   "subject": "คณิต",
+   "n": 40,
+   "templates": 33,
+   "templateRatio": 0.82,
+   "top1": 0.17,
+   "top3": 0.25,
+   "topTemplate": "ประมาณค่า # ใกล้เคียงข้อใดมากที่สุด?",
+   "archetypes": {
+    "A7": 33,
+    "K4": 2,
+    "A1": 1,
+    "K1": 1,
+    "A6": 1,
+    "A5": 1,
+    "R5": 1
+   },
+   "nArch5": 2,
+   "effArch": 2.2,
+   "dominant": "A7",
+   "dominantShare": 0.82,
+   "pctKnow": 0.07,
+   "pctApply": 0.9,
+   "pctReason": 0.03,
+   "longestCorrect": 0.23,
+   "longestCorrectStrong": 0.07,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 0,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.17
+  },
+  {
+   "id": "p6-spell",
+   "name": "หาคำสะกดผิด ป.6",
+   "grade": "p6",
+   "subject": "ไทย",
+   "n": 40,
+   "templates": 13,
+   "templateRatio": 0.33,
+   "top1": 0.68,
+   "top3": 0.75,
+   "topTemplate": "ข้อใดสะกดผิด?",
+   "archetypes": {
+    "R7": 35,
+    "K2": 4,
+    "K1": 1
+   },
+   "nArch5": 2,
+   "effArch": 1.6,
+   "dominant": "R7",
+   "dominantShare": 0.88,
+   "pctKnow": 0.13,
+   "pctApply": 0,
+   "pctReason": 0.88,
+   "longestCorrect": 0.15,
+   "longestCorrectStrong": 0.03,
+   "negatedStem": 0,
+   "contextDependent": 0,
+   "spellTwinCue": 22,
+   "nearDuplicates": 0,
+   "allEmojiChoices": 0,
+   "templatedShare": 0.68
+  }
+ ],
+ "crossCategoryDuplicates": [
+  {
+   "q": "จำนวนใดอยู่ระหว่าง 17 กับ 20?=>18",
+   "cats": [
+    "math",
+    "p1-math1"
+   ]
+  },
+  {
+   "q": "20 - 7 = ?=>13",
+   "cats": [
+    "math",
+    "p1-math2"
+   ]
+  },
+  {
+   "q": "รูปใดไม่มีมุมเลย?=>วงกลม",
+   "cats": [
+    "math",
+    "iq4",
+    "p2-art2"
+   ]
+  },
+  {
+   "q": "12 + 5 = ?=>17",
+   "cats": [
+    "math",
+    "p1-math2"
+   ]
+  },
+  {
+   "q": "ครึ่งหนึ่งของ 8 คือเท่าไร?=>4",
+   "cats": [
+    "math",
+    "p2-iq2"
+   ]
+  },
+  {
+   "q": "คำใดคล้องจองกับคำว่า \"ใจ\"?=>ไป",
+   "cats": [
+    "thai",
+    "p1-thai3"
+   ]
+  },
+  {
+   "q": "พยัญชนะตัวสุดท้ายของภาษาไทยคือตัวใด?=>ฮ",
+   "cats": [
+    "thai",
+    "p1-thai1"
+   ]
+  },
+  {
+   "q": "คำใดมีความหมายตรงข้ามกับ \"เร็ว\"?=>ช้า",
+   "cats": [
+    "thai",
+    "p1-thai3"
+   ]
+  },
+  {
+   "q": "คำใดมีความหมายตรงข้ามกับ \"หนัก\"?=>เบา",
+   "cats": [
+    "thai",
+    "p1-thai3"
+   ]
+  },
+  {
+   "q": "คำใดมีความหมายตรงข้ามกับ \"เปิด\"?=>ปิด",
+   "cats": [
+    "thai",
+    "p1-thai3"
+   ]
+  },
+  {
+   "q": "คำใดคล้องจองกับคำว่า \"แมว\"?=>แถว",
+   "cats": [
+    "thai",
+    "p1-thai3"
+   ]
+  },
+  {
+   "q": "คำใดเป็นคำควบกล้ำ?=>ปลา",
+   "cats": [
+    "thai2",
+    "p1-thai2",
+    "p2-thai2",
+    "p3-thai2"
+   ]
+  },
+  {
+   "q": "คำใดมีความหมายเหมือนกับ \"สวย\"?=>งาม",
+   "cats": [
+    "thai2",
+    "p1-thai3"
+   ]
+  },
+  {
+   "q": "คำใดมีความหมายเหมือนกับ \"เหนื่อย\"?=>อ่อนเพลีย",
+   "cats": [
+    "thai2",
+    "p1-thai3"
+   ]
+  },
+  {
+   "q": "\"cat\" แปลว่าอะไร?=>แมว",
+   "cats": [
+    "english",
+    "p1-eng1",
+    "p2-eng1"
+   ]
+  },
+  {
+   "q": "\"dog\" แปลว่าอะไร?=>สุนัข",
+   "cats": [
+    "english",
+    "p2-eng1"
+   ]
+  },
+  {
+   "q": "\"banana\" แปลว่าอะไร?=>กล้วย",
+   "cats": [
+    "english",
+    "p2-eng1"
+   ]
+  },
+  {
+   "q": "\"Thank you\" แปลว่าอะไร?=>ขอบคุณ",
+   "cats": [
+    "english",
+    "p2-eng3"
+   ]
+  },
+  {
+   "q": "\"teacher\" แปลว่าอะไร?=>ครู",
+   "cats": [
+    "english",
+    "p2-eng1"
+   ]
+  },
+  {
+   "q": "\"fish\" แปลว่าอะไร?=>ปลา",
+   "cats": [
+    "english",
+    "p1-eng1",
+    "p2-eng1"
+   ]
+  },
+  {
+   "q": "\"sun\" แปลว่าอะไร?=>ดวงอาทิตย์",
+   "cats": [
+    "english",
+    "p1-eng1"
+   ]
+  },
+  {
+   "q": "\"milk\" แปลว่าอะไร?=>นม",
+   "cats": [
+    "english",
+    "p1-eng1"
+   ]
+  },
+  {
+   "q": "\"rice\" แปลว่าอะไร?=>ข้าว",
+   "cats": [
+    "english",
+    "p1-eng1"
+   ]
+  },
+  {
+   "q": "\"tree\" แปลว่าอะไร?=>ต้นไม้",
+   "cats": [
+    "english",
+    "p2-eng1"
+   ]
+  },
+  {
+   "q": "\"yellow\" คือสีอะไร?=>สีเหลือง",
+   "cats": [
+    "english",
+    "p2-eng1"
+   ]
+  },
+  {
+   "q": "\"black\" คือสีอะไร?=>สีดำ",
+   "cats": [
+    "english",
+    "p2-eng1"
+   ]
+  },
+  {
+   "q": "\"white\" คือสีอะไร?=>สีขาว",
+   "cats": [
+    "english",
+    "p2-eng1"
+   ]
+  },
+  {
+   "q": "\"What is your name?\" ถามเรื่องอะไร?=>ชื่อ",
+   "cats": [
+    "english",
+    "p1-eng3"
+   ]
+  },
+  {
+   "q": "\"nose\" คืออวัยวะใด?=>จมูก",
+   "cats": [
+    "english",
+    "p1-eng1"
+   ]
+  },
+  {
+   "q": "Which word means \"โรงเรียน\"?=>school",
+   "cats": [
+    "english",
+    "p2-eng2"
+   ]
+  },
+  {
+   "q": "ก่อนกินข้าวควรทำอะไร?=>ล้างมือ",
+   "cats": [
+    "behavior",
+    "p1-manners",
+    "p2-manners"
+   ]
+  },
+  {
+   "q": "เห็นเพื่อนนั่งคนเดียวไม่มีใครเล่นด้วย ควรทำอย่างไร?=>ชวนมาเล่นด้วยกัน",
+   "cats": [
+    "behavior",
+    "p1-emotion"
+   ]
+  },
+  {
+   "q": "สัตว์ใดมี 6 ขา?=>มด",
+   "cats": [
+    "animals",
+    "p2-nature1"
+   ]
+  },
+  {
+   "q": "สัตว์ใดออกลูกเป็นไข่?=>ไก่",
+   "cats": [
+    "animals",
+    "p2-nature1"
+   ]
+  },
+  {
+   "q": "สัตว์ใดมีงวงยาว?=>ช้าง",
+   "cats": [
+    "animals",
+    "p1-nature1"
+   ]
+  },
+  {
+   "q": "ปลาหายใจด้วยอวัยวะใด?=>เหงือก",
+   "cats": [
+    "animals",
+    "p4-sci1"
+   ]
+  },
+  {
+   "q": "ลูกของแมวเรียกว่าอะไร?=>ลูกแมว",
+   "cats": [
+    "animals",
+    "p2-nature1"
+   ]
+  },
+  {
+   "q": "ถ้าวันนี้วันอาทิตย์ เมื่อวานคือวันอะไร?=>วันเสาร์",
+   "cats": [
+    "days",
+    "p4-iq2"
+   ]
+  },
+  {
+   "q": "วันแม่แห่งชาติของไทยตรงกับวันที่เท่าไร?=>12 สิงหาคม",
+   "cats": [
+    "days",
+    "p2-social"
+   ]
+  },
+  {
+   "q": "วันพ่อแห่งชาติของไทยตรงกับวันที่เท่าไร?=>5 ธันวาคม",
+   "cats": [
+    "days",
+    "p2-social"
+   ]
+  },
+  {
+   "q": "\"month\" แปลว่าอะไร?=>เดือน",
+   "cats": [
+    "days",
+    "p3-eng1"
+   ]
+  },
+  {
+   "q": "\"year\" แปลว่าอะไร?=>ปี",
+   "cats": [
+    "days",
+    "p3-eng1"
+   ]
+  },
+  {
+   "q": "1 ปีมีกี่สัปดาห์โดยประมาณ?=>52 สัปดาห์",
+   "cats": [
+    "days",
+    "p3-iq2"
+   ]
+  },
+  {
+   "q": "\"tomorrow\" แปลว่าอะไร?=>พรุ่งนี้",
+   "cats": [
+    "days",
+    "p3-eng1"
+   ]
+  },
+  {
+   "q": "\"yesterday\" แปลว่าอะไร?=>เมื่อวาน",
+   "cats": [
+    "days",
+    "p3-eng1"
+   ]
+  },
+  {
+   "q": "1 วันมีกี่นาที?=>1,440 นาที",
+   "cats": [
+    "days",
+    "p3-iq2"
+   ]
+  },
+  {
+   "q": "ประเทศไทยมีกี่ฤดู?=>3 ฤดู",
+   "cats": [
+    "days",
+    "p2-nature2"
+   ]
+  },
+  {
+   "q": "=>ข",
+   "cats": [
+    "iq1",
+    "iq2",
+    "iq3",
+    "iq4"
+   ]
+  },
+  {
+   "q": "=>ก",
+   "cats": [
+    "iq1",
+    "iq2",
+    "iq3",
+    "iq4"
+   ]
+  },
+  {
+   "q": "=>ค",
+   "cats": [
+    "iq1",
+    "iq2",
+    "iq3",
+    "iq4"
+   ]
+  },
+  {
+   "q": "ข้อใดไม่เข้าพวก?=>รองเท้า",
+   "cats": [
+    "iq1",
+    "p1-odd"
+   ]
+  },
+  {
+   "q": "ข้อใดไม่เข้าพวก?=>โต๊ะ",
+   "cats": [
+    "iq1",
+    "p1-odd"
+   ]
+  },
+  {
+   "q": "ข้อใดไม่เข้าพวก?=>ต้นไม้",
+   "cats": [
+    "iq1",
+    "p1-odd"
+   ]
+  },
+  {
+   "q": "ข้อใดไม่เข้าพวก?=>ก้อนหิน",
+   "cats": [
+    "iq1",
+    "p1-odd",
+    "p2-odd"
+   ]
+  },
+  {
+   "q": "ข้อใดไม่เข้าพวก?=>ข้าวผัด",
+   "cats": [
+    "iq1",
+    "p1-odd"
+   ]
+  },
+  {
+   "q": "อะไรมาต่อจาก 5, 10, 15, ▢?=>20",
+   "cats": [
+    "iq2",
+    "p1-iq1"
+   ]
+  },
+  {
+   "q": "นับทีละ 3: 3, 6, 9, ▢=>12",
+   "cats": [
+    "p1-math1",
+    "p1-math3"
+   ]
+  },
+  {
+   "q": "นับทีละ 4: 4, 8, 12, ▢=>16",
+   "cats": [
+    "p1-math1",
+    "p1-math3"
+   ]
+  },
+  {
+   "q": "ครึ่งหนึ่งของ 20 คือเท่าไร?=>10",
+   "cats": [
+    "p1-math1",
+    "p1-math3"
+   ]
+  },
+  {
+   "q": "ครึ่งหนึ่งของ 14 คือเท่าไร?=>7",
+   "cats": [
+    "p1-math1",
+    "p2-iq2"
+   ]
+  },
+  {
+   "q": "2 × 5 = ?=>10",
+   "cats": [
+    "p1-math2",
+    "p2-math3"
+   ]
+  },
+  {
+   "q": "5 × 5 = ?=>25",
+   "cats": [
+    "p1-math2",
+    "p2-math3"
+   ]
+  },
+  {
+   "q": "7 × 2 = ?=>14",
+   "cats": [
+    "p1-math2",
+    "p3-math3"
+   ]
+  },
+  {
+   "q": "ครึ่งหนึ่งของ 10 คือเท่าไร?=>5",
+   "cats": [
+    "p1-math3",
+    "p3-iq2"
+   ]
+  },
+  {
+   "q": "คำใดมีสระ \"อือ\"?=>มือ",
+   "cats": [
+    "p1-thai1",
+    "p2-thai1"
+   ]
+  },
+  {
+   "q": "คำใดมีสระ \"เอีย\"?=>เสีย",
+   "cats": [
+    "p1-thai1",
+    "p2-thai1"
+   ]
+  },
+  {
+   "q": "คำว่า \"ลม\" มีตัวสะกดคือตัวใด?=>ม",
+   "cats": [
+    "p1-thai1",
+    "p1-thai3"
+   ]
+  },
+  {
+   "q": "คำใดมีตัวการันต์?=>สัตว์",
+   "cats": [
+    "p1-thai1",
+    "p1-thai2"
+   ]
+  },
+  {
+   "q": "คำว่า \"โรงเรียน\" มีกี่พยางค์?=>2 พยางค์",
+   "cats": [
+    "p1-thai2",
+    "p2-thai1"
+   ]
+  },
+  {
+   "q": "คำว่า \"ปลา\" มีกี่พยางค์?=>1 พยางค์",
+   "cats": [
+    "p1-thai2",
+    "p2-thai1"
+   ]
+  },
+  {
+   "q": "คำตรงข้ามกับ \"ร้อน\" คือคำใด?=>เย็น",
+   "cats": [
+    "p1-thai3",
+    "p2-thai2"
+   ]
+  },
+  {
+   "q": "\"red\" แปลว่าสีอะไร?=>สีแดง",
+   "cats": [
+    "p1-eng1",
+    "p2-eng1"
+   ]
+  },
+  {
+   "q": "\"chair\" แปลว่าอะไร?=>เก้าอี้",
+   "cats": [
+    "p1-eng1",
+    "p2-eng1"
+   ]
+  },
+  {
+   "q": "\"happy\" ตรงข้ามกับคำใด?=>sad",
+   "cats": [
+    "p1-eng1",
+    "p2-eng3"
+   ]
+  },
+  {
+   "q": "\"hot\" ตรงข้ามกับคำใด?=>cold",
+   "cats": [
+    "p1-eng1",
+    "p2-eng3",
+    "p3-eng1"
+   ]
+  },
+  {
+   "q": "\"The cat is on the table.\" แมวอยู่ที่ไหน?=>บนโต๊ะ",
+   "cats": [
+    "p1-eng3",
+    "p2-eng2"
+   ]
+  },
+  {
+   "q": "หน้าไหนแสดงความรู้สึก \"ดีใจ\"?=>😀",
+   "cats": [
+    "p1-manners",
+    "p1-emotion"
+   ]
+  },
+  {
+   "q": "สิ่งใดไม่เข้าพวก?=>รถ",
+   "cats": [
+    "p1-iq1",
+    "p2-iq1"
+   ]
+  },
+  {
+   "q": "ถ้าวันนี้วันพุธ อีก 2 วันเป็นวันอะไร?=>วันศุกร์",
+   "cats": [
+    "p1-iq1",
+    "p3-iq1"
+   ]
+  },
+  {
+   "q": "เครื่องดนตรีใดเล่นโดยการ \"เป่า\"?=>ขลุ่ย",
+   "cats": [
+    "p1-music1",
+    "p2-music1"
+   ]
+  },
+  {
+   "q": "เครื่องดนตรีไทยข้อใดใช้ตี?=>ระนาด",
+   "cats": [
+    "p1-music1",
+    "p2-music1"
+   ]
+  },
+  {
+   "q": "สีแดงผสมสีเหลืองได้สีอะไร?=>สีส้ม",
+   "cats": [
+    "p1-art1",
+    "p2-art1"
+   ]
+  },
+  {
+   "q": "สีดำผสมสีขาวได้สีอะไร?=>สีเทา",
+   "cats": [
+    "p1-art1",
+    "p2-art1"
+   ]
+  },
+  {
+   "q": "ถ้าอยากให้ภาพดูมีมิติ ควรทำอย่างไร?=>ใส่แสงและเงา",
+   "cats": [
+    "p1-art1",
+    "p3-art1"
+   ]
+  },
+  {
+   "q": "รูปที่มี 4 ด้านเท่ากันคือรูปอะไร?=>สี่เหลี่ยมจัตุรัส",
+   "cats": [
+    "p1-art2",
+    "p2-art2"
+   ]
+  },
+  {
+   "q": "สิ่งใดใช้ตัดกระดาษในงานศิลปะ?=>กรรไกร",
+   "cats": [
+    "p1-art2",
+    "p3-art2"
+   ]
+  },
+  {
+   "q": "สิ่งใดไม่ใช่สิ่งมีชีวิต?=>ก้อนหิน",
+   "cats": [
+    "p1-nature1",
+    "p2-nature1"
+   ]
+  },
+  {
+   "q": "ส่วนใดของพืชดูดน้ำจากดิน?=>ราก",
+   "cats": [
+    "p1-nature1",
+    "p2-nature1"
+   ]
+  },
+  {
+   "q": "สัตว์ชนิดใดหายใจด้วยเหงือก?=>ปลา",
+   "cats": [
+    "p1-nature1",
+    "p2-nature1"
+   ]
+  },
+  {
+   "q": "น้ำเมื่อโดนความเย็นจัดจะกลายเป็นอะไร?=>น้ำแข็ง",
+   "cats": [
+    "p1-nature2",
+    "p2-nature2"
+   ]
+  },
+  {
+   "q": "การใช้ถุงผ้าแทนถุงพลาสติกช่วยเรื่องใด?=>ลดขยะพลาสติก",
+   "cats": [
+    "p1-nature2",
+    "p2-social"
+   ]
+  },
+  {
+   "q": "ข้อใดไม่เข้าพวก?=>ดินสอ",
+   "cats": [
+    "p1-odd",
+    "p2-odd"
+   ]
+  },
+  {
+   "q": "ข้อใดไม่เข้าพวก?=>ตุ๊กตา",
+   "cats": [
+    "p1-odd",
+    "p2-odd"
+   ]
+  },
+  {
+   "q": "ข้อใดไม่เข้าพวก?=>ไม้บรรทัด",
+   "cats": [
+    "p1-odd",
+    "p2-odd"
+   ]
+  },
+  {
+   "q": "ข้อใดไม่เข้าพวก?=>พัดลม",
+   "cats": [
+    "p1-odd",
+    "p2-odd"
+   ]
+  },
+  {
+   "q": "6 × 3 = ?=>18",
+   "cats": [
+    "p2-math3",
+    "p3-math3"
+   ]
+  },
+  {
+   "q": "6 × 7 = ?=>42",
+   "cats": [
+    "p2-math3",
+    "p3-math3"
+   ]
+  },
+  {
+   "q": "6 × 5 = ?=>30",
+   "cats": [
+    "p2-math3",
+    "p3-math3"
+   ]
+  },
+  {
+   "q": "คำตรงข้ามกับ \"สูง\" คือคำใด?=>เตี้ย",
+   "cats": [
+    "p2-thai2",
+    "p3-thai2"
+   ]
+  },
+  {
+   "q": "คำใดมีตัวการันต์?=>จันทร์",
+   "cats": [
+    "p2-thai2",
+    "p4-thai1"
+   ]
+  },
+  {
+   "q": "คำตรงข้ามกับ \"เปิด\" คือคำใด?=>ปิด",
+   "cats": [
+    "p2-thai2",
+    "p3-thai2"
+   ]
+  },
+  {
+   "q": "คำตรงข้ามกับ \"ขยัน\" คือคำใด?=>ขี้เกียจ",
+   "cats": [
+    "p2-thai2",
+    "p3-thai2"
+   ]
+  },
+  {
+   "q": "คำใดเป็นอักษรนำ?=>หนู",
+   "cats": [
+    "p2-thai2",
+    "p3-thai1",
+    "p3-thai2"
+   ]
+  },
+  {
+   "q": "คำใดเป็นคำควบกล้ำ?=>ครับ",
+   "cats": [
+    "p2-thai2",
+    "p3-thai2"
+   ]
+  },
+  {
+   "q": "คำตรงข้ามกับ \"มืด\" คือคำใด?=>สว่าง",
+   "cats": [
+    "p2-thai2",
+    "p3-thai2"
+   ]
+  },
+  {
+   "q": "คำใดเป็นคำอุทาน?=>โอ้โฮ",
+   "cats": [
+    "p2-thai2",
+    "p3-thai1",
+    "p4-thai1"
+   ]
+  },
+  {
+   "q": "\"big\" ตรงข้ามกับคำใด?=>small",
+   "cats": [
+    "p2-eng1",
+    "p2-eng3"
+   ]
+  },
+  {
+   "q": "\"doctor\" แปลว่าอะไร?=>หมอ",
+   "cats": [
+    "p2-eng1",
+    "p4-eng1"
+   ]
+  },
+  {
+   "q": "\"nurse\" แปลว่าอะไร?=>พยาบาล",
+   "cats": [
+    "p2-eng1",
+    "p4-eng1"
+   ]
+  },
+  {
+   "q": "\"What time is it?\" ถามเรื่องอะไร?=>เวลา",
+   "cats": [
+    "p2-eng1",
+    "p3-engclock"
+   ]
+  },
+  {
+   "q": "\"It is sunny.\" อากาศเป็นอย่างไร?=>แดดออก",
+   "cats": [
+    "p2-eng3",
+    "p3-eng1"
+   ]
+  },
+  {
+   "q": "\"It is windy.\" อากาศเป็นอย่างไร?=>ลมแรง",
+   "cats": [
+    "p2-eng3",
+    "p3-eng1"
+   ]
+  },
+  {
+   "q": "เมื่อทำผิดควรทำอย่างไร?=>ขอโทษและแก้ไข",
+   "cats": [
+    "p2-manners",
+    "p3-social2"
+   ]
+  },
+  {
+   "q": "การออมเงินมีประโยชน์อย่างไร?=>มีเงินใช้ยามจำเป็น",
+   "cats": [
+    "p2-social",
+    "p3-social1"
+   ]
+  },
+  {
+   "q": "เข็มทิศใช้บอกสิ่งใด?=>ทิศทาง",
+   "cats": [
+    "p2-social",
+    "p3-social1",
+    "p4-social1",
+    "p5-social1"
+   ]
+  },
+  {
+   "q": "ตรงข้ามกับคำว่า \"หนัก\" คือคำใด?=>เบา",
+   "cats": [
+    "p2-iq1",
+    "p3-iq1"
+   ]
+  },
+  {
+   "q": "อะไรมาต่อจาก 1, 4, 7, 10, ▢?=>13",
+   "cats": [
+    "p2-iq1",
+    "p3-iq1"
+   ]
+  },
+  {
+   "q": "มือ คู่กับ ถุงมือ แล้ว เท้า คู่กับอะไร?=>รองเท้า",
+   "cats": [
+    "p2-iq2",
+    "p3-iq2"
+   ]
+  },
+  {
+   "q": "นก อยู่กับ รัง แล้ว ปลา อยู่กับอะไร?=>น้ำ",
+   "cats": [
+    "p2-iq2",
+    "p3-iq2"
+   ]
+  },
+  {
+   "q": "1 สัปดาห์มีกี่วัน?=>7 วัน",
+   "cats": [
+    "p2-iq2",
+    "p3-iq2"
+   ]
+  },
+  {
+   "q": "1 ชั่วโมงมีกี่นาที?=>60 นาที",
+   "cats": [
+    "p2-iq2",
+    "p3-iq2"
+   ]
+  },
+  {
+   "q": "ดินสอ คู่กับ เขียน แล้ว กรรไกร คู่กับอะไร?=>ตัด",
+   "cats": [
+    "p2-iq2",
+    "p3-iq2"
+   ]
+  },
+  {
+   "q": "ไวโอลินเล่นด้วยวิธีใด?=>สี",
+   "cats": [
+    "p2-music1",
+    "p3-music1"
+   ]
+  },
+  {
+   "q": "ระนาดเป็นเครื่องดนตรีประเภทใด?=>เครื่องตี",
+   "cats": [
+    "p2-music1",
+    "p3-music1"
+   ]
+  },
+  {
+   "q": "วงปี่พาทย์ประกอบด้วยเครื่องดนตรีประเภทใดเป็นหลัก?=>เครื่องตีและเครื่องเป่า",
+   "cats": [
+    "p2-music1",
+    "p5-music1"
+   ]
+  },
+  {
+   "q": "การเคาะจังหวะสม่ำเสมอเรียกว่าอะไร?=>จังหวะ",
+   "cats": [
+    "p2-music2",
+    "p3-music2"
+   ]
+  },
+  {
+   "q": "เรียงโน้ตให้ถูก: โด เร ▢ ฟา=>มี",
+   "cats": [
+    "p2-music2",
+    "p3-music2"
+   ]
+  },
+  {
+   "q": "โน้ตตัวถัดจาก \"มี\" คือตัวใด?=>ฟา",
+   "cats": [
+    "p2-music2",
+    "p3-music2"
+   ]
+  },
+  {
+   "q": "แม่สีมีกี่สี?=>3 สี",
+   "cats": [
+    "p2-art1",
+    "p3-art1"
+   ]
+  },
+  {
+   "q": "เส้นที่ลากจากซ้ายไปขวาเรียกว่าเส้นอะไร?=>เส้นนอน",
+   "cats": [
+    "p2-art2",
+    "p3-art2"
+   ]
+  },
+  {
+   "q": "ปั้นดินน้ำมันเป็นงานศิลปะแบบใด?=>งานปั้น (3 มิติ)",
+   "cats": [
+    "p2-art2",
+    "p3-art2"
+   ]
+  },
+  {
+   "q": "เส้นแนวนอนให้ความรู้สึกอย่างไร?=>สงบ ราบเรียบ",
+   "cats": [
+    "p2-art2",
+    "p5-art1"
+   ]
+  },
+  {
+   "q": "สัตว์ชนิดใดเลี้ยงลูกด้วยนม?=>วัว",
+   "cats": [
+    "p2-nature1",
+    "p3-sci2"
+   ]
+  },
+  {
+   "q": "กลางวันเรามองเห็นอะไรบนท้องฟ้า?=>ดวงอาทิตย์",
+   "cats": [
+    "p2-nature2",
+    "p3-nature2"
+   ]
+  },
+  {
+   "q": "แม่เหล็กดูดวัตถุที่ทำจากอะไรได้?=>เหล็ก",
+   "cats": [
+    "p2-nature2",
+    "p3-sci1"
+   ]
+  },
+  {
+   "q": "เงาเกิดขึ้นได้เพราะอะไร?=>แสงถูกวัตถุบัง",
+   "cats": [
+    "p2-nature2",
+    "p3-sci1"
+   ]
+  },
+  {
+   "q": "144 ÷ 12 = ?=>12",
+   "cats": [
+    "p3-math3",
+    "p4-math2"
+   ]
+  },
+  {
+   "q": "250 ÷ 5 = ?=>50",
+   "cats": [
+    "p3-math3",
+    "p4-math2"
+   ]
+  },
+  {
+   "q": "96 ÷ 8 = ?=>12",
+   "cats": [
+    "p3-math3",
+    "p4-math2"
+   ]
+  },
+  {
+   "q": "คำว่า \"วิ่ง\" เป็นคำชนิดใด?=>คำกริยา",
+   "cats": [
+    "p3-thai1",
+    "p6-thai1"
+   ]
+  },
+  {
+   "q": "คำใดเป็นคำบุพบท?=>ใน",
+   "cats": [
+    "p3-thai1",
+    "p4-thai1"
+   ]
+  },
+  {
+   "q": "คำใดเป็นคำสันธาน (คำเชื่อม)?=>และ",
+   "cats": [
+    "p3-thai1",
+    "p4-thai1"
+   ]
+  },
+  {
+   "q": "คำว่า \"เดิน\" เป็นคำชนิดใด?=>คำกริยา",
+   "cats": [
+    "p3-thai1",
+    "p4-thai1"
+   ]
+  },
+  {
+   "q": "คำว่า \"โรงเรียน\" เป็นคำชนิดใด?=>คำนาม",
+   "cats": [
+    "p3-thai1",
+    "p4-thai1"
+   ]
+  },
+  {
+   "q": "คำใดสะกดถูกต้อง?=>กะเพรา",
+   "cats": [
+    "p3-thai1",
+    "p4-thai1"
+   ]
+  },
+  {
+   "q": "สำนวน \"ปิดทองหลังพระ\" หมายถึงอะไร?=>ทำความดีโดยไม่หวังให้ใครเห็น",
+   "cats": [
+    "p3-thai2",
+    "p4-thai2"
+   ]
+  },
+  {
+   "q": "สำนวน \"สอนจระเข้ให้ว่ายน้ำ\" หมายถึงอะไร?=>สอนสิ่งที่เขาเก่งอยู่แล้ว",
+   "cats": [
+    "p3-thai2",
+    "p4-thai2"
+   ]
+  },
+  {
+   "q": "___ she like ice cream?=>Does",
+   "cats": [
+    "p3-eng2",
+    "p4-eng2"
+   ]
+  },
+  {
+   "q": "รูปอดีตของ \"go\" คือข้อใด?=>went",
+   "cats": [
+    "p3-eng2",
+    "p4-eng2"
+   ]
+  },
+  {
+   "q": "รูปพหูพจน์ของ \"leaf\" คือข้อใด?=>leaves",
+   "cats": [
+    "p3-eng2",
+    "p4-eng2"
+   ]
+  },
+  {
+   "q": "รูปอดีตของ \"eat\" คือข้อใด?=>ate",
+   "cats": [
+    "p3-eng2",
+    "p4-eng2"
+   ]
+  },
+  {
+   "q": "\"Turn right at the traffic light.\" ให้ทำอะไร?=>เลี้ยวขวาที่ไฟจราจร",
+   "cats": [
+    "p3-eng3",
+    "p4-eng3"
+   ]
+  },
+  {
+   "q": "แม่น้ำโขงเป็นพรมแดนธรรมชาติระหว่างไทยกับประเทศใด?=>ลาว",
+   "cats": [
+    "p3-social1",
+    "p5-social1"
+   ]
+  },
+  {
+   "q": "ภาคใดของไทยมีทะเลขนาบทั้งสองด้าน?=>ภาคใต้",
+   "cats": [
+    "p3-social1",
+    "p5-social1"
+   ]
+  },
+  {
+   "q": "เติมเลขต่อไป: 1, 1, 2, 3, 5, 8, ▢=>13",
+   "cats": [
+    "p3-iq1",
+    "p4-iq1"
+   ]
+  },
+  {
+   "q": "ลูกบาศก์มีหน้าทั้งหมดกี่หน้า?=>6 หน้า",
+   "cats": [
+    "p3-iq2",
+    "p5-iq2"
+   ]
+  },
+  {
+   "q": "เสียงเกิดจากอะไร?=>การสั่นสะเทือนของวัตถุ",
+   "cats": [
+    "p3-sci1",
+    "p4-sci2",
+    "p5-sci3"
+   ]
+  },
+  {
+   "q": "สัตว์มีกระดูกสันหลังแบ่งเป็นกี่กลุ่มใหญ่?=>5 กลุ่ม",
+   "cats": [
+    "p3-sci2",
+    "p4-sci1"
+   ]
+  },
+  {
+   "q": "สัตว์กลุ่มใดมีกระดูกสันหลัง?=>ปลา",
+   "cats": [
+    "p3-sci2",
+    "p4-sci1"
+   ]
+  },
+  {
+   "q": "แมลงมีขากี่ขา?=>6 ขา",
+   "cats": [
+    "p3-sci2",
+    "p4-sci1"
+   ]
+  },
+  {
+   "q": "กุญแจฟา (bass clef) ใช้กับเสียงระดับใด?=>เสียงต่ำ",
+   "cats": [
+    "p3-music2",
+    "p4-music2"
+   ]
+  },
+  {
+   "q": "เครื่องหมาย ♭ (แฟลต) ทำให้เสียงเป็นอย่างไร?=>ต่ำลงครึ่งเสียง",
+   "cats": [
+    "p3-music2",
+    "p4-music2",
+    "p5-music1"
+   ]
+  },
+  {
+   "q": "เส้นแนวตั้งให้ความรู้สึกอย่างไร?=>มั่นคง สง่างาม",
+   "cats": [
+    "p3-art2",
+    "p5-art1"
+   ]
+  },
+  {
+   "q": "\"ระบบนิเวศ\" หมายถึงอะไร?=>ความสัมพันธ์ของสิ่งมีชีวิตกับสิ่งแวดล้อม",
+   "cats": [
+    "p3-nature1",
+    "p4-nature1"
+   ]
+  },
+  {
+   "q": "ปะการังฟอกขาวเกิดจากสาเหตุใดเป็นหลัก?=>น้ำทะเลอุ่นขึ้นผิดปกติ",
+   "cats": [
+    "p3-nature1",
+    "p4-nature1"
+   ]
+  },
+  {
+   "q": "ดาวเคราะห์ดวงใดอยู่ใกล้ดวงอาทิตย์ที่สุด?=>ดาวพุธ",
+   "cats": [
+    "p3-nature2",
+    "p4-nature2"
+   ]
+  },
+  {
+   "q": "ดาวเคราะห์ดวงใดมีวงแหวนชัดเจนที่สุด?=>ดาวเสาร์",
+   "cats": [
+    "p3-nature2",
+    "p4-nature2"
+   ]
+  },
+  {
+   "q": "ค.ร.น. ของ 4 กับ 6 คือเท่าไร?=>12",
+   "cats": [
+    "p4-math1",
+    "p6-math3"
+   ]
+  },
+  {
+   "q": "ห.ร.ม. ของ 16 กับ 24 คือเท่าไร?=>8",
+   "cats": [
+    "p4-math1",
+    "p6-math3"
+   ]
+  },
+  {
+   "q": "เศษส่วนใดเท่ากับ 1/2?=>2/4",
+   "cats": [
+    "p4-math3",
+    "p5-math1"
+   ]
+  },
+  {
+   "q": "0.5 เท่ากับเศษส่วนใด?=>1/2",
+   "cats": [
+    "p4-math3",
+    "p5-math2"
+   ]
+  },
+  {
+   "q": "2/3 + 1/6 = ?=>5/6",
+   "cats": [
+    "p4-math3",
+    "p5-math1"
+   ]
+  },
+  {
+   "q": "คำใดเป็นคำอุทาน?=>โอ๊ย",
+   "cats": [
+    "p4-thai1",
+    "p5-thai1"
+   ]
+  },
+  {
+   "q": "ประโยคใดเป็นประโยคความรวม?=>ฉันอ่านหนังสือและน้องดูทีวี",
+   "cats": [
+    "p4-thai1",
+    "p5-thai1"
+   ]
+  },
+  {
+   "q": "คำใดเป็นคำลักษณนามของ \"หนังสือ\"?=>เล่ม",
+   "cats": [
+    "p4-thai1",
+    "p5-thai1"
+   ]
+  },
+  {
+   "q": "คำลักษณนามของ \"ช้าง\" คือคำใด?=>เชือก",
+   "cats": [
+    "p4-thai1",
+    "p5-thai1"
+   ]
+  },
+  {
+   "q": "คำลักษณนามของ \"รถยนต์\" คือคำใด?=>คัน",
+   "cats": [
+    "p4-thai1",
+    "p5-thai1"
+   ]
+  },
+  {
+   "q": "คำใดสะกดถูกต้อง?=>ผาสุก",
+   "cats": [
+    "p4-thai1",
+    "p6-thai1"
+   ]
+  },
+  {
+   "q": "คำราชาศัพท์ของ \"พูด\" คือคำใด?=>ตรัส",
+   "cats": [
+    "p4-thai2",
+    "p5-thai2"
+   ]
+  },
+  {
+   "q": "\"dentist\" ดูแลอวัยวะใด?=>ฟัน",
+   "cats": [
+    "p4-eng1",
+    "p5-eng1"
+   ]
+  },
+  {
+   "q": "\"veterinarian\" ดูแลใคร?=>สัตว์",
+   "cats": [
+    "p4-eng1",
+    "p5-eng1"
+   ]
+  },
+  {
+   "q": "ดาวฤกษ์ต่างจากดาวเคราะห์อย่างไร?=>ดาวฤกษ์มีแสงสว่างในตัวเอง ส่วนดาวเคราะห์สะท้อนแสง",
+   "cats": [
+    "p4-sci2",
+    "p5-sci4"
+   ]
+  },
+  {
+   "q": "ดวงจันทร์สว่างในเวลากลางคืนได้อย่างไร?=>สะท้อนแสงจากดวงอาทิตย์",
+   "cats": [
+    "p4-sci2",
+    "p5-sci4"
+   ]
+  },
+  {
+   "q": "สิ่งใดไม่เข้าพวก?=>สามเหลี่ยม",
+   "cats": [
+    "p4-iq1",
+    "p5-iq1"
+   ]
+  },
+  {
+   "q": "เครื่องหมาย # (ชาร์ป) ทำให้เสียงเป็นอย่างไร?=>สูงขึ้นครึ่งเสียง",
+   "cats": [
+    "p4-music2",
+    "p5-music1"
+   ]
+  },
+  {
+   "q": "ดวงอาทิตย์จัดเป็นดาวประเภทใด?=>ดาวฤกษ์",
+   "cats": [
+    "p4-nature2",
+    "p5-sci4"
+   ]
+  },
+  {
+   "q": "\"อุกกาบาต\" ต่างจาก \"ดาวตก\" อย่างไร?=>อุกกาบาตคือชิ้นส่วนที่ตกถึงพื้นโลก",
+   "cats": [
+    "p4-nature2",
+    "p5-sci4"
+   ]
+  },
+  {
+   "q": "\"ปีแสง\" เป็นหน่วยวัดอะไร?=>ระยะทาง",
+   "cats": [
+    "p4-nature2",
+    "p6-sci4"
+   ]
+  },
+  {
+   "q": "ค.ร.น. ของ 6 กับ 8 คือเท่าไร?=>24",
+   "cats": [
+    "p5-math1",
+    "p6-math3"
+   ]
+  },
+  {
+   "q": "0.6 คิดเป็นร้อยละเท่าไร?=>60%",
+   "cats": [
+    "p5-math3",
+    "p6-math1"
+   ]
+  },
+  {
+   "q": "วงกลมเส้นผ่านศูนย์กลาง 14 ซม. มีรัศมีเท่าไร?=>7 ซม.",
+   "cats": [
+    "p5-math4",
+    "p6-math5"
+   ]
+  },
+  {
+   "q": "\"การใช้ทรัพยากรอย่างยั่งยืน\" หมายถึงอะไร?=>ใช้อย่างพอดีและรักษาไว้ให้คนรุ่นหลังได้ใช้ต่อ",
+   "cats": [
+    "p5-nature1",
+    "p6-social3"
+   ]
+  }
+ ]
+}

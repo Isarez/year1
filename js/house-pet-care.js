@@ -23,7 +23,7 @@
   const FOOD = [
     {id:'meat',   emoji:'🍖', name:'อาหารเนื้อ',  price:60,  color:0xd0694a, pets:['dog']},
     {id:'fish',   emoji:'🐟', name:'อาหารปลา',   price:60,  color:0x7fb6d9, pets:['cat','penguin']},
-    {id:'veg',    emoji:'🥕', name:'ผักสด',      price:50,  color:0xf0913f, pets:['rabbit','turtle']},
+    {id:'veg',    emoji:'🥕', name:'ผักสด',      price:50,  color:0xf0913f, pets:['rabbit','turtle','reindeer']},   /* 🦌 กวางเรนเดียร์กินผักสด (ขายตลอดปี) */
     {id:'seed',   emoji:'🌾', name:'เมล็ดพืช',    price:45,  color:0xe8c874, pets:['chick','hamster']},
     {id:'hay',    emoji:'🌿', name:'หญ้าแห้ง',    price:50,  color:0xc9b56a, pets:['sheep','pig']},
     {id:'bug',    emoji:'🦗', name:'แมลง',       price:55,  color:0x8a9a5b, pets:['frog']},

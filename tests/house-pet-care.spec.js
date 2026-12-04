@@ -78,7 +78,7 @@ test('ตารางอาหารครบทุกชนิดสัตว�
   /* สัตว์ทุกชนิดต้องมีอาหารของตัวเอง ไม่งั้นซื้อมาเลี้ยงแล้วป้อนไม่ได้เลย = dead end */
   expect(out.missing).toEqual([]);
   expect(out.permCount).toBe(12);
-  expect(out.petCount, '+ ค้างคาว (สัตว์เทศกาลฮาโลวีน)').toBe(13);
+  expect(out.petCount, '+ ค้างคาว (ฮาโลวีน) + กวางเรนเดียร์ (คริสต์มาส · ข้อ 60)').toBe(14);
   expect(out.meals).toBe(5);
   expect(out.cure).toBe(120);
   const price = {};

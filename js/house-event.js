@@ -24,17 +24,23 @@
     want = cal ? cal.today() : null;
     const f = want && cal.info(want);
     if(!f || !f.file){ want = null; return (loadP = Promise.resolve(null)); }
-    loadP = new Promise(resolve => {
+    /* โหลดสคริปต์ 1 ไฟล์ — resolve เสมอ (สำเร็จ/พัง/ช้าเกิน) ห้าม reject */
+    const one = src => new Promise(res => {
       let done = false;
-      const end = () => { if(done) return; done = true;
-        if(!spec || spec.id !== want) spec = null;
-        resolve(spec ? spec.id : null); };
+      const fin = () => { if(!done){ done = true; res(); } };
       const s = document.createElement('script');
-      s.src = f.file + (ver || '');
-      s.onload = end; s.onerror = end;
-      setTimeout(end, LOAD_TIMEOUT);
+      s.src = src + (ver || '');
+      s.onload = fin; s.onerror = fin;
+      setTimeout(fin, LOAD_TIMEOUT);
       document.head.appendChild(s);
     });
+    /* 📎 `more:[…]` = ไฟล์คู่ของเทศกาล (เช่น หน้าจอกิจกรรม) โหลดต่อหลังไฟล์หลัก register แล้ว (ข้อ 60)
+       ไฟล์คู่หาย/พัง = เทศกาลยังเปิดได้ (แค่ไม่มีกิจกรรมส่วนนั้น) */
+    loadP = one(f.file).then(()=>{
+      if(!spec || spec.id !== want){ spec = null; return null; }
+      const more = Array.isArray(f.more) ? f.more : [];
+      return more.reduce((p, src) => p.then(() => one(src)), Promise.resolve()).then(() => spec ? spec.id : null);
+    }).catch(() => null);
     return loadP;
   }
   function register(sp){

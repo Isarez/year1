@@ -217,6 +217,12 @@ const FAM_BASE   = { A:6, B:8, C:7, board:8, family:10 };
     /* 🌍 "วันนี้ยังทำงานแนว Action ได้อีกกี่ครั้ง" — {leaf, water, photo}
        ⚠ ถ้าไม่มี kit ส่งมา ให้คืน 0 ทุกคีย์ ⇒ งานแนวนี้จะไม่ถูกแจกเลย (ปลอดภัยไว้ก่อน ไม่มีทางตัน) */
     const worldStock = kit.worldStock || function(){ return {leaf:0, water:0, photo:0}; };
+    /* 🎣 แหล่งน้ำที่ "ยังตกปลาได้วันนี้" (['pond','sea'] · ว่าง = ปิดตกปลาทั้งเมือง — `noFishing`/น้ำแข็งทั้งเมือง ข้อ 60.10)
+       ⚠ ไม่มี kit ส่งมา = ถามธง `pondIce` เองแบบเดิม (บ่อเป็นน้ำแข็ง → เหลือทะเล) ⇒ ไฟล์นี้ใช้เดี่ยวๆ ได้เหมือนเดิม */
+    const fishWaters = kit.fishWaters || function(){
+      const EV = window.HouseEvent;
+      return (EV && EV.get('pondIce', false)) ? ['sea'] : ['pond', 'sea'];
+    };
     /* 👋 เฟส 18 — กลไกที่เด็ก "ถนัด" กับคนคนนี้ (js/house-neighbour.js เป็นคนจำ)
        ⚠ ไม่มี kit ส่งมา = คืนค่าว่าง ⇒ สุ่มงานแบบเดิมเป๊ะ (ไฟล์นั้นหายไปก็ไม่พัง) */
     const favMech = kit.favMech || function(){ return ''; };
@@ -365,6 +371,8 @@ const FAM_BASE   = { A:6, B:8, C:7, board:8, family:10 };
       if(spec.testOnly) return false;
       /* 🌍 งานที่ต้องออกไปทำจริงในโลก — วันนี้ต้องยังเหลือของให้ทำ ไม่งั้นรับแล้วตันทั้งวัน */
       if(spec.action && (worldStock()[spec.action] | 0) < 1) return false;
+      /* 🎣 งานที่ต้องตกปลาจริง — วันนี้ปิดตกปลาทั้งเมือง (น้ำแข็ง/เทศกาล) = ห้ามแจก ไม่งั้นรับแล้วตันทั้งวัน */
+      if(spec.fishing && !fishWaters().length) return false;
       if(spec.music && !hasInstrument()) return false;
       if(spec.engine && !engineReady(m)) return false;
       if(spec.fest && !festVisitCfg()) return false;     /* 🎉 เฉพาะตอนเทศกาลที่ให้ข้อความมาเปิดอยู่ */
@@ -873,9 +881,15 @@ const FAM_BASE   = { A:6, B:8, C:7, board:8, family:10 };
       }
       const PLACE = {pond:'บ่อน้ำใหญ่', sea:'ริมทะเล'};
       return {
-        id:'fishcatch', name:'ตกปลาไปส่ง', fam:'A', walk:true,
+        id:'fishcatch', name:'ตกปลาไปส่ง', fam:'A', walk:true, fishing:true,
         gen(rng, diff, def){
-          const where = rng() < .5 ? 'pond' : 'sea';
+          /* 🧊 สั่งได้เฉพาะแหล่งน้ำที่ยังตกปลาได้ (`fishWaters` — บ่อเป็นน้ำแข็ง ⇒ ทะเลเท่านั้น · ข้อ 60)
+             ⚠ ยังกิน rng() 1 ครั้งเท่าเดิม — ลำดับสุ่มของงานอื่นวันนี้ต้องไม่ขยับ
+             ⚠ ปิดตกปลาทั้งเมือง (`mechOk` กันไว้แล้ว — มาถึงนี่ได้แค่ทางหน้าคลังโจทย์) ⇒ ถอยไปนับของ ห้ามพัง */
+          const r0 = rng();
+          const open = fishWaters();
+          if(!open.length) return MECHS.count.gen(rng, diff, def || {id:'', job:'villager'});
+          const where = open.length === 1 ? open[0] : (r0 < .5 ? 'pond' : 'sea');
           const easy = orderable(where, 1);                    /* หาง่าย โผล่ 60% */
           const mid  = orderable(where, 2).filter(f => (f.rare | 0) === 2);   /* โผล่ 30% */
           if(!easy.length) return MECHS.count.gen(rng, diff, def || {id:'', job:'villager'});
