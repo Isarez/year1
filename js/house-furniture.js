@@ -2316,10 +2316,10 @@
       /* ============ 🎄 เทศกาลคริสต์มาส + ปีใหม่ (ข้อ 60 · ผู้ใช้อนุมัติ 2026-11-30) ============
          ⚠ **อยู่ไฟล์หลักถาวรโดยตั้งใจ** (หลักเดียวกับฮาโลวีน/ลอยกระทง) · id ขึ้นต้น `xm-` · **ห้ามเปลี่ยน/ลบ id**
          ---- ขายด้วยเหรียญช่วงเทศกาล ---- */
-      { id:'xm-tree', ev:'xmas', name:'ต้นคริสต์มาส', cat:'decorout', scope:'out', emoji:'🎄',
+      { id:'xm-tree', ev:'xmas', leafy:true, leafyTall:true, name:'ต้นคริสต์มาส', cat:'decorout', scope:'out', emoji:'🎄',
         colors:[0x2f9e5b,0x3fae9a,0xf2f6fa], action:'bounce',
         build(g,col){ xmPine(g, col, 0, 0, 0, 1.15, {lights:12, balls:8, star:true}); xmGift(g, .26,.2,.26, 0xe23d3a,0xf4c542, .42,0,.36,.4); xmGift(g, .2,.16,.2, 0x4aa3df,0xffffff, -.38,0,.42,-.3); } },
-      { id:'xm-tree-mini', ev:'xmas', stack:true, name:'ต้นคริสต์มาสตั้งโต๊ะ', cat:'decor', scope:'in', emoji:'🎄',
+      { id:'xm-tree-mini', ev:'xmas', leafy:true, stack:true, name:'ต้นคริสต์มาสตั้งโต๊ะ', cat:'decor', scope:'in', emoji:'🎄',
         colors:[0x2f9e5b,0xf2f6fa,0xc9a0e8], action:'bounce',
         build(g,col){ const pot=cyl(.12,.1,.12,0xe23d3a,10); pot.position.y=.06; g.add(pot); xmPine(g, col, 0, .1, 0, .5, {lights:6, balls:4, star:true}); } },
       { id:'xm-gifts', ev:'xmas', name:'กองกล่องของขวัญ', cat:'decor', scope:'in', emoji:'🎁',
@@ -2427,8 +2427,10 @@
       { id:'xm-snowman-mini', ev:'xmas', noShop:true, gift:true, stack:true, name:'ตุ๊กตาหิมะจิ๋ว', cat:'decor', scope:'in', emoji:'⛄',
         colors:[0xe23d3a,0x4aa3df,0x45b66f], action:'bounce',
         build(g,col){ xmSnowman(g, 0, 0, 0, .55, {hat:'top', scarf:col, nose:true, smile:true, buttons:true, arms:true}); } },
-      { id:'xm-star-lamp', ev:'xmas', noShop:true, gift:true, stack:true, name:'โคมดาวคริสต์มาส', cat:'decor', scope:'in', emoji:'⭐', light:true,
-        colors:[0xffd23f,0xfff2c8,0xffb3d0], action:'lamp',
+      { id:'xm-star-lamp', ev:'xmas', noShop:true, gift:true, stack:true, name:'โคมดาวคริสต์มาส', cat:'decor', scope:'in', emoji:'⭐',
+        /* ⚠ เดิม `light:true` + `action:'lamp'` (เอนจินไม่รู้จักทั้งคู่ — ไฟไปอยู่สูง 1 หน่วยเหนือโต๊ะ · เทสคลังแดง) ⇒ ใช้ชุดเดียวกับโคมไฟตั้งโต๊ะ */
+        light:{y:.38, color:0xffe08a, dist:2.6, intensity:.7},
+        colors:[0xffd23f,0xfff2c8,0xffb3d0], action:'toggle',
         build(g,col){
           const base=cyl(.12,.14,.05,0x8d5a3a,10); base.position.y=.025; g.add(base);
           const st=cyl(.015,.015,.22,0x8d5a3a,5); st.position.y=.15; g.add(st);
