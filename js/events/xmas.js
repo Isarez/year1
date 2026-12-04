@@ -524,6 +524,7 @@
      ⚡ ทุกชิ้นเป็น toon สีทึบ ⇒ ถูก merge รวมกับตึกเป็นก้อนเดียวตาม chunk **ไม่กิน draw call เพิ่ม**
      ⚠ ห้ามตั้ง userData (กับดัก mergeDecorGroup) · ใช้ geometry ร่วม (สร้างครั้งเดียว) กันสามเหลี่ยมบาน */
   const DK_CELL = .14;
+  const ROOF_BARE = .44;              /* หลังคา: สัดส่วนจากชายคาขึ้นไปที่ "ไม่มีหิมะ" (+ คลื่น ≤ .14) ⇒ หิมะคลุมราวครึ่งบน (ข้อ 60.12) */
   const BULBS = new Map();            /* key ตึก → [x,y,z,สี, …] พิกัดโลกของหลอดไฟ (ambient อ่านไปสร้าง InstancedMesh) */
   const ICE = 0xe6f6ff, PINE1 = 0x2f8a4e, PINE2 = 0x23703f, WIRE = 0x1d4d33, BERRY = 0xd8282e;
   const GEO = {};
@@ -691,13 +692,17 @@
     for(let c = 0; c < K; c++) if(ok[c] && dist[c] < 30 && dist[c] > cMax[comp[c]]) cMax[comp[c]] = dist[c];
     cSize.forEach((sz, i) => { if(!cMax[i] && sz > 60) cMax[i] = 4; });     /* ไม่มีขอบต่ำลงเลยแต่ผืนใหญ่ = หลังคา */
     /* ① ผืนหิมะ — marching squares บนค่า f = ระยะจากขอบ − ขอบเว้นที่เป็นคลื่นนุ่ม ⇒ เส้นขอบหิมะโค้งเรียบ ไม่เป็นขั้นบันได
-       ก้อนกว้าง (หลังคา) เว้นขอบหลังคา ~.1-.3 ให้เห็นสีเดิม · ก้อนกลาง (กันสาด/ฝาป้าย) คลุมเต็ม */
+       ก้อนกว้าง (หลังคา) **หิมะคลุมแค่ราวครึ่งบน** (สันหลังคา/ด้านบน) ⇒ ครึ่งล่างเห็นสีหลังคาเดิมชัด — เด็กจำร้านจากสีหลังคา
+         (ผู้ใช้ตัดสิน 2026-12-04 · ข้อ 60.12 — ของเดิมเว้นขอบแค่ ~.1-.3 หิมะคลุมเกือบทั้งหลัง)
+         ขอบเว้น = ครึ่งหนึ่งของ "ระยะชายคา → สันหลังคา" ของผืนนั้น (cMax) ± คลื่น · ไม่น้อยกว่าขอบเว้นเดิม · ไม่ตัดเพดานระยะ (ตัดที่ 8 = หลังคาใหญ่ไม่มีหิมะเลย)
+       ก้อนกลาง (กันสาด/ฝาป้าย) คลุมเต็ม */
     const wave = (x, z) => .5 + .5 * Math.sin(x * 1.7 + Math.sin(z * 1.3) * 1.1) * Math.cos(z * 1.5 + x * .4);
     const fv = new Float32Array(K).fill(-1);
     for(let c = 0; c < K; c++){
       if(!ok[c]) continue;
       const m = cMax[comp[c]];
-      if(m >= 4) fv[c] = Math.min(dist[c], 8) - (1.1 + 1.25 * wave(cxOf(c % nx), czOf((c / nx) | 0)));
+      if(m >= 4){ const w = wave(cxOf(c % nx), czOf((c / nx) | 0));
+        fv[c] = dist[c] - Math.max(1.1 + 1.25 * w, m * (ROOF_BARE + .14 * w)); }
       else if(m >= 2) fv[c] = o.dust ? Math.min(dist[c], 4) - (o.dust + .6 * wave(cxOf(c % nx), czOf((c / nx) | 0))) : Math.min(dist[c], 3) + .2;
     }
     const pos = [], idx = [], vid = new Int32Array(K).fill(-1), evid = new Map();
