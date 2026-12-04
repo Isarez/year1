@@ -143,4 +143,101 @@ test.describe('🎄 เมืองช่วงคริสต์มาส ร�
     expect(moved, 'เทศกาลห้ามทำให้ต้นไม้/ของฉากเดิมย้ายที่').toEqual([]);
     expect(errs).toEqual([]);
   });
+
+  /* ================= รอบ 3 (ข้อ 60.12 · ผู้ใช้ตัดสิน 2026-12-04) ================= */
+  test('XT3 ชายหาด/สระหน้าหนาว (hook beach/pool) + หลังคาหิมะครึ่งบน', async ({ page }) => {
+    const errs = await house(page, '?fest=xmas&phase=xmas');
+    const r = await page.evaluate(() => {
+      const H = window.HouseEvent, T = window.THREE, out = {};
+      const audit = (g, skip) => {               /* ทุกชิ้นที่เทศกาลเติม: toon ทึบ · ไม่มี userData (merge ได้) */
+        let ud = 0, bad = 0, n = 0;
+        g.traverse(o => { if (skip && skip.has(o)) return;
+          if (o !== g && Object.keys(o.userData || {}).length) ud++;
+          if (o.isMesh) { n++; const m = o.material; if (!m || !m.isMeshToonMaterial || m.transparent || m.map) bad++; } });
+        return {n, ud, bad};
+      };
+      const foot = g => { g.updateMatrixWorld(true); const bb = new T.Box3().setFromObject(g);
+        return {w: Math.max(Math.abs(bb.min.x), Math.abs(bb.max.x), Math.abs(bb.min.z), Math.abs(bb.max.z)), h: bb.max.y}; };
+      /* ① ร่มหุบ (swap) — ชายหาด + ร่มโต๊ะริมสระ · ของอื่นไม่ swap (ใช้ของเดิม + dress) */
+      const ub = H.call('swap', null, 'beach', {kind: 'umbrella', x: 40, z: 12, alt: true});
+      const up = H.call('swap', null, 'pool', {kind: 'umbrella', x: 52, z: 55});
+      out.ub = ub && ub.isObject3D ? Object.assign(audit(ub), foot(ub)) : null;
+      out.up = up && up.isObject3D ? Object.assign(audit(up), foot(up)) : null;
+      out.otherSwap = ['palm', 'chair', 'canoe', 'ring'].map(kd => H.call('swap', null, 'beach', {kind: kd, x: 41, z: 13, alt: false}));
+      /* ② dress บนโครงแบบต้นมะพร้าว (ทางใบ = กลุ่มลูก · ใบ = ลูกกลมสีใบมะพร้าว) — หิมะเป็นลูกของใบ + ไฟพันต้น */
+      const mk = (geo, col) => new T.Mesh(geo, new T.MeshToonMaterial({color: col}));
+      const palm = new T.Group(), fr = new T.Group(); palm.add(fr);
+      const leaf = mk(new T.SphereGeometry(.3, 8, 8), 0x6fbf73); leaf.position.set(.3, 2.3, 0); fr.add(leaf);
+      palm.add(mk(new T.CylinderGeometry(.1, .15, 2.3, 8), 0xc4914f));
+      const keep = new Set(); palm.traverse(o => keep.add(o));
+      H.call('dress', null, 'beach', palm, {kind: 'palm', x: 41, z: 13, rot: 0, alt: false});
+      out.palm = Object.assign(audit(palm, keep), {leafSnow: leaf.children.length});
+      const chair = new T.Group(); chair.add(mk(new T.BoxGeometry(.58, .07, .6), 0xef8354));
+      const keepC = new Set(); chair.traverse(o => keepC.add(o));
+      H.call('dress', null, 'beach', chair, {kind: 'chair', x: 41, z: 13, rot: Math.PI});
+      out.chair = audit(chair, keepC);
+      /* ③ หลังคาจั่วจำลอง (สัน y 3 · ชายคา y 2.14 · กว้างฝั่งละ 1.4) — หิมะต้องคลุมแค่ราวครึ่งบน (ไม่ใช่เกือบทั้งหลัง) */
+      const roof = new T.Group();
+      const quad = (a, b, c, d) => { const p = [a, b, c, a, c, d].flat();
+        const v = (i, j) => new T.Vector3(p[j * 3] - p[i * 3], p[j * 3 + 1] - p[i * 3 + 1], p[j * 3 + 2] - p[i * 3 + 2]);
+        if (v(0, 1).cross(v(0, 2)).y < 0) { [p[3], p[6]] = [p[6], p[3]]; [p[4], p[7]] = [p[7], p[4]]; [p[5], p[8]] = [p[8], p[5]];
+          [p[12], p[15]] = [p[15], p[12]]; [p[13], p[16]] = [p[16], p[13]]; [p[14], p[17]] = [p[17], p[14]]; }
+        const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.computeVertexNormals(); return g; };
+      [1, -1].forEach(s => roof.add(new T.Mesh(quad([-1.5, 3, 0], [1.5, 3, 0], [1.5, 2.14, 1.4 * s], [-1.5, 2.14, 1.4 * s]),
+        new T.MeshToonMaterial({color: 0xd84a3a}))));
+      const wall = mk(new T.BoxGeometry(2.8, 2, 2.6), 0xfff3e0); wall.position.y = 1; roof.add(wall);
+      const before = roof.children.length;
+      H.call('dress', null, 'lot', roof, {id: 'xt3-roof', kind: 'shop', door: null});
+      const snowC = new T.Color(0xf6fbff), ys = [];
+      roof.children.slice(before).forEach(ch => ch.traverse(o => {
+        if (!o.isMesh) return;
+        const pa = o.geometry.attributes.position, ca = o.geometry.attributes.color, mc = o.material && o.material.color;
+        for (let i = 0; i < pa.count; i++) {
+          const c = ca ? [ca.getX(i), ca.getY(i), ca.getZ(i)] : [mc.r, mc.g, mc.b];
+          if (Math.abs(c[0] - snowC.r) + Math.abs(c[1] - snowC.g) + Math.abs(c[2] - snowC.b) < .01) ys.push(pa.getY(i));
+        }
+      }));
+      out.roof = {n: ys.length, minY: ys.length ? Math.min(...ys) : null};
+      return out;
+    });
+    ['ub', 'up'].forEach(n => {
+      expect(r[n], n + ' ร่มต้องหุบ (swap คืนของแทน)').toBeTruthy();
+      expect(r[n].ud, n + ' ห้ามตั้ง userData').toBe(0);
+      expect(r[n].bad, n + ' ต้องเป็น toon ทึบล้วน').toBe(0);
+    });
+    /* ร่มเดิมกางรัศมี .78 · ร่มหุบกว้าง ~.2 + หย่อมหิมะโรยบนทรายรอบโคน (แบนติดพื้น) ⇒ ทั้งชิ้นต้องไม่เกินร่มเดิม */
+    expect(r.ub.w, 'ร่มหุบ (รวมหิมะโรยรอบโคน) ต้องไม่เกินร่มกางเดิม (.78)').toBeLessThan(.78);
+    expect(r.ub.h, 'ร่มหุบต้องไม่สูงกว่าร่มเดิมมาก').toBeLessThan(1.5);
+    expect(r.up.w).toBeLessThan(.6);
+    expect(r.up.h).toBeLessThan(1.85);
+    expect(r.otherSwap, 'ของชายหาดอื่นใช้ของเดิม (แต่งเพิ่มด้วย dress)').toEqual([null, null, null, null]);
+    expect(r.palm.leafSnow, 'หิมะต้องเกาะใบมะพร้าว (เป็นลูกของใบ เอียงตามใบ)').toBeGreaterThan(0);
+    expect(r.palm.n, 'ต้องมีไฟพันต้น/กองหิมะเพิ่ม').toBeGreaterThan(3);
+    expect([r.palm.ud, r.palm.bad, r.chair.ud, r.chair.bad]).toEqual([0, 0, 0, 0]);
+    expect(r.chair.n, 'เก้าอี้ผ้าใบต้องมีหิมะคลุม').toBeGreaterThan(1);
+    /* หลังคา: ชายคา 2.14 → สัน 3 (สูง .86) · หิมะเริ่มสูงกว่าชายคา ≥ 30% (ของเดิมราว 10%) และยังมีหิมะจริง */
+    expect(r.roof.n, 'หลังคาต้องยังมีหิมะ').toBeGreaterThan(20);
+    expect((r.roof.minY - 2.14) / .86, 'หิมะคลุมแค่ราวครึ่งบน — ครึ่งล่างเห็นสีหลังคา').toBeGreaterThan(.3);
+    expect(errs).toEqual([]);
+  });
+
+  test('XT4 ปีใหม่: เลื่อนบินเอง (ไม่ต้องหากวางครบ) · กลางคืนมีแสงรอบเลื่อน · คืนมืดลงจากเดิมแต่ไม่มืดจัด', async ({ page }) => {
+    const errs = await house(page, '?fest=xmas&phase=ny');
+    const r = await page.evaluate(() => {
+      const D = window.__houseDbg, F = window.XmasFX;
+      D.tp(40, 44); D.camSnap();
+      let flew = false, glow = null;
+      for (let i = 0; i < 40 && !flew; i++) { D.festAmbientStep(1, .05); if (F.flying()) { flew = true; glow = (F.flyPos() || {}).glow; } }
+      const L = (window.HouseEvent.get('light', null) || {}).night || {};
+      return {flew, glow, night: document.body.classList.contains('night-mode'), hi: L.hi, di: L.di, path: !!F.flyPath()};
+    });
+    expect(r.night).toBe(true);
+    expect(r.flew, 'ช่วงปีใหม่เลื่อนต้องบินผ่านเองภายใน ~40 วิ (ไม่ต้องหากวางครบ)').toBe(true);
+    expect(r.path, 'ยังวางเส้นทางในพิกัดโลกเหมือนเดิม (XT1)').toBe(true);
+    expect(r.glow, 'กลางคืนต้องมีแสงนุ่มรอบเลื่อน').toBe(true);
+    /* แสงคืนปีใหม่: มืดลงจากของเดิม (hi .47 · di .36) แต่ไม่ต่ำจนมืดจัด */
+    expect(r.hi).toBeLessThan(.47); expect(r.di).toBeLessThan(.36);
+    expect(r.hi).toBeGreaterThanOrEqual(.4); expect(r.di).toBeGreaterThanOrEqual(.28);
+    expect(errs).toEqual([]);
+  });
 });
