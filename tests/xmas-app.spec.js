@@ -182,3 +182,36 @@ test('XA4 สายไฟวาดตามความกว้างจอ (�
   expect(off, 'หน้าหมวดห้ามมีฉากเนินหิมะ (ตัวหนังสือเยอะ)').toBe('none');
   expect(errs).toEqual([]);
 });
+
+/* 🎄 ป้าย "สุขสันต์วันคริสต์มาส" (ผู้ใช้สั่ง 2026-12-04) — เฉพาะช่วงคริสต์มาส · โครงเดียวกับป้ายปีใหม่ (อยู่ในกระแสเอกสารเหนือการ์ด) */
+for (const [w, h] of [[1280, 900], [820, 1180], [390, 844]]) {
+  test(`XA5 คริสต์มาส ${w}×${h}: ป้ายสุขสันต์วันคริสต์มาสอยู่เหนือการ์ด ไม่ถูกบัง · หน้าหนาวไม่มีป้าย`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h });
+    const errs = await open(page, '?fest=xmas&phase=xmas');
+    const r = await page.evaluate(() => {
+      const view = document.getElementById('child-select-view');
+      const ban = view.querySelector(':scope > .fxm-xmb'), inn = ban && ban.querySelector('.fxm-nyb-in');
+      const card = view.querySelector('.cs-inner'), head = document.querySelector('.app-header');
+      const R = e => e.getBoundingClientRect();
+      const tops = [card, ...card.querySelectorAll(':scope > .fd-xmcap')].map(e => R(e).top);
+      return { has: !!inn, inFlow: !!ban && ban.nextElementSibling === card,
+        txt: inn ? inn.textContent.trim() : '', banTop: inn ? R(inn).top : -1, banBot: inn ? R(inn).bottom : 1e9,
+        banL: inn ? R(inn).left : -1, banR: inn ? R(inn).right : 1e9, cardTop: Math.min(...tops), headBot: R(head).bottom, vw: innerWidth,
+        pe: ban ? getComputedStyle(ban).pointerEvents : '' };
+    });
+    expect(r.has, 'ช่วงคริสต์มาสต้องมีป้าย').toBe(true);
+    expect(r.inFlow, 'ป้ายต้องอยู่ในกระแสเอกสาร ก่อนการ์ด').toBe(true);
+    expect(r.txt).toContain('สุขสันต์วันคริสต์มาส');
+    expect(r.banTop, 'ป้ายต้องอยู่ใต้แถบบน').toBeGreaterThanOrEqual(r.headBot);
+    expect(r.banBot, 'ป้ายต้องจบก่อนขอบบนการ์ด').toBeLessThanOrEqual(r.cardTop);
+    expect(r.banL).toBeGreaterThanOrEqual(0);
+    expect(r.banR).toBeLessThanOrEqual(r.vw);
+    expect(r.pe, 'ป้ายต้องกดทะลุได้').toBe('none');
+    expect(errs).toEqual([]);
+  });
+}
+test('XA5b ช่วงหน้าหนาว: ไม่มีป้ายคริสต์มาส/ปีใหม่', async ({ page }) => {
+  const errs = await open(page, '?fest=xmas&phase=winter');
+  expect(await page.locator('#child-select-view > .fxm-nyb').count()).toBe(0);
+  expect(errs).toEqual([]);
+});

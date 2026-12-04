@@ -522,6 +522,20 @@
           view.insertBefore(b, view.firstChild);
         }
       }
+      /* 🎄 ป้าย "สุขสันต์วันคริสต์มาส" ช่วงคริสต์มาส (16-26 ธ.ค. · ผู้ใช้สั่ง 2026-12-04) — โครงเดียวกับป้ายปีใหม่ (อยู่ในกระแสเอกสารเหนือการ์ด)
+         แต่เป็นริบบิ้นเขียวขอบทอง + ฮอลลี่ 2 ข้าง · ช่วงหน้าหนาว (6-31 ม.ค.) ไม่มีป้าย */
+      if(PH === 'xmas'){
+        const view = document.getElementById('child-select-view');
+        if(view && !view.querySelector(':scope > .fxm-nyb')){
+          const b = document.createElement('div');
+          b.className = 'fxm-nyb fxm-xmb';
+          b.innerHTML = '<span class="fxm-nyb-in"><span class="fxm-nyb-t">สุขสันต์วันคริสต์มาส</span>'
+            + '<span class="fxm-nyb-s fxm-xmb-h1" aria-hidden="true">' + HOLLY + '</span>'
+            + '<span class="fxm-nyb-s fxm-xmb-h2" aria-hidden="true">' + HOLLY + '</span>'
+            + '<span class="fxm-nyb-s fxm-nyb-s3" aria-hidden="true"><svg viewBox="-10 -10 20 20"><g fill="#fff3b0">' + SPARK(0, 0, 9) + '</g></svg></span></span>';
+          view.insertBefore(b, view.firstChild);
+        }
+      }
       /* หน้าหมวด: ฮอลลี่หน้าหัวข้อแต่ละกลุ่ม · การ์ดคำถาม: ฮอลลี่มุมซ้ายบน + กล่องของขวัญมุมขวาล่าง · footer: ลูกบอลเล็ก */
       stick('#home-view .cat-section-title', 'fd-xmsec', HOLLY);
       stick('.question-card', 'fd-xmqholly', HOLLY);

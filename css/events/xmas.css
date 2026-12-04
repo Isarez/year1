@@ -254,7 +254,8 @@ body.fest-xmas .fw-g{width:4px; height:4px; margin:-2px 0 0 -2px; border-radius:
 /* ---------- 🎉 ป้าย "สวัสดีปีใหม่ <ค.ศ.>" — ริบบิ้นแดงขอบทอง **อยู่ในกระแสเอกสารเหนือการ์ด** ----------
    🔒 ผู้ใช้แจ้ง: ของเดิมอยู่ชั้นฉากหลัง ⇒ ตัวเลขปีไปอยู่หลังการ์ด และจอแคบโดนแถบบนบัง
    ⇒ วางเป็นลูกคนแรกของ #child-select-view (เรียงเป็นคอลัมน์) ป้ายดันการ์ดลงเองตามความสูงจริง ไม่ทับกันทุกขนาดจอ */
-body.fest-xmas.fxm-ph-ny #child-select-view{flex-direction:column;}
+body.fest-xmas.fxm-ph-ny #child-select-view,
+body.fest-xmas.fxm-ph-xmas #child-select-view{flex-direction:column;}
 body.fest-xmas .fxm-nyb{position:relative; z-index:2; display:flex; justify-content:center; width:100%; margin:4px 0 32px; pointer-events:none;}
 body.fest-xmas .fxm-nyb-in{position:relative; display:inline-flex; align-items:baseline; gap:.32em; padding:.12em .95em .16em;
   font-size:clamp(21px,4.2vw,30px); font-weight:800; line-height:1.6; color:#ffffff; white-space:nowrap;
@@ -273,6 +274,14 @@ body.fest-xmas .fxm-nyb-s svg{width:100%; height:100%; display:block;}
 body.fest-xmas .fxm-nyb-s1{left:-1.7em; top:-.35em; animation:fxmTwk 1.4s ease-in-out infinite alternate;}
 body.fest-xmas .fxm-nyb-s2{right:-1.6em; top:-.1em; width:.55em; height:.55em; animation:fxmTwk 1.2s ease-in-out .5s infinite alternate;}
 body.fest-xmas .fxm-nyb-s3{right:22%; top:-.75em; width:.5em; height:.5em; animation:fxmTwk 1.6s ease-in-out .9s infinite alternate;}
+/* 🎄 ป้าย "สุขสันต์วันคริสต์มาส" (ช่วงคริสต์มาส · ผู้ใช้สั่ง 2026-12-04) — ริบบิ้นเขียวขอบทอง โครงเดียวกับป้ายปีใหม่ */
+body.fest-xmas .fxm-xmb .fxm-nyb-in{background:linear-gradient(180deg, #34a868 0%, #1f7d47 100%); box-shadow:0 5px 0 #145233, 0 0 26px rgba(255,214,110,.45);
+  text-shadow:0 2px 0 rgba(10,60,30,.5);}
+body.fest-xmas .fxm-xmb .fxm-nyb-in::before,
+body.fest-xmas .fxm-xmb .fxm-nyb-in::after{background:linear-gradient(180deg, #d63a35, #a32622);}
+body.fest-xmas .fxm-xmb-h1, body.fest-xmas .fxm-xmb-h2{width:1.05em; height:1.05em; top:-.55em;}
+body.fest-xmas .fxm-xmb-h1{left:-.55em; transform:rotate(-18deg);}
+body.fest-xmas .fxm-xmb-h2{right:-.55em; transform:scaleX(-1) rotate(-18deg);}
 
 /* ปุ่มลอยมุมล่างซ้ายอยู่บนพื้นหิมะ — พื้นทึบให้อ่านออก (กลางคืนต้องพื้นเข้ม ตัวหนังสือสีอ่อนของธีมกลางคืนจะได้อ่านออก) */
 body.fest-xmas:has(#child-select-view:not([hidden])) .install-link-btn{background:rgba(255,255,255,.94);}
