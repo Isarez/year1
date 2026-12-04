@@ -391,6 +391,128 @@
   /* ☁️ กองหิมะเตี้ยๆ บนพื้น (แทนกอหญ้าเขียวของเดิม) */
   const snowTuft = (k, g, x, z, r) => g.add(wpart(k, 'tuft', SNOW, x, 0, z, r, r * .42, r));
 
+  /* ================= 🏖️ ชายหาด + สระโรงแรมหน้าหนาว (hook `swap`/`dress` ชนิด 'beach' · 'pool' · ข้อ 60.12) =================
+     ผู้ใช้ตัดสิน 2026-12-04: "ชายหาด = ของเดิมแต่หิมะเกาะ" — ต้องยังดูออกว่าเป็นชายหาด
+       🌴 ต้นมะพร้าว (หาด + กระถางริมสระ): หิมะบนใบ (หมวกหิมะเป็นลูกของใบเอง ⇒ เอียงตามใบ ขอบใบเขียวยังเห็น) + ไฟประดับพันลำต้นเป็นเกลียว
+       ⛱️ ร่ม (หาด + สระ): **หุบลง** (`swap` — ผ้าร่มม้วนรอบเสา ลายสีเดิม + สายรัด) + หิมะเกาะยอด/บนโต๊ะ
+       🪑 เก้าอี้ผ้าใบ/เตียงอาบแดด: หิมะคลุมเป็นผืนนุ่ม (ขอบผ้าสีเดิมยังเห็น · ที่นั่งเดิม เด็กยังนั่งได้)
+       🛶 ชั้นเรือ: หิมะเต็มลำบน · 🛟 ราวห่วงยาง/ห่วงชูชีพ: หิมะบนคาน/หัวเสา/ห่วง/ฝาลัง · กองหิมะเล็กที่โคน
+     🔒 ช่องเดิม ตำแหน่ง/ทิศเดิม · ไม่แตะกริด/ที่นั่ง · ไม่ใหญ่กว่าของเดิม (XT3 วัด) · หาดทรายใช้คีย์ `ground` (s1-s3)
+     ⚡ toon ทึบล้วน ไม่มี userData ⇒ merge เข้าก้อนฉากตาม chunk · หลอดไฟลง InstancedMesh ก้อนเดียวของเมือง (BULBS) ไม่เพิ่ม draw call */
+  const PALM_LEAF = [0x6fbf73, 0x5cb85c, 0x4fa85c];
+  const colOf = o => o.isMesh && o.material && o.material.color ? o.material.color.getHex() : -1;
+  /* 💡 ไฟพันเกลียวรอบแกน — at(t) คืน [x,y,z (แกน), รัศมี, tx,ty (ทิศแกนในระนาบ xy)] ในพิกัดของ g
+     หลอดลง BULBS (พิกัดโลก) · สายไฟเขียวเข้มต่อระหว่างหลอดเป็นของ g (merge) */
+  function wrapLights(k, g, key, at, n, turns, ph){
+    const T = k.THREE, bulbs = [], P = new T.Vector3(), X = new T.Vector3(1, 0, 0);
+    BULBS.delete(key);
+    g.updateMatrixWorld(true);
+    let prev = null, ci = hash(key.length * 7, key.charCodeAt(key.length - 1) || 1) % LIGHTS.length;
+    for(let i = 0; i < n; i++){
+      const t = i / (n - 1), [cx, cy, cz, r, tx, ty] = at(t), a = ph + t * turns * Math.PI * 2;
+      /* แกนตั้งฉาก 2 แกนรอบลำต้น: n1 = (ty, −tx, 0) · n2 = (0, 0, 1) */
+      const ca = Math.cos(a), sa = Math.sin(a);
+      const p = new T.Vector3(cx + ty * r * ca, cy - tx * r * ca, cz + r * sa);
+      if(prev){
+        const w = part(k, 'wire', WIRE, (prev.x + p.x) / 2, (prev.y + p.y) / 2, (prev.z + p.z) / 2, prev.distanceTo(p) + .01, 1, 1);
+        w.quaternion.setFromUnitVectors(X, P.copy(p).sub(prev).normalize()); g.add(w);
+      }
+      prev = p;
+      P.copy(p).applyMatrix4(g.matrixWorld);
+      bulbs.push(P.x, P.y, P.z, ci % LIGHTS.length); ci++;
+    }
+    BULBS.set(key, bulbs);
+  }
+  /* ⛱️ ร่มหุบ: ผ้าร่มม้วนรอบเสา (lathe 8 กลีบ สีหลัก + กลีบสีรองสลับ 4 กลีบ เหมือนลายร่มเดิม) + สายรัด + หัวร่ม + หิมะเกาะยอด
+     o = {pole:[r, h, สี], y0, y1, rMax, c1, c2, knob} — สูงไม่เกินร่มเดิม · กว้างแค่ ~.17 (ร่มเดิมกาง .7-.78) */
+  function foldedUmbrella(k, g, o, seed){
+    const T = k.THREE, [pr, ph, pc] = o.pole, y0 = o.y0, y1 = o.y1, h = y1 - y0, R = o.rMax;
+    const pole = k.cyl(pr, pr, ph, pc, 6); pole.position.y = ph / 2; g.add(pole);
+    const prof = [[.9, 0], [1.25, .1], [1.4, .3], [1.3, .52], [.95, .74], [.55, .92], [.35, 1]]
+      .map(([r, f]) => new T.Vector2(Math.max(pr + .006, R * r / 1.4), y0 + h * f));
+    const lg = new T.LatheGeometry(prof, 8);
+    g.add(new T.Mesh(lg, k.mat(o.c1)));
+    const lw = new T.LatheGeometry(prof.map(v => new T.Vector2(v.x * 1.015 + .002, v.y)), 1, 0, Math.PI / 4);
+    for(let i = 0; i < 4; i++){ const m = new T.Mesh(lw, k.mat(o.c2)); m.rotation.y = i * Math.PI / 2 + Math.PI / 8; g.add(m); }
+    const strap = k.torus(R * .97, .02, o.c2, 12); strap.rotation.x = Math.PI / 2; strap.position.y = y0 + h * .34; g.add(strap);
+    const kn = k.sphere(.065, o.knob, 8); kn.position.y = y1 + .05; g.add(kn);
+    /* หิมะเกาะยอดผ้าร่ม (ขอบล่างหยักย้อย) + บนหัวร่ม */
+    g.add(icing(k, R * .25 + .012, R * .72 + .012, y1 + .005, y0 + h * .62, 10, seed % 5));
+    g.add(wpart(k, 'dome', SNOW, 0, y1 + .06, 0, .07, .05, .07));
+  }
+  /* ❄️ หิมะโรยบนทราย: หย่อมหิมะแบนบางๆ n หย่อม รอบโคนของชิ้นนั้น (ไม่เกินรัศมี rad · ไม่เกินร่มเงาของเดิม) — คู่กับสีทราย `ground.s1` */
+  function sandDust(k, g, seed, n, rad){
+    const r = rndOf(seed + 101);
+    for(let i = 0; i < 3; i++) r();
+    for(let i = 0; i < n; i++){
+      const a = (i / n + r() * .3) * Math.PI * 2, d = rad * (.55 + r() * .45), s = .1 + r() * .07;
+      g.add(wpart(k, 'tuft', SNOW, Math.cos(a) * d, 0, Math.sin(a) * d, s * 1.3, s * .28, s));
+    }
+  }
+  function beachDress(k, where, g, info){
+    const kind = info.kind, T = k.THREE, key = where + ':' + info.x + ',' + info.z;
+    if(kind === 'palm' && where === 'beach'){
+      /* หิมะบนใบ: ใบ 2 ก้อนในของแต่ละทางใบ (ก้อนปลายสุดห้อยชัน หิมะไม่เกาะ) — หมวกหิมะเป็นลูกของใบ ⇒ เอียง/แบนตามใบ */
+      const leaves = [];
+      g.traverse(o => { if(o.parent !== g && o.geometry && o.geometry.type === 'SphereGeometry' && PALM_LEAF.indexOf(colOf(o)) >= 0) leaves.push(o); });
+      leaves.forEach(lf=>{
+        const r = lf.geometry.parameters.radius;
+        if(r < .2) return;
+        /* คลุมแค่ "หลังใบ" ช่วงกลาง (ฐาน .5r กว้าง .74r) — ภาพจริงรอบแรก (ฐาน .34r กว้าง .9r) มองจากบนเห็นแต่หิมะ ต้นมะพร้าวกลายเป็นก้อนขาว */
+        lf.add(wpart(k, 'dome', SNOW, -r * .12, r * .5, 0, r * .74, r * .6, r * .7));
+      });
+      /* ยอดต้น (โคนทางใบ) + กองหิมะที่โคนต้น · ไฟพันลำต้น (แกนพาราโบลาเดียวกับ buildPalm: x = .55·t² · y = 2.35·t) */
+      g.add(wpart(k, 'dome', SNOW, .55, 2.47, 0, .22, .13, .22));
+      snowTuft(k, g, .06, .04, .3);
+      sandDust(k, g, hash(info.x, info.z), 3, .62);
+      wrapLights(k, g, key, t => { const u = .07 + t * .8, H = 2.35, L = .55, tl = Math.hypot(2 * L * u, H);
+        return [L * u * u, H * u, 0, .185 - .075 * u, 2 * L * u / tl, H / tl]; }, 15, 2.7, hash(info.x, info.z) % 7);
+      return;
+    }
+    if(kind === 'palm'){                                   /* ต้นปาล์มกระถางริมสระ: ใบแผ่นยาว 6 ใบ */
+      const leaves = [];
+      g.traverse(o => { if(o.parent === g && colOf(o) === PALM_LEAF[0] && o.geometry && o.geometry.type !== 'ConeGeometry') leaves.push(o); });
+      leaves.forEach(lf => lf.add(part(k, 'blob', SNOW, -.04, .06, 0, .3, .035, .1)));
+      g.add(wpart(k, 'dome', SNOW, 0, .44, 0, .25, .07, .25));
+      wrapLights(k, g, key, t => [0, .5 + t * .74, 0, .14, 0, 1], 9, 2.2, hash(info.x, info.z) % 7);
+      return;
+    }
+    if(kind === 'chair' && where === 'beach'){
+      /* เก้าอี้ผ้าใบ (เบาะ .58×.6 เอียง .08 · พนัก .58×.6 เอน −.42) — ผืนหิมะนุ่มบนเบาะ + ตามหน้าพนัก ⇒ ขอบผ้าสีเดิม/ลายทางยังเห็นรอบๆ */
+      const s = k.box(.46, .055, .46, SNOW, .027); s.position.set(0, .54, .07); s.rotation.x = .08; g.add(s);
+      g.add(wpart(k, 'tuft', SNOW, .1, .56, .12, .13, .05, .12));
+      const b = k.box(.46, .4, .045, SNOW, .022); b.position.set(0, .86, -.285); b.rotation.x = -.42; g.add(b);
+      g.add(wpart(k, 'tuft', SNOW, -.2, 0, .3, .16, .07, .14));
+      return;
+    }
+    if(kind === 'chair'){                                  /* เตียงอาบแดดริมสระ (เบาะฟ้า + ผ้าเช็ดตัวชมพู) */
+      const s = k.box(.5, .06, .4, SNOW, .03); s.position.set(0, .73, .3); g.add(s);
+      g.add(wpart(k, 'tuft', SNOW, -.12, .76, .2, .14, .05, .12));
+      const b = k.box(.56, .045, .18, SNOW, .02); b.position.set(0, .77, -.28); g.add(b);
+      g.add(wpart(k, 'dome', SNOW, 0, 1.02, -.5, .19, .05, .08));
+      return;
+    }
+    if(kind === 'canoe'){
+      /* ชั้นเรือแคนู: หิมะเต็มลำบน (ระหว่างราวขอบเรือ) + ก้อนบนหัว/ท้าย · กองหิมะที่ขาชั้น */
+      const s = k.box(1.1, .08, .25, SNOW, .04); s.position.set(0, 1.49, 0); g.add(s);
+      [-.32, .3].forEach(x => g.add(wpart(k, 'tuft', SNOW, x, 1.52, 0, .17, .06, .12)));
+      [-1, 1].forEach(sd => snowTuft(k, g, sd * .52, sd * .18, .2));
+      return;
+    }
+    if(kind === 'ring' && where === 'beach'){
+      /* ราวห่วงยาง: คาน · หัวเสา · ยอดห่วง 3 ห่วง · ฝาลัง · โคนเสา */
+      const bar = k.box(1.3, .05, .13, SNOW, .025); bar.position.y = 1.435; g.add(bar);
+      [-1, 1].forEach(sd=>{ g.add(wpart(k, 'dome', SNOW, sd * .58, 1.6, 0, .1, .07, .1)); snowTuft(k, g, sd * .58, .08, .2); });
+      [[-.42, .86, .3], [.02, .74, .27], [.44, .9, .24]].forEach(([x, y, r]) => g.add(wpart(k, 'tuft', SNOW, x, y + r + .055, 0, .12, .05, .08)));
+      const lid = k.box(.56, .055, .36, SNOW, .027); lid.position.set(0, .445, .42); g.add(lid);
+      return;
+    }
+    if(kind === 'ring'){                                   /* ห่วงชูชีพบนเสาริมสระ */
+      g.add(wpart(k, 'tuft', SNOW, 0, 1.08, .06, .15, .07, .1));
+      snowTuft(k, g, .1, .12, .2);
+    }
+  }
+
   /* ================= 🏠 แต่งตึก/บ้าน/รถเข็นทั้งเมือง (hook `dress` ชนิด 'lot' · 'house' · 'cart') =================
      หลักการ: อ่าน "ผิวบนสุด" ของโมเดลจริง (rasterize สามเหลี่ยมที่หันขึ้นลงกริดละเอียด DK_CELL ในพิกัดของตัวตึก)
        ⇒ ตึกทุกทรง (จั่ว · ปั้นหยา · หลังคาแบน · กันสาด · ป้าย · หลังคารถเข็น) ได้ของแต่งพอดีรูป **ไม่ต้องจดพิกัดรายตึก**
@@ -402,6 +524,7 @@
      ⚡ ทุกชิ้นเป็น toon สีทึบ ⇒ ถูก merge รวมกับตึกเป็นก้อนเดียวตาม chunk **ไม่กิน draw call เพิ่ม**
      ⚠ ห้ามตั้ง userData (กับดัก mergeDecorGroup) · ใช้ geometry ร่วม (สร้างครั้งเดียว) กันสามเหลี่ยมบาน */
   const DK_CELL = .14;
+  const ROOF_BARE = .44;              /* หลังคา: สัดส่วนจากชายคาขึ้นไปที่ "ไม่มีหิมะ" (+ คลื่น ≤ .14) ⇒ หิมะคลุมราวครึ่งบน (ข้อ 60.12) */
   const BULBS = new Map();            /* key ตึก → [x,y,z,สี, …] พิกัดโลกของหลอดไฟ (ambient อ่านไปสร้าง InstancedMesh) */
   const ICE = 0xe6f6ff, PINE1 = 0x2f8a4e, PINE2 = 0x23703f, WIRE = 0x1d4d33, BERRY = 0xd8282e;
   const GEO = {};
@@ -569,13 +692,17 @@
     for(let c = 0; c < K; c++) if(ok[c] && dist[c] < 30 && dist[c] > cMax[comp[c]]) cMax[comp[c]] = dist[c];
     cSize.forEach((sz, i) => { if(!cMax[i] && sz > 60) cMax[i] = 4; });     /* ไม่มีขอบต่ำลงเลยแต่ผืนใหญ่ = หลังคา */
     /* ① ผืนหิมะ — marching squares บนค่า f = ระยะจากขอบ − ขอบเว้นที่เป็นคลื่นนุ่ม ⇒ เส้นขอบหิมะโค้งเรียบ ไม่เป็นขั้นบันได
-       ก้อนกว้าง (หลังคา) เว้นขอบหลังคา ~.1-.3 ให้เห็นสีเดิม · ก้อนกลาง (กันสาด/ฝาป้าย) คลุมเต็ม */
+       ก้อนกว้าง (หลังคา) **หิมะคลุมแค่ราวครึ่งบน** (สันหลังคา/ด้านบน) ⇒ ครึ่งล่างเห็นสีหลังคาเดิมชัด — เด็กจำร้านจากสีหลังคา
+         (ผู้ใช้ตัดสิน 2026-12-04 · ข้อ 60.12 — ของเดิมเว้นขอบแค่ ~.1-.3 หิมะคลุมเกือบทั้งหลัง)
+         ขอบเว้น = ครึ่งหนึ่งของ "ระยะชายคา → สันหลังคา" ของผืนนั้น (cMax) ± คลื่น · ไม่น้อยกว่าขอบเว้นเดิม · ไม่ตัดเพดานระยะ (ตัดที่ 8 = หลังคาใหญ่ไม่มีหิมะเลย)
+       ก้อนกลาง (กันสาด/ฝาป้าย) คลุมเต็ม */
     const wave = (x, z) => .5 + .5 * Math.sin(x * 1.7 + Math.sin(z * 1.3) * 1.1) * Math.cos(z * 1.5 + x * .4);
     const fv = new Float32Array(K).fill(-1);
     for(let c = 0; c < K; c++){
       if(!ok[c]) continue;
       const m = cMax[comp[c]];
-      if(m >= 4) fv[c] = Math.min(dist[c], 8) - (1.1 + 1.25 * wave(cxOf(c % nx), czOf((c / nx) | 0)));
+      if(m >= 4){ const w = wave(cxOf(c % nx), czOf((c / nx) | 0));
+        fv[c] = dist[c] - Math.max(1.1 + 1.25 * w, m * (ROOF_BARE + .14 * w)); }
       else if(m >= 2) fv[c] = o.dust ? Math.min(dist[c], 4) - (o.dust + .6 * wave(cxOf(c % nx), czOf((c / nx) | 0))) : Math.min(dist[c], 3) + .2;
     }
     const pos = [], idx = [], vid = new Int32Array(K).fill(-1), evid = new Map();
@@ -933,8 +1060,11 @@
            ความสูงคิดจากจอ ณ ตอนปล่อย ⇒ ไม่มุดตึก) แล้วบินตามเส้นนั้นในโลกจริง — **ไม่อ่าน ctx ระหว่างบินอีกเลย**
         ⇒ ตำแหน่ง/ท่า/ขากวาง/โบกมือ ใช้นาฬิกาของตัวเอง (`clk` สะสมจาก dt ที่ถูกจำกัดแล้ว) ⇒ เฟรมสะดุดก็ไม่กระโดดตำแหน่ง
         ⇒ ทิศบินคงที่ (เส้นตรง + โค้งขึ้นลงนุ่มๆ) · เงยตามอนุพันธ์จริงของเส้น · เอียงข้างแกว่งเบาๆ
-     ⚡ ตอนไม่บินซ่อนทั้งหมด (0 draw call) · ตอนบิน ~12 draw call · ไม่ทิ้งเงา · ไม่มี PointLight */
-  const SKIN = 0xf7d3ae, MITT = 0x2f6b45, HARN = 0xb8322f, LEGC = 0x6e4529;
+     🌙 รอบ 3 (ข้อ 60.12): บินเองทุกช่วงรวมปีใหม่ ⇒ กลางคืนต้องมองเห็น — ไฟขอบเลื่อน + โคม (วัสดุไม่รับแสงสีเดียว) ·
+        วัสดุขบวน clone แยกจากเมืองแล้วเติม emissive อ่อนตอนกลางคืน · แผ่นแสงนุ่มรอบขบวน + แสงจมูกรูดอล์ฟ (แผ่น glowTex ตามจมูกจริง)
+     ⚡ ตอนไม่บินซ่อนทั้งหมด (0 draw call) · ตอนบิน ~13 draw call (+2 แผ่นแสงตอนกลางคืน) · ไม่ทิ้งเงา · ไม่มี PointLight */
+  const SKIN = 0xf7d3ae, MITT = 0x2f6b45, HARN = 0xb8322f, LEGC = 0x6e4529, SLED_LIT = 0xffe08a,
+        NIGHT_LIFT = 0x38323e;               /* emissive ของขบวนเลื่อนตอนกลางคืน (≈ .22) — ตัวกวาง/เลื่อนไม่จมเป็นเงาดำ */
   function rod(k, g, a, b, r, col){
     const T = k.THREE, A = new T.Vector3(a[0], a[1], a[2]), B = new T.Vector3(b[0], b[1], b[2]);
     const m = k.cyl(r, r, A.distanceTo(B), col, 5);
@@ -1000,6 +1130,14 @@
       [-.34, .0, .32].forEach(x => rod(k, sl, [x, .0, .2 * sd], [x, .14, .2 * sd], .02, GOLD));
     });
     const seat = k.box(.42, .08, .44, GRN2, .04); seat.position.set(-.08, .53, 0); sl.add(seat);
+    /* 💡 ไฟประดับขอบเลื่อน 2 ข้าง + โคมหน้าเลื่อน (วัสดุไม่รับแสง สีเดียว ⇒ merge แล้วเพิ่มแค่ 1 draw call ตอนบิน)
+       ⇒ กลางคืนปีใหม่ (ข้อ 60.12 — เลื่อนบินทุกช่วงแล้ว) เห็นเลื่อนเป็นจุดไฟวิบวับ ไม่จมไปกับฟ้ามืด */
+    [-1, 1].forEach(sd=>{
+      for(let i = 0; i < 6; i++){ const b = new T.Mesh(geoOf(k, 'ball'), glow(k, SLED_LIT)); b.scale.setScalar(.032);
+        b.position.set(-.24 + i * .09, .47, .29 * sd); sl.add(b); }
+    });
+    const lant = new T.Mesh(geoOf(k, 'ball'), glow(k, SLED_LIT)); lant.scale.set(.06, .075, .06); lant.position.set(.5, .72, 0); sl.add(lant);
+    rod(k, sl, [.44, .58, 0], [.5, .66, 0], .012, GOLD);
     /* ซานต้า (นั่งหันไป +x) */
     const bdy = k.sphere(.2, RED, 14); bdy.scale.set(1, 1.05, 1.1); bdy.position.set(-.08, .72, 0); sl.add(bdy);
     const fur = k.torus(.17, .045, WHITE, 14); fur.rotation.x = Math.PI / 2; fur.position.set(-.08, .57, 0); sl.add(fur);
@@ -1058,9 +1196,21 @@
     halo.position.set(.53, .28, 0); deer[4].g.add(halo);
     team.traverse(o => { if(o.isMesh) o.castShadow = false; });
     team.scale.setScalar(1.3); root.add(team);
+    /* 🌙 กลางคืน: แสงนุ่มรอบเลื่อน (แผ่นแสงหันเข้ากล้อง + Additive) + จมูกรูดอล์ฟเรืองแรงขึ้น ⇒ มองเห็นเลื่อนบนเมืองมืด (ข้อ 60.12)
+       กลางวันซ่อน (ไม่ต้องใช้) · แผ่นเดียว ไม่ทิ้งเงา */
+    const glowPlane = (col, op) => { const m = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({map: glowTex(k), color: col, transparent:true,
+      opacity: op, depthWrite:false, blending:T.AdditiveBlending})); m.visible = false; m.renderOrder = 2; root.add(m); return m; };
+    const aura = glowPlane(0xffe2b0, .6), noseGlow = glowPlane(0xff4040, .95);
+    const AURA_AT = new T.Vector3(.35, .62, 0);           /* กลางขบวน (ระหว่างเลื่อนกับคู่กวางหน้า) ในพิกัดทีม */
+    /* ตัวขบวนสว่างขึ้นตอนกลางคืน: วัสดุของเลื่อน/กวาง/ขา **clone แยกจากของเมือง** (วัสดุ toon แคชรวมทั้งเมือง — ห้ามแก้ตัวร่วม)
+       แล้วเติม emissive อ่อนๆ เฉพาะกลางคืน ⇒ ตัวกวางสีน้ำตาลไม่จมเป็นเงาดำบนเมืองมืด (ไม่ใช้ไฟจริง — ห้าม PointLight) */
+    const teamMats = [], matMap = new Map();
+    const ownMat = o => { if(!o.isMesh || !o.material || !o.material.emissive) return;
+      let m = matMap.get(o.material); if(!m){ m = o.material.clone(); matMap.set(o.material, m); teamMats.push(m); } o.material = m; };
+    team.traverse(ownMat);
     /* ขา 20 ข้าง = InstancedMesh ก้อนเดียว (คิดเมทริกซ์จากตัวกวางทุกเฟรม) */
     const lg = new T.CylinderGeometry(.034, .024, .3, 6); lg.translate(0, -.15, 0);
-    const legs = new T.InstancedMesh(lg, k.mat(LEGC), 20); legs.frustumCulled = false; legs.visible = false;
+    const legs = new T.InstancedMesh(lg, k.mat(LEGC), 20); legs.frustumCulled = false; legs.visible = false; ownMat(legs);
     legs.instanceMatrix.setUsage(T.DynamicDrawUsage); root.add(legs);
     /* ประกายทองตามหลัง */
     const NT = 90;
@@ -1103,17 +1253,18 @@
       go(force){ if(flyT < 0){ flyT = 0; side = R() < .5 ? 1 : -1; ph = R() * 6.28; PATH.ok = false; } },
       flying(){ return flyT >= 0; },
       /* 🧪 สคริปต์รีวิว: ตำแหน่งโลกของเลื่อน + เส้นทางที่วางไว้ (อ่านอย่างเดียว) */
-      pos(){ return team.visible ? {x: team.position.x, y: team.position.y, z: team.position.z, u: flyT / PATH.dur} : null; },
+      pos(){ return team.visible ? {x: team.position.x, y: team.position.y, z: team.position.z, u: flyT / PATH.dur, glow: aura.visible} : null; },
       path(){ return PATH.ok ? Object.assign({}, PATH) : null; },
       update(s, d, ctx){
         const nt = typeof isNightMode === 'function' && isNightMode();
-        if(nt !== night){ night = nt; tMat.blending = nt ? T.AdditiveBlending : T.NormalBlending; tMat.needsUpdate = true; }
+        if(nt !== night){ night = nt; tMat.blending = nt ? T.AdditiveBlending : T.NormalBlending; tMat.needsUpdate = true;
+          teamMats.forEach(m => m.emissive.setHex(nt ? NIGHT_LIFT : 0)); }
         clk += d;                                         /* นาฬิกาของเลื่อน (dt ถูกจำกัดแล้ว ⇒ เฟรมสะดุดก็ไม่กระโดด) */
         if(flyT >= 0){
           if(!PATH.ok) plan(ctx);                         /* อ่านตำแหน่งเด็ก/ซูม **ครั้งเดียว** ตอนเริ่มรอบ */
           flyT += d;
           const u = flyT / PATH.dur;
-          if(u >= 1){ flyT = -1; PATH.ok = false; team.visible = legs.visible = false; }
+          if(u >= 1){ flyT = -1; PATH.ok = false; team.visible = legs.visible = aura.visible = noseGlow.visible = false; }
           else{
             team.visible = legs.visible = true;
             at(u, A); vel(u, B);
@@ -1122,6 +1273,9 @@
             team.position.y += Math.sin(clk * 3.1) * .05;
             team.rotation.set(-side * .07 * Math.sin(clk * 1.3 + ph), Math.atan2(-B.z, B.x), Math.atan2(B.y, hz) * .8);
             team.updateMatrix(); team.updateMatrixWorld(true);
+            aura.visible = noseGlow.visible = !!night;
+            if(night){ V.copy(AURA_AT); team.localToWorld(V); aura.position.copy(V); aura.quaternion.copy(Qc);
+              aura.scale.setScalar(4.6 + .25 * Math.sin(clk * 2.2)); }
             /* กวางขยับขึ้นลงคนละจังหวะ + ขาวิ่งควบ (ขาหน้าพับไปหน้า ขาหลังเหยียดไปหลัง) */
             let li = 0;
             deer.forEach(dr=>{
@@ -1133,6 +1287,9 @@
               });
             });
             legs.instanceMatrix.needsUpdate = true;
+            /* 🔴 แสงจมูกรูดอล์ฟ (กลางคืน) — แผ่นแสงนุ่มหันเข้ากล้อง ตามจมูกจริง (กวางตัวหน้าขยับขึ้นลง) เต้นเบาๆ */
+            if(night){ V.set(.53, .28, 0).applyMatrix4(deer[4].g.matrix).applyMatrix4(team.matrixWorld);
+              noseGlow.position.copy(V); noseGlow.quaternion.copy(Qc); noseGlow.scale.setScalar(1.05 + .15 * Math.sin(clk * 5)); }
             /* โบกมือฝั่งที่หันเข้ากล้อง: ฝั่ง +z ของทีมหันเข้ากล้องเมื่อบินไปทางขวาของจอ */
             arms.forEach(a=>{
               if(a.sd === side){ a.g.rotation.set(-a.sd * (2.15 + .3 * Math.sin(clk * 8)), 0, .25 * Math.sin(clk * 8 + 1)); }
@@ -1253,8 +1410,10 @@
        เด็กสลับธีมเองได้ แต่ไม่บันทึก (ระบบเดิมของเทศกาล) */
     night: NY,
     day: !NY,
-    /* 🌙 ปีใหม่: กลางคืนโทนน้ำเงินเข้มกว่าคืนปกติเล็กน้อย ⇒ ไฟประดับ/พลุเด่นขึ้น (เมืองยังเห็นชัด · สีพื้นเดิม ไม่ย้อม ไม่มีม่าน) */
-    light: NY ? {night: {hi:.47, di:.36, hc:0x8394dc, hg:0x2b3466, dc:0xaebef5}} : null,
+    /* 🌙 ปีใหม่: กลางคืนโทนน้ำเงินเข้มกว่าคืนปกติ ⇒ ไฟประดับ/พลุ/เลื่อนบินเด่น (ไม่ย้อมพื้น ไม่มีม่าน)
+       ผู้ใช้ตัดสิน 2026-12-04 (ข้อ 60.12): ของเดิม {hi .47 · di .36} "ใกล้สีโพล้เพล้" ⇒ มืดลงอีก แต่ยังต้องเห็นทาง/ตัวละคร/ป้ายชัด
+       และ **ไม่มืดเท่าคืนฮาโลวีน** (ฮาโลวีนมีม่านม่วง) — วัดความสว่างภาพจริงเทียบ 3 แบบไว้ในข้อ 60.12 */
+    light: NY ? {night: {hi:.45, di:.335, hc:0x7f90d9, hg:0x283062, dc:0xa8b8f3}} : null,
     badge: BADGE,
     shopSign: {text: NY ? 'ของปีใหม่' : 'ของคริสต์มาส', bg:'#c62f2b', edge:'#f4c542', fg:'#ffffff'},
     /* 🧊 บ่อน้ำใหญ่กลายเป็นลานสเก็ตน้ำแข็ง (hook ทั่วไป `pondIce` ใน js/house.js — ไม่รู้จักชื่อเทศกาล)
@@ -1469,14 +1628,34 @@
        ⇒ หญ้าหิมะคลุมโทนขาวอมฟ้าสลับเขียวซีด (ยังเห็นลายข้าวหลามตัด) · ทาง/ลานสีน้ำตาลอุ่นเดิมตัดกับพื้นชัด
        ⇒ ทรายชายหาดแค่ซีดลงนิดเดียว (ยังเป็นหาด) · กอหญ้าริมถนน (`tuft`) เป็นก้อนหิมะเล็ก
        ⚠ ภาพจริงรอบแรก: พื้นสว่างเกิน (0xd3e3ea) ⇒ ทั้งจอขาวโพลน กองหิมะ/หมวกหิมะกลืนหายไปกับพื้น ⇒ ลดลงเป็นฟ้าซีด/เขียวซีด
-       ⚠ ไม่มีคีย์ `water` — ผิวน้ำ/น้ำแข็งเป็นงานของ branch feature/xmas-sys */
-    ground: {g1:0xc4d7e2, g2:0xb2cbc8, s1:0xefe2c6, s2:0xe2d1af, s3:0xd2bf99, tuft:0xf2f8fc},
+       ⚠ ไม่มีคีย์ `water` — ผิวน้ำ/น้ำแข็งเป็นงานของ branch feature/xmas-sys
+       🏖️ หาดทราย (ข้อ 60.12 · ผู้ใช้ตัดสิน "ของเดิมแต่หิมะเกาะ"): ลายตารางทราย 2 เฉดเดิม → **ช่องอ่อน = ทรายมีหิมะโรย (ขาวอมครีม)
+          · ช่องเข้ม = ทรายเหลืองชัดขึ้นนิด** ⇒ อ่านเป็น "หาดทรายที่หิมะโรยเป็นหย่อม" ยังดูออกว่าเป็นชายหาด (ไม่ขาวทั้งผืน)
+          ทรายเปียกริมน้ำแข็ง (s3) เข้มกว่าเดิมเล็กน้อย ⇒ ขอบหาดกับลานน้ำแข็งแยกกันชัด */
+    ground: {g1:0xc4d7e2, g2:0xb2cbc8, s1:0xebe4d3, s2:0xe3cfa7, s3:0xcdb68f, tuft:0xf2f8fc},
     /* เขย่าต้นไม้แล้วร่วงเป็นปุยหิมะ (แทนใบไม้) */
     leafColors: [0xffffff, 0xeaf5ff, 0xd7ebff],
     /* 🔁 สลับต้นไม้/พุ่ม/ดอกไม้ของฉากเป็นแบบหน้าหนาว (hook ทั่วไป `swap` · ช่องเดิม ชนิดเดิม · ดูหัวข้อ 🌲 ด้านบน)
        kind: wild (tree · tree-round · pine · bush · mushroom) · pot · hedge · bed · field · sprig · flower · sun · path */
     swap(k, kind, rec){
       const T = k.THREE;
+      if(kind === 'beach' || kind === 'pool'){
+        /* ⛱️ ร่มชายหาด/ร่มโต๊ะริมสระ → ร่มหุบมีหิมะเกาะ (ข้อ 60.12) · ของอื่นของชายหาดใช้ของเดิม + `dress` แต่งเพิ่ม */
+        if(!rec || rec.kind !== 'umbrella') return null;
+        const g = new T.Group(), sd = hash(rec.x, rec.z);
+        if(kind === 'beach'){
+          foldedUmbrella(k, g, {pole:[.045, 1.32, 0xf7f3ee], y0:.58, y1:1.3, rMax:.2, c1:0xef6a58, c2:0xfff3e0, knob:0xffd54f}, sd);
+          snowTuft(k, g, .04, .03, .2);
+          sandDust(k, g, sd, 2, .5);
+        }else{
+          const base = k.cyl(.24, .28, .14, 0xe0e6ea, 12); base.position.y = .07; g.add(base);
+          const tbl = k.cyl(.3, .28, .06, 0xfffaf0, 12); tbl.position.y = .58; g.add(tbl);
+          g.add(wpart(k, 'dome', SNOW, .03, .61, .02, .25, .045, .25));
+          foldedUmbrella(k, g, {pole:[.05, 1.64, 0xfffaf0], y0:.92, y1:1.62, rMax:.17, c1:0xff8a65, c2:0xfffaf0, knob:0xffd54f}, sd);
+          snowTuft(k, g, .2, .14, .14);
+        }
+        return g;
+      }
       if(kind === 'wild'){
         const id = rec.id, h = hash(rec.x, rec.z);
         if(id === 'pine'){
@@ -1576,6 +1755,8 @@
        (ตั้งแต่รอบ 2 ต้นไม้ป่าทุกชนิดผ่าน `swap` แล้ว ⇒ ตัวนี้เหลือเป็นทางถอยถ้า swap คืน null) */
     dress(k, kind, g, info){
       if(!g) return;
+      /* 🏖️ ของชายหาด/สระโรงแรม (hook ทั่วไป 'beach' · 'pool' ข้อ 60.12) — หิมะเกาะ + ไฟพันต้นมะพร้าว (ดู beachDress) */
+      if(kind === 'beach' || kind === 'pool'){ if(info) beachDress(k, kind, g, info); return; }
       /* 🏠 ตึก/ร้าน · บ้านหนู · รถเข็นขายของ — หิมะบนหลังคา + ไฟประดับ + น้ำแข็งย้อย + พวงมาลัย + พวงหรีด (ดู festoon) */
       if(kind === 'lot' || kind === 'house'){
         festoon(k, g, {key: kind === 'house' ? 'house' : 'lot:' + (info && info.id || ''), hMin: .95,
@@ -2018,8 +2199,9 @@
           /* ④ พลุ — ช่วงปีใหม่ยิงเองเป็นระยะ (ทีละ 1-2 ลูก) */
           if(NY){ nextAuto -= d; if(nextAuto <= 0){ FW.fire(R() < .3 ? 2 : 1); nextAuto = 1.6 + R() * 2.0; } }
           FW.update(s, d, ctx);
-          /* ⑤ เลื่อนบิน — ช่วงคริสต์มาส/หน้าหนาวบินผ่านเองทุก ~90 วิ (ปีใหม่: บินได้เมื่อหากวางครบ) */
-          if(!NY && !FLY.flying()){ nextFly -= d; if(nextFly <= 0){ FLY.go(); nextFly = 80 + R() * 30; } }
+          /* ⑤ เลื่อนบิน — **บินผ่านเองทุก ~90 วิ ทุกช่วง รวมปีใหม่** (ผู้ใช้ตัดสิน 2026-12-04 · ข้อ 60.12 — เดิมปีใหม่บินเฉพาะตอนหากวางครบ)
+             + ตอนหากวางครบ (สั่งซ้ำกลางทาง = บินต่อ) · กลางคืนมีแสงนุ่มรอบเลื่อน/ไฟขอบเลื่อน/จมูกรูดอล์ฟเรือง (ดู makeFlyer) */
+          if(!FLY.flying()){ nextFly -= d; if(nextFly <= 0){ FLY.go(); nextFly = 80 + R() * 30; } }
           FLY.update(s, d, ctx);
         },
       };

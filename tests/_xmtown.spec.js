@@ -20,7 +20,7 @@ test('xm town', async ({ page }) => {
     localStorage.setItem('p1quiz_active_child', 'xm');
     window.__TUT_OFF = true; localStorage.setItem('p1quiz_music', 'off');
     if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1');
-      localStorage.setItem('p1quiz_house_xm', JSON.stringify({v:1, mapV:4, tut:{skip:true}, festSeen:['xmas-2026', 'xmas-2027'],
+      localStorage.setItem('p1quiz_house_xm', JSON.stringify({v:1, mapV:4, tut:{skip:true}, festSeen:['xmas-2026', 'xmas-2027', 'halloween-2026', 'halloween-2027'],
         char:{gender:1,hair:2,hairC:0,eyes:1,eyeC:0,shirt:0,bottom:0,shoes:0,pattern:23,hat:25,hold:25}, decor:{in:[], out:[]}})); }
   });
   const ph = process.env.XM_PH || 'xmas';
