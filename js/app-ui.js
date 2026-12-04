@@ -144,6 +144,24 @@ $('modal-confirm-btn').addEventListener('click', ()=>{
 
 /* ============================= DATA TRANSFER (export / import) ============================= */
 
+/* 👀 ประวัติ "ข้อที่เคยเห็นแล้ว" ของตัวสุ่มโจทย์ (js/quiz-seen.js) — คีย์ `p1quiz_seen_<childId>`
+   แนบไปนอก sig แบบเดียวกับ house ⇒ ไฟล์ใหม่ยังนำเข้าในแอปเวอร์ชันเก่าได้ (เวอร์ชันเก่ามองข้าม field เกิน)
+   ⚠ เขียนผ่านตัวช่วยนี้ทุกทาง (นำเข้าใหม่ · ทับของเดิม · เปลี่ยนชื่อ) แล้วสั่งตัวสุ่มลืมค่าที่ถือไว้ในหน่วยความจำ */
+function seenKey(id){ return 'p1quiz_seen_' + id; }
+function readSeen(id){
+  try{ const v = JSON.parse(localStorage.getItem(seenKey(id)) || 'null'); return (v && typeof v === 'object' && v.c) ? v : null; }
+  catch(e){ return null; }
+}
+function writeSeen(id, seen){
+  if(!seen || typeof seen !== 'object' || !seen.c || typeof seen.c !== 'object') return;
+  try{ localStorage.setItem(seenKey(id), JSON.stringify(seen)); }catch(e){}
+  if(window.OwlQuizSeen) OwlQuizSeen.forget();
+}
+function removeSeen(id){
+  try{ localStorage.removeItem(seenKey(id)); }catch(e){}
+  if(window.OwlQuizSeen) OwlQuizSeen.forget();
+}
+
 function owkHash(str){
   let h = 5381;
   for(let i = 0; i < str.length; i++) h = ((h << 5) + h) ^ str.charCodeAt(i);
@@ -160,7 +178,12 @@ function exportChildData(){
      ยังนำเข้าในแอปเวอร์ชันเก่าได้ (เวอร์ชันเก่า verify sig จาก {v,child,progress} แล้วมองข้าม field เกิน) */
   let house = null;
   try{ house = JSON.parse(localStorage.getItem('p1quiz_house_'+activeChild.id) || 'null'); }catch(e){}
-  const full = JSON.stringify(house ? {v:payload.v, child:payload.child, progress:payload.progress, house, sig} : {v:payload.v, child:payload.child, progress:payload.progress, sig});
+  const seen = readSeen(activeChild.id);
+  const out = {v:payload.v, child:payload.child, progress:payload.progress};
+  if(house) out.house = house;
+  if(seen) out.seen = seen;
+  out.sig = sig;
+  const full = JSON.stringify(out);
   const bytes = new TextEncoder().encode(full);
   const binary = Array.from(bytes, b => String.fromCharCode(b)).join('');
   const b64 = btoa(binary);
@@ -179,8 +202,8 @@ function exportChildData(){
 
 let pendingImport = null;
 
-function showImportConflictModal(importedChild, progress, conflictChild, house){
-  pendingImport = {child: importedChild, progress, house: house||null, conflictChildId: conflictChild.id};
+function showImportConflictModal(importedChild, progress, conflictChild, house, seen){
+  pendingImport = {child: importedChild, progress, house: house||null, seen: seen||null, conflictChildId: conflictChild.id};
   $('import-conflict-title').textContent = 'มีเด็กชื่อ "'+conflictChild.name+'" อยู่แล้ว';
   $('import-rename-form').hidden = true;
   $('import-rename-input').value = importedChild.name;
@@ -199,7 +222,7 @@ function importChildData(file){
       const bytes = Uint8Array.from(binary, c => c.charCodeAt(0));
       const jsonStr = new TextDecoder().decode(bytes);
       const obj = JSON.parse(jsonStr);
-      const {v, child, progress, house, sig} = obj;
+      const {v, child, progress, house, seen, sig} = obj;
       if(!sig || !child || !child.id || !child.name){
         showToast('❌','ไฟล์ไม่ถูกต้อง ไม่สามารถนำเข้าได้'); return;
       }
@@ -209,13 +232,14 @@ function importChildData(file){
       }
       const conflictChild = children.find(c => c.id === child.id || c.name.toLowerCase() === child.name.toLowerCase());
       if(conflictChild){
-        showImportConflictModal(child, progress||{}, conflictChild, house);
+        showImportConflictModal(child, progress||{}, conflictChild, house, seen);
         return;
       }
       children.push({id:child.id, name:child.name, emoji:child.emoji||'🧒', age:child.age, birthDate:child.birthDate});
       saveChildren();
       if(progress) try{ localStorage.setItem('p1quiz_progress_'+child.id, JSON.stringify(progress)); }catch(er){}
       if(house) try{ localStorage.setItem('p1quiz_house_'+child.id, JSON.stringify(house)); }catch(er){}
+      if(seen) writeSeen(child.id, seen);
       renderChildSelect();
       showToast('📥','นำเข้าข้อมูลของ '+child.name+' เรียบร้อย! 🎉');
     }catch(err){
@@ -245,11 +269,12 @@ $('import-conflict-cancel-btn').addEventListener('click', ()=>{ playClick(); hid
 $('import-replace-btn').addEventListener('click', ()=>{
   if(!pendingImport) return;
   playClick();
-  const {child, progress, house, conflictChildId} = pendingImport;
+  const {child, progress, house, seen, conflictChildId} = pendingImport;
   const existing = children.find(c => c.id === conflictChildId);
   if(existing){ existing.emoji = child.emoji || existing.emoji; saveChildren(); }
   try{ localStorage.setItem('p1quiz_progress_'+conflictChildId, JSON.stringify(progress||{})); }catch(e){}
   if(house) try{ localStorage.setItem('p1quiz_house_'+conflictChildId, JSON.stringify(house)); }catch(e){}
+  if(seen) writeSeen(conflictChildId, seen);
   hideImportConflictModal();
   renderChildSelect();
   showToast('✅','อัปเดตข้อมูลของ '+(existing ? existing.name : child.name)+' แล้ว!');
@@ -273,12 +298,13 @@ $('import-rename-confirm-btn').addEventListener('click', ()=>{
     showToast('⚠️','ชื่อ "'+newName+'" มีอยู่แล้ว ลองเปลี่ยนชื่อใหม่ดูสิ'); return;
   }
   playClick();
-  const {child, progress, house} = pendingImport;
+  const {child, progress, house, seen} = pendingImport;
   const newId = 'child_'+Date.now();
   children.push({id:newId, name:newName, emoji:child.emoji||'🧒', age:child.age, birthDate:child.birthDate});
   saveChildren();
   if(progress) try{ localStorage.setItem('p1quiz_progress_'+newId, JSON.stringify(progress)); }catch(e){}
   if(house) try{ localStorage.setItem('p1quiz_house_'+newId, JSON.stringify(house)); }catch(e){}
+  if(seen) writeSeen(newId, seen);
   hideImportConflictModal();
   renderChildSelect();
   showToast('📥','นำเข้าข้อมูลเป็น "'+newName+'" เรียบร้อย! 🎉');
@@ -295,8 +321,9 @@ $('reset-progress-btn').addEventListener('click', ()=>{
     ()=>{
       if(activeChild){
         localStorage.removeItem(progressKey());
+        removeSeen(activeChild.id);          /* เริ่มใหม่ = ข้อทุกข้อกลับมาเป็น "ยังไม่เคยเห็น" */
       } else {
-        Object.keys(localStorage).filter(k=>k.startsWith('p1quiz_progress_')).forEach(k=>localStorage.removeItem(k));
+        Object.keys(localStorage).filter(k=>k.startsWith('p1quiz_progress_') || k.startsWith('p1quiz_seen_')).forEach(k=>localStorage.removeItem(k));
       }
       location.reload();
     }
@@ -320,6 +347,7 @@ $('delete-child-btn').addEventListener('click', ()=>{
     ()=>{
       localStorage.removeItem(progressKey());
       try{ localStorage.removeItem('p1quiz_house_'+activeChild.id); }catch(e){}
+      removeSeen(activeChild.id);
       children = children.filter(c=>c.id!==activeChild.id);
       saveChildren();
       try{ localStorage.removeItem('p1quiz_active_child'); }catch(e){}

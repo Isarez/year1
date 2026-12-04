@@ -24,9 +24,21 @@ function shuffleChoices(q){
 }
 
 /* หมวดที่มี poolPick: สุ่มโจทย์จากคลังมาแค่ N ข้อต่อรอบ — ถ้าโจทย์มี tier ให้เกลี่ยจำนวนต่อ tier
-   แล้วเรียงง่าย→ยากเสมอ (เศษที่หารไม่ลงตัวเติมให้ tier ง่ายก่อน) */
+   แล้วเรียงง่าย→ยากเสมอ (เศษที่หารไม่ลงตัวเติมให้ tier ง่ายก่อน)
+   👀 2026-12-01: ใช้ตัวสุ่ม "ข้อที่ยังไม่เคยเห็นก่อน" (js/quiz-seen.js) — จำต่อเด็กใน localStorage
+      + กระจายวิธีคิด (`k`) ≥ 3 แบบต่อรอบ + ข้อเรื่องอ่านเดียวกัน (`pid`) มาติดกัน
+      ตัวสุ่มเดิมยังอยู่ข้างล่าง (pickQuizQuestionsLegacy) เป็นทางถอยถ้าไฟล์นั้นไม่มี/พัง */
 function pickQuizQuestions(cat){
   if(!cat.poolPick) return cat.questions;
+  if(window.OwlQuizSeen){
+    try{
+      const EX = window.OwlQuizExtras;
+      return window.OwlQuizSeen.pick(cat, cat.poolPick, {filter: q => !EX || EX.sayOk(q)});
+    }catch(e){ /* ตกไปใช้ตัวสุ่มเดิม — เด็กต้องได้เล่นเสมอ */ }
+  }
+  return pickQuizQuestionsLegacy(cat);
+}
+function pickQuizQuestionsLegacy(cat){
   const tiers = [...new Set(cat.questions.map(q=>q.tier||1))].sort((a,b)=>a-b);
   if(tiers.length<=1) return shuffleArray(cat.questions.slice()).slice(0, cat.poolPick);
   const per = Math.floor(cat.poolPick / tiers.length);
@@ -66,7 +78,9 @@ function startQuiz(catId){
   stopARGame();
   lastGameType = 'quiz'; lastCatId = catId;
   const cat = catById(catId);
-  state = { catId:catId, qIndex:0, score:0, wrong:[], answered:false, questions: pickQuizQuestions(cat).map(shuffleChoices) };
+  const picked = pickQuizQuestions(cat) || [];
+  /* `src` = ข้อต้นฉบับ (ตัวเลือกยังไม่สลับ) — ตัวจด "เคยเห็นแล้ว" ต้องใช้ hash จากต้นฉบับ */
+  state = { catId:catId, qIndex:0, score:0, wrong:[], answered:false, src:picked, questions: picked.map(shuffleChoices) };
   showOnlyView(quizView);
   document.documentElement.style.setProperty('--cat-color', cat.color);
   quizView.querySelectorAll('.progress-fill, .next-btn').forEach(el=>{ el.style.setProperty('--cat-color', cat.color); });
@@ -74,6 +88,24 @@ function startQuiz(catId){
   renderQuestion();
   window.scrollTo({top:0, behavior:'smooth'});
   setTimeout(()=>showOwlMsg('start'), 600);
+}
+
+/* 🧩 ส่วนเสริมของข้อ (เรื่องอ่าน · ตาราง · แผนภูมิแท่ง · เส้นจำนวน · ปุ่มฟังโจทย์) — ตัววาดอยู่ js/quiz-extras.js
+   (ใช้ร่วมกับการ์ดเควสต์โหมดบ้าน) · ข้อที่ไม่มีฟิลด์ใหม่ = ทุกกล่องถูกซ่อน หน้าตาเหมือนเดิมเป๊ะ */
+function renderQuizExtras(cat, q){
+  const EX = window.OwlQuizExtras;
+  const pas = $('q-passage'), vis = $('q-visual'), sp = $('q-speak-row');
+  if(EX) EX.stop();
+  [pas, vis, sp].forEach(el=>{ if(el){ el.innerHTML = ''; el.hidden = true; } });
+  if(!EX) return;
+  const p = EX.passageEl(q);
+  if(p && pas){ pas.appendChild(p); pas.hidden = false; }
+  const v = EX.visualEl(q);
+  if(v && vis){ vis.appendChild(v); vis.hidden = false; }
+  /* ปุ่มฟังโจทย์มีทุกข้อ · เตรียม ป.1 – ป.1 ปุ่มใหญ่มีคำกำกับ (อ่านเองยังไม่คล่อง) */
+  const g = (cat && cat.grade) || 'prep-p1';
+  const b = EX.speakButton(q, {big: g === 'prep-p1' || g === 'p1'});
+  if(b && sp){ sp.appendChild(b); sp.hidden = false; }
 }
 
 function renderQuestion(){
@@ -86,14 +118,29 @@ function renderQuestion(){
   $('progress-fill').style.width = ((state.qIndex)/total*100)+'%';
   $('progress-fill').style.background = cat.color;
 
+  /* 👀 ข้อที่แสดงแล้ว = เห็นแล้ว (จดตอนแสดง ไม่ใช่ตอนสุ่ม — เด็กออกกลางรอบ ข้อที่ยังไม่โผล่ต้องยังนับว่า "ใหม่") */
+  if(window.OwlQuizSeen && cat.poolPick && state.src && state.src[state.qIndex]){
+    try{ window.OwlQuizSeen.mark(cat, state.src[state.qIndex]); }catch(e){}
+  }
+  renderQuizExtras(cat, q);
+
   if(q.pattern){
-    $('q-emoji').innerHTML = '<div class="pattern-row">'+
-      q.pattern.map(p=>{
-        const OI = window.OwlIcons;
-        const body = (OI && OI.hasEmoji(p)) ? OI.text(p, 30) : p;
-        return '<span class="pat-tile'+(graphemeLen(p)>1?' pat-multi':'')+'">'+body+'</span>';
-      }).join('')+
-      '<span class="pat-tile pat-missing">?</span></div>';
+    /* 🔒 แถวแพทเทิร์นต้องเป็น emoji จริง (ผู้ใช้สั่ง 2026-08-22 — กฎรวม "โจทย์กับคำตอบต้องเป็นของชุดเดียวกัน")
+       ปุ่มคำตอบเป็น emoji (แตะไม่ได้ — เป็นเฉลย) ⇒ ถ้าแถวโจทย์เป็น SVG ทรงจะคนละแบบ เด็กเทียบไม่ได้
+       ⚠ เดิมแถวนี้ถูกแปลงเป็น SVG ผ่าน OwlIcons.text() — ถอดออกแล้ว 2026-12-01 (เทส QX ใน quiz-extras.spec.js คุม) */
+    const row = document.createElement('div');
+    row.className = 'pattern-row';
+    q.pattern.forEach(p=>{
+      const t = document.createElement('span');
+      t.className = 'pat-tile'+(graphemeLen(p)>1?' pat-multi':'');
+      t.textContent = p;
+      row.appendChild(t);
+    });
+    const miss = document.createElement('span');
+    miss.className = 'pat-tile pat-missing'; miss.textContent = '?';
+    row.appendChild(miss);
+    $('q-emoji').innerHTML = '';
+    $('q-emoji').appendChild(row);
   } else if(q.img){
     $('q-emoji').innerHTML = '<img src="'+q.img+'" alt="" style="max-width:100%;border-radius:12px;display:block;margin:0 auto;">';
   } else {
@@ -110,7 +157,7 @@ function renderQuestion(){
   q.choices.forEach((choiceText, idx)=>{
     const btn = document.createElement('button');
     btn.className = 'choice-btn';
-    if(q.pattern){
+    if(q.pattern || (window.OwlQuizExtras && OwlQuizExtras.emojiChoices(q))){
       btn.classList.add('choice-emoji');
       if(graphemeLen(choiceText)>1) btn.classList.add('choice-emoji-multi');
     }
@@ -178,6 +225,7 @@ $('next-btn').addEventListener('click', ()=>{
 });
 
 function finishQuiz(){
+  if(window.OwlQuizExtras) OwlQuizExtras.stop();
   const cat = catById(state.catId);
   const total = state.questions.length;
   const pct = state.score/total;
@@ -287,6 +335,7 @@ $('home-btn').addEventListener('click', ()=>{
 });
 $('quiz-back').addEventListener('click', ()=>{
   playClick();
+  if(window.OwlQuizExtras) OwlQuizExtras.stop();
   showOnlyView(homeView);
   renderHome();
   window.scrollTo({top:0, behavior:'smooth'});

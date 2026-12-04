@@ -503,7 +503,7 @@ const FAM_BASE   = { A:6, B:8, C:7, board:8, family:10 };
          ต้องเรียงตามเดิมเสมอ ไม่งั้นเด็กเห็นปุ่ม "ค ก ข" แล้วสับสนกับรูป (เฉลยกระจายอยู่แล้วในคลัง) */
       const idx = q.img ? q.choices.map((_, i) => i)
                         : shuffled(rng, q.choices.map((_, i) => i));
-      return {
+      const out = {
         q: q.q || '',
         emoji: q.emoji || '',
         img: q.img || '',
@@ -511,10 +511,27 @@ const FAM_BASE   = { A:6, B:8, C:7, board:8, family:10 };
         choices: idx.map(i => q.choices[i]),
         correct: idx.indexOf(q.correct),
         explain: q.explain || '',
+        bank: 1,                  /* มาจากคลังโจทย์ ⇒ การ์ดมีปุ่ม 🔊 ฟังโจทย์ (js/house.js) */
       };
+      /* 🧩 ฟิลด์ใหม่ของคลัง (2026-12-01 · วาดด้วย js/quiz-extras.js ตัวเดียวกับหน้าทำโจทย์)
+         ⚠ ต้องส่งต่อครบ ไม่งั้นเด็กเจอคำถาม "จากเรื่องข้างบน…" โดยไม่มีเรื่องให้อ่าน */
+      ['passage', 'pid', 'grid', 'bars', 'numline', 'say', 'k'].forEach(f => { if(q[f] != null) out[f] = q[f]; });
+      if((q.tier | 0) >= 5) out.t5 = 1;   /* 🌟 โจทย์ท้าทายเกินหลักสูตร — `uniqueRun()` ให้ไม่เกิน 1 ข้อต่อเควสต์ */
+      return out;
+    }
+    /* ข้อ "ฟังแล้วตอบ" (`say`) เล่นได้บนเครื่องนี้ไหม — ไม่มีเสียงพูด = ห้ามหยิบ (ตอบไม่ได้ = ทางตัน)
+       ตัวตัดสินอยู่ js/quiz-extras.js (หน้าหลักใช้ตัวเดียวกัน) · ไม่มีไฟล์นั้น = ไม่กรอง */
+    function sayable(q){
+      const EX = (typeof window !== 'undefined') && window.OwlQuizExtras;
+      return !q || !q.say || !EX || EX.sayOk(q);
     }
     /* ชนิดหน้าตาโจทย์ — หน้าคลังคำถามใช้แยกคอลัมน์ให้เห็นว่าข้อไหนวาดด้วยเส้นทางไหน */
     function quizKind(q){
+      if(q.passage) return 'passage';
+      if(q.grid) return 'grid';
+      if(q.bars) return 'bars';
+      if(q.numline) return 'numline';
+      if(q.say) return 'say';
       if(q.img) return 'img';
       if(q.pattern) return 'pattern';
       if(q.emoji) return 'emoji';
@@ -1823,8 +1840,17 @@ const FAM_BASE   = { A:6, B:8, C:7, board:8, family:10 };
           /* รวมคำถามจาก 2-3 หมวดที่เข้าธีม แล้วสุ่มมา qN ข้อ (ไม่ซ้ำข้อ) */
           const cats = pickMany(rng, pool, Math.min(3, pool.length));
           let bank = [];
-          cats.forEach(c => { c.questions.forEach((q, i) => bank.push({q:q, ord:i})); });
-          const qs = pickMany(rng, bank, Math.min(diff.qN, bank.length));
+          cats.forEach(c => { c.questions.forEach((q, i) => { if(sayable(q)) bank.push({q:q, ord:i}); }); });
+          let qs = pickMany(rng, bank, Math.min(diff.qN, bank.length));
+          /* 🌟 โจทย์ท้าทาย (`tier:5` = เนื้อหาเกินหลักสูตรที่เก็บไว้ไม่ลบ เช่น จำนวนลบของ ป.6) ไม่เกิน 1 ข้อต่อเควสต์
+             — กติกาเดียวกับหน้าทำโจทย์ (`CHAL_TIER` ใน js/quiz-seen.js) · บางหมวดมีถึง 1/5 ของหมวด
+               สุ่มตรงๆ จะได้ 2-3 ข้อในเควสต์เดียว · ข้อที่เกินสลับเป็นข้อปกติที่ยังไม่ถูกหยิบ (คลังเล็กหาไม่ได้ = ตัดทิ้ง) */
+          const isChal = x => (x.q.tier | 0) >= 5;
+          if(qs.filter(isChal).length > 1){
+            const spare = shuffled(rng, bank.filter(x => !isChal(x) && qs.indexOf(x) < 0));
+            let kept = false;
+            qs = qs.map(x => !isChal(x) ? x : (!kept ? (kept = true, x) : (spare.shift() || null))).filter(Boolean);
+          }
           /* ⚠ **เรียงตามลำดับที่โจทย์อยู่ในคลัง** — คลัง CATS เขียนไล่ง่าย→ยากอยู่แล้ว
              จึงได้ "ไล่ระดับความยากภายในเควสต์" ฟรีโดยไม่ต้องติดป้ายความยากใหม่ทั้งคลัง */
           qs.sort((a, b) => a.ord - b.ord);
@@ -2282,11 +2308,14 @@ const FAM_BASE   = { A:6, B:8, C:7, board:8, family:10 };
     function uniqueRun(mech, rng, diff, def, gid, first){
       const want = first.length;
       const out = [], seen = {};
+      let t5 = 0;   /* 🌟 โจทย์ท้าทาย (`tier:5` ในคลัง) ไม่เกิน 1 ข้อต่อเควสต์ — ตัวเติมข้อรอบหลังก็ต้องไม่ดันเกิน */
       const take = batch => {
         for(let i = 0; i < batch.length && out.length < want; i++){
           const sg = itemSig(batch[i]);
           if(seen[sg]) continue;
+          if(batch[i] && batch[i].t5 && t5 >= 1) continue;
           seen[sg] = 1;
+          if(batch[i] && batch[i].t5) t5++;
           out.push(batch[i]);
         }
       };

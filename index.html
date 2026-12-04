@@ -193,7 +193,11 @@
     </div>
 
     <div class="question-card">
+      <!-- ส่วนเสริมของข้อ (js/quiz-extras.js) — ซ่อนไว้เมื่อข้อไม่มีฟิลด์ passage/grid/bars/numline -->
+      <div class="q-passage-wrap" id="q-passage" hidden></div>
       <div class="q-emoji" id="q-emoji"></div>
+      <div class="q-visual" id="q-visual" hidden></div>
+      <div class="q-speak-row" id="q-speak-row" hidden></div>
       <div class="q-text" id="q-text"></div>
       <div class="choice-grid" id="choice-grid"></div>
       <div class="feedback" id="feedback" role="status" aria-live="polite">
@@ -276,6 +280,7 @@
       <div class="q-counter" id="code-level-counter">1/10</div>
     </div>
     <div class="code-board">
+      <div class="em-q" id="code-em-q" hidden></div>
       <div class="code-iso-stage" id="code-iso-stage">
         <svg class="code-iso-svg" id="code-iso-svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
         <div class="code-char" id="code-char" data-dir=""></div>
@@ -296,6 +301,7 @@
         <button class="code-run-btn" id="code-run-btn">▶️ เล่น</button>
         <button class="code-clear-btn" id="code-clear-btn">🗑️ ล้าง</button>
       </div>
+      <div class="em-choices" id="code-em-choices" hidden></div>
     </div>
   </section>
 
@@ -456,6 +462,7 @@
       </div>
       <div class="money-coins" id="money-coins"></div>
       <button class="money-pay-btn" id="money-pay">💰 จ่ายเงิน</button>
+      <div class="em-choices" id="money-em-choices" hidden></div>
     </div>
   </section>
 
@@ -697,6 +704,7 @@
         <div class="clock-digital" id="clock-digital">12:00</div>
         <button class="child-submit-btn clock-submit-btn" id="clock-submit">ตอบเลย! ✨</button>
       </div>
+      <div class="em-choices" id="clock-em-choices" hidden></div>
     </div>
   </section>
 
@@ -750,10 +758,13 @@
       <div class="q-counter" id="circuit-level-counter">1/10</div>
     </div>
     <div class="circuit-board">
+      <div class="em-q" id="circuit-em-q" hidden></div>
+      <div class="em-fig" id="circuit-em-fig" hidden></div>
       <div class="circuit-grid-wrap"><div class="circuit-grid" id="circuit-grid"></div></div>
       <div class="area-controls">
         <button class="world-check-btn" id="circuit-check">เปิดไฟ! 💡</button>
       </div>
+      <div class="em-choices" id="circuit-em-choices" hidden></div>
     </div>
   </section>
 
@@ -1640,6 +1651,8 @@
 <script src="js/music-quiz.js?v=3.4.0"></script>
 <script src="js/app-core.js?v=3.4.0"></script>
 <script src="js/app-festival.js?v=3.4.0"></script>
+<script src="js/quiz-seen.js?v=3.4.0"></script>
+<script src="js/quiz-extras.js?v=3.4.0"></script>
 <script src="js/game-quiz.js?v=3.4.0"></script>
 <script src="js/games-think.js?v=3.4.0"></script>
 <script src="js/games-math.js?v=3.4.0"></script>

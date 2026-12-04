@@ -102,19 +102,19 @@ const CATS_P1 = [
   /* ---------- เกมฝึกทักษะ ป.1 (reuse engine เดิม: นาฬิกา/ทายเงา/จับคู่/เปียโน/ผสมสี — คลังร่วมกับระดับเตรียม ป.1) ---------- */
   {
     id:'p1-clock1', name:'นาฬิกา ป.1 · บอกเวลา', emoji:'🕓', icon:'assets/icons/p1-clock1.svg', color:'#4A9EDF', light:'#DCEEFB',
-    type:'skill', mode:'clock', clockMode:1, levels:10, grade:'p1'
+    type:'skill', mode:'clock', modes2:['pick','wrong'], clockMode:1, levels:10, grade:'p1'
   },
   {
     id:'p1-clock2', name:'นาฬิกา ป.1 · บอกนาที', emoji:'🕧', icon:'assets/icons/p1-clock2.svg', color:'#3A7FC0', light:'#DCEEFB',
-    type:'skill', mode:'clock', clockMode:2, levels:10, grade:'p1'
+    type:'skill', mode:'clock', modes2:['pick','wrong'], clockMode:2, levels:10, grade:'p1'
   },
   {
     id:'p1-clock3', name:'นาฬิกา ป.1 · อีกกี่ชั่วโมง', emoji:'⏱️', icon:'assets/icons/p1-clock3.svg', color:'#3576B5', light:'#DCEEFB',
-    type:'skill', mode:'clock', clockMode:3, levels:10, grade:'p1'
+    type:'skill', mode:'clock', modes2:['back'], clockMode:3, levels:10, grade:'p1'
   },
   {
     id:'p1-clock4', name:'นาฬิกา ป.1 · ชั่วโมงและนาที', emoji:'⌚', icon:'assets/icons/p1-clock4.svg', color:'#2F6BA8', light:'#DCEEFB',
-    type:'skill', mode:'clock', clockMode:4, levels:10, grade:'p1'
+    type:'skill', mode:'clock', modes2:['back'], clockMode:4, levels:10, grade:'p1'
   },
   {
     id:'p1-shadow', name:'ทายเงา ป.1', emoji:'🌑', icon:'assets/icons/p1-shadow.svg', color:'#5D6D9E', light:'#E4E8F6',
@@ -156,15 +156,15 @@ const CATS_P1 = [
     /* Phase 1.3 — coding mechanic ใหม่ "เรียงคำสั่งหุ่นยนต์": เรียงบัตรคำสั่ง (เดินหน้า/เลี้ยวซ้าย-ขวา) ให้หุ่นยนต์ไปถึงเป้าบนกริด
        ดู startCodeGame ใน app.js (คลังด่าน ROBOT_LEVELS) — ออกแบบ engine เผื่อ loop/เงื่อนไข (ป.2-6) ในอนาคต */
     id:'p1-code', name:'พาแมวกลับบ้าน 1', emoji:'🤖', icon:'assets/icons/p1-code.svg', color:'#2BB3A3', light:'#D6F5F1',
-    type:'skill', mode:'code', codeSet:'code1', levels:10, grade:'p1'
+    type:'skill', mode:'code', modes2:['trace'], codeSet:'code1', levels:10, grade:'p1'
   },
   {
     id:'p1-code2', name:'พาแมวกลับบ้าน 2', emoji:'🦾', icon:'assets/icons/p1-code2.svg', color:'#2596A0', light:'#D6F1F5',
-    type:'skill', mode:'code', codeSet:'code2', levels:8, grade:'p1'
+    type:'skill', mode:'code', modes2:['trace'], codeSet:'code2', levels:8, grade:'p1'
   },
   {
     id:'p1-code3', name:'พาแมวกลับบ้าน 3', emoji:'🕹️', icon:'assets/icons/p1-code3.svg', color:'#1F7E88', light:'#D6EDF0',
-    type:'skill', mode:'code', codeSet:'code3', levels:8, grade:'p1'
+    type:'skill', mode:'code', modes2:['trace'], codeSet:'code3', levels:8, grade:'p1'
   },
   {
     /* Phase 1.4 — predict-check mechanic ใหม่ "นักวิทย์ทายผล": ทายก่อนว่าจะเกิดอะไร แล้วดูผลจริง + เหตุผล
@@ -227,7 +227,7 @@ const CATS_P1 = [
      จึงไม่เคยถูกแจกเป็นเควสต์ (ห้ามแก้ด้วยการผ่อนกฎให้ข้ามชั้น — กติกาที่ล็อกไว้)
      ⚠ ชั้นเล็กได้เนื้อหาที่ง่ายกว่าผ่าน `circuitMax` (ขนาดกระดาน) และ `tangramMax` (จำนวนชิ้น)
      ⚠ ใช้ไอคอนร่วมกับรุ่น ป.5-6 โดยตั้งใจ — เป็นเกมเดียวกัน คนละระดับความยาก */
-  { id:'p1-circuit', name:'ต่อวงจรไฟฟ้า ป.1', emoji:'🔌', icon:'assets/icons/p6-circuit.svg', color:'#2E86C1', light:'#D6EAF8', type:'skill', mode:'circuit', circuitMax:3, levels:8, grade:'p1' },
+  { id:'p1-circuit', name:'ต่อวงจรไฟฟ้า ป.1', emoji:'🔌', icon:'assets/icons/p6-circuit.svg', color:'#2E86C1', light:'#D6EAF8', type:'skill', mode:'circuit', modes2:['lit'], circuitMax:3, levels:8, grade:'p1' },
   { id:'p1-tangram', name:'ต่อรูปทรง ป.1', emoji:'🔷', icon:'assets/icons/p6-tangram.svg', color:'#8E5CD6', light:'#EBE1FA', type:'skill', mode:'tangram', tangramMax:3, levels:8, grade:'p1' },
   /* ---------- กลไกเกมใหม่ (2026-09-21) — ใช้ engine quiz เดิม จึงเล่นได้ทั้งหน้าทำโจทย์และโหมดบ้าน ---------- */
   { id:'p1-odd', name:'หาตัวที่ไม่เข้าพวก ป.1', emoji:'🟢', icon:'assets/icons/p1-odd.svg', color:'#1F9C60', light:'#D6F3E4', grade:'p1', poolPick:10, isNew:true, questions:[] },

@@ -1180,3 +1180,31 @@ test('การ์ดเลือก action: ขอบและเงาขอ�
   if (r) expect(r.gap, 'ต้องเหลือที่ใต้ใบล่างสุดให้เงาไม่โดนตัด').toBeGreaterThanOrEqual(r.sh);
   expect(errors).toEqual([]);
 });
+
+/* 🌟 โจทย์ท้าทาย (`tier:5` = เนื้อหาเกินหลักสูตรที่คลังเก็บไว้ไม่ลบ เช่น จำนวนลบของ ป.6) ไม่เกิน 1 ข้อต่อเควสต์
+   — กติกาเดียวกับหน้าทำโจทย์ · บางหมวดมี tier 5 ถึง 1/5 ของหมวด สุ่มตรงๆ จะได้ 2-3 ข้อในเควสต์เดียว
+   เทสนี้ตั้งข้อครึ่งหนึ่งของหมวดคณิต ป.2 เป็น tier 5 ชั่วคราว แล้วสร้างเควสต์คณิตหลายสิบชุด */
+test('เควสต์คำถาม: โจทย์ท้าทาย tier 5 ไม่เกิน 1 ข้อต่อเควสต์ และจำนวนข้อยังครบ', async ({ page }) => {
+  await openHouse(page);
+  const out = await page.evaluate(() => {
+    const q = window.HouseQuests;
+    const chal = new Set();
+    q.quizCats('p2').filter(c => /math|sign|est/.test(c.id)).forEach(c =>
+      c.questions.forEach((x, i) => { if (i % 2 === 0) { x.__t = x.tier; x.tier = 5; chal.add(x.q); } }));
+    const res = [];
+    for (let k = 0; k < 40; k++) {
+      const run = q.buildRun({ src: 'npc', key: 'chal-' + k, npc: 'npc-mart', mech: 'quiz', fam: 'A', chal: false });
+      /* นับจากธง `t5` ที่ normQuiz() ติดให้ (ข้อความโจทย์ซ้ำกันข้ามหมวดได้ เช่น "ข้อใดถูก?" — นับจากข้อความจะเกิน) */
+      res.push({ n5: run.items.filter(i => i.t5).length, hit: run.items.filter(i => chal.has(i.q)).length,
+                 n: run.items.length, want: run.diff.qN });
+    }
+    /* คืนค่าเดิม — คลังเป็นของจริงที่เทสอื่นในหน้านี้ใช้ต่อ */
+    q.quizCats('p2').forEach(c => c.questions.forEach(x => { if ('__t' in x) { x.tier = x.__t; delete x.__t; } }));
+    return { max5: Math.max(...res.map(r => r.n5)), any5: res.filter(r => r.n5).length,
+             short: res.filter(r => r.n < r.want).length, chalSeen: chal.size };
+  });
+  expect(out.chalSeen).toBeGreaterThan(20);
+  expect(out.any5, 'ต้องมีเควสต์ที่ได้โจทย์ท้าทายจริง (พิสูจน์ว่าเทสเดินผ่านทางที่ตั้งใจ)').toBeGreaterThan(0);
+  expect(out.max5, 'เควสต์เดียวมีโจทย์ท้าทายเกิน 1 ข้อ').toBeLessThanOrEqual(1);
+  expect(out.short, 'คลังใหญ่พอ — สลับข้อท้าทายที่เกินแล้วจำนวนข้อต้องยังครบ').toBe(0);
+});
