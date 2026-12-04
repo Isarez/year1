@@ -1060,8 +1060,11 @@
            ความสูงคิดจากจอ ณ ตอนปล่อย ⇒ ไม่มุดตึก) แล้วบินตามเส้นนั้นในโลกจริง — **ไม่อ่าน ctx ระหว่างบินอีกเลย**
         ⇒ ตำแหน่ง/ท่า/ขากวาง/โบกมือ ใช้นาฬิกาของตัวเอง (`clk` สะสมจาก dt ที่ถูกจำกัดแล้ว) ⇒ เฟรมสะดุดก็ไม่กระโดดตำแหน่ง
         ⇒ ทิศบินคงที่ (เส้นตรง + โค้งขึ้นลงนุ่มๆ) · เงยตามอนุพันธ์จริงของเส้น · เอียงข้างแกว่งเบาๆ
-     ⚡ ตอนไม่บินซ่อนทั้งหมด (0 draw call) · ตอนบิน ~12 draw call · ไม่ทิ้งเงา · ไม่มี PointLight */
-  const SKIN = 0xf7d3ae, MITT = 0x2f6b45, HARN = 0xb8322f, LEGC = 0x6e4529;
+     🌙 รอบ 3 (ข้อ 60.12): บินเองทุกช่วงรวมปีใหม่ ⇒ กลางคืนต้องมองเห็น — ไฟขอบเลื่อน + โคม (วัสดุไม่รับแสงสีเดียว) ·
+        วัสดุขบวน clone แยกจากเมืองแล้วเติม emissive อ่อนตอนกลางคืน · แผ่นแสงนุ่มรอบขบวน + แสงจมูกรูดอล์ฟ (แผ่น glowTex ตามจมูกจริง)
+     ⚡ ตอนไม่บินซ่อนทั้งหมด (0 draw call) · ตอนบิน ~13 draw call (+2 แผ่นแสงตอนกลางคืน) · ไม่ทิ้งเงา · ไม่มี PointLight */
+  const SKIN = 0xf7d3ae, MITT = 0x2f6b45, HARN = 0xb8322f, LEGC = 0x6e4529, SLED_LIT = 0xffe08a,
+        NIGHT_LIFT = 0x38323e;               /* emissive ของขบวนเลื่อนตอนกลางคืน (≈ .22) — ตัวกวาง/เลื่อนไม่จมเป็นเงาดำ */
   function rod(k, g, a, b, r, col){
     const T = k.THREE, A = new T.Vector3(a[0], a[1], a[2]), B = new T.Vector3(b[0], b[1], b[2]);
     const m = k.cyl(r, r, A.distanceTo(B), col, 5);
@@ -1127,6 +1130,14 @@
       [-.34, .0, .32].forEach(x => rod(k, sl, [x, .0, .2 * sd], [x, .14, .2 * sd], .02, GOLD));
     });
     const seat = k.box(.42, .08, .44, GRN2, .04); seat.position.set(-.08, .53, 0); sl.add(seat);
+    /* 💡 ไฟประดับขอบเลื่อน 2 ข้าง + โคมหน้าเลื่อน (วัสดุไม่รับแสง สีเดียว ⇒ merge แล้วเพิ่มแค่ 1 draw call ตอนบิน)
+       ⇒ กลางคืนปีใหม่ (ข้อ 60.12 — เลื่อนบินทุกช่วงแล้ว) เห็นเลื่อนเป็นจุดไฟวิบวับ ไม่จมไปกับฟ้ามืด */
+    [-1, 1].forEach(sd=>{
+      for(let i = 0; i < 6; i++){ const b = new T.Mesh(geoOf(k, 'ball'), glow(k, SLED_LIT)); b.scale.setScalar(.032);
+        b.position.set(-.24 + i * .09, .47, .29 * sd); sl.add(b); }
+    });
+    const lant = new T.Mesh(geoOf(k, 'ball'), glow(k, SLED_LIT)); lant.scale.set(.06, .075, .06); lant.position.set(.5, .72, 0); sl.add(lant);
+    rod(k, sl, [.44, .58, 0], [.5, .66, 0], .012, GOLD);
     /* ซานต้า (นั่งหันไป +x) */
     const bdy = k.sphere(.2, RED, 14); bdy.scale.set(1, 1.05, 1.1); bdy.position.set(-.08, .72, 0); sl.add(bdy);
     const fur = k.torus(.17, .045, WHITE, 14); fur.rotation.x = Math.PI / 2; fur.position.set(-.08, .57, 0); sl.add(fur);
@@ -1185,9 +1196,21 @@
     halo.position.set(.53, .28, 0); deer[4].g.add(halo);
     team.traverse(o => { if(o.isMesh) o.castShadow = false; });
     team.scale.setScalar(1.3); root.add(team);
+    /* 🌙 กลางคืน: แสงนุ่มรอบเลื่อน (แผ่นแสงหันเข้ากล้อง + Additive) + จมูกรูดอล์ฟเรืองแรงขึ้น ⇒ มองเห็นเลื่อนบนเมืองมืด (ข้อ 60.12)
+       กลางวันซ่อน (ไม่ต้องใช้) · แผ่นเดียว ไม่ทิ้งเงา */
+    const glowPlane = (col, op) => { const m = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({map: glowTex(k), color: col, transparent:true,
+      opacity: op, depthWrite:false, blending:T.AdditiveBlending})); m.visible = false; m.renderOrder = 2; root.add(m); return m; };
+    const aura = glowPlane(0xffe2b0, .6), noseGlow = glowPlane(0xff4040, .95);
+    const AURA_AT = new T.Vector3(.35, .62, 0);           /* กลางขบวน (ระหว่างเลื่อนกับคู่กวางหน้า) ในพิกัดทีม */
+    /* ตัวขบวนสว่างขึ้นตอนกลางคืน: วัสดุของเลื่อน/กวาง/ขา **clone แยกจากของเมือง** (วัสดุ toon แคชรวมทั้งเมือง — ห้ามแก้ตัวร่วม)
+       แล้วเติม emissive อ่อนๆ เฉพาะกลางคืน ⇒ ตัวกวางสีน้ำตาลไม่จมเป็นเงาดำบนเมืองมืด (ไม่ใช้ไฟจริง — ห้าม PointLight) */
+    const teamMats = [], matMap = new Map();
+    const ownMat = o => { if(!o.isMesh || !o.material || !o.material.emissive) return;
+      let m = matMap.get(o.material); if(!m){ m = o.material.clone(); matMap.set(o.material, m); teamMats.push(m); } o.material = m; };
+    team.traverse(ownMat);
     /* ขา 20 ข้าง = InstancedMesh ก้อนเดียว (คิดเมทริกซ์จากตัวกวางทุกเฟรม) */
     const lg = new T.CylinderGeometry(.034, .024, .3, 6); lg.translate(0, -.15, 0);
-    const legs = new T.InstancedMesh(lg, k.mat(LEGC), 20); legs.frustumCulled = false; legs.visible = false;
+    const legs = new T.InstancedMesh(lg, k.mat(LEGC), 20); legs.frustumCulled = false; legs.visible = false; ownMat(legs);
     legs.instanceMatrix.setUsage(T.DynamicDrawUsage); root.add(legs);
     /* ประกายทองตามหลัง */
     const NT = 90;
@@ -1230,17 +1253,18 @@
       go(force){ if(flyT < 0){ flyT = 0; side = R() < .5 ? 1 : -1; ph = R() * 6.28; PATH.ok = false; } },
       flying(){ return flyT >= 0; },
       /* 🧪 สคริปต์รีวิว: ตำแหน่งโลกของเลื่อน + เส้นทางที่วางไว้ (อ่านอย่างเดียว) */
-      pos(){ return team.visible ? {x: team.position.x, y: team.position.y, z: team.position.z, u: flyT / PATH.dur} : null; },
+      pos(){ return team.visible ? {x: team.position.x, y: team.position.y, z: team.position.z, u: flyT / PATH.dur, glow: aura.visible} : null; },
       path(){ return PATH.ok ? Object.assign({}, PATH) : null; },
       update(s, d, ctx){
         const nt = typeof isNightMode === 'function' && isNightMode();
-        if(nt !== night){ night = nt; tMat.blending = nt ? T.AdditiveBlending : T.NormalBlending; tMat.needsUpdate = true; }
+        if(nt !== night){ night = nt; tMat.blending = nt ? T.AdditiveBlending : T.NormalBlending; tMat.needsUpdate = true;
+          teamMats.forEach(m => m.emissive.setHex(nt ? NIGHT_LIFT : 0)); }
         clk += d;                                         /* นาฬิกาของเลื่อน (dt ถูกจำกัดแล้ว ⇒ เฟรมสะดุดก็ไม่กระโดด) */
         if(flyT >= 0){
           if(!PATH.ok) plan(ctx);                         /* อ่านตำแหน่งเด็ก/ซูม **ครั้งเดียว** ตอนเริ่มรอบ */
           flyT += d;
           const u = flyT / PATH.dur;
-          if(u >= 1){ flyT = -1; PATH.ok = false; team.visible = legs.visible = false; }
+          if(u >= 1){ flyT = -1; PATH.ok = false; team.visible = legs.visible = aura.visible = noseGlow.visible = false; }
           else{
             team.visible = legs.visible = true;
             at(u, A); vel(u, B);
@@ -1249,6 +1273,9 @@
             team.position.y += Math.sin(clk * 3.1) * .05;
             team.rotation.set(-side * .07 * Math.sin(clk * 1.3 + ph), Math.atan2(-B.z, B.x), Math.atan2(B.y, hz) * .8);
             team.updateMatrix(); team.updateMatrixWorld(true);
+            aura.visible = noseGlow.visible = !!night;
+            if(night){ V.copy(AURA_AT); team.localToWorld(V); aura.position.copy(V); aura.quaternion.copy(Qc);
+              aura.scale.setScalar(4.6 + .25 * Math.sin(clk * 2.2)); }
             /* กวางขยับขึ้นลงคนละจังหวะ + ขาวิ่งควบ (ขาหน้าพับไปหน้า ขาหลังเหยียดไปหลัง) */
             let li = 0;
             deer.forEach(dr=>{
@@ -1260,6 +1287,9 @@
               });
             });
             legs.instanceMatrix.needsUpdate = true;
+            /* 🔴 แสงจมูกรูดอล์ฟ (กลางคืน) — แผ่นแสงนุ่มหันเข้ากล้อง ตามจมูกจริง (กวางตัวหน้าขยับขึ้นลง) เต้นเบาๆ */
+            if(night){ V.set(.53, .28, 0).applyMatrix4(deer[4].g.matrix).applyMatrix4(team.matrixWorld);
+              noseGlow.position.copy(V); noseGlow.quaternion.copy(Qc); noseGlow.scale.setScalar(1.05 + .15 * Math.sin(clk * 5)); }
             /* โบกมือฝั่งที่หันเข้ากล้อง: ฝั่ง +z ของทีมหันเข้ากล้องเมื่อบินไปทางขวาของจอ */
             arms.forEach(a=>{
               if(a.sd === side){ a.g.rotation.set(-a.sd * (2.15 + .3 * Math.sin(clk * 8)), 0, .25 * Math.sin(clk * 8 + 1)); }
@@ -2167,8 +2197,9 @@
           /* ④ พลุ — ช่วงปีใหม่ยิงเองเป็นระยะ (ทีละ 1-2 ลูก) */
           if(NY){ nextAuto -= d; if(nextAuto <= 0){ FW.fire(R() < .3 ? 2 : 1); nextAuto = 1.6 + R() * 2.0; } }
           FW.update(s, d, ctx);
-          /* ⑤ เลื่อนบิน — ช่วงคริสต์มาส/หน้าหนาวบินผ่านเองทุก ~90 วิ (ปีใหม่: บินได้เมื่อหากวางครบ) */
-          if(!NY && !FLY.flying()){ nextFly -= d; if(nextFly <= 0){ FLY.go(); nextFly = 80 + R() * 30; } }
+          /* ⑤ เลื่อนบิน — **บินผ่านเองทุก ~90 วิ ทุกช่วง รวมปีใหม่** (ผู้ใช้ตัดสิน 2026-12-04 · ข้อ 60.12 — เดิมปีใหม่บินเฉพาะตอนหากวางครบ)
+             + ตอนหากวางครบ (สั่งซ้ำกลางทาง = บินต่อ) · กลางคืนมีแสงนุ่มรอบเลื่อน/ไฟขอบเลื่อน/จมูกรูดอล์ฟเรือง (ดู makeFlyer) */
+          if(!FLY.flying()){ nextFly -= d; if(nextFly <= 0){ FLY.go(); nextFly = 80 + R() * 30; } }
           FLY.update(s, d, ctx);
         },
       };
