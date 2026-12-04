@@ -208,6 +208,47 @@ test('เงินไม่พอค่ารักษา: หมอไม่ไ
   expect(errors).toEqual([]);
 });
 
+/* 🐞 ผู้ใช้แจ้ง 2026-12-04: "ไม่มีเงินหมอให้ทำภารกิจ พอทำเสร็จแล้วส่งเควสไม่ได้ หมอให้ภารกิจเพิ่ม สัตว์ไม่หายป่วย"
+   — ต้นเหตุ: สาขา "สัตว์ป่วย → การ์ดรักษา" ใน talkToNpc ดักก่อนสาขาส่งงาน ⇒ งานของคุณหมอแบบ "ทำแล้วกลับมาส่งที่คุณหมอ"
+     ส่งไม่ได้ตลอดกาล · เทสนี้เดินเส้นทางจริง: ป่วย+เงินไม่พอ → รับงานแทนค่ารักษา (งานเก็บของไปให้คุณหมอ) → ทำครบ → แตะคุณหมอ */
+test('เงินไม่พอค่ารักษา: ทำงานของคุณหมอแบบ "ทำแล้วกลับมาส่ง" จนครบ แตะคุณหมอแล้วต้องส่งงานได้ + น้องหายป่วย', async ({ page }) => {
+  const errors = await openHouse(page, undefined, 10);
+  await rollDays(page, 4);
+  expect(await page.evaluate(() => window.HousePetCare.isSick())).toBe(true);
+  expect(await page.evaluate(() => window.HousePetCare.cure())).toBe('quest');
+  const r = await page.evaluate(async () => {
+    const Q = window.HouseQuests, UI = window.HouseQuestUI, D = window.__houseDbg, W = window.HouseWorld;
+    const wait = ms => new Promise(r2 => setTimeout(r2, ms));
+    /* งานของคุณหมอ แต่บังคับให้เป็นกลไก "เก็บของไปให้" (ปลายทางส่งงาน = คุณหมอ)
+       ⚠ ไม่ใช้ specForNpc — คุณหมออาจไม่มีงานประจำวันวันนี้ (สุ่มวันละ 8 คน) */
+    const spec = { src: 'npc', key: 'npc-doctor', npc: 'npc-doctor', mech: 'collectgive', fam: 'A', chal: false };
+    UI.setRun(Q.buildRun(spec));
+    await wait(300);
+    const go = document.querySelector('#house-qz .hqz-yes');
+    if (go) go.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await wait(400);
+    const leg = D.walkLeg(), wc = D.walkCatch();
+    if (!wc) return { err: 'ไม่ได้เริ่มงานเดิน', leg };
+    wc.need.forEach(n => { for (let i = 0; i < n.n; i++) W.questCaught(n.k, n.id || ''); });
+    await wait(300);
+    const ready = D.walkCatch().done;
+    /* เดินกลับไปแตะคุณหมอ */
+    UI.talk('npc-doctor');
+    await wait(1500);
+    return { ready, toNpc: wc.toNpc, after: D.walkCatch(), sick: window.HousePetCare.isSick(),
+             owe: window.HousePetCare.owesWork(),
+             cureCard: /รักษาเพื่อนตัวน้อย/.test((document.getElementById('hqz-sub') || {}).textContent || '') };
+  });
+  expect(r.err, JSON.stringify(r)).toBeUndefined();
+  expect(r.toNpc, 'งานนี้ต้องให้กลับมาส่งที่คุณหมอ').toBe('npc-doctor');
+  expect(r.ready, 'เก็บครบแล้วต้องพร้อมส่ง').toBe(true);
+  expect(r.cureCard, 'กลับมาส่งงานแล้ว ห้ามเด้งการ์ดรักษาทับ (เดิมกดแล้วได้งานใหม่ วนไม่จบ)').toBe(false);
+  expect(r.after, 'ส่งงานแล้ว งานเดินต้องจบ').toBeNull();
+  expect(r.sick, 'ส่งงานแล้วน้องต้องหายป่วย').toBe(false);
+  expect(r.owe).toBe(false);
+  expect(errors).toEqual([]);
+});
+
 test('แถบสถานะใต้ชื่อเด็ก: ชื่อสัตว์ · ไอคอนอาหารที่กิน · หลอดความอิ่ม · ปุ่มให้อาหาร', async ({ page }) => {
   const errors = await openHouse(page);
   const bar = page.locator('#house-pet-bar');
