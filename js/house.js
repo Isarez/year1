@@ -12966,7 +12966,8 @@ function buildPetColorChips(){
   const info = petTypeInfo(petPickerType);
   info.colors.forEach((col,i)=>{
     const own = petColorOwned(petPickerType, i);
-    if(col.ev && !own && !festShows(col.ev, 'petColor', petPickerType + ':' + i)) return;   /* 🎉 สีเทศกาล */
+    const cev = col.ev || info.ev || '';      /* สีของสัตว์เทศกาลนับเป็นของเทศกาลนั้น (ตรงกับร้าน · `petColorEv` ใน house-shop.js) */
+    if(cev && !own && !festShows(cev, 'petColor', petPickerType + ':' + i)) return;   /* 🎉 สีเทศกาล */
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'house-chip house-chip-color' + (i===petPickerColor ? ' active' : '') + (own ? '' : ' locked');
@@ -13867,18 +13868,18 @@ function renderEditItems(){
                           it.name+' ยังไม่มีนะ ไปซื้อได้ที่'+(sh ? sh.title : 'ร้านในเมือง')+'นะ!'); }
       : (empty
           ? ()=>{ if(typeof playClick==='function') playClick();
-                  if(typeof showToast==='function') showToast('🛒', 'วาง'+it.name+'ครบทุกชิ้นที่มีแล้ว ถ้าอยากวางอีกต้องไปซื้อเพิ่มนะ'); }
+                  /* 🎉 ของเทศกาลนอกเทศกาล = ซื้อเพิ่มไม่ได้ ⇒ บอกว่ารอเทศกาลไหน (ห้ามชวนไปซื้อของที่ไม่มีขาย) */
+                  const fname = (it.ev && !festShows(it.ev, 'furn', it.id) && window.OwlFestival && window.OwlFestival.name)
+                    ? window.OwlFestival.name(it.ev) : '';
+                  if(typeof showToast==='function')
+                    showToast('🛒', 'วาง'+it.name+'ครบทุกชิ้นที่มีแล้ว ' + (fname
+                      ? 'ของชิ้นนี้ซื้อเพิ่มได้ช่วงเทศกาล' + fname + 'นะ'
+                      : 'ถ้าอยากวางอีกต้องไปซื้อเพิ่มนะ')); }
           : ()=>addDecorItem(it.id));
-    /* 🎉 ป้ายเทศกาลมุมขวาบน — ชุดเดียวกับการ์ดในร้าน (`.hs-fest` · ไอคอน `badge` จากไฟล์เทศกาล)
-       ติดเฉพาะของที่เป็นของเทศกาลที่เปิดอยู่ตอนนี้ · นอกเทศกาล/ไฟล์ไม่มี = ไม่ติด (ของยังใช้ได้ตามเดิม) */
-    if(it.ev && HEV && HEV.id() === it.ev){
-      const bd = String(festGet('badge', '') || '');
-      if(/^<svg[\s>]/.test(bd)){
-        const t = document.createElement('span');
-        t.className = 'hs-fest'; t.innerHTML = bd; t.title = HEV.name ? HEV.name() : '';
-        b.appendChild(t); b.classList.add('he-item-fest');
-      }
-    }
+    /* 🎉 ป้ายเทศกาลมุมขวาบน — ตัวเดียวกับการ์ดในร้าน (`SHOP.festBadge`) = **ป้ายของเทศกาลของชิ้นนั้นเอง** ติดเสมอ
+       แม้เทศกาลนั้นจะจบไปแล้ว (เด็กรู้ว่าได้มาจากเทศกาลไหน) · ⚠ เดิมติดเฉพาะของเทศกาลที่เปิดอยู่ (ผู้ใช้สั่ง 2026-12-06) */
+    const fb = it.ev && SHOP && SHOP.festBadge ? SHOP.festBadge(it.ev) : null;
+    if(fb){ b.appendChild(fb); b.classList.add('he-item-fest'); }
     wrap.appendChild(b);
   });
   const rb = $('house-reset-home');

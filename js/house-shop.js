@@ -245,6 +245,22 @@
   const FIT_TOFFEE = {'hat:21':80, 'hold:20':60, 'hat:24':90, 'hold:24':50,
                       /* 🎄 แคนดี้เคน (ข้อ 60) */ 'pattern:24':120, 'hat:27':70, 'bag:16':80};
   const evShows = (ev, kind, key) => window.HouseEvent ? window.HouseEvent.shows(ev, kind, key) : !ev;
+  /* 🏷️ ป้ายเทศกาลของ **ชิ้นนั้นเอง** (ไม่ใช่ของเทศกาลที่เปิดอยู่) — ใช้ร่วม 3 ที่: การ์ดในร้าน · แผงตกแต่ง · ร้านเมล็ด
+     ⚠ เดิมทุกที่หยิบ `HouseEvent.get('badge')` = ป้ายของเทศกาลที่เปิดอยู่ ⇒ ช่วงคริสต์มาส ของฮาโลวีน/ลอยกระทง
+       ที่เด็กมีอยู่แล้วขึ้นป้ายต้นคริสต์มาสหมด (ผู้ใช้แจ้ง 2026-12-06) · ป้ายทุกเทศกาลอยู่ที่ปฏิทินกลาง (โหลดเสมอ)
+     คืน null = ไม่ใช่ของเทศกาล / ไม่มีป้าย */
+  function festBadgeEl(ev){
+    if(!ev) return null;
+    const FS = window.OwlFestival, HE = window.HouseEvent;
+    const bd = String((FS && FS.badge && FS.badge(ev)) || (HE && HE.id() === ev ? HE.get('badge', '') : '') || '');
+    if(!/^<svg[\s>]/.test(bd)) return null;
+    const t = document.createElement('span');
+    t.className = 'hs-fest';
+    t.dataset.ev = ev;
+    t.innerHTML = bd;
+    t.title = (FS && FS.name && FS.name(ev)) || (HE && HE.id() === ev ? HE.name() : '');
+    return t;
+  }
 
   /* ---------- ของที่ให้ฟรีตั้งแต่วันแรก (ข้อ 26 ของแผนแม่บท) ----------
      เฟอร์นิเจอร์ในบ้าน 8 ชิ้น = "ชุดมาตรฐาน" ที่วางไว้ให้เลย (ดู STARTER_HOME)
@@ -613,8 +629,17 @@
         return false;
       }
       const col = info.colors[i];
-      if(col && col.ev && !evShows(col.ev, 'petColor', type + ':' + i)) return false;   /* 🎉 ปิดขายแล้ว */
+      const cev = petColorEv(type, i);
+      if(cev && !evShows(cev, 'petColor', type + ':' + i)) return false;   /* 🎉 ปิดขายแล้ว */
       return buy(petColKey(type, i), PET_COLOR_PRICE, 'สี' + ((col && col.n) || (i + 1)) + 'ของ' + info.label);
+    }
+    /* 🎉 เทศกาลของ "สีขน" — สีที่ติดป้ายเอง หรือ **สีของสัตว์เทศกาล** (ค้างคาว · กวางเรนเดียร์) ก็นับเป็นของเทศกาลนั้น
+       ⇒ นอกเทศกาลซื้อสีเพิ่มไม่ได้ (ผู้ใช้สั่ง 2026-12-06 "ให้ซื้อไม่ได้นอกเทศกาล") · สีที่ซื้อไว้แล้วยังใช้ได้ตลอดไป */
+    function petColorEv(type, i){
+      const info = petInfo(type);
+      if(!info) return '';
+      const col = info.colors[i];
+      return (col && col.ev) || info.ev || '';
     }
 
     /* ---------- ปลอกคอ + ของเล่น (เฟส 12) ---------- */
@@ -1009,17 +1034,12 @@
                   + (opts.key === selKey && !selAuto ? ' hs-sel' : '')   /* เลือกเอง = ติดกรอบ · โผล่มาเอง = ยังไม่ใช่ของที่เลือก */
                   + (opts.sub ? ' hs-has-sub' : '');   /* ใบที่มีบรรทัดรองสูงกว่าปกติ — ทั้งแท็บใส่เหมือนกันหมด ขนาดจึงยังเท่ากัน */
       b.appendChild(itemPic(opts));
-      /* 🎉 ป้ายของเทศกาล (Q6) — ไอคอนมาจากไฟล์เทศกาล (`badge` เป็น SVG) ไม่มี = ไม่ติดป้าย */
+      /* 🎉 ป้ายของเทศกาล (Q6) — `opts.fest` = **id เทศกาลของชิ้นนั้น** ป้ายต้องเป็นของเทศกาลตัวเอง
+         ⚠ เดิมหยิบป้ายของ "เทศกาลที่เปิดอยู่" ⇒ ของฮาโลวีน/ลอยกระทงที่เด็กมีแล้วขึ้นป้ายคริสต์มาส (ผู้ใช้แจ้ง 2026-12-06)
+         ป้ายทุกเทศกาลอยู่ที่ปฏิทินกลาง `OwlFestival.badge(id)` · ไม่มี = ใช้ของไฟล์เทศกาลเฉพาะตอนตรงกับที่เปิดอยู่ */
       if(opts.fest){
-        const bd = window.HouseEvent ? window.HouseEvent.get('badge', '') : '';
-        if(bd && /^<svg[\s>]/.test(bd)){
-          const t = document.createElement('span');
-          t.className = 'hs-fest';
-          t.innerHTML = bd;
-          t.title = window.HouseEvent.name();
-          b.appendChild(t);
-          b.classList.add('hs-card-fest');
-        }
+        const t = festBadgeEl(opts.fest);
+        if(t){ b.appendChild(t); b.classList.add('hs-card-fest'); }
       }
       const nm = document.createElement('span');
       nm.className = 'hs-name';
@@ -1209,7 +1229,7 @@
         if(FIT_TOFFEE[row.key + ':' + i]) continue;          /* 🍬 แลกด้วยท็อฟฟี่เท่านั้น ไม่ขายด้วยเหรียญ */
         const nm = (FIT_NAMES[row.key] && FIT_NAMES[row.key][i]) || (row.label + ' ' + (i + 1));
         wrap.appendChild(makeCard({
-          fest: !!ev,
+          fest: ev || '',
           key: 'fit:' + row.key + ':' + i,
           name: nm, price, owned: ownsFit(row.key, i),
           color: row.type === 'color' ? row.colors[i] : null,
@@ -1313,7 +1333,7 @@
             if(it.ev && !own && !evShows(it.ev, 'collar', it.id)) return;   /* 🎉 ของเทศกาล */
             if(it.toffee && !own) return;                   /* 🍬 แลกด้วยท็อฟฟี่เท่านั้น — ที่นี่โชว์เฉพาะตอนมีแล้ว (ใส่ได้) */
             wrap.appendChild(makeCard({
-              fest: !!it.ev,
+              fest: it.ev || '',
               key: collarKey(it.id),
               name: it.name + (on ? ' (ใส่อยู่)' : ''),
               sub: it.toffee ? 'ได้จากการแลกท็อฟฟี่' : (it.price === 0 ? 'แถมฟรีมากับน้อง' : 'ซื้อครั้งเดียว ใช้ได้กับน้องทุกตัว'),
@@ -1365,7 +1385,7 @@
           if(!info) return;
           if(info.ev && !ownsPet(type) && !evShows(info.ev, 'pet', type)) return;   /* 🎉 สัตว์เทศกาล */
           wrap.appendChild(makeCard({
-            fest: !!info.ev,
+            fest: info.ev || '',
             key: petKey(type),
             name: info.label, price: pricePet(type), owned: ownsPet(type), emoji: info.emoji,
             ico: 'pet-' + type,
@@ -1391,9 +1411,10 @@
                         + (ownsPet(selType) ? '' : ' — รับมาเลี้ยงก่อนถึงจะเลือกสีได้') + '</span>';
             wrap.appendChild(h);
             cols.forEach((col, i)=>{
-              if(col.ev && !ownsPetColor(selType, i) && !evShows(col.ev, 'petColor', selType + ':' + i)) return;   /* 🎉 สีเทศกาล */
+              const cev = petColorEv(selType, i);
+              if(cev && !ownsPetColor(selType, i) && !evShows(cev, 'petColor', selType + ':' + i)) return;   /* 🎉 สีเทศกาล */
               wrap.appendChild(makeCard({
-                fest: !!col.ev,
+                fest: cev,
                 key: petColKey(selType, i),
                 name: col.n, price: PET_COLOR_PRICE, owned: ownsPetColor(selType, i),
                 color: col.c,
@@ -1414,7 +1435,7 @@
       furnList.sort((a, b) => (b.ev ? 1 : 0) - (a.ev ? 1 : 0));
       furnList.forEach(it=>{
         wrap.appendChild(makeCard({
-          fest: !!it.ev,
+          fest: it.ev || '',
           key: it.id,
           /* ⚠ เฟส 11: เฟอร์นิเจอร์ซื้อซ้ำได้ ⇒ ต้องส่ง **`repeat:true`** ด้วย
              ไม่งั้น `renderBuyBar()` จะตั้ง `sel.owned = true` หลังซื้อสำเร็จ แล้วแถบเปลี่ยนเป็น
@@ -1440,6 +1461,7 @@
       ECON_VER, SHOPS, TIER_PRICE, FIT_PRICE, FIT_NAMES,   /* FIT_NAMES: ชุดเทสเฟส 8 ใช้ตรวจว่าชื่อไทยครบทุกแบบ */
       migrate, invalidate,
       priceFurn, priceFit, ownsFurn, ownsFit,
+      festBadge: festBadgeEl,      /* 🏷️ ป้ายเทศกาลของชิ้นนั้น — แผงตกแต่ง (house.js) + ร้านเมล็ด (house-play.js) ใช้ร่วม */
       /* 🎉 ร้านที่ "ตอนนี้มีของเทศกาลขาย" — ใช้ติดป้ายเหนือร้าน · คำนวณจากตารางสินค้าจริงทุกครั้ง
          (เทศกาลหน้าขายของที่ร้านอื่น ป้ายย้ายตามเอง ไม่ต้องแก้ที่นี่) */
       festShops: ()=>{
