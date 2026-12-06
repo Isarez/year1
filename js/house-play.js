@@ -1810,6 +1810,9 @@
     d.innerHTML = '<span class="hpt-e">' + (o.ico ? ICO(o.ico, o.emoji, 30) : o.emoji) + '</span>'
       + '<span class="hpt-tx"><b>' + o.name + '</b><i>' + o.sub + '</i></span>'
       + '<span class="hpt-price">' + coinIcon(o.price) + '</span>';
+    /* 🏷️ ของเทศกาล (เมล็ดเทศกาล) — ป้ายของเทศกาลตัวเองชุดเดียวกับการ์ดในร้าน */
+    const fb = o.fest && window.HouseShop && window.HouseShop.festBadge ? window.HouseShop.festBadge(o.fest) : null;
+    if(fb){ d.querySelector('.hpt-e').appendChild(fb); d.classList.add('hpt-row-fest'); }
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'hpl-btn' + (o.sell ? ' hpl-btn-alt' : '');
@@ -1834,6 +1837,7 @@
         /* 🎉 เมล็ดเทศกาล: ขายเฉพาะตอนเปิด · ที่ซื้อไว้แล้วยังปลูกได้ตลอด (อยู่ในกระเป๋าเมล็ด ไม่ผ่านตรงนี้) */
         if(sd.ev && !(window.HouseEvent && window.HouseEvent.shows(sd.ev, 'seed', sd.id))) return;
         wrap.appendChild(tradeCard({
+          fest: sd.ev || '',
           emoji: sd.e, ico: 'seed-' + sd.id, name: sd.n + ' (' + GRADE_NAME[sd.grade] + ')',
           sub: 'รดน้ำ ' + sd.days + ' วันก็เก็บได้ · ขายได้ ' + sd.pay + ' บาท · มีอยู่ ' + seedCount(sd.id) + ' เม็ด',
           price: sd.cost, btn: 'ซื้อ 1 เม็ด', off: coins() < sd.cost,
@@ -1841,6 +1845,8 @@
              ต้นเหตุ: `done()` วาดรายการใหม่ทั้งก้อน ปุ่มที่นิ้วยังจิ้มอยู่จึงถูกลบทิ้ง
              ⇒ เลื่อนการวาดใหม่ไปหลังจบ event ปัจจุบัน ปุ่มใหม่จะพร้อมรับคลิกถัดไปทันที */
           fn: ()=>{
+            /* 🎉 แผงเปิดค้างข้ามวันจนเทศกาลจบ = ปุ่มยังอยู่ ⇒ กันซ้ำตอนกดด้วย (ซื้อไม่ได้นอกเทศกาล) */
+            if(sd.ev && !(window.HouseEvent && window.HouseEvent.shows(sd.ev, 'seed', sd.id))) return;
             if(!window.OwlCoins || !window.OwlCoins.spend(sd.cost)){
               W().toast(ICO('ui-coin', '💰'), 'เงินยังไม่พอนะ เก็บเงินเพิ่มอีกนิดแล้วค่อยกลับมา!');
               return;

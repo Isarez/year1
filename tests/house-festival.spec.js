@@ -947,3 +947,97 @@ test('FS33: งานขอขนมตามบ้าน — รับได้
   expect(r.fest.sort(), 'คนของเทศกาลต้องยังแจกได้ตามเดิม').toEqual(['fest-kid', 'fest-witch']);
   expect(errs).toEqual([]);
 });
+
+/* ---------------------------------------------------------------- */
+/* 🏷️ ป้ายเทศกาลต้องเป็นของ "เทศกาลของชิ้นนั้น" (ผู้ใช้แจ้ง 2026-12-06: ช่วงคริสต์มาส ของฮาโลวีน/ลอยกระทง
+   ในร้านขึ้นป้ายต้นคริสต์มาสหมด) · ป้ายทุกเทศกาลอยู่ที่ปฏิทินกลาง ภาพต้องตรงกับ `badge` ในไฟล์เทศกาล */
+test('FS34: ป้ายของทุกเทศกาลในปฏิทินกลาง = ป้ายในไฟล์เทศกาลนั้น', async () => {
+  const vm = require('vm');
+  const loc = { hostname: 'owlkids.net', protocol: 'https:', search: '' };
+  const cal = { window: {}, location: loc, URLSearchParams, Date };
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'js/shared/festivals.js'), 'utf8'), cal);
+  const F = cal.window.OwlFestival;
+  const ids = F.list.map(f => f.id);
+  expect(ids.length).toBeGreaterThanOrEqual(3);
+  for (const id of ids) {
+    let got = null;
+    const HE = { register(sp) { got = sp.badge; return true; } };
+    const fest = Object.assign({}, F, { phase: () => null });
+    const win = { OwlFestival: fest, HouseEvent: HE, addEventListener() {} };
+    const doc = { createElement: () => ({ getContext: () => null, style: {} }), body: { classList: { contains: () => false } }, querySelector: () => null };
+    vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'js/events/' + id + '.js'), 'utf8'),
+      { window: win, document: doc, THREE: {}, HouseEvent: HE, OwlFestival: fest, location: loc, Math, Date, Object, Array, String, Number, JSON });
+    expect(typeof got, 'ไฟล์เทศกาล ' + id + ' ต้องมี badge').toBe('string');
+    expect(F.badge(id), 'ป้ายในปฏิทินกลางของ ' + id + ' ต้องตรงกับไฟล์เทศกาล (แก้ป้ายต้องแก้ทั้ง 2 ที่)').toBe(got);
+    expect(F.name(id).length).toBeGreaterThan(0);
+  }
+});
+
+test('FS35: ช่วงคริสต์มาส — ของฮาโลวีน/ลอยกระทงที่มีแล้วติดป้ายเทศกาลตัวเอง · ซื้อของเทศกาลอื่นไม่ได้', async ({ page }) => {
+  const errs = await house(page, '?fest=xmas', {
+    econVer: 5,
+    unlocked: ['hw-cauldron', 'pet:bat', 'pet:bat:0', 'pet:bat:1', 'collar:pumpkin', 'fit:hat:18', 'fit:pattern:20'],
+    owned: { 'hw-cauldron': 1 },
+    decor: { in: [], out: [{ id: 'hw-cauldron', x: 18, z: 35, rot: 0, col: 0 }] },
+    pet: { type: 'bat', name: 'ฟักทอง', color: 1 },
+  });
+  await page.locator('#hfe-body .hfe-later').click({ timeout: 15000 }).catch(() => {});
+  /* 1) การ์ดในร้านสัตว์เลี้ยง — ไล่ทุกแท็บ เก็บป้ายของทุกใบ */
+  const shop = await page.evaluate(() => {
+    const S = window.HouseShop, F = window.OwlFestival;
+    const norm = h => { const t = document.createElement('span'); t.innerHTML = h; return t.innerHTML; };   /* เบราว์เซอร์จัดรูป SVG ใหม่ตอนใส่ */
+    window.OwlCoins.add(5000);
+    S.open('shop-pet');
+    const cards = [];
+    const tabs = () => [...document.querySelectorAll('#house-shop-tabs button')];
+    const grab = () => document.querySelectorAll('#house-shop-items .hs-card').forEach(c => {
+      const f = c.querySelector('.hs-fest');
+      cards.push({ n: (c.querySelector('.hs-name') || {}).textContent || '', sw: !!c.querySelector('.hs-sw'),
+        own: c.classList.contains('hs-owned'), ev: f ? f.dataset.ev : '', ok: f ? !!(F.badge && f.innerHTML === norm(F.badge(f.dataset.ev))) : true,
+        xmasArt: f ? f.innerHTML === norm(window.HouseEvent.get('badge', '')) : false });
+    });
+    const n = tabs().length;
+    for (let i = 0; i < n; i++) {
+      tabs()[i].click(); grab();
+      const bat = [...document.querySelectorAll('#house-shop-items .hs-card')].find(c => /ค้างคาว/.test(c.textContent));
+      if (bat) { bat.click(); grab(); }           /* แตะค้างคาว = กางสีขนของค้างคาว */
+    }
+    S.close();
+    return cards;
+  });
+  const badge = re => shop.filter(c => re.test(c.n)).map(c => c.ev);
+  expect(badge(/ค้างคาว/).length, 'ค้างคาวที่มีแล้วต้องยังโชว์ในร้าน').toBeGreaterThan(0);
+  expect(shop.filter(c => /ค้างคาว|จี้ฟักทอง/.test(c.n) && c.xmasArt).length, 'ของฮาโลวีนห้ามใช้ภาพป้ายคริสต์มาส').toBe(0);
+  expect([...new Set(badge(/ค้างคาว/))], 'ค้างคาว = ของฮาโลวีน ห้ามขึ้นป้ายคริสต์มาส').toEqual(['halloween']);
+  expect([...new Set(badge(/จี้ฟักทอง/))]).toEqual(['halloween']);
+  expect([...new Set(badge(/กวางเรนเดียร์/))], 'ของคริสต์มาสยังติดป้ายคริสต์มาส').toEqual(['xmas']);
+  expect(shop.filter(c => !c.ok), 'ภาพป้ายต้องเป็นของเทศกาลที่ระบุ').toEqual([]);
+  const batCols = shop.filter(c => c.sw && c.ev === 'halloween');
+  expect(batCols.length, 'สีขนค้างคาวที่มีแล้วต้องติดป้ายฮาโลวีน').toBeGreaterThan(0);
+  expect(batCols.every(c => c.own), 'สีขนค้างคาวที่ยังไม่มี ห้ามขายนอกฮาโลวีน').toBe(true);
+
+  /* 2) ซื้อทางตรงก็ไม่ได้ (ของฮาโลวีน/ลอยกระทง) · ของคริสต์มาสยังซื้อได้ */
+  const buy = await page.evaluate(() => {
+    const S = window.HouseShop, c0 = window.OwlCoins.get();
+    const cols = S.petTypes().find(p => p.id === 'bat').colors.length;
+    const r = {
+      col: S.buyPetColor('bat', cols - 1), collar: S.buyCollar('batwing'),
+      furn: S.buyFurn('hw-cauldron'), fit: S.buyFit('hat', 19, 'x'), lk: S.buyFit('pattern', 21, 'x'),
+      spent: c0 - window.OwlCoins.get(),
+    };
+    r.xm = S.buyFurn('xm-gifts');
+    return r;
+  });
+  expect(buy).toMatchObject({ col: false, collar: false, furn: false, fit: false, lk: false, spent: 0 });
+  expect(buy.xm, 'ของคริสต์มาสต้องยังซื้อได้ตอนคริสต์มาส').toBeTruthy();
+
+  /* 3) แผงตกแต่ง — ของฮาโลวีนที่มีแล้วติดป้ายฮาโลวีน (เดิมติดเฉพาะของเทศกาลที่เปิดอยู่) */
+  const tabsOut = await page.evaluate(() => window.__houseDbg.furn().cats.out.map(c => c.id));
+  await page.locator('#house-decorate-btn').dispatchEvent('click');
+  await expect.poll(() => page.evaluate(() => window.__houseDbg.editing())).toBe(true);
+  await page.locator('#house-edit-tabs .he-tab').nth(tabsOut.indexOf('decorout')).dispatchEvent('click');
+  const ed = await page.evaluate(() => [...document.querySelectorAll('#house-edit-items .he-item')]
+    .map(b => ({ n: b.querySelector('.he-item-name').textContent, ev: (b.querySelector('.hs-fest') || { dataset: {} }).dataset.ev || '' })));
+  expect(ed.find(x => x.n === 'หม้อแม่มดน้อย'), 'ของฮาโลวีนในแผงตกแต่งต้องติดป้ายฮาโลวีน').toEqual({ n: 'หม้อแม่มดน้อย', ev: 'halloween' });
+  expect(errs).toEqual([]);
+});
